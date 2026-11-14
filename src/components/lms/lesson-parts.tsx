@@ -41,7 +41,7 @@ export function Parts({
   return (
     <ol className="space-y-7">
       {parts.slice(0, visible).map((part, i) => (
-        <li key={part.key} ref={i === visible - 1 ? last : null} className="scroll-mt-24">
+        <li key={part.key} ref={i === visible - 1 ? last : null} className="deck-rise scroll-mt-24">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             <span className="rounded-full bg-primary/10 px-2.5 py-1 font-semibold uppercase tracking-wide text-primary">
               {i + 1} / {parts.length} · {part.label}

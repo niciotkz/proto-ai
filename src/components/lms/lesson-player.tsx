@@ -13,6 +13,10 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
+import robotSearch from "@/assets/robot-search.png";
+import robotTablet from "@/assets/robot-tablet.png";
+import robotTrophy from "@/assets/robot-trophy.png";
+import robotWave from "@/assets/robot-wave.png";
 import { CopyButton } from "@/components/copy-button";
 import { LessonQuiz } from "@/components/lesson-quiz";
 import { TheoryBlockView } from "@/components/lesson-theory";
@@ -72,10 +76,22 @@ function StageLink({
   );
 }
 
+// The guide changes with the kind of stage: greets, explores, works, celebrates.
+const guides: Record<Stage["kind"], string> = {
+  intro: robotWave,
+  step: robotSearch,
+  tools: robotTablet,
+  check: robotTablet,
+  quiz: robotSearch,
+  finish: robotTrophy,
+};
+
+const RING = 2 * Math.PI * 36;
+
 function Mark({ done, current, index }: { done: boolean; current: boolean; index: number }) {
   if (done) {
     return (
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground">
+      <span className="animate-pop flex size-7 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground">
         <Check className="size-4" strokeWidth={3} />
       </span>
     );
@@ -497,26 +513,68 @@ export function LessonPlayer({
         <span>{t.lesson.number(lesson.num)}</span>
       </div>
 
-      <header className="mt-4">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          {t.lesson.numbered(lesson.num, lesson.title)}
-        </h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <Clock className="size-4" /> {t.lesson.hours(lesson.hours)}
-          </span>
-          <span className="flex min-w-56 flex-1 items-center gap-3 sm:max-w-md">
-            <Progress
-              value={Math.round((progress.count / progress.total) * 100)}
-              aria-label={f.stagesLabel}
+      <header className="bg-mesh relative mt-4 overflow-hidden rounded-3xl p-6 text-white sm:p-8">
+        <div aria-hidden className="bg-grid absolute inset-0 opacity-60" />
+        <img
+          key={stage.kind}
+          src={guides[stage.kind]}
+          alt=""
+          className="deck-slide pointer-events-none absolute bottom-0 right-2 hidden h-[94%] w-auto select-none md:block"
+        />
+        <div className="relative flex flex-wrap items-center gap-x-6 gap-y-4 md:pr-52">
+          <svg
+            viewBox="0 0 88 88"
+            className="size-24 shrink-0"
+            role="img"
+            aria-label={f.stagesLabel}
+          >
+            <circle
+              cx="44"
+              cy="44"
+              r="36"
+              fill="none"
+              stroke="oklch(1 0 0 / 18%)"
+              strokeWidth="8"
             />
-            <span className="whitespace-nowrap font-medium text-foreground">
+            <circle
+              cx="44"
+              cy="44"
+              r="36"
+              fill="none"
+              stroke="oklch(0.84 0.13 215)"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeDasharray={RING.toFixed(1)}
+              strokeDashoffset={(RING * (1 - progress.count / progress.total)).toFixed(1)}
+              transform="rotate(-90 44 44)"
+              className="transition-[stroke-dashoffset] duration-500 ease-out"
+            />
+            <text
+              x="44"
+              y="50"
+              textAnchor="middle"
+              className="fill-white font-display text-[18px] font-extrabold"
+            >
+              {Math.round((progress.count / progress.total) * 100)}%
+            </text>
+          </svg>
+          <div className="min-w-0 flex-1 basis-72">
+            <p className="flex flex-wrap items-center gap-x-3 text-sm font-semibold uppercase tracking-wide text-white/70">
+              {t.lesson.number(lesson.num)}
+              <span className="flex items-center gap-1.5 normal-case tracking-normal">
+                <Clock className="size-4" /> {t.lesson.hours(lesson.hours)}
+              </span>
+            </p>
+            <h1 className="mt-1 text-balance font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {lesson.title}
+            </h1>
+            <p className="mt-2 text-sm font-medium text-white/85">
               {f.progress(progress.count, progress.total)}
-            </span>
-          </span>
+            </p>
+          </div>
         </div>
-        <LessonStatusBar lessonId={lesson.id} />
       </header>
+      <LessonStatusBar lessonId={lesson.id} />
 
       <div className="mt-5 hidden lg:block">
         <Button variant="ghost" size="sm" onClick={() => setRailHidden(!railHidden)}>
@@ -535,7 +593,7 @@ export function LessonPlayer({
           aria-label={f.stagesLabel}
           className={cn("min-w-0 lg:sticky lg:top-24 lg:self-start", railHidden && "lg:hidden")}
         >
-          <ol className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
+          <ol className="flex gap-1.5 overflow-x-auto pb-1 lg:relative lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0 lg:before:absolute lg:before:inset-y-5 lg:before:left-[1.45rem] lg:before:w-0.5 lg:before:bg-border">
             {flow.map((item, i) => {
               const text = label(item);
               const active = i === index;
@@ -547,7 +605,7 @@ export function LessonPlayer({
                     aria-current={active ? "step" : undefined}
                     title={`${text.kicker}. ${text.title}`}
                     className={cn(
-                      "press flex items-center gap-3 rounded-xl p-2 transition-colors duration-150 lg:p-2.5",
+                      "press relative flex items-center gap-3 rounded-xl p-2 transition-colors duration-150 lg:p-2.5",
                       active ? "bg-secondary" : "hover:bg-secondary/60",
                     )}
                   >
@@ -594,6 +652,17 @@ export function LessonPlayer({
           <h2 className="mt-1.5 text-balance font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {current.title}
           </h2>
+
+          <div key={stage.id} className="deck-rise mt-4 flex items-start gap-3">
+            <img
+              src={guides[stage.kind]}
+              alt=""
+              className="size-12 shrink-0 rounded-full bg-secondary object-cover object-top"
+            />
+            <p className="rounded-2xl rounded-tl-sm bg-secondary px-4 py-2.5 text-sm text-secondary-foreground sm:text-base">
+              {f.tips[stage.kind]}
+            </p>
+          </div>
 
           <div className="mt-6 space-y-6">
             {stage.kind === "intro" && (
