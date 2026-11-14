@@ -139,6 +139,8 @@ const ru = {
     // A lesson taken in stages.
     flow: {
       stagesLabel: "Этапы урока",
+      hideStages: "Скрыть этапы",
+      showStages: "Показать этапы",
       progress: (done: number, total: number) => `Пройдено этапов: ${done} из ${total}`,
       position: (current: number, total: number) => `Этап ${current} из ${total}`,
       kinds: {
@@ -500,6 +502,8 @@ const kk: UiStrings = {
     next: "Келесі",
     flow: {
       stagesLabel: "Сабақ кезеңдері",
+      hideStages: "Кезеңдерді жасыру",
+      showStages: "Кезеңдерді көрсету",
       progress: (done, total) => `Өтілген кезеңдер: ${done} / ${total}`,
       position: (current, total) => `${total} кезеңнің ${current}-і`,
       kinds: {

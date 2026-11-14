@@ -5,11 +5,13 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  PanelLeftClose,
+  PanelLeftOpen,
   Home,
   School,
   TriangleAlert,
 } from "lucide-react";
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { CopyButton } from "@/components/copy-button";
 import { LessonQuiz } from "@/components/lesson-quiz";
@@ -401,6 +403,8 @@ export function LessonPlayer({
   const studio = content.studio[lesson.id];
   const checks = content.checks[lesson.id];
   const top = useRef<HTMLDivElement>(null);
+  // On a wide screen the list of stages can be put away to leave the text alone.
+  const [railHidden, setRailHidden] = useState(false);
 
   const progress = flowProgress(lesson, flow, state);
   const index = Math.max(
@@ -514,8 +518,23 @@ export function LessonPlayer({
         <LessonStatusBar lessonId={lesson.id} />
       </header>
 
-      <div ref={top} className="mt-6 grid scroll-mt-20 gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <nav aria-label={f.stagesLabel} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+      <div className="mt-5 hidden lg:block">
+        <Button variant="ghost" size="sm" onClick={() => setRailHidden(!railHidden)}>
+          {railHidden ? <PanelLeftOpen /> : <PanelLeftClose />}
+          {railHidden ? f.showStages : f.hideStages}
+        </Button>
+      </div>
+      <div
+        ref={top}
+        className={cn(
+          "mt-6 grid scroll-mt-20 gap-5 lg:mt-2",
+          !railHidden && "lg:grid-cols-[17rem_minmax(0,1fr)]",
+        )}
+      >
+        <nav
+          aria-label={f.stagesLabel}
+          className={cn("min-w-0 lg:sticky lg:top-24 lg:self-start", railHidden && "lg:hidden")}
+        >
           <ol className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
             {flow.map((item, i) => {
               const text = label(item);

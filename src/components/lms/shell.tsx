@@ -22,6 +22,8 @@ import {
   Map as MapIcon,
   Medal,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Moon,
   NotebookText,
   Presentation,
@@ -39,7 +41,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { AssistantLauncher } from "@/components/lms/assistant";
 import { Avatar } from "@/components/lms/ui";
@@ -383,17 +385,42 @@ function BottomNav() {
   );
 }
 
+const SIDEBAR_KEY = "lms-sidebar-hidden";
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { lms } = useI18n();
   const { status } = useLms();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
+  // On a wide screen the sidebar can be put away; the choice is kept in this browser.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    setHidden(window.localStorage.getItem(SIDEBAR_KEY) === "1");
+  }, []);
+  const hide = (value: boolean) => {
+    setHidden(value);
+    window.localStorage.setItem(SIDEBAR_KEY, value ? "1" : "0");
+  };
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="print-hide fixed inset-y-0 left-0 z-30 hidden w-64 bg-sidebar [color-scheme:dark] lg:block">
+      <aside
+        className={cn(
+          "print-hide fixed inset-y-0 left-0 z-30 hidden w-64 bg-sidebar [color-scheme:dark]",
+          !hidden && "lg:block",
+        )}
+      >
         <SidebarBody />
+        <button
+          type="button"
+          aria-label={lms.nav.hideMenu}
+          title={lms.nav.hideMenu}
+          onClick={() => hide(true)}
+          className="press absolute right-2 top-4 flex size-9 items-center justify-center rounded-lg text-sidebar-foreground/70 hover:bg-white/10 hover:text-white"
+        >
+          <PanelLeftClose className="size-5" />
+        </button>
       </aside>
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent
@@ -405,7 +432,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </SheetContent>
       </Sheet>
 
-      <div className="lg:pl-64 print:pl-0">
+      <div className={cn("print:pl-0", !hidden && "lg:pl-64")}>
         {status.demo && (
           <div className="print-hide bg-gradient-to-r from-primary to-chart-5 px-4 py-1.5 text-center text-xs font-medium text-white">
             {lms.demoBanner}
@@ -425,6 +452,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Menu className="size-5" />
           </button>
+          {hidden && (
+            <button
+              type="button"
+              aria-label={lms.nav.showMenu}
+              title={lms.nav.showMenu}
+              onClick={() => hide(false)}
+              className="press hidden size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary lg:flex"
+            >
+              <PanelLeftOpen className="size-5" />
+            </button>
+          )}
           <div className="shrink-0 lg:hidden">
             <Logo className="[&_span]:hidden sm:[&_span]:inline" />
           </div>
