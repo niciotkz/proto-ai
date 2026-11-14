@@ -1,0 +1,197 @@
+export type TheoryBlock = {
+  h: string;
+  p?: string[];
+  list?: string[];
+  table?: { head: string[]; rows: string[][] };
+  rule?: string;
+  example?: string;
+  // An interactive block shown right after this one.
+  widget?: "llm-simulator";
+};
+
+export type QuizItem = { q: string; options: string[]; correct: number; why: string };
+
+export type Lesson = {
+  id: string;
+  num: number;
+  title: string;
+  hours: number;
+  goal: string;
+  outcome: string;
+  theory: TheoryBlock[];
+  terms: [string, string][];
+  templates?: { name: string; body: string }[];
+  practice: { title: string; minutes: number; steps: string[]; deliverable: string };
+  homework?: string[];
+  checklist?: string[];
+  mistakes?: string[];
+  quiz: QuizItem[];
+};
+
+export type GradingRow = readonly [item: string, points: number, lesson: string];
+
+// One step of a lesson's workshop: how the running case did it, as label and text, and the
+// fields a student fills in for their own project.
+export type StudioStep = {
+  example: [label: string, text: string][];
+  fields: { id: string; label: string; hint: string }[];
+};
+
+export type DeckRobot = "wave" | "search" | "tablet" | "trophy";
+
+type DeckBase = { nav: string; eyebrow: string; title: string; robot: DeckRobot };
+
+// A module's summary presentation: a cover, a theory and a practice slide per lesson, and a
+// final slide. Slides that share `nav` form one chapter, and `next` leads into the slide after.
+// Everything but the wording is shared by both languages.
+export type DeckCover = DeckBase & {
+  kind: "cover";
+  lead: string;
+  // One stop per chapter that follows the cover.
+  route: { label: string; title: string; text: string }[];
+};
+
+export type DeckTheory = DeckBase & {
+  kind: "theory";
+  lessonId: string;
+  hook: { value: string; text: string; source: string };
+  ideas: { term: string; text: string }[];
+  next: string;
+};
+
+export type DeckPractice = DeckBase & {
+  kind: "practice";
+  lessonId: string;
+  result: string;
+  steps: { title: string; text: string }[];
+  example: { text: string; wrong: string; right: string };
+  next: string;
+};
+
+export type DeckFinal = DeckBase & {
+  kind: "final";
+  lead: string;
+  parts: { title: string; points: number; text: string }[];
+  next: string;
+};
+
+export type DeckSlide = DeckCover | DeckTheory | DeckPractice | DeckFinal;
+
+export type Module = {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  hours: number;
+  result: string;
+  intro?: string[];
+  deck?: DeckSlide[];
+  lessons: Lesson[];
+};
+
+// A learning track: a route through the course's modules for one audience.
+export type Track = {
+  id: "full" | "science" | "startup" | "faculty";
+  title: string;
+  short: string;
+  audience: string;
+  description: string;
+  moduleIds: readonly string[];
+  // Advice for this audience on top of a module's lessons.
+  focus: Readonly<Record<string, string>>;
+};
+
+// The programme document shown at /syllabus, in the author's own wording.
+export type SyllabusTable = { head: readonly string[]; rows: readonly (readonly string[])[] };
+
+export type SyllabusWeek = { week: number; topic: string; competency: string; artifact: string };
+
+export type Syllabus = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  note: string;
+  highlights: readonly { value: string; label: string }[];
+  general: SyllabusTable & { title: string };
+  goal: { title: string; goalLabel: string; goal: string; tasksLabel: string; tasks: readonly string[] };
+  concept: { title: string; stages: readonly { name: string; text: string }[] };
+  competencies: SyllabusTable & { title: string };
+  plan: {
+    title: string;
+    note: string;
+    head: readonly [week: string, topic: string, competency: string, artifact: string];
+    blocks: readonly { title: string; weeks: readonly SyllabusWeek[] }[];
+  };
+  examples: SyllabusTable & { title: string; note: string };
+  project: {
+    title: string;
+    lead: string;
+    requirements: readonly { name: string; text: string }[];
+    nuanceLabel: string;
+    nuance: string;
+    deliverablesTitle: string;
+    deliverables: readonly string[];
+  };
+  grading: {
+    title: string;
+    head: readonly [item: string, points: string, when: string];
+    rows: readonly { item: string; points: number; when: string }[];
+    totalLabel: string;
+    criteriaTitle: string;
+    criteria: SyllabusTable;
+    passRule: string;
+  };
+  policy: { title: string; items: readonly string[] };
+  resources: { title: string; items: readonly string[] };
+  organization: { title: string; paragraphs: readonly string[] };
+};
+
+// A simulator reply: pieces follow each other, and an array is a choice between options.
+// A plain option has weight 1; `w` makes it more likely, `then` lets it go its own way.
+export type SimOption = string | { w: number; then: readonly SimPiece[] };
+export type SimPiece = string | readonly SimOption[];
+
+export type SimScenario = {
+  reply: readonly SimPiece[];
+  // The share of probability that goes to off-script tokens; the default suits plain facts.
+  noise?: number;
+  note?: string;
+  next?: { label: string; prompt: string };
+};
+
+export type SimScenarioId =
+  | "capital"
+  | "capitalEn"
+  | "pushback"
+  | "falsePremise"
+  | "sources"
+  | "news"
+  | "math"
+  | "mathEasy"
+  | "creative"
+  | "remember"
+  | "recallKnown"
+  | "recallUnknown"
+  | "homework"
+  | "homeworkEn"
+  | "token"
+  | "contextWindow"
+  | "temperature"
+  | "hallucination"
+  | "embedding"
+  | "attention"
+  | "llm"
+  | "training"
+  | "identity"
+  | "greeting"
+  | "thanks"
+  | "fallback";
+
+export type SimContent = {
+  system: string;
+  idle: { context: string; next: readonly (readonly [string, number])[] };
+  noiseTokens: readonly string[];
+  tailTokens: readonly string[];
+  presets: readonly { id: SimScenarioId; title: string; prompt: string }[];
+  scenarios: Record<SimScenarioId, SimScenario>;
+};

@@ -1,0 +1,122 @@
+import type { Locale } from "@/lib/locale";
+
+import { kkGrading, kkModules, kkSafetyRules } from "./kk";
+import { kkLlmSim } from "./kk/llm-sim";
+import { m1Checks as kkChecks } from "./kk/m1-checks";
+import { m1Studio as kkStudio } from "./kk/m1-studio";
+import { kkSyllabus } from "./kk/syllabus";
+import { kkTracks } from "./kk/tracks";
+import { llmSim } from "./llm-sim";
+import { syllabus } from "./syllabus";
+import { tracks } from "./tracks";
+import { m1 } from "./m1";
+import { m1Checks } from "./m1-checks";
+import { m1Studio } from "./m1-studio";
+import { m2 } from "./m2";
+import { m3 } from "./m3";
+import { m4 } from "./m4";
+import { m5 } from "./m5";
+import type { GradingRow, Lesson, Module } from "./types";
+
+export const modules: Module[] = [m1, m2, m3, m4, m5];
+export const allLessons: (Lesson & { moduleId: string; moduleCode: string })[] = modules.flatMap(
+  (m) => m.lessons.map((l) => ({ ...l, moduleId: m.id, moduleCode: m.code })),
+);
+// The workshop steps of the lessons that have one, by lesson id.
+export const studio: Readonly<Record<string, (typeof m1Studio)[string]>> = m1Studio;
+// One quick question for every workshop step, by lesson id.
+export const checks: Readonly<Record<string, (typeof m1Checks)[string]>> = m1Checks;
+export const totalHours = allLessons.reduce((s, l) => s + l.hours, 0);
+
+// An opening quote is not part of the term: «Белое пятно» sorts and groups under «Б».
+export const glossaryKey = (term: string) => term.replace(/^«/, "");
+
+export const glossary = modules
+  .flatMap((m) =>
+    m.lessons.flatMap((l) => l.terms.map(([t, d]) => ({ t, d, code: m.code, lessonId: l.id }))),
+  )
+  .sort((a, b) => glossaryKey(a.t).localeCompare(glossaryKey(b.t), "ru"));
+
+export const templates = modules.flatMap((m) =>
+  m.lessons.flatMap((l) =>
+    (l.templates ?? []).map((t) => ({ ...t, code: m.code, lessonId: l.id, lesson: l.title })),
+  ),
+);
+
+export const safetyRules = [
+  "Только обезличенные или синтетические данные — в приложении и в чате с агентом.",
+  "Ключи, пароли и строки подключения — только в переменных окружения.",
+  "Доступ агента — только к нужному репозиторию (минимальные права).",
+  "Результат ИИ «непроверенный», пока вы его не проверили.",
+  "Необратимые действия — только с подтверждением человека.",
+  "Ведите журнал работы с агентом и честно раскрывайте использование ИИ.",
+];
+
+export const grading: readonly GradingRow[] = [
+  ["Паспорт проблемы, аналоги, гипотеза", 10, "Урок 3"],
+  ["Контекст проекта и журнал работы с агентом", 10, "Урок 8"],
+  ["MVP и промежуточная защита", 15, "Урок 9"],
+  ["Отчёт о верификации и тестировании", 15, "Урок 10"],
+  ["Итоговый прототип", 25, "Урок 11"],
+  ["Защита и понимание архитектуры", 10, "Урок 12"],
+  ["Апробация и подтверждение новизны", 15, "Урок 14"],
+];
+
+const kkAllLessons: typeof allLessons = kkModules.flatMap((m) =>
+  m.lessons.map((l) => ({ ...l, moduleId: m.id, moduleCode: m.code })),
+);
+
+// The Kazakh alphabet's own order: browser collation puts І after И and Ү before Ұ,
+// and could differ between the server and a visitor's browser.
+const kkOrder = "0123456789аәбвгғдеёжзийкқлмнңоөпрстуұүфхһцчшщъыіьэюяabcdefghijklmnopqrstuvwxyz";
+const kkSortKey = (term: string) =>
+  [...glossaryKey(term).toLowerCase()]
+    .map((char) => String.fromCharCode(kkOrder.indexOf(char) + 1))
+    .join("");
+const compareKk = (a: string, b: string) => {
+  const [left, right] = [kkSortKey(a), kkSortKey(b)];
+  return left < right ? -1 : left > right ? 1 : 0;
+};
+
+const content = {
+  ru: {
+    studio,
+    checks,
+    modules,
+    allLessons,
+    totalHours,
+    glossary,
+    templates,
+    safetyRules,
+    grading,
+    llmSim,
+    tracks,
+    syllabus,
+  },
+  kk: {
+    studio: kkStudio as typeof studio,
+    checks: kkChecks as typeof checks,
+    syllabus: kkSyllabus,
+    tracks: kkTracks,
+    modules: kkModules,
+    allLessons: kkAllLessons,
+    totalHours: kkAllLessons.reduce((s, l) => s + l.hours, 0),
+    glossary: kkModules
+      .flatMap((m) =>
+        m.lessons.flatMap((l) => l.terms.map(([t, d]) => ({ t, d, code: m.code, lessonId: l.id }))),
+      )
+      .sort((a, b) => compareKk(a.t, b.t)),
+    templates: kkModules.flatMap((m) =>
+      m.lessons.flatMap((l) =>
+        (l.templates ?? []).map((t) => ({ ...t, code: m.code, lessonId: l.id, lesson: l.title })),
+      ),
+    ),
+    safetyRules: kkSafetyRules,
+    grading: kkGrading,
+    llmSim: kkLlmSim,
+  },
+};
+
+export function getContent(locale: Locale) {
+  return content[locale];
+}

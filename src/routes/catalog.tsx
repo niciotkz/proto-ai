@@ -1,0 +1,120 @@
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Check, Search } from "lucide-react";
+import { useMemo, useState } from "react";
+
+import { CourseCard } from "@/components/lms/campus-ui";
+import { Empty, PageHeader } from "@/components/lms/ui";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
+import { useAction } from "@/lms/client";
+import { courseLevels } from "@/lms/campus";
+import { requireUser } from "@/lms/guards";
+import { rpc } from "@/lms/rpc";
+
+export const Route = createFileRoute("/catalog")({
+  beforeLoad: ({ context, location }) => {
+    requireUser(context, location.href);
+  },
+  loader: async () => {
+    const [courses, units] = await Promise.all([rpc("campus.catalog", {}), rpc("campus.units")]);
+    return { courses, units };
+  },
+  head: ({ match }) => ({
+    meta: [{ title: `${match.context.locale === "kk" ? "Курстар каталогы" : "Каталог курсов"} | Proto AI` }],
+  }),
+  component: CatalogPage,
+});
+
+function CatalogPage() {
+  const { lms } = useI18n();
+  const c = lms.campus;
+  const { courses, units } = Route.useLoaderData();
+  const router = useRouter();
+  const navigate = useNavigate();
+  const run = useAction();
+  const [query, setQuery] = useState("");
+  const [unit, setUnit] = useState("");
+  const [level, setLevel] = useState("");
+  const departments = units.filter((item) => item.kind === "department");
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return courses.filter(
+      (course) =>
+        (!unit || course.unitId === unit) &&
+        (!level || course.level === level) &&
+        (!q || `${course.code} ${course.title} ${course.summary} ${course.ownerName}`.toLowerCase().includes(q)),
+    );
+  }, [courses, query, unit, level]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader eyebrow={c.nav.learning} title={c.courses.catalogTitle} subtitle={c.courses.catalogSubtitle} />
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm md:flex-row md:items-center">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted/60 px-3">
+          <Search className="size-4 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={c.courses.search}
+            className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none"
+          />
+        </label>
+        <select value={unit} onChange={(event) => setUnit(event.target.value)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm">
+          <option value="">{c.courses.allUnits}</option>
+          {departments.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+        <select value={level} onChange={(event) => setLevel(event.target.value)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm">
+          <option value="">{c.courses.allLevels}</option>
+          {courseLevels.map((item) => (
+            <option key={item} value={item}>
+              {c.levels[item]}
+            </option>
+          ))}
+        </select>
+      </div>
+      {shown.length === 0 ? (
+        <Empty icon="🔎">{c.courses.empty}</Empty>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+              href={course.teaching ? "teach" : "learn"}
+              footer={
+                course.kind === "proto" ? null : course.teaching ? (
+                  <p className="text-xs font-medium text-primary">{c.courses.teach}</p>
+                ) : course.enrolled ? (
+                  <Button asChild variant="outline" size="sm">
+                    <Link to="/c/$courseId" params={{ courseId: course.id }}>
+                      <Check />
+                      {c.courses.enrolled}
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={async () => {
+                      const joined = await run(() => rpc("campus.enroll", { courseId: course.id }), c.courses.joined);
+                      if (joined) {
+                        await router.invalidate();
+                        await navigate({ to: "/c/$courseId", params: { courseId: joined.id } });
+                      }
+                    }}
+                  >
+                    {c.courses.enroll}
+                  </Button>
+                )
+              }
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

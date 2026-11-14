@@ -1,0 +1,743 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system: white paper, blue ink.
+ * "Учебная методичка" — calm, structured, educational.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * All colors use oklch format. To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Golos Text", "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", monospace;
+  --font-hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+
+  --ease-strong-out: var(--curve-out);
+  --ease-strong-in-out: var(--curve-in-out);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-paper: var(--paper);
+  --color-pen: var(--pen);
+  --color-correction: var(--correction);
+  --color-approved: var(--approved);
+  --color-band: var(--band);
+  --color-band-accent: var(--band-accent);
+  --color-closing: var(--closing);
+  --color-cover-1: var(--cover-1);
+  --color-cover-2: var(--cover-2);
+  --color-cover-3: var(--cover-3);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.28 0.06 258);
+  --card: oklch(0.995 0.003 248);
+  --card-foreground: oklch(0.28 0.06 258);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.28 0.06 258);
+  --primary: oklch(0.5 0.18 256);
+  --primary-foreground: oklch(0.995 0.003 248);
+  --secondary: oklch(0.955 0.022 248);
+  --secondary-foreground: oklch(0.33 0.09 258);
+  --muted: oklch(0.965 0.012 248);
+  --muted-foreground: oklch(0.5 0.05 255);
+  --accent: oklch(0.925 0.045 248);
+  --accent-foreground: oklch(0.33 0.09 258);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.99 0.003 248);
+  --success: oklch(0.55 0.13 155);
+  --success-foreground: oklch(0.99 0.003 248);
+  --border: oklch(0.92 0.02 250);
+  --input: oklch(0.92 0.02 250);
+  --ring: oklch(0.5 0.18 256);
+  --chart-1: oklch(0.5 0.18 256);
+  --chart-2: oklch(0.65 0.13 200);
+  --chart-3: oklch(0.7 0.12 145);
+  --chart-4: oklch(0.75 0.13 80);
+  --chart-5: oklch(0.65 0.18 300);
+  /* Motion: a strong ease-out for anything arriving, a strong ease-in-out for anything travelling. */
+  --curve-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --curve-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* The landing's exercise book. Red marks a mistake and nothing else; the margin line is pink. */
+  --paper: oklch(0.993 0.004 95);
+  --paper-line: oklch(0.62 0.08 245 / 22%);
+  --paper-line-soft: oklch(0.62 0.08 245 / 13%);
+  --paper-margin: oklch(0.68 0.17 2 / 55%);
+  --pen: oklch(0.42 0.18 264);
+  --correction: oklch(0.56 0.22 27);
+  --approved: oklch(0.5 0.13 155);
+  --cell: 1.5rem;
+  /* Landing bands and covers: steps of the one accent ramp. */
+  --band: oklch(0.2 0.06 265);
+  --band-accent: oklch(0.86 0.08 232);
+  --closing: oklch(0.33 0.14 264);
+  --cover-1: oklch(0.5 0.18 256);
+  --cover-2: oklch(0.41 0.16 260);
+  --cover-3: oklch(0.3 0.09 265);
+  /* Edges drawn with translucent shadows, so they sit on any background. */
+  --shadow-card:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06), 0px 1px 2px -1px oklch(0 0 0 / 0.06), 0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-card-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08), 0px 1px 2px -1px oklch(0 0 0 / 0.08), 0px 2px 4px 0px oklch(0 0 0 / 0.06);
+  --shadow-sheet: var(--shadow-card), 0 24px 48px -24px oklch(0 0 0 / 0.16);
+  --shadow-book: var(--shadow-card), 0 32px 64px -32px oklch(0 0 0 / 0.28);
+  /* The LMS sidebar is deep ink in both themes: the course's blue at its darkest. */
+  --sidebar: oklch(0.2 0.06 265);
+  --sidebar-foreground: oklch(0.95 0.015 250);
+  --sidebar-primary: oklch(0.62 0.19 262);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.27 0.06 265);
+  --sidebar-accent-foreground: oklch(0.95 0.015 250);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.62 0.19 262);
+}
+
+.dark {
+  /* Native scrollbars and form controls follow the theme. */
+  color-scheme: dark;
+  --background: oklch(0.19 0.045 260);
+  --foreground: oklch(0.93 0.02 248);
+  --card: oklch(0.23 0.05 258);
+  --card-foreground: oklch(0.93 0.02 248);
+  --popover: oklch(0.23 0.05 258);
+  --popover-foreground: oklch(0.93 0.02 248);
+  --primary: oklch(0.68 0.14 250);
+  --primary-foreground: oklch(0.19 0.045 260);
+  --secondary: oklch(0.28 0.05 258);
+  --secondary-foreground: oklch(0.93 0.02 248);
+  --muted: oklch(0.28 0.05 258);
+  --muted-foreground: oklch(0.7 0.04 252);
+  --accent: oklch(0.32 0.06 258);
+  --accent-foreground: oklch(0.93 0.02 248);
+  --destructive: oklch(0.65 0.19 25);
+  --destructive-foreground: oklch(0.95 0.01 248);
+  --success: oklch(0.68 0.13 155);
+  --success-foreground: oklch(0.19 0.045 260);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.68 0.14 250);
+  --chart-1: oklch(0.68 0.14 250);
+  --chart-2: oklch(0.7 0.12 200);
+  --chart-3: oklch(0.72 0.12 145);
+  --chart-4: oklch(0.78 0.13 80);
+  --chart-5: oklch(0.7 0.16 300);
+  --paper: oklch(0.235 0.05 258);
+  --paper-line: oklch(0.9 0.04 245 / 9%);
+  --paper-line-soft: oklch(0.9 0.04 245 / 6%);
+  --paper-margin: oklch(0.74 0.13 2 / 48%);
+  --pen: oklch(0.86 0.08 232);
+  --correction: oklch(0.75 0.16 28);
+  --approved: oklch(0.72 0.13 155);
+  --band: oklch(0.15 0.04 262);
+  --closing: oklch(0.3 0.13 264);
+  --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-card-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+  --shadow-sheet: var(--shadow-card);
+  --shadow-book: var(--shadow-card);
+  --sidebar: oklch(0.15 0.04 262);
+  --sidebar-foreground: oklch(0.93 0.02 248);
+  --sidebar-primary: oklch(0.68 0.14 250);
+  --sidebar-primary-foreground: oklch(0.19 0.045 260);
+  --sidebar-accent: oklch(0.22 0.05 258);
+  --sidebar-accent-foreground: oklch(0.93 0.02 248);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.68 0.14 250);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@utility rule-list {
+  counter-reset: step;
+
+  & > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 2.75rem;
+  }
+
+  & > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: calc(infinity * 1px);
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+}
+
+/* LMS brand effects: a mesh of the course's blues for hero areas, gradient ink for key words,
+   and slow ambient motion that stops for readers who ask for reduced motion. */
+@utility bg-mesh {
+  background-color: oklch(0.16 0.06 265);
+  background-image:
+    radial-gradient(60% 50% at 15% 10%, oklch(0.45 0.22 262 / 55%), transparent 70%),
+    radial-gradient(45% 45% at 85% 20%, oklch(0.55 0.2 300 / 40%), transparent 70%),
+    radial-gradient(50% 60% at 70% 95%, oklch(0.62 0.15 215 / 35%), transparent 70%);
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, oklch(0.78 0.13 220), oklch(0.7 0.17 262) 45%, oklch(0.72 0.17 305));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 6%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 6%) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scan {
+  0%,
+  100% {
+    top: 8%;
+  }
+  50% {
+    top: 88%;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
+  }
+  .animate-scan {
+    animation: scan 2.6s ease-in-out infinite;
+  }
+  .animate-pop {
+    animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  }
+}
+
+/* The module presentation: paper, ink and one accent, the same in both themes.
+   Everything scales with --u, so a slide keeps its layout in full screen. */
+:root {
+  --deck-bg: oklch(0.99 0.004 250);
+  --deck-ink: oklch(0.24 0.08 262);
+  --deck-muted: oklch(0.5 0.05 258);
+  --deck-line: oklch(0.9 0.025 250);
+  --deck-card: oklch(1 0 0);
+  --deck-accent: oklch(0.5 0.19 258);
+  --deck-accent-ink: oklch(0.99 0 0);
+  --deck-glow: oklch(0.84 0.09 245);
+  --deck-grid: oklch(0.62 0.08 245 / 13%);
+  --deck-wrong: oklch(0.56 0.22 27);
+  --deck-right: oklch(0.5 0.13 155);
+}
+@theme inline {
+  --color-deck-bg: var(--deck-bg);
+  --color-deck-ink: var(--deck-ink);
+  --color-deck-muted: var(--deck-muted);
+  --color-deck-line: var(--deck-line);
+  --color-deck-card: var(--deck-card);
+  --color-deck-accent: var(--deck-accent);
+  --color-deck-accent-ink: var(--deck-accent-ink);
+  --color-deck-glow: var(--deck-glow);
+  --color-deck-wrong: var(--deck-wrong);
+  --color-deck-right: var(--deck-right);
+}
+.deck-pad {
+  padding: clamp(1rem, calc(var(--u) * 2.6), 4rem);
+}
+.deck-gap {
+  gap: clamp(0.75rem, calc(var(--u) * 1.4), 2.25rem);
+}
+.deck-eyebrow {
+  font-size: clamp(0.75rem, calc(var(--u) * 1.15), 1.6rem);
+}
+.deck-title {
+  font-size: clamp(1.7rem, calc(var(--u) * 4.2), 6.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.deck-heading {
+  font-size: clamp(1.4rem, calc(var(--u) * 2.9), 4.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.deck-lead {
+  font-size: clamp(0.95rem, calc(var(--u) * 1.6), 2.4rem);
+  line-height: 1.4;
+}
+.deck-body {
+  font-size: clamp(0.875rem, calc(var(--u) * 1.4), 2.05rem);
+  line-height: 1.38;
+}
+.deck-small {
+  font-size: clamp(0.8rem, calc(var(--u) * 1.15), 1.6rem);
+  line-height: 1.35;
+}
+.deck-stat {
+  font-size: clamp(1.6rem, calc(var(--u) * 3.8), 5.6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.deck-num {
+  font-size: clamp(3rem, calc(var(--u) * 7.5), 11.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+/* The example panel is a page of the squared exercise book. */
+.deck-paper {
+  --deck-cell: clamp(1rem, calc(var(--u) * 1.9), 2.8rem);
+  background-color: var(--deck-card);
+  background-image:
+    linear-gradient(to right, var(--deck-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--deck-grid) 1px, transparent 1px);
+  background-size: var(--deck-cell) var(--deck-cell);
+}
+
+@keyframes deck-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes deck-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes deck-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck-slide {
+    animation: deck-in 180ms ease-out;
+  }
+  /* The pieces of a slide arrive one after another, in the order given by --i. */
+  .deck-rise {
+    animation: deck-rise 320ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .deck-draw {
+    transform-origin: left;
+    animation: deck-draw 600ms ease-out 200ms both;
+  }
+}
+
+/* The landing page: a squared exercise book in which an agent reads a student's reasoning. */
+html:has(.land-root) {
+  scroll-padding-block-start: 5rem;
+}
+
+.land-root ::selection {
+  background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+@utility bg-squared {
+  background-image:
+    linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+}
+
+/* One decision per text role: size, weight, line height and tracking together. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: min(max(min(8.7vw, 2rem), 5.35vw), 4.85rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.7vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility type-heading {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+@utility type-lead {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@utility type-body {
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@utility type-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@utility type-hand {
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* The transparent border is what forced-colors mode paints once it has dropped the shadow. */
+@utility surface {
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card);
+}
+
+@utility surface-sheet {
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sheet);
+}
+
+@utility surface-book {
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-book);
+}
+
+@utility press {
+  -webkit-tap-highlight-color: transparent;
+  transition-property: scale, color, background-color, border-color, box-shadow, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:disabled):active {
+      scale: 0.96;
+    }
+  }
+}
+
+.land-hero {
+  background-image: radial-gradient(52% 46% at 78% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 72%);
+}
+
+/* The finished frame of the notebook story: what readers who ask for less motion see. */
+.nb-gone,
+.nb-scan {
+  opacity: 0;
+}
+
+.nb-hit {
+  transform: translateY(calc(var(--slip) * var(--row)));
+}
+
+/* Hidden states live in `from`, so anything whose animation never runs simply stays visible. */
+@keyframes land-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes land-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes land-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes nb-write {
+  from {
+    clip-path: inset(-60% 100% -60% -5%);
+  }
+  to {
+    clip-path: inset(-60% -25% -60% -5%);
+  }
+}
+
+@keyframes nb-gone {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes nb-scan {
+  from {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  10%,
+  86% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--slip) * var(--row)));
+  }
+}
+
+@keyframes nb-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ring-down {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes tick-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -10% 0 0);
+  }
+}
+
+/* The first load of the page: title, description and actions in order. */
+[data-enter] .land-item {
+  animation: land-fade 300ms ease-out var(--at, 0s) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] .land-item {
+    animation-name: land-enter;
+  }
+  [data-enter] .land-stroke {
+    stroke-dasharray: 1;
+    animation: land-draw 400ms ease-out var(--at, 0s) both;
+  }
+
+  /* The story explains the product and plays once. Switching tabs never replays it. */
+  [data-run="story"] .nb-write {
+    animation: nb-write 500ms var(--curve-in-out) var(--at, 0s) both;
+  }
+  [data-run="story"] .nb-scan {
+    animation: nb-scan var(--for) var(--curve-in-out) var(--at, 0s) both;
+  }
+  [data-run="story"] .nb-mark {
+    stroke-dasharray: 1;
+    animation: land-draw 280ms ease-out var(--at, 0s) both;
+  }
+  [data-run="story"] .nb-gone {
+    animation: nb-gone 150ms ease-out var(--at, 0s) both;
+  }
+  [data-run="story"] .nb-hit {
+    animation: land-fade 150ms ease-out var(--at, 0s) both;
+  }
+  [data-run="story"] .nb-oval {
+    stroke-dasharray: 1;
+    animation: land-draw 420ms var(--curve-in-out) var(--oval-at, 0s) both;
+  }
+  [data-run="story"] .nb-arrow {
+    stroke-dasharray: 1;
+    animation: land-draw 380ms var(--curve-in-out) var(--at, 0s) both;
+  }
+  [data-run="story"] .nb-note {
+    animation: land-enter 300ms ease-out var(--at, 0s) both;
+  }
+
+  .nb-progress {
+    animation: nb-progress var(--for) linear both;
+  }
+  .nb-root:focus-within .nb-progress {
+    animation-play-state: paused;
+  }
+  .nb-root[data-waiting] :is(.nb-scan, .nb-hit, .nb-mark, .nb-oval, .nb-arrow, .nb-note, .nb-gone, .nb-progress) {
+    animation-play-state: paused;
+  }
+  .land-live[data-paused] * {
+    animation-play-state: paused !important;
+  }
+
+  /* The code on the projector really lives for 20 seconds. */
+  .ring-down {
+    stroke-dasharray: 1;
+    animation: ring-down 20s linear infinite;
+  }
+  .phone-tick {
+    stroke-dasharray: 1;
+    animation: land-draw 300ms ease-out 100ms both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .nb-root:hover .nb-progress {
+    animation-play-state: paused;
+  }
+}
+
+/* The teacher ticks each step of the solution as the reader reaches it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .proof-tick {
+      animation: tick-in linear both;
+      animation-timeline: view();
+      animation-range: entry 70% cover 42%;
+    }
+  }
+}
+
+@media print {
+  .print-hide {
+    display: none !important;
+  }
+
+  /* Paper is white in either theme, so dark-theme text would not show on it. */
+  .dark {
+    color-scheme: light;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.28 0.06 258);
+    --card: oklch(0.995 0.003 248);
+    --card-foreground: oklch(0.28 0.06 258);
+    --primary: oklch(0.5 0.18 256);
+    --secondary: oklch(0.955 0.022 248);
+    --secondary-foreground: oklch(0.33 0.09 258);
+    --muted: oklch(0.965 0.012 248);
+    --muted-foreground: oklch(0.5 0.05 255);
+    --destructive: oklch(0.55 0.2 27);
+    --success: oklch(0.55 0.13 155);
+    --border: oklch(0.92 0.02 250);
+    --input: oklch(0.92 0.02 250);
+  }
+}
