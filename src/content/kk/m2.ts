@@ -1,10 +1,12 @@
 import type { Module } from "../types";
+import { m2Deck } from "./m2-deck";
 import { lessons4to6 } from "./m2-lessons-4-6";
 import { lessons7to9 } from "./m2-lessons-7-9";
 import { lessons10to12 } from "./m2-lessons-10-12";
 
 export const m2: Module = {
   id: "m2",
+  deck: m2Deck,
   code: "М2",
   title: "AI және AI Agent Literacy, Deployment & Presentation",
   subtitle: "9 кезең: LLM-нен тексерілген прототипке, жариялауға және қорғауға дейін",

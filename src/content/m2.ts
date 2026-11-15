@@ -1,7 +1,9 @@
+import { m2Deck } from "./m2-deck";
 import type { Module } from "./types";
 
 export const m2: Module = {
   id: "m2",
+  deck: m2Deck,
   code: "М2",
   title: "AI и AI Agent Literacy, Deployment & Presentation",
   subtitle: "9 этапов: от LLM до проверенного прототипа, публикации и защиты",
