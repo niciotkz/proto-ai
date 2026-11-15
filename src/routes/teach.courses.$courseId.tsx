@@ -16,7 +16,7 @@ import {
 import { useState } from "react";
 import { z } from "zod";
 
-import { AiLevelBadge, courseGradient } from "@/components/lms/campus-ui";
+import { AiLevelBadge } from "@/components/lms/campus-ui";
 import {
   GradebookTab,
   PeopleTab,
@@ -84,18 +84,17 @@ function ManageCoursePage() {
         <ArrowLeft className="size-4" />
         {c.nav.teachCourses}
       </Link>
-      <section className="relative overflow-hidden rounded-3xl p-6 text-white shadow-lg" style={{ background: courseGradient(course.hue) }}>
-        <div className="bg-grid absolute inset-0 opacity-30" />
-        <div className="relative flex flex-wrap items-end gap-4">
+      <section className="py-2 text-foreground">
+        <div className="flex flex-wrap items-end gap-4">
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/80">
-              <span className="rounded-md bg-white/20 px-1.5 py-0.5 font-mono">{course.code}</span>
-              <span className="rounded-md bg-white/20 px-1.5 py-0.5">{t.statuses[course.status]}</span>
+            <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 text-secondary-foreground font-mono">{course.code}</span>
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 text-secondary-foreground">{t.statuses[course.status]}</span>
               {course.unitName && <span>{course.unitName}</span>}
             </p>
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight">{course.title}</h1>
           </div>
-          <Button asChild variant="secondary" className="bg-white text-[oklch(0.3_0.1_265)] hover:bg-white/90">
+          <Button asChild variant="secondary">
             <Link to="/c/$courseId" params={{ courseId: course.id }}>
               <Eye />
               {c.courses.open}

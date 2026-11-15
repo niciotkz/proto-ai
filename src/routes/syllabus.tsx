@@ -228,15 +228,14 @@ function SyllabusPage() {
 
   return (
     <div className="space-y-6">
-      <header className="bg-mesh relative overflow-hidden rounded-3xl p-6 text-white shadow-xl sm:p-8 print:rounded-none print:p-0 print:text-foreground print:shadow-none print:[&_*]:text-foreground">
-        <div className="bg-grid print-hide absolute inset-0 opacity-40" />
-        <div className="relative">
+      <header className="py-2 text-foreground print:p-0">
+        <div>
           <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">{s.eyebrow}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">{s.eyebrow}</p>
             <Button
               variant="secondary"
               size="sm"
-              className="print-hide bg-white text-[oklch(0.3_0.1_265)] hover:bg-white/90"
+              className="print-hide"
               onClick={() => window.print()}
             >
               <Printer />
@@ -244,14 +243,14 @@ function SyllabusPage() {
             </Button>
           </div>
           <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">{s.title}</h1>
-          <p className="mt-2 max-w-2xl text-base text-white/80 sm:text-lg">{s.subtitle}</p>
+          <p className="mt-2 max-w-2xl text-base text-muted-foreground sm:text-lg">{s.subtitle}</p>
           <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {s.highlights.map((item) => (
               <div
                 key={item.label}
-                className="flex flex-col-reverse rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur sm:p-4"
+                className="flex flex-col-reverse rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4"
               >
-                <dt className="mt-0.5 text-xs text-white/70 sm:text-sm">{item.label}</dt>
+                <dt className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{item.label}</dt>
                 <dd className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{item.value}</dd>
               </div>
             ))}

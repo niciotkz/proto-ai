@@ -14,7 +14,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { courseGradient, LetterBadge, ProgressBar, WorkStatusBadge } from "@/components/lms/campus-ui";
+import {
+  courseGradient,
+  LetterBadge,
+  ProgressBar,
+  WorkStatusBadge,
+} from "@/components/lms/campus-ui";
 import { Heatmap } from "@/components/lms/heatmap";
 import { Empty, Panel, Ring, Stat, StatusBadge } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
@@ -68,48 +73,39 @@ function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section className="bg-mesh relative overflow-hidden rounded-3xl p-6 text-white shadow-xl shadow-primary/20 sm:p-8">
-        <div className="bg-grid absolute inset-0 opacity-50" />
-        <div className="relative flex flex-wrap items-center gap-8">
+      <section className="py-2">
+        <div className="flex flex-wrap items-center gap-8">
           {/* Wide enough that on a phone the ring drops below the text instead of squeezing it. */}
           <div className="min-w-0 flex-[1_1_17rem]">
-            <p className="text-sm font-medium text-white/70">{track?.title}</p>
-            <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <p className="text-sm font-medium text-primary">{track?.title}</p>
+            <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               {lms.dashboard.hello(firstName)}
             </h1>
-            <p className="mt-2 text-white/75">{lms.dashboard.subtitle}</p>
+            <p className="mt-2 text-muted-foreground">{lms.dashboard.subtitle}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {next ? (
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-12 rounded-xl bg-white text-[oklch(0.25_0.08_265)] shadow-lg hover:bg-white/90"
-                >
+                <Button asChild size="lg" className="h-12 rounded-xl">
                   <Link to="/lesson/$lessonId" params={{ lessonId: next.id }}>
                     {d.trackDone === 0 ? lms.dashboard.start : lms.dashboard.continue}
                     <ArrowRight />
                   </Link>
                 </Button>
               ) : (
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-12 rounded-xl bg-white text-[oklch(0.25_0.08_265)] hover:bg-white/90"
-                >
+                <Button asChild size="lg" className="h-12 rounded-xl">
                   <Link to="/certificate">
                     {lms.dashboard.trackDone} <Sparkles />
                   </Link>
                 </Button>
               )}
               {next && (
-                <span className="text-sm text-white/75">
+                <span className="text-sm text-muted-foreground">
                   {lms.dashboard.nextLesson}:{" "}
-                  <span className="font-medium text-white">{lessonTitle(next.id)}</span>
+                  <span className="font-medium text-foreground">{lessonTitle(next.id)}</span>
                 </span>
               )}
             </div>
             <div className="mt-6 max-w-md">
-              <div className="flex items-center justify-between text-xs text-white/70">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <Star className="size-3.5 text-chart-4" />
                   {lms.level(level.level)} · {lms.levels[level.level - 1]}
@@ -118,7 +114,7 @@ function DashboardPage() {
                   {level.ceiling === null ? lms.maxLevel : lms.xpToNext(level.ceiling - d.xp)}
                 </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15">
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-chart-2 via-primary to-chart-5"
                   style={{ width: `${level.progress * 100}%` }}
@@ -131,7 +127,7 @@ function DashboardPage() {
             size={150}
             stroke={12}
             tone="url(#ring-gradient)"
-            className="mx-auto drop-shadow-xl"
+            className="mx-auto text-foreground"
           >
             <svg width="0" height="0" className="absolute">
               <defs>
@@ -144,7 +140,7 @@ function DashboardPage() {
             <span className="font-display text-3xl font-extrabold">
               {Math.round(percent * 100)}%
             </span>
-            <span className="text-[11px] text-white/70">
+            <span className="text-[11px] text-muted-foreground">
               {lms.dashboard.lessonsOf(d.trackDone, d.trackTotal)}
             </span>
           </Ring>
@@ -396,8 +392,13 @@ function MyCourses({ courses }: { courses: RpcOutput<"campus.mine">["learning"] 
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold text-foreground">{c.dashboard.myCourses}</h2>
-        <Link to="/courses" className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+        <h2 className="font-display text-lg font-semibold text-foreground">
+          {c.dashboard.myCourses}
+        </h2>
+        <Link
+          to="/courses"
+          className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+        >
           {c.dashboard.allCourses}
           <ArrowRight className="size-4" />
         </Link>
@@ -412,8 +413,12 @@ function MyCourses({ courses }: { courses: RpcOutput<"campus.mine">["learning"] 
           >
             <span className="block h-1.5" style={{ background: courseGradient(course.hue) }} />
             <span className="block space-y-2 p-4">
-              <span className="block font-mono text-[11px] text-muted-foreground">{course.code}</span>
-              <span className="line-clamp-2 block font-display font-semibold leading-snug text-foreground">{course.title}</span>
+              <span className="block font-mono text-[11px] text-muted-foreground">
+                {course.code}
+              </span>
+              <span className="line-clamp-2 block font-display font-semibold leading-snug text-foreground">
+                {course.title}
+              </span>
               <ProgressBar value={course.total ? course.done / course.total : 0} />
               <span className="flex items-center justify-between text-xs text-muted-foreground">
                 {c.courses.progress(course.done, course.total)}
@@ -434,7 +439,9 @@ function MyCourses({ courses }: { courses: RpcOutput<"campus.mine">["learning"] 
 function OpenTasks({ tasks }: { tasks: RpcOutput<"work.mine"> }) {
   const { lms, locale } = useI18n();
   const c = lms.campus;
-  const open = tasks.filter((task) => task.status === null || task.status === "draft" || task.status === "returned").slice(0, 5);
+  const open = tasks
+    .filter((task) => task.status === null || task.status === "draft" || task.status === "returned")
+    .slice(0, 5);
   if (open.length === 0) return null;
   return (
     <Panel
@@ -453,13 +460,22 @@ function OpenTasks({ tasks }: { tasks: RpcOutput<"work.mine"> }) {
               params={{ courseId: task.courseId, itemId: task.itemId }}
               className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-sm transition-colors hover:border-primary/40"
             >
-              <span className="size-2.5 shrink-0 rounded-full" style={{ background: courseGradient(task.hue) }} />
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ background: courseGradient(task.hue) }}
+              />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-foreground">{task.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{task.courseCode}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {task.courseCode}
+                </span>
               </span>
               {task.status && <WorkStatusBadge status={task.status} />}
-              {task.dueAt && <span className="shrink-0 text-xs text-muted-foreground">{formatDateTime(task.dueAt, locale)}</span>}
+              {task.dueAt && (
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {formatDateTime(task.dueAt, locale)}
+                </span>
+              )}
             </Link>
           </li>
         ))}

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Cpu, ExternalLink, FileText, GraduationCap, Link2, Settings2 } from "lucide-react";
 import { z } from "zod";
 
-import { AiLevelBadge, courseGradient, LetterBadge, ProgressBar, WorkStatusBadge } from "@/components/lms/campus-ui";
+import { AiLevelBadge, LetterBadge, ProgressBar, WorkStatusBadge } from "@/components/lms/campus-ui";
 import { Avatar, Empty, Panel } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -49,53 +49,52 @@ function CoursePage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl p-6 text-white shadow-xl sm:p-8" style={{ background: courseGradient(course.hue) }}>
-        <div className="bg-grid absolute inset-0 opacity-30" />
-        <div className="relative flex flex-wrap items-start gap-6">
+      <section className="py-2 text-foreground">
+        <div className="flex flex-wrap items-start gap-6">
           <div className="min-w-0 flex-[1_1_20rem]">
-            <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/80">
-              <span className="rounded-md bg-white/20 px-1.5 py-0.5 font-mono">{course.code}</span>
+            <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-secondary-foreground">{course.code}</span>
               <span>{course.unitName}</span>
             </p>
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{course.title}</h1>
-            <p className="mt-2 max-w-2xl text-white/80">{course.summary}</p>
+            <p className="mt-2 max-w-2xl text-muted-foreground">{course.summary}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
+              <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
                 <GraduationCap className="size-3.5" />
                 {c.levels[course.level] ?? course.level}
               </span>
-              <span className="rounded-full bg-white/15 px-2.5 py-1">{c.courses.credits(course.credits)}</span>
-              <span className="rounded-full bg-white/15 px-2.5 py-1">{c.langs[course.language] ?? course.language}</span>
-              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1" title={c.ai.levels[course.aiLevel]?.text}>
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">{c.courses.credits(course.credits)}</span>
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">{c.langs[course.language] ?? course.language}</span>
+              <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground" title={c.ai.levels[course.aiLevel]?.text}>
                 <Cpu className="size-3.5" />
                 {c.course.aiPolicy}: {course.aiLevel} · {c.ai.levels[course.aiLevel]?.short}
               </span>
             </div>
           </div>
-          <div className="w-full max-w-xs space-y-3 rounded-2xl bg-white/10 p-4 backdrop-blur">
-            <p className="text-xs font-medium text-white/70">{c.course.teachers}</p>
+          <div className="w-full max-w-xs space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground">{c.course.teachers}</p>
             {data.teachers.map((teacher) => (
               <div key={teacher.id} className="flex items-center gap-2">
                 <Avatar name={teacher.name} hue={teacher.hue} size={30} />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{teacher.name}</span>
-                  <span className="block truncate text-[11px] text-white/70">{teacher.title}</span>
+                  <span className="block truncate text-[11px] text-muted-foreground">{teacher.title}</span>
                 </span>
               </div>
             ))}
             {data.progress && (
               <div className="space-y-1 pt-1">
-                <div className="flex justify-between text-xs text-white/75">
+                <div className="flex justify-between text-xs text-muted-foreground">
                   <span>{c.course.progress}</span>
                   <span>{c.courses.progress(data.progress.done, data.progress.total)}</span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
-                  <div className="h-full rounded-full bg-white" style={{ width: `${data.progress.total ? Math.round((data.progress.done / data.progress.total) * 100) : 0}%` }} />
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${data.progress.total ? Math.round((data.progress.done / data.progress.total) * 100) : 0}%` }} />
                 </div>
               </div>
             )}
             {data.role === "staff" && (
-              <Button asChild size="sm" className="w-full bg-white text-[oklch(0.3_0.1_265)] hover:bg-white/90">
+              <Button asChild size="sm" className="w-full">
                 <Link to="/teach/courses/$courseId" params={{ courseId: course.id }}>
                   <Settings2 />
                   {c.course.manage}
@@ -105,7 +104,7 @@ function CoursePage() {
             {data.role === "guest" && (
               <Button
                 size="sm"
-                className="w-full bg-white text-[oklch(0.3_0.1_265)] hover:bg-white/90"
+                className="w-full"
                 onClick={async () => {
                   if (await run(() => rpc("campus.enroll", { courseId: course.id }), c.courses.joined)) await router.invalidate();
                 }}
