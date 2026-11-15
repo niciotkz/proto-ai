@@ -18,6 +18,8 @@ const kk = getContent("kk");
 const m1 = ru.modules[0]!;
 const lesson = m1.lessons[0]!;
 const flow = lessonFlow(lesson, "ru")!;
+// Lessons written as a route of steps: all of module 1 and the rewritten lessons of module 2.
+const staged = ru.allLessons.filter((item) => lessonFlow(item, "ru"));
 
 describe("Lesson flow", () => {
   it("reads the step from a prefix in either language", () => {
@@ -32,8 +34,9 @@ describe("Lesson flow", () => {
     expect(splitStep("Зачем этот урок", "ru").step).toBeNull();
   });
 
-  it("takes every lesson of module 1 in stages: intro, five steps, reference, check, quiz, finish", () => {
-    for (const item of m1.lessons) {
+  it("takes every staged lesson in stages: intro, five steps, reference, check, quiz, finish", () => {
+    expect(staged.length).toBeGreaterThan(m1.lessons.length);
+    for (const item of staged) {
       const kinds = lessonFlow(item, "ru")?.map((stage) => stage.kind);
       expect(kinds, item.id).toEqual([
         "intro",
@@ -46,8 +49,8 @@ describe("Lesson flow", () => {
     }
   });
 
-  it("gives every practice step and homework task of module 1 to a step", () => {
-    for (const item of m1.lessons) {
+  it("gives every practice step and homework task of a staged lesson to a step", () => {
+    for (const item of staged) {
       const steps = (lessonFlow(item, "ru") ?? []).flatMap((stage) =>
         stage.kind === "step" ? [stage] : [],
       );
@@ -78,7 +81,7 @@ describe("Lesson flow", () => {
   });
 
   it("leaves a lesson without steps to the one-page view", () => {
-    const plain = ru.allLessons.find((item) => item.id === "m2-l1")!;
+    const plain = ru.modules[2]!.lessons[0]!;
     expect(lessonFlow(plain, "ru")).toBeNull();
     expect(markableIds(plain, "ru")).toEqual([]);
   });
@@ -129,8 +132,8 @@ describe("Lesson flow", () => {
     expect(withStep(state, lesson.id, "intro", false).steps[lesson.id]).toEqual([]);
   });
 
-  it("gives every step of module 1 a workshop with the same fields in both languages", () => {
-    for (const item of m1.lessons) {
+  it("gives every step of a staged lesson a workshop with the same fields in both languages", () => {
+    for (const item of staged) {
       const steps = ru.studio[item.id];
       expect(steps, item.id).toHaveLength(5);
       for (const step of steps ?? []) {
@@ -148,7 +151,7 @@ describe("Lesson flow", () => {
   });
 
   it("asks one quick question per step, with the same answer in both languages", () => {
-    for (const item of m1.lessons) {
+    for (const item of staged) {
       const questions = ru.checks[item.id];
       expect(questions, item.id).toHaveLength(5);
       for (const question of questions ?? []) {

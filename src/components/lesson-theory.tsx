@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { LessonFigure } from "@/components/lesson-figure";
 import type { TheoryBlock } from "@/content/types";
 import { useI18n } from "@/lib/i18n";
 
@@ -24,6 +25,7 @@ export function TheoryBlockView({
   return (
     <div className="border-l-2 border-primary/30 pl-4 [&>:first-child]:mt-0">
       {heading && <h3 className="font-display text-lg font-semibold text-foreground">{block.h}</h3>}
+      {block.figure && <LessonFigure figure={block.figure} />}
       {block.p?.map((paragraph, j) => (
         <p key={j} className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
           {paragraph}

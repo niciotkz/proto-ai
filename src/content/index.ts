@@ -4,6 +4,8 @@ import { kkGrading, kkModules, kkSafetyRules } from "./kk";
 import { kkLlmSim } from "./kk/llm-sim";
 import { m1Checks as kkChecks } from "./kk/m1-checks";
 import { m1Studio as kkStudio } from "./kk/m1-studio";
+import { m2Checks as kkChecks2 } from "./kk/m2-checks";
+import { m2Studio as kkStudio2 } from "./kk/m2-studio";
 import { kkSyllabus } from "./kk/syllabus";
 import { kkTracks } from "./kk/tracks";
 import { llmSim } from "./llm-sim";
@@ -13,6 +15,8 @@ import { m1 } from "./m1";
 import { m1Checks } from "./m1-checks";
 import { m1Studio } from "./m1-studio";
 import { m2 } from "./m2";
+import { m2Checks } from "./m2-checks";
+import { m2Studio } from "./m2-studio";
 import { m3 } from "./m3";
 import { m4 } from "./m4";
 import { m5 } from "./m5";
@@ -23,9 +27,15 @@ export const allLessons: (Lesson & { moduleId: string; moduleCode: string })[] =
   (m) => m.lessons.map((l) => ({ ...l, moduleId: m.id, moduleCode: m.code })),
 );
 // The workshop steps of the lessons that have one, by lesson id.
-export const studio: Readonly<Record<string, (typeof m1Studio)[string]>> = m1Studio;
+export const studio: Readonly<Record<string, (typeof m1Studio)[string]>> = {
+  ...m1Studio,
+  ...m2Studio,
+};
 // One quick question for every workshop step, by lesson id.
-export const checks: Readonly<Record<string, (typeof m1Checks)[string]>> = m1Checks;
+export const checks: Readonly<Record<string, (typeof m1Checks)[string]>> = {
+  ...m1Checks,
+  ...m2Checks,
+};
 export const totalHours = allLessons.reduce((s, l) => s + l.hours, 0);
 
 // An opening quote is not part of the term: «Белое пятно» sorts and groups under «Б».
@@ -94,8 +104,8 @@ const content = {
     syllabus,
   },
   kk: {
-    studio: kkStudio as typeof studio,
-    checks: kkChecks as typeof checks,
+    studio: { ...kkStudio, ...kkStudio2 } as typeof studio,
+    checks: { ...kkChecks, ...kkChecks2 } as typeof checks,
     syllabus: kkSyllabus,
     tracks: kkTracks,
     modules: kkModules,

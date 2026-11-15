@@ -349,7 +349,7 @@ describe("LMS server", () => {
       ["m1-l1", "step-9"],
       ["m1-l1", "quiz"],
       ["m1-l1", "check:99"],
-      ["m2-l1", "intro"],
+      ["m3-l1", "intro"],
     ]) {
       await failsWith(call(student, api.learn.step, { lessonId, stepId, done: true }), "invalid");
     }
@@ -363,7 +363,7 @@ describe("LMS server", () => {
       locale: "ru",
     });
     const imported = await call(other, api.learn.importLocal, {
-      steps: { "m1-l2": ["intro", "step-2", "nonsense"], "m2-l1": ["intro"] },
+      steps: { "m1-l2": ["intro", "step-2", "nonsense"], "m3-l1": ["intro"] },
     });
     expect(imported.steps).toEqual({ "m1-l2": ["intro", "step-2"] });
     expect(state.steps["m1-l2"]).toBeUndefined();

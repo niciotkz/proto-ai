@@ -513,8 +513,7 @@ export function LessonPlayer({
         <span>{t.lesson.number(lesson.num)}</span>
       </div>
 
-      <header className="bg-mesh relative mt-4 overflow-hidden rounded-3xl p-6 text-white sm:p-8">
-        <div aria-hidden className="bg-grid absolute inset-0 opacity-60" />
+      <header className="relative mt-4 overflow-hidden py-2 text-foreground sm:py-4">
         <img
           key={stage.kind}
           src={guides[stage.kind]}
@@ -533,7 +532,7 @@ export function LessonPlayer({
               cy="44"
               r="36"
               fill="none"
-              stroke="oklch(1 0 0 / 18%)"
+              className="stroke-secondary"
               strokeWidth="8"
             />
             <circle
@@ -541,25 +540,25 @@ export function LessonPlayer({
               cy="44"
               r="36"
               fill="none"
-              stroke="oklch(0.84 0.13 215)"
+              stroke="currentColor"
               strokeWidth="8"
               strokeLinecap="round"
               strokeDasharray={RING.toFixed(1)}
               strokeDashoffset={(RING * (1 - progress.count / progress.total)).toFixed(1)}
               transform="rotate(-90 44 44)"
-              className="transition-[stroke-dashoffset] duration-500 ease-out"
+              className="text-primary transition-[stroke-dashoffset] duration-500 ease-out"
             />
             <text
               x="44"
               y="50"
               textAnchor="middle"
-              className="fill-white font-display text-[18px] font-extrabold"
+              className="fill-foreground font-display text-[18px] font-extrabold"
             >
               {Math.round((progress.count / progress.total) * 100)}%
             </text>
           </svg>
           <div className="min-w-0 flex-1 basis-72">
-            <p className="flex flex-wrap items-center gap-x-3 text-sm font-semibold uppercase tracking-wide text-white/70">
+            <p className="flex flex-wrap items-center gap-x-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               {t.lesson.number(lesson.num)}
               <span className="flex items-center gap-1.5 normal-case tracking-normal">
                 <Clock className="size-4" /> {t.lesson.hours(lesson.hours)}
@@ -568,7 +567,7 @@ export function LessonPlayer({
             <h1 className="mt-1 text-balance font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
               {lesson.title}
             </h1>
-            <p className="mt-2 text-sm font-medium text-white/85">
+            <p className="mt-2 text-sm font-medium text-muted-foreground">
               {f.progress(progress.count, progress.total)}
             </p>
           </div>

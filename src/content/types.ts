@@ -7,7 +7,54 @@ export type TheoryBlock = {
   example?: string;
   // An interactive block shown right after this one.
   widget?: "llm-simulator";
+  // An infographic drawn under the heading, before the text: the gist at a glance.
+  figure?: Figure;
 };
+
+// Infographics for theory blocks. Every kind carries its own wording, so each language
+// writes it in its own lesson file; the numbers must match across languages.
+type FigureBase = { title: string; caption?: string };
+
+export type Figure = FigureBase &
+  // Horizontal bars in percent; `accent` marks the bars the block is about.
+  (
+    | {
+        kind: "bars";
+        groups: { label: string; bars: { label: string; value: number; accent?: boolean }[] }[];
+      }
+    // Stages in order with a "you are here" marker on `current`.
+    | { kind: "stages"; here: string; current: number; items: { title: string; text: string }[] }
+    // A route of steps, each with a place tag (class or home) and its result.
+    | { kind: "route"; items: { title: string; result: string; tag: string; home?: boolean }[] }
+    // A formula of parts, each with the case's piece under it.
+    | { kind: "formula"; parts: { label: string; value: string }[] }
+    // Scores against a pass mark; `pass` marks the ones that went through.
+    | {
+        kind: "scores";
+        max: number;
+        mark: number;
+        markLabel: string;
+        items: { name: string; score: number; verdict: string; pass?: boolean }[];
+      }
+    // A time strip: segments sized by their minutes.
+    | { kind: "timeline"; unit: string; items: { from: number; to: number; label: string }[] }
+    // A chain from a symptom down to its root cause.
+    | { kind: "chain"; start: string; end: string; items: string[] }
+    // Two columns: what to avoid and what to do instead.
+    | { kind: "contrast"; bad: string; good: string; rows: [bad: string, good: string][] }
+    // Outcome cards; `tone` picks the colour.
+    | { kind: "outcomes"; items: { title: string; text: string; tone: "go" | "change" | "stop" }[] }
+    // A sum written out: values joined by operators (`ops` has one fewer item).
+    | { kind: "equation"; items: { value: string; label: string }[]; ops: string[] }
+    // Plain cards in a row, each with a note from the running case.
+    | { kind: "cards"; items: { title: string; text: string; note: string }[] }
+    // A funnel: each count is drawn against the first.
+    | { kind: "funnel"; items: { value: number; label: string }[] }
+    // A heat map of marks: "+", "±", "−" or "?"; `legend` explains them.
+    | { kind: "matrix"; head: string[]; rows: { name: string; cells: string[] }[]; legend: string }
+    // Three overlapping conditions with the result in the middle.
+    | { kind: "venn"; center: string; items: { title: string; text: string }[] }
+  );
 
 export type QuizItem = { q: string; options: string[]; correct: number; why: string };
 
@@ -113,7 +160,13 @@ export type Syllabus = {
   note: string;
   highlights: readonly { value: string; label: string }[];
   general: SyllabusTable & { title: string };
-  goal: { title: string; goalLabel: string; goal: string; tasksLabel: string; tasks: readonly string[] };
+  goal: {
+    title: string;
+    goalLabel: string;
+    goal: string;
+    tasksLabel: string;
+    tasks: readonly string[];
+  };
   concept: { title: string; stages: readonly { name: string; text: string }[] };
   competencies: SyllabusTable & { title: string };
   plan: {

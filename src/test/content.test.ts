@@ -91,6 +91,12 @@ describe("Kazakh translation", () => {
   const ru = getContent("ru");
   const kk = getContent("kk");
 
+  // A figure's kind and numbers; only its wording may differ.
+  const figureShape = (figure: NonNullable<Lesson["theory"][number]["figure"]>) =>
+    JSON.stringify(figure, (key, value) =>
+      typeof value === "string" && key !== "kind" && key !== "tone" ? "" : value,
+    );
+
   // Everything but the wording: a translation must not change what a student does or scores.
   const lessonShape = (lesson: Lesson) => ({
     id: lesson.id,
@@ -104,6 +110,7 @@ describe("Kazakh translation", () => {
       rule: Boolean(block.rule),
       example: Boolean(block.example),
       widget: block.widget,
+      figure: block.figure && figureShape(block.figure),
     })),
     terms: lesson.terms.length,
     templates: lesson.templates?.length,
