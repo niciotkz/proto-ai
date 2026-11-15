@@ -4,6 +4,7 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { AuthLayout, Field, inputClass } from "@/components/lms/auth-layout";
+import { GoogleButton, OrDivider } from "@/components/lms/google-button";
 import { Avatar, RoleBadge } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const { lms } = useI18n();
+  const { lms, locale } = useI18n();
   const accounts = Route.useLoaderData();
   const { next } = Route.useSearch();
   const { lms: status } = Route.useRouteContext();
@@ -64,8 +65,22 @@ function LoginPage() {
         {lms.auth.loginTitle}
       </h1>
       <p className="mt-2 text-muted-foreground">{lms.auth.loginText}</p>
+      {status.google && (
+        <div className="mt-8">
+          <GoogleButton
+            clientId={status.google}
+            locale={locale}
+            mode="signin"
+            onCredential={(credential) =>
+              void finish(() => rpc("auth.google", { credential, locale }), "google")
+            }
+            onError={() => setError(lms.errors.google_invalid)}
+          />
+          <OrDivider label={lms.auth.orEmail} />
+        </div>
+      )}
       <form
-        className="mt-8 space-y-4"
+        className={status.google ? "space-y-4" : "mt-8 space-y-4"}
         onSubmit={(event) => {
           event.preventDefault();
           void finish(() => rpc("auth.login", { email, password }), "form");

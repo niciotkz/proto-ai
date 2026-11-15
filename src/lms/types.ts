@@ -23,6 +23,8 @@ export type LmsStatus = {
   needsSetup: boolean;
   user: SessionUser | null;
   unread: number;
+  // The Google client id when sign-in with Google is on, otherwise null.
+  google: string | null;
 };
 
 export type QuizRecord = { best: number; total: number; at: string };

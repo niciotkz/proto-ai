@@ -30,6 +30,7 @@ const OFFLINE: LmsStatus = {
   needsSetup: false,
   user: null,
   unread: 0,
+  google: null,
 };
 
 // The status every page needs (who is signed in). On the client a navigation reuses it for a

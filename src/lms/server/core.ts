@@ -35,6 +35,8 @@ export type ErrorCode =
   | "email_taken"
   | "invalid_code"
   | "blocked"
+  | "google_off"
+  | "google_invalid"
   | "expired"
   | "session_closed"
   | "device_used"

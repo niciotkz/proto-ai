@@ -168,9 +168,9 @@ function ProfilePage() {
                   setPasswords({ current: "", next: "" });
               }}
             >
+              {/* Optional: an account made through Google has no password to type yet. */}
               <input
                 type="password"
-                required
                 autoComplete="current-password"
                 placeholder={p.current}
                 value={passwords.current}

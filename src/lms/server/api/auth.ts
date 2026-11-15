@@ -4,8 +4,84 @@ import { isTrackId } from "../../course";
 import type { LmsStatus, Role, SessionUser } from "../../types";
 import { hashPassword, newId, randomCode, randomToken, sha256, verifyPassword } from "../crypto";
 import { audit, fail, none, publicProcedure, userProcedure, type Ctx } from "../core";
+import { envValue } from "../db";
+import { verifyGoogleToken, type KeySource } from "../google";
 
 export const SESSION_DAYS = 30;
+
+// The Google client id is public: the browser needs it to show the button. No id, no button.
+export const googleClientId = () => envValue("GOOGLE_CLIENT_ID")?.trim() || null;
+
+// Tests swap Google's public keys for their own.
+let googleKeySource: KeySource | undefined;
+export function setGoogleKeys(source: KeySource | undefined) {
+  googleKeySource = source;
+}
+
+// A new account: the first one becomes admin, a faculty code makes faculty, a group code puts a
+// student into that group. Shared by the password form and Google sign-in.
+async function createAccount(
+  ctx: Ctx,
+  input: {
+    name: string;
+    email: string;
+    passwordHash: string;
+    code?: string | undefined;
+    locale: string;
+  },
+) {
+  const isFirst =
+    ((await ctx.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM users"))?.n ?? 0) === 0;
+
+  let role: Role = isFirst ? "admin" : "student";
+  let groupId: string | null = null;
+  const code = input.code?.toUpperCase();
+  if (!isFirst && code) {
+    if (code === (await setting(ctx, "faculty_code"))) {
+      role = "faculty";
+    } else {
+      const group = await ctx.db.first<{ id: string }>(
+        "SELECT id FROM groups WHERE code = ? AND archived = 0",
+        code,
+      );
+      if (!group) fail("invalid_code");
+      groupId = group?.id ?? null;
+    }
+  }
+
+  const id = newId();
+  const groupTrack = groupId
+    ? (
+        await ctx.db.first<{ track_id: string }>(
+          "SELECT track_id FROM groups WHERE id = ?",
+          groupId,
+        )
+      )?.track_id
+    : undefined;
+  await ctx.db.run(
+    `INSERT INTO users (id, email, name, password_hash, role, track_id, locale, hue, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id,
+    input.email,
+    input.name,
+    input.passwordHash,
+    role,
+    role === "faculty" ? "faculty" : (groupTrack ?? "full"),
+    input.locale,
+    Math.floor(Math.random() * 360),
+    ctx.iso,
+  );
+  if (groupId) {
+    await ctx.db.run(
+      "INSERT INTO memberships (group_id, user_id, joined_at) VALUES (?, ?, ?)",
+      groupId,
+      id,
+      ctx.iso,
+    );
+  }
+  if (isFirst) await ensureFacultyCode(ctx);
+  return { id, role };
+}
 
 export type UserRow = {
   id: string;
@@ -125,6 +201,7 @@ export const authApi = {
       needsSetup: (users?.n ?? 0) === 0,
       user: ctx.user,
       unread,
+      google: googleClientId(),
     };
   }),
 
@@ -139,59 +216,83 @@ export const authApi = {
     async (ctx, input) => {
       const taken = await ctx.db.first("SELECT id FROM users WHERE email = ?", input.email);
       if (taken) fail("email_taken");
-      const isFirst =
-        ((await ctx.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM users"))?.n ?? 0) === 0;
-
-      let role: Role = isFirst ? "admin" : "student";
-      let groupId: string | null = null;
-      const code = input.code?.toUpperCase();
-      if (!isFirst && code) {
-        if (code === (await setting(ctx, "faculty_code"))) {
-          role = "faculty";
-        } else {
-          const group = await ctx.db.first<{ id: string }>(
-            "SELECT id FROM groups WHERE code = ? AND archived = 0",
-            code,
-          );
-          if (!group) fail("invalid_code");
-          groupId = group?.id ?? null;
-        }
-      }
-
-      const id = newId();
-      const groupTrack = groupId
-        ? (
-            await ctx.db.first<{ track_id: string }>(
-              "SELECT track_id FROM groups WHERE id = ?",
-              groupId,
-            )
-          )?.track_id
-        : undefined;
-      await ctx.db.run(
-        `INSERT INTO users (id, email, name, password_hash, role, track_id, locale, hue, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        id,
-        input.email,
-        input.name,
-        await hashPassword(input.password),
-        role,
-        role === "faculty" ? "faculty" : (groupTrack ?? "full"),
-        input.locale,
-        Math.floor(Math.random() * 360),
-        ctx.iso,
-      );
-      if (groupId) {
-        await ctx.db.run(
-          "INSERT INTO memberships (group_id, user_id, joined_at) VALUES (?, ?, ?)",
-          groupId,
-          id,
-          ctx.iso,
-        );
-      }
-      if (isFirst) await ensureFacultyCode(ctx);
+      const { id, role } = await createAccount(ctx, {
+        name: input.name,
+        email: input.email,
+        passwordHash: await hashPassword(input.password),
+        code: input.code,
+        locale: input.locale,
+      });
       await startSession(ctx, id);
       await audit({ ...ctx, user: null }, "user.register", id, { role });
       return { role };
+    },
+  ),
+
+  // Sign in with Google. A known Google account signs in; an existing user with the same
+  // (Google-verified) email gets the account linked; anyone else gets a new account, with the
+  // same codes as the form. The new account has no password until the person sets one.
+  google: publicProcedure(
+    z.object({
+      credential: z.string().min(20).max(4096),
+      code: z.string().trim().max(40).optional(),
+      locale: z.enum(["ru", "kk"]),
+    }),
+    async (ctx, input) => {
+      const clientId = googleClientId();
+      if (!clientId) fail("google_off");
+      const identity = await verifyGoogleToken(
+        input.credential,
+        clientId ?? "",
+        ctx.now,
+        googleKeySource,
+      );
+      if (!identity) fail("google_invalid");
+      const person = identity!;
+
+      const linked = await ctx.db.first<UserRow>(
+        `SELECT users.* FROM oauth_accounts JOIN users ON users.id = oauth_accounts.user_id
+         WHERE oauth_accounts.provider = 'google' AND oauth_accounts.subject = ?`,
+        person.sub,
+      );
+      let row =
+        linked ??
+        (await ctx.db.first<UserRow>("SELECT * FROM users WHERE email = ?", person.email));
+      let created = false;
+
+      if (row?.blocked) fail("blocked");
+      if (!row) {
+        const { id } = await createAccount(ctx, {
+          name: person.name.slice(0, 80),
+          email: person.email,
+          passwordHash: "",
+          code: input.code,
+          locale: input.locale,
+        });
+        row = await ctx.db.first<UserRow>("SELECT * FROM users WHERE id = ?", id);
+        created = true;
+      }
+      if (!linked && row) {
+        await ctx.db.run(
+          `INSERT OR IGNORE INTO oauth_accounts (provider, subject, user_id, email, created_at)
+           VALUES ('google', ?, ?, ?, ?)`,
+          person.sub,
+          row.id,
+          person.email,
+          ctx.iso,
+        );
+      }
+      await startSession(ctx, row?.id ?? "");
+      await audit(
+        { ...ctx, user: null },
+        created ? "user.register" : "user.google",
+        row?.id ?? "",
+        {
+          role: row?.role,
+          via: "google",
+        },
+      );
+      return { role: row?.role ?? "student", created };
     },
   ),
 
@@ -269,7 +370,9 @@ export const authApi = {
     z.object({ current: z.string().max(200), next: password }),
     async (ctx, input) => {
       const row = await ctx.db.first<UserRow>("SELECT * FROM users WHERE id = ?", ctx.user.id);
-      if (!row || !(await verifyPassword(input.current, row.password_hash)))
+      // An account made through Google has no password yet: its first one needs no current one.
+      const firstPassword = row?.password_hash === "";
+      if (!row || (!firstPassword && !(await verifyPassword(input.current, row.password_hash))))
         fail("bad_credentials");
       await ctx.db.run(
         "UPDATE users SET password_hash = ? WHERE id = ?",

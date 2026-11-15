@@ -395,4 +395,16 @@ export const migrations: readonly (readonly string[])[] = [
       PRIMARY KEY (user_id, lesson_id, field_id)
     )`,
   ],
+  // Sign-in with an outside account (Google): one row per account, pointing at our user.
+  [
+    `CREATE TABLE IF NOT EXISTS oauth_accounts (
+      provider TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      email TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (provider, subject)
+    )`,
+    `CREATE INDEX IF NOT EXISTS oauth_accounts_user ON oauth_accounts(user_id)`,
+  ],
 ];

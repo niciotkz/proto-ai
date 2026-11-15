@@ -1,0 +1,22 @@
+// Cloudflare Workers settings for the pilot. The build (nitro) merges this into
+// .output/server/wrangler.json; deploy with `wrangler deploy` from .output/server.
+// Setup steps: docs/deploy-cloudflare.md.
+{
+  "name": "proto-ai",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      // The LMS looks for its database under this binding name.
+      "binding": "DB",
+      "database_name": "proto-ai-lms",
+      // From `wrangler d1 create proto-ai-lms`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+  "vars": {
+    // Demo people and one-click logins stay off on the real site.
+    "LMS_DEMO": "0",
+    // Public id of the Google OAuth client; empty hides the Google button.
+    "GOOGLE_CLIENT_ID": "",
+  },
+}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { AuthLayout, Field, inputClass } from "@/components/lms/auth-layout";
+import { GoogleButton, OrDivider } from "@/components/lms/google-button";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { errorText, forgetLmsStatus } from "@/lms/client";
@@ -30,6 +31,26 @@ function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const setup = status.needsSetup;
 
+  async function finishGoogle(credential: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const code = form.code.trim();
+      const { role } = await rpc("auth.google", {
+        credential,
+        locale,
+        ...(code ? { code } : {}),
+      });
+      forgetLmsStatus();
+      await router.invalidate();
+      await navigate({ to: homeFor(role) });
+    } catch (caught) {
+      setError(errorText(lms, caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const update = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
@@ -50,8 +71,23 @@ function RegisterPage() {
       <p className="mt-2 text-muted-foreground">
         {setup ? lms.auth.setupText : lms.auth.registerText}
       </p>
+      {status.google && (
+        <div className="mt-8">
+          <GoogleButton
+            clientId={status.google}
+            locale={locale}
+            mode="signup"
+            onCredential={(credential) => void finishGoogle(credential)}
+            onError={() => setError(lms.errors.google_invalid)}
+          />
+          {!setup && (
+            <p className="mt-3 text-center text-xs text-muted-foreground">{lms.auth.googleCode}</p>
+          )}
+          <OrDivider label={lms.auth.orEmail} />
+        </div>
+      )}
       <form
-        className="mt-8 space-y-4"
+        className={status.google ? "space-y-4" : "mt-8 space-y-4"}
         onSubmit={async (event) => {
           event.preventDefault();
           setBusy(true);
