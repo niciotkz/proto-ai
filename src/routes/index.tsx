@@ -16,6 +16,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { Logo } from "@/components/lms/brand";
 import { AttendanceScene } from "@/components/lms/landing-attendance";
 import { NotebookDemo } from "@/components/lms/landing-notebook";
+import { ProjectPath } from "@/components/lms/landing-path";
 import { at, HandLine, IconSwap } from "@/components/lms/landing-parts";
 import { PlatformGrid } from "@/components/lms/landing-platform";
 import { useI18n } from "@/lib/i18n";
@@ -141,6 +142,9 @@ function Header() {
           <Link to="/syllabus" className={link}>
             {lms.nav.syllabus}
           </Link>
+          <a href="#path" className={link}>
+            {l.path.nav}
+          </a>
           <a href="#features" className={link}>
             {l.featuresEyebrow}
           </a>
@@ -254,16 +258,24 @@ function Hero({ firstSentence }: { firstSentence: string | undefined }) {
           {words(tail, lead.length + 1)}
         </h1>
 
+        <a
+          href="#path"
+          className="land-item mt-3 inline-block font-hand text-[clamp(1.5rem,2.6vw,2.25rem)] font-bold leading-[1.15] text-pen underline-offset-[6px] hover:underline"
+          style={at(titleEnd)}
+        >
+          {l.heroNext} →
+        </a>
+
         <div className="mt-6 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between xl:gap-14">
           <p
             className="land-item type-lead max-w-[62ch] text-muted-foreground"
-            style={at(titleEnd)}
+            style={at(titleEnd + 0.1)}
           >
             {firstSentence}
           </p>
           <div
             className="land-item flex shrink-0 flex-wrap items-center gap-3"
-            style={rise(12, titleEnd + 0.1)}
+            style={rise(12, titleEnd + 0.2)}
           >
             <PrimaryLink />
             <Link
@@ -285,7 +297,7 @@ function Hero({ firstSentence }: { firstSentence: string | undefined }) {
         </div>
       </div>
 
-      <NotebookDemo opening={titleEnd + 0.3} />
+      <NotebookDemo opening={titleEnd + 0.4} />
     </section>
   );
 }
@@ -684,6 +696,7 @@ function Landing() {
         <Hero firstSentence={firstSentence} />
         <Stats />
         <Method sentences={sentences} />
+        <ProjectPath frame={frame} />
         <Platform />
         <Attendance />
         <Tracks />
