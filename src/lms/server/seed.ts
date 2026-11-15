@@ -422,6 +422,7 @@ export async function seedDemo(db: Db, now: Date) {
 
 // Every table, children before parents, so the demo can be wiped without tripping foreign keys.
 export const DEMO_TABLES = [
+  "oauth_accounts",
   "lesson_steps",
   "lesson_answers",
   "fingerprints",
