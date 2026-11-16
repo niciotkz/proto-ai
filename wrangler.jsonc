@@ -10,7 +10,7 @@
       "binding": "DB",
       "database_name": "proto-ai-lms",
       // From `wrangler d1 create proto-ai-lms`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e301379e-4276-4f26-a105-2f7439727c4c",
     },
   ],
   "vars": {
