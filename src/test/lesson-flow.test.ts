@@ -81,7 +81,8 @@ describe("Lesson flow", () => {
   });
 
   it("leaves a lesson without steps to the one-page view", () => {
-    const plain = ru.modules[4]!.lessons[0]!;
+    // Every course lesson is staged now, so a copy without step headings stands in for one.
+    const plain = { ...lesson, theory: [{ h: "Теория без шагов", p: ["Текст."] }] };
     expect(lessonFlow(plain, "ru")).toBeNull();
     expect(markableIds(plain, "ru")).toEqual([]);
   });

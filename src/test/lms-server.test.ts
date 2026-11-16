@@ -343,13 +343,11 @@ describe("LMS server", () => {
     expect(state.steps["m1-l1"]?.slice().sort()).toEqual(["check:0", "step-1"]);
     expect((await call(student, api.learn.state)).steps).toEqual(state.steps);
 
-    // A stage the lesson does not have, the quiz (it is scored, not ticked) and a lesson that
-    // is read as one page are all refused.
+    // A stage the lesson does not have and the quiz (it is scored, not ticked) are refused.
     for (const [lessonId, stepId] of [
       ["m1-l1", "step-9"],
       ["m1-l1", "quiz"],
       ["m1-l1", "check:99"],
-      ["m5-l1", "intro"],
     ]) {
       await failsWith(call(student, api.learn.step, { lessonId, stepId, done: true }), "invalid");
     }
@@ -363,7 +361,7 @@ describe("LMS server", () => {
       locale: "ru",
     });
     const imported = await call(other, api.learn.importLocal, {
-      steps: { "m1-l2": ["intro", "step-2", "nonsense"], "m5-l1": ["intro"] },
+      steps: { "m1-l2": ["intro", "step-2", "nonsense"], "m9-l1": ["intro"] },
     });
     expect(imported.steps).toEqual({ "m1-l2": ["intro", "step-2"] });
     expect(state.steps["m1-l2"]).toBeUndefined();

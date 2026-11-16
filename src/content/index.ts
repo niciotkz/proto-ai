@@ -10,6 +10,8 @@ import { m3Checks as kkChecks3 } from "./kk/m3-checks";
 import { m3Studio as kkStudio3 } from "./kk/m3-studio";
 import { m4Checks as kkChecks4 } from "./kk/m4-checks";
 import { m4Studio as kkStudio4 } from "./kk/m4-studio";
+import { m5Checks as kkChecks5 } from "./kk/m5-checks";
+import { m5Studio as kkStudio5 } from "./kk/m5-studio";
 import { kkSyllabus } from "./kk/syllabus";
 import { kkTracks } from "./kk/tracks";
 import { llmSim } from "./llm-sim";
@@ -28,6 +30,8 @@ import { m4 } from "./m4";
 import { m4Checks } from "./m4-checks";
 import { m4Studio } from "./m4-studio";
 import { m5 } from "./m5";
+import { m5Checks } from "./m5-checks";
+import { m5Studio } from "./m5-studio";
 import type { GradingRow, Lesson, Module } from "./types";
 
 export const modules: Module[] = [m1, m2, m3, m4, m5];
@@ -40,6 +44,7 @@ export const studio: Readonly<Record<string, (typeof m1Studio)[string]>> = {
   ...m2Studio,
   ...m3Studio,
   ...m4Studio,
+  ...m5Studio,
 };
 // One quick question for every workshop step, by lesson id.
 export const checks: Readonly<Record<string, (typeof m1Checks)[string]>> = {
@@ -47,6 +52,7 @@ export const checks: Readonly<Record<string, (typeof m1Checks)[string]>> = {
   ...m2Checks,
   ...m3Checks,
   ...m4Checks,
+  ...m5Checks,
 };
 export const totalHours = allLessons.reduce((s, l) => s + l.hours, 0);
 
@@ -116,8 +122,8 @@ const content = {
     syllabus,
   },
   kk: {
-    studio: { ...kkStudio, ...kkStudio2, ...kkStudio3, ...kkStudio4 } as typeof studio,
-    checks: { ...kkChecks, ...kkChecks2, ...kkChecks3, ...kkChecks4 } as typeof checks,
+    studio: { ...kkStudio, ...kkStudio2, ...kkStudio3, ...kkStudio4, ...kkStudio5 } as typeof studio,
+    checks: { ...kkChecks, ...kkChecks2, ...kkChecks3, ...kkChecks4, ...kkChecks5 } as typeof checks,
     syllabus: kkSyllabus,
     tracks: kkTracks,
     modules: kkModules,

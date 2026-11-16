@@ -9,6 +9,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    // Seeding and resetting the demo database takes seconds when the whole suite runs at once.
+    testTimeout: 20_000,
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
