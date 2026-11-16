@@ -459,6 +459,7 @@ export const m2Studio: Record<string, StudioStep[]> = {
       fields: [
         { id: "envs", label: "Среды и откат", hint: "Как проверяете новую версию и как откатываете" },
         { id: "limit", label: "Лимит расходов", hint: "Сколько и где установлен" },
+        { id: "deploy-path", label: "Путь публикации", hint: "А — Cloudflare, Б — Supabase или В — сервер в Казахстане; почему и какая ссылка" },
       ],
     },
     {

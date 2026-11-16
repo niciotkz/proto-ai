@@ -478,6 +478,7 @@ export const m2Studio: Record<string, StudioStep[]> = {
           hint: "Жаңа нұсқаны қалай тексересіз және қалай кері қайтарасыз",
         },
         { id: "limit", label: "Шығын лимиті", hint: "Қанша және қайда орнатылған" },
+        { id: "deploy-path", label: "Жариялау жолы", hint: "А — Cloudflare, Б — Supabase немесе В — Қазақстандағы сервер; неге және қандай сілтеме" },
       ],
     },
     {
