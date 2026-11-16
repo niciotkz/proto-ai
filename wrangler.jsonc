@@ -17,6 +17,6 @@
     // Demo people and one-click logins stay off on the real site.
     "LMS_DEMO": "0",
     // Public id of the Google OAuth client; empty hides the Google button.
-    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "1069836242769-hlb06kuusrnj4dlv1bfjmu2g7r8tt949.apps.googleusercontent.com",
   },
 }
