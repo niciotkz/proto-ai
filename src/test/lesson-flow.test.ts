@@ -81,7 +81,7 @@ describe("Lesson flow", () => {
   });
 
   it("leaves a lesson without steps to the one-page view", () => {
-    const plain = ru.modules[3]!.lessons[0]!;
+    const plain = ru.modules[4]!.lessons[0]!;
     expect(lessonFlow(plain, "ru")).toBeNull();
     expect(markableIds(plain, "ru")).toEqual([]);
   });
