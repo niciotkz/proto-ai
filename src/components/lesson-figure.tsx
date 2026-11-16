@@ -490,6 +490,32 @@ function Body({ figure }: { figure: Figure }) {
         </div>
       );
 
+    case "stats":
+      return (
+        <dl
+          className={cn("grid gap-2 sm:grid-cols-2", figure.items.length > 2 && "lg:grid-cols-3")}
+        >
+          {figure.items.map((item) => (
+            <div
+              key={item.label}
+              className="flex flex-col rounded-xl border border-border bg-card p-3"
+            >
+              {/* Long values ("≈ 440 млн $") get a smaller size so they stay on one line. */}
+              <dt
+                className={cn(
+                  "font-display leading-none font-extrabold tracking-tight text-primary tabular-nums",
+                  item.value.length > 8 ? "text-2xl" : "text-3xl",
+                )}
+              >
+                {item.value}
+              </dt>
+              <dd className="mt-1.5 text-sm text-foreground">{item.label}</dd>
+              <dd className="mt-auto pt-1.5 text-xs text-muted-foreground">{item.source}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+
     case "venn": {
       const spots = [
         { cx: 112, cy: 88, tx: 82, ty: 62 },

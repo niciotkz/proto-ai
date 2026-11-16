@@ -54,6 +54,8 @@ export type Figure = FigureBase &
     | { kind: "matrix"; head: string[]; rows: { name: string; cells: string[] }[]; legend: string }
     // Three overlapping conditions with the result in the middle.
     | { kind: "venn"; center: string; items: { title: string; text: string }[] }
+    // Headline numbers from real cases, each with what it counts and where it comes from.
+    | { kind: "stats"; items: { value: string; label: string; source: string }[] }
   );
 
 export type QuizItem = { q: string; options: string[]; correct: number; why: string };
