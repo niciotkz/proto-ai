@@ -17,6 +17,7 @@ import { Logo } from "@/components/lms/brand";
 import { AttendanceScene } from "@/components/lms/landing-attendance";
 import { NotebookDemo } from "@/components/lms/landing-notebook";
 import { ProjectPath } from "@/components/lms/landing-path";
+import { Programs } from "@/components/lms/landing-programs";
 import { at, HandLine, IconSwap } from "@/components/lms/landing-parts";
 import { PlatformGrid } from "@/components/lms/landing-platform";
 import { useI18n } from "@/lib/i18n";
@@ -142,8 +143,8 @@ function Header() {
           <Link to="/syllabus" className={link}>
             {lms.nav.syllabus}
           </Link>
-          <a href="#path" className={link}>
-            {l.path.nav}
+          <a href="#programs" className={link}>
+            {l.programs.nav}
           </a>
           <a href="#features" className={link}>
             {l.featuresEyebrow}
@@ -193,7 +194,7 @@ function Header() {
 const rise = (distance: number, seconds: number) =>
   ({ ...at(seconds), "--rise": `${distance}px` }) as CSSProperties;
 
-function Hero({ firstSentence }: { firstSentence: string | undefined }) {
+function Hero() {
   const { lms } = useI18n();
   const status = Route.useRouteContext({ select: (context) => context.lms });
   const l = lms.landing;
@@ -259,7 +260,7 @@ function Hero({ firstSentence }: { firstSentence: string | undefined }) {
         </h1>
 
         <a
-          href="#path"
+          href="#programs"
           className="land-item mt-3 inline-block font-hand text-[clamp(1.5rem,2.6vw,2.25rem)] font-bold leading-[1.15] text-pen underline-offset-[6px] hover:underline"
           style={at(titleEnd)}
         >
@@ -271,7 +272,7 @@ function Hero({ firstSentence }: { firstSentence: string | undefined }) {
             className="land-item type-lead max-w-[62ch] text-muted-foreground"
             style={at(titleEnd + 0.1)}
           >
-            {firstSentence}
+            {l.heroLead}
           </p>
           <div
             className="land-item flex shrink-0 flex-wrap items-center gap-3"
@@ -419,6 +420,9 @@ function Method({ sentences }: { sentences: string[] }) {
       )}
     >
       <div className="lg:sticky lg:top-24 lg:self-start">
+        <p className="mb-3 inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
+          {l.methodTag}
+        </p>
         <Eyebrow>{l.methodEyebrow}</Eyebrow>
         <h2 className="type-title mt-2 text-foreground">{l.methodTitle}</h2>
         <p className="type-lead mt-5 max-w-[60ch] font-medium text-foreground">{l.methodText}</p>
@@ -681,8 +685,8 @@ function Finale() {
 
 function Landing() {
   const { t, lms } = useI18n();
-  // The author's lead in one place: its first sentence opens the page, the rest explains the method.
-  const [firstSentence, ...sentences] = t.home.lead.split(/(?<=\.)\s+/);
+  // The author's lead describes the humanities course, so all of it sits with the method.
+  const sentences = t.home.lead.split(/(?<=\.)\s+/);
   return (
     <div className="land-root bg-background text-foreground antialiased">
       <a
@@ -693,7 +697,8 @@ function Landing() {
       </a>
       <Header />
       <main id="content" tabIndex={-1}>
-        <Hero firstSentence={firstSentence} />
+        <Hero />
+        <Programs frame={frame} />
         <Stats />
         <Method sentences={sentences} />
         <ProjectPath frame={frame} />
