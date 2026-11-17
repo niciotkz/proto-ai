@@ -124,7 +124,17 @@ export type DeckFinal = DeckBase & {
   next: string;
 };
 
-export type DeckSlide = DeckCover | DeckTheory | DeckPractice | DeckFinal;
+// A reference slide outside the lesson pairs: tools and rules side by side, with one rule
+// that sums them up. Used for the deployment guide at the end of module 2.
+export type DeckGuide = DeckBase & {
+  kind: "guide";
+  lead: string;
+  items: { name: string; tag: string; text: string; points: string[] }[];
+  rule: string;
+  next: string;
+};
+
+export type DeckSlide = DeckCover | DeckTheory | DeckPractice | DeckGuide | DeckFinal;
 
 export type Module = {
   id: string;

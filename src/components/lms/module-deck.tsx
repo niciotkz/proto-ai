@@ -30,6 +30,7 @@ import robotWave from "@/assets/robot-wave.png";
 import type {
   DeckCover,
   DeckFinal,
+  DeckGuide,
   DeckPractice,
   DeckRobot,
   DeckSlide,
@@ -159,7 +160,7 @@ function LessonHeader({
   order,
   children,
 }: {
-  slide: DeckTheory | DeckPractice;
+  slide: DeckTheory | DeckPractice | DeckGuide;
   order: number;
   children: ReactNode;
 }) {
@@ -335,6 +336,62 @@ function PracticeSlide({
           <ArrowRight className="size-[1.1em]" />
         </Link>
       </Onward>
+    </div>
+  );
+}
+
+// A reference slide: the tools of one area side by side and the rule that sums them up.
+function GuideSlide({
+  slide,
+  order,
+  onNext,
+}: {
+  slide: DeckGuide;
+  order: number;
+  onNext: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="deck-slide deck-pad deck-gap grid flex-1 grid-rows-[auto_1fr_auto]">
+      <LessonHeader slide={slide} order={order}>
+        <p className={cardLabel}>{t.module.deck.rule}</p>
+        <p className="deck-body mt-[0.4em] font-medium">{slide.rule}</p>
+      </LessonHeader>
+
+      <div className="min-w-0">
+        <p className="deck-body max-w-[70ch] text-deck-muted">{slide.lead}</p>
+        <ul className="deck-gap mt-[0.9em] grid @3xl:grid-cols-2">
+          {slide.items.map((item, i) => (
+            <li
+              key={item.name}
+              className={cn(panel, "deck-rise flex flex-col bg-deck-card")}
+              style={at(i + 1)}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-[0.8em] gap-y-[0.3em]">
+                <p className="deck-body font-display font-semibold">{item.name}</p>
+                <span className="deck-small rounded-full bg-deck-accent/15 px-[0.7em] py-[0.15em] font-semibold text-deck-accent">
+                  {item.tag}
+                </span>
+              </div>
+              <p className="deck-small mt-[0.35em] text-deck-muted">{item.text}</p>
+              <ul className="deck-small mt-[0.5em] space-y-[0.25em]">
+                {item.points.map((point) => (
+                  <li key={point} className="flex gap-[0.5em]">
+                    <Check
+                      aria-hidden
+                      className="mt-[0.2em] size-[1em] shrink-0 text-deck-right"
+                      strokeWidth={3}
+                    />
+                    <span className="min-w-0">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <Onward text={slide.next} onNext={onNext} />
     </div>
   );
 }
@@ -562,6 +619,7 @@ export function ModuleDeck({ slides }: { slides: DeckSlide[] }) {
           {slide.kind === "practice" && (
             <PracticeSlide slide={slide} order={chapter} onNext={next} />
           )}
+          {slide.kind === "guide" && <GuideSlide slide={slide} order={chapter} onNext={next} />}
           {slide.kind === "final" && <FinalSlide slide={slide} />}
         </div>
       </div>
