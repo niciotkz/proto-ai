@@ -106,6 +106,62 @@ export const groupsApi = {
     return { group: row ? summary(row) : null, members, closedSessions: closed?.n ?? 0 };
   }),
 
+  // Every learner of the group with their projects and their progress through the course.
+  projects: teacherProcedure(z.object({ id: groupId }), async (ctx, input) => {
+    await ownGroup(ctx, input.id);
+    const members = await ctx.db.all<{
+      id: string;
+      name: string;
+      email: string;
+      hue: number;
+      lessons: number;
+      points: number | null;
+      graded: number;
+    }>(
+      `SELECT users.id, users.name, users.email, users.hue,
+              (SELECT COUNT(*) FROM lesson_progress WHERE user_id = users.id) AS lessons,
+              (SELECT SUM(score) FROM submissions WHERE user_id = users.id AND status = 'accepted') AS points,
+              (SELECT COUNT(*) FROM submissions WHERE user_id = users.id AND status = 'accepted') AS graded
+       FROM memberships JOIN users ON users.id = memberships.user_id
+       WHERE memberships.group_id = ? ORDER BY users.name`,
+      input.id,
+    );
+    const projects = await ctx.db.all<{
+      id: string;
+      owner_id: string;
+      title: string;
+      stage: string;
+      novelty: number | null;
+      repo_url: string;
+      updated_at: string;
+    }>(
+      `SELECT projects.id, projects.owner_id, projects.title, projects.stage, projects.novelty,
+              projects.repo_url, projects.updated_at
+       FROM projects JOIN memberships ON memberships.user_id = projects.owner_id
+       WHERE memberships.group_id = ? ORDER BY projects.updated_at DESC`,
+      input.id,
+    );
+    return members.map((member) => ({
+      id: member.id,
+      name: member.name,
+      email: member.email,
+      hue: member.hue,
+      lessons: member.lessons,
+      points: member.points ?? 0,
+      graded: member.graded,
+      projects: projects
+        .filter((project) => project.owner_id === member.id)
+        .map((project) => ({
+          id: project.id,
+          title: project.title,
+          stage: project.stage,
+          novelty: project.novelty,
+          repoUrl: project.repo_url,
+          updatedAt: project.updated_at,
+        })),
+    }));
+  }),
+
   create: teacherProcedure(
     z.object({ name: z.string().trim().min(2).max(60), trackId: z.string().refine(isTrackId) }),
     async (ctx, input) => {

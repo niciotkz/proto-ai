@@ -81,9 +81,18 @@ export type ProjectRow = {
   stage: string;
   novelty: number | null;
   novelty_report: string | null;
+  repo_url: string;
   created_at: string;
   updated_at: string;
 };
+
+// A public GitHub repository address: https://github.com/owner/name, nothing else.
+export const repoUrl = z
+  .string()
+  .trim()
+  .max(200)
+  .regex(/^(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?)?$/)
+  .transform((value) => value.replace(/\/$/, ""));
 
 export const projectText = (row: Pick<ProjectRow, "title" | "problem" | "solution" | "audience">) =>
   `${row.title}\n${row.problem}\n${row.solution}\n${row.audience}`;
@@ -172,6 +181,7 @@ export const libraryApi = {
       stage: row.stage,
       novelty: row.novelty,
       report: parseJson<unknown>(row.novelty_report, null),
+      repoUrl: row.repo_url,
       mine: row.owner_id === ctx.user.id,
       updatedAt: row.updated_at,
     })),
@@ -185,18 +195,20 @@ export const libraryApi = {
       solution: z.string().trim().max(4000),
       audience: z.string().trim().max(1000),
       stage: z.enum(["idea", "prototype", "pilot", "launched"]),
+      repoUrl: repoUrl.optional(),
       courseId: id.nullable().optional(),
     }),
     async (ctx, input) => {
       let projectId = input.id;
       if (projectId) {
         const changed = await ctx.db.run(
-          "UPDATE projects SET title = ?, problem = ?, solution = ?, audience = ?, stage = ?, novelty = NULL, novelty_report = NULL, updated_at = ? WHERE id = ? AND owner_id = ?",
+          "UPDATE projects SET title = ?, problem = ?, solution = ?, audience = ?, stage = ?, repo_url = ?, novelty = NULL, novelty_report = NULL, updated_at = ? WHERE id = ? AND owner_id = ?",
           input.title,
           input.problem,
           input.solution,
           input.audience,
           input.stage,
+          input.repoUrl ?? "",
           ctx.iso,
           projectId,
           ctx.user.id,
@@ -205,7 +217,7 @@ export const libraryApi = {
       } else {
         projectId = newId();
         await ctx.db.run(
-          "INSERT INTO projects (id, owner_id, course_id, title, problem, solution, audience, stage, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO projects (id, owner_id, course_id, title, problem, solution, audience, stage, repo_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
           projectId,
           ctx.user.id,
           input.courseId ?? null,
@@ -214,6 +226,7 @@ export const libraryApi = {
           input.solution,
           input.audience,
           input.stage,
+          input.repoUrl ?? "",
           ctx.iso,
           ctx.iso,
         );

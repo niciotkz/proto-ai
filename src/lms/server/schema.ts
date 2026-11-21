@@ -407,4 +407,6 @@ export const migrations: readonly (readonly string[])[] = [
     )`,
     `CREATE INDEX IF NOT EXISTS oauth_accounts_user ON oauth_accounts(user_id)`,
   ],
+  // A project links to its code: the teacher opens the repository from the group's project list.
+  [`ALTER TABLE projects ADD COLUMN repo_url TEXT NOT NULL DEFAULT ''`],
 ];

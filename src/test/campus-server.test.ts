@@ -226,3 +226,38 @@ describe("campus", () => {
     expect((await db.first<{ n: number }>("SELECT COUNT(*) AS n FROM courses WHERE status = 'published'"))?.n).toBe(6);
   });
 });
+
+describe("group projects", () => {
+  it("shows the teacher every learner with their project, GitHub link and progress", async () => {
+    const db = await memoryDb();
+    const teacher = await signUp(db, "Преподаватель", "t@test.kz");
+    const { id: groupId } = await call(teacher, api.groups.create, { name: "ИИ-25", trackId: "science" });
+    const code = (await call(teacher, api.groups.get, { id: groupId })).group?.code ?? "";
+    const student = await signUp(db, "Студент", "s@test.kz");
+    const idle = await signUp(db, "Без проекта", "n@test.kz");
+    await call(student, api.groups.join, { code });
+    await call(idle, api.groups.join, { code });
+
+    const project = {
+      title: "Агент для учителя математики",
+      problem: "Учитель тратит 43 минуты на проверку десяти работ.",
+      solution: "",
+      audience: "",
+      stage: "prototype",
+    };
+    await expect(
+      call(student, api.library.saveProject, { ...project, repoUrl: "https://gitlab.com/a/b" }),
+    ).rejects.toThrow();
+    await call(student, api.library.saveProject, { ...project, repoUrl: "https://github.com/student/math-agent/" });
+
+    const rows = await call(teacher, api.groups.projects, { id: groupId });
+    expect(rows.map((row) => row.name)).toEqual(["Без проекта", "Студент"]);
+    expect(rows[0]?.projects).toEqual([]);
+    expect(rows[1]?.projects[0]).toMatchObject({
+      title: project.title,
+      stage: "prototype",
+      repoUrl: "https://github.com/student/math-agent",
+    });
+    await expect(call(student, api.groups.projects, { id: groupId })).rejects.toThrow();
+  });
+});

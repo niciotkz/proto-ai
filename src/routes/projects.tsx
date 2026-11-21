@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Gauge, Lightbulb, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { FolderGit2, Gauge, Lightbulb, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ModeBadge } from "@/components/lms/campus-ui";
@@ -107,6 +107,18 @@ function ProjectCard({ project, onEdit }: { project: Project; onEdit?: () => voi
         </div>
       </div>
       <p className="text-sm text-foreground/90">{project.problem}</p>
+      {project.repoUrl && (
+        <a
+          href={project.repoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="flex w-fit items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+          title={p.repoOpen}
+        >
+          <FolderGit2 className="size-4" />
+          {project.repoUrl.replace("https://github.com/", "")}
+        </a>
+      )}
       {project.solution && <p className="text-sm text-muted-foreground">{project.solution}</p>}
       {report && (
         <div className="space-y-2 rounded-xl bg-muted/50 p-3 text-sm">
@@ -188,6 +200,7 @@ function ProjectForm({ project, onDone }: { project: Partial<Project>; onDone: (
     solution: project.solution ?? "",
     audience: project.audience ?? "",
     stage: (project.stage ?? "idea") as Stage,
+    repoUrl: project.repoUrl ?? "",
   });
   return (
     <Panel title={project.id ? p.edit : p.add}>
@@ -226,6 +239,18 @@ function ProjectForm({ project, onDone }: { project: Partial<Project>; onDone: (
         <label className="text-sm md:col-span-2">
           {p.fields.audience}
           <input value={form.audience} onChange={(event) => setForm({ ...form, audience: event.target.value })} className={`mt-1 ${field}`} />
+        </label>
+        <label className="text-sm md:col-span-2">
+          {p.fields.repo}
+          <input
+            type="url"
+            pattern="https://github\.com/[\w.\-]+/[\w.\-]+/?"
+            placeholder="https://github.com/…"
+            value={form.repoUrl}
+            onChange={(event) => setForm({ ...form, repoUrl: event.target.value })}
+            className={`mt-1 ${field}`}
+          />
+          <span className="mt-1 block text-xs text-muted-foreground">{p.repoHint}</span>
         </label>
         <div className="flex gap-2 md:col-span-2">
           <Button type="submit">{p.save}</Button>

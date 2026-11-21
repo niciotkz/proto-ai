@@ -20,6 +20,7 @@ import {
   GradesPanel,
   SettingsPanel,
 } from "@/components/lms/group-panels";
+import { ProjectsPanel } from "@/components/lms/group-projects";
 import { Avatar, Empty, PageHeader, Panel, RoleBadge, StatusBadge } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -29,7 +30,7 @@ import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
 
-const tabs = ["members", "schedule", "attendance", "grades", "analytics", "settings"] as const;
+const tabs = ["members", "projects", "schedule", "attendance", "grades", "analytics", "settings"] as const;
 
 export const Route = createFileRoute("/teach/groups/$groupId")({
   validateSearch: z.object({ tab: z.enum(tabs).optional() }),
@@ -38,14 +39,15 @@ export const Route = createFileRoute("/teach/groups/$groupId")({
   },
   loader: async ({ params }) => {
     const id = params.groupId;
-    const [group, sessions, journal, book, analytics] = await Promise.all([
+    const [group, sessions, journal, book, analytics, projects] = await Promise.all([
       rpc("groups.get", { id }),
       rpc("classes.list", { groupId: id }),
       rpc("classes.journal", { groupId: id }),
       rpc("teach.gradebook", { groupId: id }),
       rpc("teach.analytics", { groupId: id }),
+      rpc("groups.projects", { id }),
     ]);
-    return { group, sessions, journal, book, analytics };
+    return { group, sessions, journal, book, analytics, projects };
   },
   head: ({ loaderData }) => ({
     meta: [{ title: `${loaderData?.group.group?.name ?? "—"} | Proto AI` }],
@@ -56,7 +58,7 @@ export const Route = createFileRoute("/teach/groups/$groupId")({
 const weekdayOrder = [1, 2, 3, 4, 5, 6, 0];
 
 function GroupPage() {
-  const { group: data, sessions, journal, book, analytics } = Route.useLoaderData();
+  const { group: data, sessions, journal, book, analytics, projects } = Route.useLoaderData();
   const tab = Route.useSearch({ select: (search) => search.tab ?? "members" });
   const { lms, content, t, locale } = useI18n();
   const router = useRouter();
@@ -432,6 +434,7 @@ function GroupPage() {
         </div>
       )}
 
+      {tab === "projects" && <ProjectsPanel rows={projects} trackId={group.trackId} />}
       {tab === "attendance" && <AttendancePanel journal={journal} />}
       {tab === "grades" && <GradesPanel book={book} />}
       {tab === "analytics" && <AnalyticsPanel data={analytics} />}
