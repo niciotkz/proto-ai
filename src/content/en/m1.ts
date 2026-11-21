@@ -13,10 +13,10 @@ export const m1: Module = {
   title: "Problem Discovery & Innovation",
   subtitle: "Problem → analogues → novelty → hypothesis",
   hours: 6,
-  result: "Problem Passport, analogue matrix, novelty statement, hypothesis with metrics",
+  result: "Problem Passport: a proven problem, analogues, novelty and a hypothesis with numbers",
   intro: [
-    "The module answers one question: is your project worth building at all. Over three lessons you gather evidence — from conversations with real people to a hypothesis with numbers. The result is a 1–2 page Problem Passport: 10 points, due in week 2. Everything after rests on it: in M2 you build an agent for this problem, and in M3 you test this hypothesis on people.",
-    "One running case goes through all the lessons: an AI agent for a maths teacher that doesn’t just generate tasks but finds errors in a student’s reasoning, names the cause of the misunderstanding and picks the next learning step. The numbers and scores in the case are illustrative. It shows what a finished result looks like, while you work on your own project.",
+    "The module answers one question: is your project worth building? Three lessons, three steps: find a real problem, learn how people solve it now, and show with numbers how you differ. The result is a 1–2 page Problem Passport: 10 points, week 2. M2 (the agent) and M3 (testing on people) build on it.",
+    "All the lessons use one example: an AI agent for a maths teacher that finds the error in a student’s reasoning, names its cause and picks the next step. Its numbers are illustrative: it shows a finished result, while you work on your own project.",
   ],
   lessons: [lesson1, lesson2, lesson3],
 };
