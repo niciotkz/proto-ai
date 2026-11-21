@@ -11,7 +11,90 @@ export const lesson1: Lesson = {
     "A screening table of 3 problems, an interview script and notes from 3 interviews, a chain of 5 Whys, a JTBD statement and a written decision: go ahead, reframe or drop it.",
   theory: [
     {
-      h: "Before you build: check that the problem is real",
+      h: "Why this lesson: why projects go nowhere",
+      figure: {
+        kind: "bars",
+        title: "Why projects shut down",
+        caption: "Sources: BLS (USA) and CB Insights. One company could name several reasons.",
+        groups: [
+          {
+            label: "How many organisations close",
+            bars: [
+              { label: "In the first year", value: 20 },
+              { label: "Within 5 years", value: 50, accent: true },
+              { label: "Still running after 10 years", value: 35 },
+            ],
+          },
+          {
+            label: "Reasons named for closing",
+            bars: [
+              { label: "Ran out of money (usually the end)", value: 70 },
+              { label: "Poor product-market fit", value: 43, accent: true },
+              { label: "No market need", value: 42, accent: true },
+              { label: "Bad timing", value: 29 },
+              { label: "Unprofitable unit economics", value: 19 },
+            ],
+          },
+        ],
+      },
+      p: [
+        "Most new projects shut down, and often bad code is not the reason. A team spends months building a product, launches it and discovers that people don’t need it enough to use it or pay for it. This is called no market need.",
+        "In the CB Insights studies one company could name several reasons, so the percentages add up to more than 100%.",
+      ],
+      table: {
+        head: ["Indicator", "Figure", "Source and what to know"],
+        rows: [
+          ["Close in the first year", "About 20%", "BLS, USA: all new organisations with employees, not only start-ups"],
+          ["Close within 5 years", "About 50%", "BLS, USA: the same data"],
+          ["Still running after 10 years", "About 35%", "BLS: 34.7% of organisations opened in 2013 were running in 2023"],
+          ["Reason: no market need", "42%", "CB Insights, 101 post-mortems of failed start-ups; the No. 1 reason in that sample"],
+          ["Reason: poor product-market fit", "43%", "CB Insights, 2026: 431 failed venture-backed companies; the most often named root cause"],
+          ["Reason: ran out of money", "70%", "Same sample: usually the end, not the root cause"],
+          ["Reason: bad timing", "29%", "Same sample"],
+          ["Reason: unprofitable unit economics", "19%", "Same sample"],
+        ],
+      },
+      rule: "People often quote “90% of start-ups die”, but this figure has no single reliable source. In your documents always name the source, the country and the sample.",
+      example:
+        "Quibi was a short-video service for phones. It raised 1.75 billion dollars, launched in April 2020 and announced its closure in October that year. It had 2.6 million installs in the first month, and by July there were about 72 thousand paying subscribers (Sensor Tower estimate). There were several reasons, but money could not save a product people did not want to pay for.",
+    },
+    {
+      h: "What CustDev is",
+      figure: {
+        kind: "stages",
+        title: "Steve Blank’s 4 stages of CustDev",
+        here: "You are here",
+        current: 0,
+        items: [
+          { title: "Customer discovery", text: "Do people have the problem?" },
+          { title: "Customer validation", text: "Will they use it or pay?" },
+          { title: "Customer creation", text: "How to reach the wider market?" },
+          { title: "Company building", text: "How to grow into an organisation?" },
+        ],
+      },
+      p: [
+        "CustDev (customer development) means testing the problem and the demand on real people before you invest time and money in development. The approach was described by entrepreneur Steve Blank in The Four Steps to the Epiphany (2005). His main advice: get out of the building and talk to people.",
+        "Blank identified four stages. In this lesson you work on the first one.",
+      ],
+      list: [
+        "Customer discovery: do people have this problem?",
+        "Customer validation: are they ready to use a solution or pay for it?",
+        "Customer creation: how to reach the wider market?",
+        "Company building: how to grow from a project into an organisation?",
+      ],
+      table: {
+        head: ["Question", "The usual way", "CustDev"],
+        rows: [
+          ["Where we start", "With an idea and features", "With people and their problem"],
+          ["When we learn the truth", "After launch, when the money is spent", "Before development, while change is cheap"],
+          ["What counts as confirmation", "Praise and forecasts", "Recent cases, numbers and attempts to solve the problem"],
+          ["What a mistake costs", "Months of work", "A few conversations"],
+        ],
+      },
+      rule: "CustDev does not prove a product will take off. It cheaply shows what nobody needs.",
+    },
+    {
+      h: "Where to start: the 5 steps of this lesson",
       figure: {
         kind: "route",
         title: "Lesson route",
@@ -19,23 +102,27 @@ export const lesson1: Lesson = {
           { title: "3 problems with numbers", result: "3 entries", tag: "Class" },
           { title: "Scoring and choice", result: "Leading problem", tag: "Class" },
           { title: "Questions and invitations", result: "Script", tag: "Class" },
-          {
-            title: "3 interviews of 20 minutes",
-            result: "3 sets of notes",
-            tag: "Home",
-            home: true,
-          },
+          { title: "3 interviews of 20 minutes", result: "3 sets of notes", tag: "Home", home: true },
           { title: "Cause and decision", result: "5 Whys, JTBD", tag: "Home", home: true },
         ],
       },
       p: [
-        "Many projects fail not because of bad code but because nobody needed them. In a CB Insights study of 101 failed start-ups, 42% named “no market need” as a reason.",
-        "So in this lesson you build nothing. You check that real people have a real problem. This is called CustDev (customer development): testing the problem on people before you spend time on a solution.",
+        "In this lesson you don’t build anything yet. You check whether people have a real problem worth making a project for. The whole route has 5 steps.",
       ],
-      rule: "Your job now is to learn the truth about the problem, not to defend your idea.",
+      table: {
+        head: ["Step", "What you do", "When", "What you get"],
+        rows: [
+          ["1", "Find 3 problems and write them down with numbers", "In class", "3 entries by the formula"],
+          ["2", "Score them and choose one", "In class", "A screening table and the leading problem"],
+          ["3", "Prepare questions and invite people to interviews", "In class", "A script and invitations sent"],
+          ["4", "Hold 3 interviews of 20 minutes", "At home", "3 sets of notes"],
+          ["5", "Find the cause and decide what next", "At home", "A chain of 5 Whys, a JTBD and a decision"],
+        ],
+      },
+      rule: "Go through all the steps before you think about an agent. Right now your job is to learn the truth about the problem, not to defend the idea.",
     },
     {
-      h: "Step 1. Write down 3 problems, not ideas",
+      h: "Step 1. Write down a problem, not an idea",
       figure: {
         kind: "formula",
         title: "The problem formula, using the teacher as an example",
@@ -48,26 +135,83 @@ export const lesson1: Lesson = {
         ],
       },
       p: [
-        "An idea can’t be tested; a problem with numbers can. Write each problem with the formula above: who → in what situation → what they lose → how much → how often.",
-        "Write three, so that you have something to compare. Look at your own work, ask a specialist “What took the most time last week?”, and look for workarounds — a home-made Excel, a macro, an intern on the task. A workaround means the loss is real.",
+        "Why: an idea cannot be tested, but a problem with numbers can. Without numbers you won’t know whether things got better.",
+        "A project starts not with technology but with a specific person’s loss. “An agent for teachers” is an idea: it is unclear who needs it, what it fixes and how to check the result. A problem is written so that it can be measured.",
       ],
       table: {
         head: ["Idea", "Problem"],
         rows: [
-          [
-            "An agent for teachers",
-            "A maths teacher marks solutions by hand: 40 minutes per 10 works, 12 sets a week",
-          ],
-          [
-            "AI for HR",
-            "A recruiter reads 100 applications per vacancy by hand: 4 hours per vacancy",
-          ],
+          ["An agent for teachers", "A maths teacher marks students’ written solutions by hand: 40 minutes per set of 10 works, 12 sets a week"],
+          ["A chatbot for schools", "A form tutor collects parents’ replies from three group chats by hand: 3 hours a week, some replies get lost"],
+          ["AI for HR", "A recruiter reads 100 applications per vacancy by hand: 4 hours per vacancy, strong candidates get lost in the flow"],
         ],
       },
-      rule: "No exact number yet? Write your estimate and mark it as an estimate.",
+      rule: "Write the problem by the formula: who → in what situation → what they lose → how much → how often.",
+      example:
+        "A maths teacher (who) marks students’ written solutions by hand (in what situation) and loses time (what they lose): 40 minutes per set of 10 works (how much), 12 sets a week (how often).",
     },
     {
-      h: "Step 2. Score the problems and choose one",
+      h: "Step 1. Where to find 3 problems",
+      figure: {
+        kind: "cards",
+        title: "Four places where problems hide",
+        items: [
+          { title: "Your own work", text: "What you did by hand last week", note: "A home-made Excel is a sign of loss" },
+          { title: "A specialist", text: "What took the most time", note: "Ask them to show it" },
+          { title: "Observation", text: "An hour next to a person at work", note: "You see losses they got used to" },
+          { title: "Chats and job ads", text: "“By hand”, “again”, repeats in ads", note: "Work that people are paid for" },
+        ],
+      },
+      p: [
+        "Why: the first idea often seems the best only because it is yours.",
+        "You need exactly 3: with one option you have nothing to compare it with, and you will defend the very first idea.",
+      ],
+      table: {
+        head: ["Source", "What to do"],
+        rows: [
+          ["Your own work", "Recall last week: what did you do by hand, copy between files, double-check after others?"],
+          ["A specialist you know", "Ask: “What took the most time last week? Show me what it looks like”"],
+          ["Observation", "Sit next to someone for an hour. People get used to losses and stop mentioning them"],
+          ["Professional chats", "Search for “by hand”, “again”, “how do you do”, “is there a template?”"],
+          ["Job ads", "A duty repeated in dozens of ads is regular work that people are paid for"],
+        ],
+      },
+      rule: "Look for workarounds: a home-made Excel, a macro, an intern on this task. The person already pays with time or money, so the loss is real.",
+    },
+    {
+      h: "Step 2. Score each problem",
+      figure: {
+        kind: "formula",
+        title: "Screening: 6 criteria, 0–2 points each",
+        caption: "Passes with 9 of 12 or more and no zero for “Data” and “Safety”.",
+        parts: [
+          { label: "Frequency", value: "0–2" },
+          { label: "Cost", value: "0–2" },
+          { label: "Structure", value: "0–2" },
+          { label: "Data", value: "0–2, not 0" },
+          { label: "Testability", value: "0–2" },
+          { label: "Safety", value: "0–2, not 0" },
+        ],
+      },
+      p: [
+        "Why: even a real problem may not suit a course project: it is too rare, there is no data for it, or a mistake is dangerous. Screening weeds out such options before you spend time on interviews.",
+        "Give each problem 0 to 2 points on 6 criteria and add them up. This way you choose by features, not by how much you like the idea.",
+      ],
+      table: {
+        head: ["Criterion", "0", "1", "2"],
+        rows: [
+          ["Frequency", "Less than once a month", "1–3 times a month", "Every week or more often"],
+          ["Cost", "Cannot be counted", "Up to 2 hours a week or minor mistakes", "2 hours a week or more, or mistakes that cost money or quality"],
+          ["Structure", "Input and result differ every time", "Input is clear, result depends on opinion", "Input is clear, result can be checked"],
+          ["Data", "No examples, cannot be simulated", "Only synthetic examples are possible", "Anonymised real examples can be obtained"],
+          ["Testability", "Unclear what “better” means", "Only an indirect measure", "A direct metric that can be taken right now"],
+          ["Safety", "A mistake is irreversible: health, rights, large sums", "A mistake is costly, but a person makes the decision", "A mistake is visible and easy to fix"],
+        ],
+      },
+      rule: "A problem passes if it scores 9 of 12 or more and has no zero for “Data” and “Safety”. A zero for either means rejection whatever the total: without examples the project cannot be tested, and a course agent must not work where a mistake is irreversible.",
+    },
+    {
+      h: "Step 2. Example: how the teacher chose a problem",
       figure: {
         kind: "scores",
         title: "Screening the teacher’s three problems",
@@ -77,37 +221,28 @@ export const lesson1: Lesson = {
         items: [
           { name: "Marking written solutions", score: 10, verdict: "We take it", pass: true },
           { name: "Term report", score: 7, verdict: "Too low: 9 needed" },
-          {
-            name: "Final grade prediction",
-            score: 3,
-            verdict: "Rejected: zero for data and safety",
-          },
+          { name: "Final grade prediction", score: 3, verdict: "Rejected: zero for data and safety" },
         ],
       },
       p: [
-        "Even a real problem may not suit a course project: it is too rare, there are no examples to test on, or a mistake is dangerous. Give each problem 0, 1 or 2 points on six questions and add them up.",
+        "The teacher wrote down 3 problems and scored each. Marking solutions gets 1 point each for data and safety: real works contain children’s data, so we use synthetic ones, and a mistake is costly, but the decision stays with the teacher.",
       ],
       table: {
-        head: ["Criterion", "Question", "2 points if…"],
+        head: ["Criterion", "Marking written solutions", "Term report", "Final grade prediction"],
         rows: [
-          ["Frequency", "How often does it happen?", "Every week or more often"],
-          ["Cost", "What does it cost?", "2 hours a week or more, or costly mistakes"],
-          [
-            "Structure",
-            "Are the input and the result clear?",
-            "Clear input, a result you can check",
-          ],
-          ["Data", "Can you get examples?", "Anonymised real examples"],
-          ["Testability", "Can you measure “better”?", "A direct metric you can take now"],
-          ["Safety", "What if the agent is wrong?", "The mistake is visible and easy to fix"],
+          ["Frequency", "2", "0", "1"],
+          ["Cost", "2", "1", "2"],
+          ["Structure", "2", "2", "0"],
+          ["Data", "1", "1", "0"],
+          ["Testability", "2", "1", "0"],
+          ["Safety", "1", "2", "0"],
+          ["Total", "10 — we take it", "7 — too low, 9 needed", "3 — rejected: zero for data and safety"],
         ],
       },
-      rule: "A problem passes with 9 of 12 or more and no zero for Data or Safety. A zero there rules it out whatever the total.",
-      example:
-        "Marking solutions scored 10: it is frequent, costly and clear. Data and Safety got 1 each: real works contain children’s names, so we use made-up (synthetic) ones, and the teacher keeps the final decision.",
+      rule: "If no one scores 9, look for new candidates rather than lowering the threshold. If two pass, take the one with the higher cost of the loss.",
     },
     {
-      h: "Step 3. Prepare questions about the past",
+      h: "Step 3. Ask about the past, not about the idea",
       figure: {
         kind: "contrast",
         title: "A question about the idea versus a question about the past",
@@ -120,45 +255,87 @@ export const lesson1: Lesson = {
         ],
       },
       p: [
-        "Tell people your idea and they will praise it out of politeness. But they remember well what they did last week. So ask about real past cases, never about your idea. This is the main rule of The Mom Test by Rob Fitzpatrick.",
+        "Why: people are bad at predicting their own future behaviour but remember well what they did last week. That is why the past gives facts and promises don’t.",
+        "The main danger of an interview is politeness. Tell people about your idea and they will praise it, and that means nothing. The Mom Test (Rob Fitzpatrick) teaches you to ask questions so that even your mum, who loves you and your idea, tells the truth.",
+      ],
+      list: [
+        "Talk about the other person’s life, not your idea.",
+        "Ask about specific past cases, not opinions or the future.",
+        "Listen more than you talk.",
       ],
       table: {
-        head: ["Minutes", "What to ask"],
+        head: ["Bad", "What’s wrong", "Good"],
         rows: [
-          ["0–2", "“I’m studying how [role]s do [task]. I’m not selling anything.”"],
-          ["2–10", "“Tell me about the last time you did it. What were the steps?”"],
-          ["10–15", "“How long did it take? How often? What happens after a mistake?”"],
-          ["15–20", "“What have you tried? Who else should I talk to?”"],
+          ["“Would you use an AI agent to mark solutions?”", "Sells the idea; the answer will be polite", "“Tell me how you marked work the last time”"],
+          ["“Does marking usually take a lot of time?”", "Leading, and asks about “usually”", "“How long did the last marking take?”"],
+          ["“How much would you pay for it?”", "A hypothetical future", "“What have you already tried? What did it cost?”"],
+          ["“Is it a big problem?”", "Easy to say “yes”, but there is no fact", "“What happened the last time you missed a student’s mistake?”"],
         ],
       },
-      rule: "Check every question: it is about the past, has no “would” and doesn’t mention your idea. Invite at least 5 people who do the work themselves — you need 3 meetings.",
+      rule: "Check every question: it is about the past, has no “would” and doesn’t mention your idea.",
     },
     {
-      h: "Step 4. Hold 3 interviews and write down facts",
+      h: "Step 3. Write a 20-minute script",
+      figure: {
+        kind: "timeline",
+        title: "A 20-minute interview",
+        unit: "min",
+        items: [
+          { from: 0, to: 2, label: "Introduction" },
+          { from: 2, to: 10, label: "Last case" },
+          { from: 10, to: 15, label: "Cost" },
+          { from: 15, to: 18, label: "Attempts to solve" },
+          { from: 18, to: 20, label: "Wrap-up" },
+        ],
+      },
+      p: [
+        "Why: without a script the conversation drifts to your idea. The order matters: first a specific case, then the cost, then the attempts to solve the problem.",
+        "Invite those who do the work themselves, not only their managers. The course needs 3 interviews. To be confident about the problem you need 5–7: stop when two conversations in a row bring nothing new. Build your 7 questions from the table.",
+      ],
+      table: {
+        head: ["Minutes", "Goal", "What to say"],
+        rows: [
+          ["0–2", "Introduction", "“I’m studying how [role]s do [task]. I’m not selling anything. May I write down quotes without names or the company name?”"],
+          ["2–10", "Last case", "“Tell me about the last time you did this. How did it start? What were the steps? Where did you get stuck?”"],
+          ["10–15", "Cost", "“How long did it take? How often does it happen? What happens if you make a mistake? Who else is involved?”"],
+          ["15–18", "Attempts to solve", "“What have you already tried? Why did you give it up? Do you pay for it now?”"],
+          ["18–20", "Wrap-up", "“What didn’t I ask that I should have? Who else should I talk to? Can I see an example without personal or commercial data?”"],
+        ],
+      },
+    },
+    {
+      h: "Step 4. Hold the interviews and write down facts",
       figure: {
         kind: "contrast",
         title: "What goes into the interview notes",
         bad: "Guess",
         good: "Fact",
         rows: [
-          [
-            "“Teachers find it inconvenient”",
-            "“I spend almost an hour per set” — by their account",
-          ],
+          ["“Teachers find it inconvenient”", "“I spend almost an hour per set” — by their account"],
           ["A number with no label", "Time by stopwatch — measured"],
           ["A retelling in your own words", "A verbatim quote in quotation marks"],
           ["A student’s work with a name", "An anonymised example"],
         ],
       },
       p: [
-        "Memory quickly swaps what you heard for what you hoped to hear. Fill in the notes template right after each 20-minute conversation.",
+        "Why: memory quickly replaces what you heard with what you wanted to hear. Notes separate facts from guesses, and the documents of the next lessons are built on them.",
+        "Fill in the “Interview notes” template by these rules. If the interviewee drifts into opinions, don’t argue: the table shows how to bring them back to a specific case.",
       ],
       list: [
-        "Quotes word for word, in quotation marks. Your conclusions go on a separate line.",
-        "Mark every number: “by their account” or “measured”. People often misjudge their own time.",
-        "No names or personal data. Ask for anonymised examples.",
+        "Quotes go word for word in quotation marks, conclusions on a separate line. Mix them up and in a week you won’t tell a fact from your guess.",
+        "Label numbers: “by their account” or “measured”. People often misjudge their own time, so in lesson 3 you will check the estimate with a measurement.",
+        "Fill in the notes right after the conversation while you remember the details.",
+        "Don’t take names, details or documents with personal data. If you need an example, ask for an anonymised one.",
       ],
-      rule: "If you hear “Great idea!”, say thank you and ask: “How did you solve it the last time?”",
+      table: {
+        head: ["The interviewee says", "You answer"],
+        rows: [
+          ["“Great idea!”", "“Thank you. And how did you solve it the last time?”"],
+          ["“Usually I…”, “always”, “never”", "“Think of the last case. When was it?”"],
+          ["“I’d definitely buy it”", "“What have you already done to solve it? Have you paid for it?”"],
+          ["“It needs such-and-such a feature”", "“Why do you need it? How do you manage without it now?”"],
+        ],
+      },
     },
     {
       h: "Step 5. Find the cause: 5 Whys",
@@ -176,76 +353,86 @@ export const lesson1: Lesson = {
         ],
       },
       p: [
-        "A complaint is only a symptom. Ask “why?” again and again until you reach a cause you can change — usually 3 to 5 times. Back each answer with a fact from the interviews.",
+        "Why: if you treat the symptom, the agent will automate the wrong thing. The cause shows what exactly needs to change, and sometimes it turns out that AI isn’t needed at all.",
+        "A complaint is a symptom. Keep asking “why?” until you reach a cause you can influence. Five is a guide: sometimes three are enough. Back every answer with a fact. If there are several causes, keep separate chains.",
       ],
-      rule: "A chain that ends with “the employee is careless” isn’t finished. Ask why the process allows the mistake.",
+      table: {
+        head: ["Question", "Answer", "How we know"],
+        rows: [
+          ["Why does marking take 40 minutes?", "Every solution is read step by step by hand, next to a model solution", "Interviews 1, 2, 3"],
+          ["Why by hand?", "Students solve in their own way, and the auto-check only marks a wrong answer without showing where the reasoning broke", "Interview 2, an example was shown"],
+          ["Why can’t wrong answers simply be marked?", "The cause of the mistake matters, not only the answer; an answer-key check can’t tell them apart", "Interviews 1, 3"],
+          ["Why not mark only the weak works?", "The map of typical mistakes is written down nowhere; it is in the head of an experienced methodologist", "Interview 3"],
+          ["Why isn’t the map written down?", "Nobody is responsible for it", "Interview 3"],
+        ],
+      },
+      rule: "A chain that ends with “the employee is careless” is not finished. Ask why the process allows it.",
       example:
-        "In the case, one root cause is that the map of typical mistakes is written down nowhere. It can be fixed without any AI — and that is a useful finding too.",
+        "This chain has two root causes: the map of typical mistakes is not written down, and there is no tool that analyses reasoning step by step. The first one is solved without any AI. Such findings are a normal and valuable part of research.",
     },
     {
-      h: "Step 5. Name the person’s goal and decide",
+      h: "Step 5. Write down the job the person wants done (JTBD)",
+      figure: {
+        kind: "formula",
+        title: "The case teacher’s JTBD",
+        caption: "There is no solution in this sentence: no agent, no AI — only the situation, the action and the result.",
+        parts: [
+          { label: "When", value: "I receive written solutions" },
+          { label: "I want to", value: "See at once where and why the reasoning broke" },
+          { label: "So that", value: "I can give the next step the same day" },
+        ],
+      },
+      p: [
+        "Why: people need a result, not a tool. Stating the job keeps you on the person’s goal, not on product features.",
+        "JTBD (jobs to be done) is one sentence about what the person is really trying to achieve. Your solution is not in it. The sentence follows the template: “When [situation], I want to [action], so that [result].”",
+      ],
+      example:
+        "The JTBD in the case is “When I receive written solutions, I want to see at once where and why each student’s reasoning broke, so that I can give them the next step the same day and not miss a misunderstanding.”",
+    },
+    {
+      h: "Step 5. Decide what to do next",
       figure: {
         kind: "outcomes",
         title: "Three possible decisions",
         items: [
-          {
-            title: "Go ahead",
-            text: "2 of 3 described the problem themselves, with a recent case and numbers",
-            tone: "go",
-          },
-          {
-            title: "Reframe",
-            text: "The loss is real, but a different step, role or cause hurts",
-            tone: "change",
-          },
-          {
-            title: "Drop it",
-            text: "No case, no numbers: “inconvenient but bearable”",
-            tone: "stop",
-          },
+          { title: "Go ahead", text: "2 of 3 described the problem themselves, with a recent case and numbers", tone: "go" },
+          { title: "Reframe", text: "The loss is real, but a different step, role or cause hurts", tone: "change" },
+          { title: "Drop it", text: "No case, no numbers: “inconvenient but bearable”", tone: "stop" },
         ],
       },
       p: [
-        "Write the person’s goal in one sentence, with no solution in it. This is the JTBD (job to be done): “When [situation], I want to [action], so that [result].”",
-        "Then choose one of the three decisions above. Dropping a problem is a good result: you won’t spend the course on something nobody needs.",
+        "Why: research is valuable only if it can change the plan. Conditions described in advance stop you from bending the conclusion to fit a favourite idea.",
       ],
-      rule: "3 interviews don’t prove demand. They check that the problem isn’t made up.",
-      example:
-        "“When I receive written solutions, I want to see at once where and why each student’s reasoning broke, so that I can give them the next step the same day.”",
+      table: {
+        head: ["Decision", "What you heard"],
+        rows: [
+          ["Go ahead", "At least 2 of 3 described the problem themselves, recalled a recent case, gave numbers and told you how they work around it now"],
+          ["Reframe", "The loss is real but different: a different step, a different role or a different cause hurts"],
+          ["Drop it", "No recent case, no numbers, nobody tried to change anything: “yes, inconvenient, but bearable”"],
+        ],
+      },
+      rule: "3 interviews don’t prove demand. They check that the problem isn’t made up. Dropping it is a good result: you won’t spend the course on a product nobody needs.",
     },
     {
-      h: "If the picture is still unclear",
-      p: ["Optional methods for when the interviews didn’t give a clear answer."],
+      h: "What else may help",
+      p: ["These methods are optional in lesson 1. Use them if the interviews didn’t give a clear picture."],
       table: {
         head: ["Method", "When", "What you get"],
         rows: [
-          [
-            "Observation",
-            "The work is hard to describe in words",
-            "The real steps and the losses people stopped noticing",
-          ],
-          ["Process map", "After 2–3 interviews", "Where exactly time is lost"],
-          ["Survey", "Only after interviews", "How many people have the problem — not why"],
+          ["Observation", "The process is hard to describe in words", "The real steps and losses people don’t talk about"],
+          ["As-is process map", "After 2–3 interviews", "Steps, hand-offs, waiting and mistakes: you see exactly where time is lost"],
+          ["Survey", "Only after interviews", "Scale: how many people face this. A survey doesn’t reveal causes"],
         ],
       },
-      rule: "An AI chat can check your questions, but its answers are not interviews.",
+      rule: "An AI chat can find hypothetical questions in your script, but it won’t replace real people: answers of a “synthetic respondent” don’t count as interviews. Paste respondents’ quotes and documents into a chat only after anonymising them.",
     },
   ],
   terms: [
     ["CustDev", "Testing the problem and the need on real people before development"],
-    [
-      "Professional problem",
-      "A recurring loss of time, money or quality for a specific specialist",
-    ],
+    ["Professional problem", "A recurring loss of time, money or quality for a specific specialist"],
     ["The Mom Test", "Ask about the person’s past behaviour, not about your idea"],
-    [
-      "Workaround",
-      "A home-made Excel, a macro or an intern instead of a ready tool; a sign of a real loss",
-    ],
-    [
-      "Stop criterion",
-      "A zero for “Data” or “Safety” rules a candidate out whatever the total score",
-    ],
+    ["Workaround", "A home-made Excel, a macro or an intern instead of a ready tool; a sign of a real loss"],
+    ["Stop criterion", "A zero for “Data” or “Safety” rules a candidate out whatever the total score"],
     ["As-is process map", "How the work is done now: steps, hand-offs, waiting, mistakes"],
     ["5 Whys", "Asking “why?” in a row until you reach a cause you can influence"],
     ["JTBD", "The “job” for which a person “hires” a solution"],
@@ -323,11 +510,7 @@ export const lesson1: Lesson = {
     },
     {
       q: "A problem scored 10 of 12, but it has 0 for “Safety”. What do you do?",
-      options: [
-        "Take it: the total is above the threshold",
-        "Drop it: this is a stop criterion",
-        "Take it and change the score to 1",
-      ],
+      options: ["Take it: the total is above the threshold", "Drop it: this is a stop criterion", "Take it and change the score to 1"],
       correct: 1,
       why: "A zero for safety means a mistake is irreversible. A high total doesn’t make up for it.",
     },

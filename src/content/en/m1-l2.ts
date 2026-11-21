@@ -7,11 +7,71 @@ export const lesson2: Lesson = {
   title: "Problem statement and analysis of analogues",
   hours: 2,
   goal: "State the problem without a solution and find a “white spot” among the analogues.",
-  outcome:
-    "A problem card, a Problem Statement, an HMW, a matrix of 5–10 analogues, a search log and 1–2 white spots.",
+  outcome: "A problem card, a Problem Statement, an HMW, a matrix of 5–10 analogues, a search log and 1–2 white spots.",
   theory: [
     {
-      h: "From notes to a clear problem and a map of rivals",
+      h: "Why this lesson: how not to solve the wrong problem",
+      figure: {
+        kind: "contrast",
+        title: "Traps and what protects against them",
+        bad: "How a project goes astray",
+        good: "What we do in this lesson",
+        rows: [
+          ["“Teachers find it inconvenient”", "A card with numbers"],
+          ["The statement already says “agent”", "A Problem Statement with no solution"],
+          ["“There are no analogues”", "4 types of analogues and a search log"],
+          ["We lose to other ways", "An analogue matrix"],
+          ["Nobody cares about the difference", "The three conditions of a white spot"],
+        ],
+      },
+      p: [
+        "After the interviews you have quotes and numbers, but not yet a clear statement or an understanding of what you are competing with. Skip this stage and the project easily takes a false path: the team solves the wrong task or is sure there are no competitors.",
+      ],
+      table: {
+        head: ["What goes wrong", "What it looks like", "What protects you in this lesson"],
+        rows: [
+          ["The problem is described vaguely", "“Teachers find it inconvenient”: unclear what to improve and how to check it", "A card with numbers and a Problem Statement"],
+          ["The solution is chosen in advance", "The statement already contains “agent” or “app”", "A Problem Statement with no solution, and an HMW"],
+          ["There seem to be no competitors", "“No analogues”, although people already cope somehow", "4 types of analogues and a search log"],
+          ["The product loses to other ways", "In the CB Insights review (101 start-ups) 19% named stronger competitors as the reason", "An analogue matrix"],
+          ["Nobody needs the novelty", "The product is different, but people don’t care about the difference", "The three conditions of a white spot"],
+        ],
+      },
+      rule: "The main competitor is often not another start-up but how the person copes today: by hand, in Excel or not at all.",
+      example:
+        "Juicero sold a 400-dollar Wi-Fi juicer with packs of fruit and vegetables and raised about 120 million dollars. In April 2017 Bloomberg journalists showed that the packs could be squeezed by hand. Four months later the company announced its closure. The main analogue turned out to be the buyer’s own hands.",
+    },
+    {
+      h: "What a problem statement and analysis of analogues are",
+      figure: {
+        kind: "formula",
+        title: "How one grows out of another",
+        parts: [
+          { label: "Card", value: "Interview findings" },
+          { label: "Problem Statement", value: "The problem in one sentence" },
+          { label: "HMW", value: "A “How might we…” question" },
+          { label: "Analogues", value: "All the ways used now" },
+          { label: "Matrix", value: "Comparison by criteria" },
+          { label: "White spot", value: "The basis of novelty" },
+        ],
+      },
+      p: [
+        "A problem statement is an exact description of who loses what and when. Analysis of analogues is a comparison of all the ways people solve this problem now. Together they answer two questions: what exactly hurts, and how your solution could be better.",
+      ],
+      table: {
+        head: ["Concept", "In plain words", "Why it’s needed"],
+        rows: [
+          ["Problem card", "All the interview findings on one page", "Shows what is proven and what is still a guess"],
+          ["Problem Statement", "The problem in one sentence, with no solution", "Stops you from choosing the solution in advance"],
+          ["HMW", "A “How might we…” question with several possible answers", "Opens options instead of the first idea"],
+          ["Analogue", "Any way of coping with the problem now, even a manual one", "Shows what you will be compared with"],
+          ["Analogue matrix", "A table: analogues in rows, criteria that matter to people in columns", "Compares options on facts, not on advertising"],
+          ["White spot", "Something important that analogues don’t do or do badly", "The basis of your project’s novelty"],
+        ],
+      },
+    },
+    {
+      h: "Where to start: the 5 steps of this lesson",
       figure: {
         kind: "route",
         title: "Lesson route: 70 minutes",
@@ -24,18 +84,26 @@ export const lesson2: Lesson = {
         ],
       },
       p: [
-        "After the interviews you have quotes and numbers. Now you write the problem precisely and find out what you are competing with.",
-        "The main rival is often not another product but how people cope today: by hand, in Excel or not at all. Juicero raised about 120 million dollars for a Wi-Fi juicer — and then journalists showed that its juice packs could be squeezed by hand.",
+        "In this lesson you turn raw interview findings into a clear statement and a map of what you are competing with. The whole route has 5 steps.",
       ],
-      rule: "Start from your notes of the 3 interviews.",
+      table: {
+        head: ["Step", "What you do", "Time", "What you get"],
+        rows: [
+          ["1", "Gather the interview findings on one page", "15 minutes", "A problem card"],
+          ["2", "Write the problem in one sentence and turn it into a question", "10 minutes", "A Problem Statement and an HMW"],
+          ["3", "Look for all the ways the problem is solved now", "20 minutes", "A search log"],
+          ["4", "Compare these ways on important criteria", "15 minutes", "An analogue matrix"],
+          ["5", "Find what people are missing", "10 minutes", "1–2 white spots with quotes"],
+        ],
+      },
+      rule: "Start from the notes of the 3 interviews from lesson 1. At home, show the statement to a respondent and compare 2 analogues on one example.",
     },
     {
       h: "Step 1. Gather the findings into a problem card",
       figure: {
         kind: "equation",
         title: "The cost of the problem for one teacher",
-        caption:
-          "Frequency × time per case × number of people; in money — hours × cost of an hour.",
+        caption: "Frequency × time per case × number of people; in money — hours × cost of an hour.",
         ops: ["×", "=", "×", "="],
         items: [
           { value: "40 min", label: "per set" },
@@ -46,119 +114,140 @@ export const lesson2: Lesson = {
         ],
       },
       p: [
-        "The problem card puts all the interview findings on one page. It shows what is already proven and what is still a guess.",
-        "Every number needs a source: an interview, a measurement or a document.",
+        "Why: after the interviews you have a scatter of quotes and numbers. The card shows what is already proven and what is still a guess, and all the next steps rest on it.",
+        "The card gathers the interview findings on one page. Every number in it must have a source: an interview, a measurement or a document. If a number is your estimate, say so.",
       ],
       table: {
         head: ["Field", "Running case"],
         rows: [
-          ["Who suffers", "A maths teacher of grades 7–9"],
-          ["Situation", "Finds by hand the step where a student’s reasoning broke"],
-          [
-            "Losses",
-            "40 min × 12 sets = 8 hours a week (by their account); about 1 missed cause in 10",
-          ],
-          [
-            "Root cause",
-            "The map of typical mistakes isn’t written down; the auto-check sees only the answer",
-          ],
-          [
-            "Evidence",
-            "3 interviews: “The auto-check puts a cross, and I still read the solution myself”",
-          ],
+          ["Who suffers", "A maths teacher of grades 7–9 who marks students’ written solutions"],
+          ["Situation", "When students hand in written solutions, the teacher has to find the step where the reasoning broke, understand the cause and pick the next task"],
+          ["How it is done now", "Reads the solution next to a model solution and a table of typical mistakes, shows hard cases to an experienced methodologist"],
+          ["Losses", "40 minutes × 12 sets = 8 hours a week (by their account, 3 interviews). In about 1 set of 10, a second check finds a missed cause of a mistake (by their account, interviews 1 and 3)"],
+          ["Root cause", "The map of typical mistakes is written down nowhere; the auto-check sees the answer, not the reasoning"],
+          ["Evidence", "3 interviews, 2 examples of the process. “The auto-check puts a cross, and I still read the solution with my own eyes” (interview 2)"],
+          ["Success: before → after", "40 minutes per set → noticeably less, with no more misses than now. Exact numbers will come in the hypothesis (lesson 3)"],
         ],
       },
-      rule: "Loss = how often × time per case × number of people. In money: hours × cost of an hour.",
+      rule: "Count losses like this: frequency × time per case × number of people. In money — hours × cost of an hour. In the case: 8 hours × 5 000 ₸ = 40 000 ₸ a week per teacher.",
     },
     {
-      h: "Step 2. Write the problem in one sentence",
+      h: "Step 2. Write the problem in one sentence (Problem Statement)",
       figure: {
         kind: "formula",
         title: "The Problem Statement in parts",
         parts: [
           { label: "Who", value: "A maths teacher" },
           { label: "When", value: "Marking written solutions" },
-          {
-            label: "What gets in the way",
-            value: "Searches by hand for where the reasoning broke",
-          },
+          { label: "What gets in the way", value: "Searches by hand for where the reasoning broke" },
           { label: "Consequence", value: "40 minutes per 10 works and 1 miss in 10" },
         ],
       },
       p: [
-        "One sentence makes you choose what matters. This sentence is called the Problem Statement: who → when → what gets in the way → consequence. Check it:",
+        "Why: one sentence forces you to choose what matters. If the problem doesn’t fit into one sentence, you don’t yet understand what exactly you are solving.",
+        "The problem in one sentence: who → when → what gets in the way → consequence. It must contain no solution: as soon as one appears, you stop comparing options and choose yours in advance. Check the statement:",
       ],
       list: [
-        "No solution words: AI, agent, bot, app, platform.",
+        "No solution words: AI, agent, bot, app, platform, automate.",
         "There is a number that can be checked.",
-        "A respondent would say: “Yes, that’s about me.”",
+        "A respondent reading it will say: “Yes, that’s about me.”",
       ],
+      table: {
+        head: ["Bad", "What’s wrong"],
+        rows: [
+          ["“An AI agent is needed to check work”", "It is a solution; there is no loss"],
+          ["“Teachers have no convenient system”", "A solution in disguise: the absence of a system is not yet a loss"],
+          ["“Teachers spend a lot of time checking”", "No situation and no numbers; cannot be checked"],
+        ],
+      },
       example:
-        "When marking written solutions, a maths teacher searches by hand for where each student’s reasoning broke, spends about 40 minutes per 10 works and misses the cause of a mistake in about 1 case out of 10.",
+        "When marking written solutions, a maths teacher searches by hand for where each student’s reasoning broke, spends about 40 minutes per set of 10 works and in about 1 case out of 10 misses the cause of a mistake.",
     },
     {
-      h: "Step 2. Turn it into a “How might we…” question",
+      h: "Step 2. Turn the problem into a question (HMW)",
       figure: {
         kind: "outcomes",
         title: "Which HMW question fits",
         items: [
-          {
-            title: "Too narrow",
-            text: "“How do we add a check button to Word?” — the solution is already chosen",
-            tone: "stop",
-          },
-          {
-            title: "Too broad",
-            text: "“How do we improve teachers’ work?” — the result can’t be checked",
-            tone: "stop",
-          },
-          {
-            title: "Fits",
-            text: "“How might we cut marking time without missing more causes of mistakes?”",
-            tone: "go",
-          },
+          { title: "Too narrow", text: "“How do we add a check button to Word?” — the solution is already chosen", tone: "stop" },
+          { title: "Too broad", text: "“How do we improve teachers’ work?” — the result can’t be checked", tone: "stop" },
+          { title: "Fits", text: "“How might we cut marking time without missing more causes of mistakes?”", tone: "go" },
         ],
       },
       p: [
-        "A problem says what is bad; a question opens ways to fix it. Write 3–5 “How might we…” questions (HMW) and choose the one that has a goal and a limit and allows several answers.",
+        "Why: a problem describes what is bad, and a question opens ways to make it better. The How Might We technique was first used by Min Basadur at Procter & Gamble in the 1970s and later spread by the design firm IDEO.",
+        "“How might we…” turns the problem into a question with several answers. It protects you from the first idea that comes to mind. Write 3–5 options and choose one.",
       ],
+      table: {
+        head: ["Wording", "Assessment"],
+        rows: [
+          ["How do we add a check button to Word?", "Too narrow: the solution is already chosen"],
+          ["How do we improve teachers’ work?", "Too broad: the result can’t be checked"],
+          ["How might we cut marking time without increasing the number of missed causes of mistakes?", "Fits: there is a goal and a constraint, and several answers"],
+        ],
+      },
     },
     {
-      h: "Step 3. Know what counts as an analogue",
+      h: "Step 3. Understand what counts as an analogue",
       figure: {
         kind: "cards",
         title: "4 types of analogues",
         items: [
-          {
-            title: "Direct",
-            text: "A product made for exactly this task",
-            note: "A foreign AI tutor",
-          },
+          { title: "Direct", text: "A product made for exactly this task", note: "A foreign AI tutor" },
           { title: "Indirect", text: "A general tool adapted to it", note: "Auto-check, AI chat" },
-          {
-            title: "Manual",
-            text: "Your own process or someone else’s work",
-            note: "Excel, a methodologist colleague",
-          },
-          {
-            title: "Doing nothing",
-            text: "Change nothing and accept the losses",
-            note: "Look at the answer only",
-          },
+          { title: "Manual", text: "Your own process or someone else’s work", note: "Excel, a methodologist colleague" },
+          { title: "Doing nothing", text: "Change nothing and accept the losses", note: "Look at the answer only" },
         ],
       },
       p: [
-        "An analogue is any way people solve the problem now — not only similar products. People compare you with what they do today, so include at least 3 of these 4 types.",
+        "Why: an analogue is any way of solving the problem now, not only a similar product. If you compare yourself only with services, you will miss the main rival: habit.",
+        "The user compares you not with the market but with what they do today. Often the main competitor is the familiar Excel or the decision to change nothing. That is why the matrix must include at least 3 of the 4 types of analogues.",
       ],
-      rule: "Manual work and “doing nothing” are analogues too. Often they are the strongest.",
+      table: {
+        head: ["Type", "What it is", "In the running case"],
+        rows: [
+          ["Direct", "A product made for exactly this task", "A foreign AI maths tutor"],
+          ["Indirect", "A general tool adapted to it", "Answer-key auto-check of tests, a general AI chat"],
+          ["Manual", "Your own process or someone else’s work", "A table of typical mistakes in Excel, a methodologist colleague"],
+          ["Doing nothing", "Change nothing and accept the losses", "Look at the answer only, don’t read the working"],
+        ],
+      },
     },
     {
-      h: "Step 3. Search in different places and keep a log",
+      h: "Step 3. Find analogues in different sources",
+      figure: {
+        kind: "cards",
+        title: "Five types of sources of analogues",
+        items: [
+          { title: "Products", text: "Search engines, Product Hunt, G2", note: "What is sold" },
+          { title: "Code and models", text: "GitHub, Hugging Face", note: "What can be built" },
+          { title: "Patents", text: "PATENTSCOPE, Espacenet, NIIP", note: "What is already protected" },
+          { title: "Papers", text: "Google Scholar", note: "What has been tested" },
+          { title: "People", text: "Respondents and professional chats", note: "What is actually used" },
+        ],
+      },
+      p: [
+        "Why: a single search engine shows first what is well promoted. Patents, papers and conversations with people find what isn’t on the first page.",
+        "Write at least 5 queries in Russian, Kazakh and English: by the task (“analysing mistakes in a student’s solution”), by the role (“maths teacher tools”), by the category (“AI math tutor error diagnosis”). Then check different types of sources.",
+      ],
+      table: {
+        head: ["What we look for", "Where"],
+        rows: [
+          ["Products", "Search engines, Product Hunt, G2, Capterra"],
+          ["Code and models", "GitHub, Hugging Face"],
+          ["Patents", "WIPO PATENTSCOPE, Espacenet, Google Patents, the NIIP state registers (Kazakhstan)"],
+          ["Papers", "Google Scholar"],
+          ["What people actually use", "Respondents and professional chats: “What did you use and why did you give it up?”"],
+        ],
+      },
+      rule: "Stop when you have checked at least 3 types of sources and 3 queries in a row have brought no new options.",
+    },
+    {
+      h: "Step 3. Keep a search log",
       figure: {
         kind: "funnel",
         title: "The running case’s search log",
-        caption:
-          "4 sources in the log; 6 analogues made it into the matrix after checking their websites and documentation.",
+        caption: "4 sources in the log; 6 analogues made it into the matrix after checking their websites and documentation.",
         items: [
           { value: 36, label: "found by 4 queries" },
           { value: 9, label: "fit the task" },
@@ -166,26 +255,26 @@ export const lesson2: Lesson = {
         ],
       },
       p: [
-        "One search engine shows first what is well advertised. Use at least 5 queries — by task, by role and by category, in Russian, Kazakh and English — and different sources.",
+        "Why: without a record nobody, including you, can check that you really searched.",
+        "“There are no analogues” almost always means “we searched badly”, so without a log such a conclusion is not accepted. The log shows where and how you searched so that someone else can repeat the search. Keep it as you go: you won’t be able to reconstruct it later.",
       ],
       table: {
-        head: ["What", "Where"],
+        head: ["Date", "Source", "Query", "Found", "Relevant", "Conclusion"],
         rows: [
-          ["Products", "Search engines, Product Hunt, G2"],
-          ["Code and models", "GitHub, Hugging Face"],
-          ["Patents and papers", "Google Patents, PATENTSCOPE, Google Scholar"],
-          ["People", "Respondents: “What did you use, and why did you stop?”"],
+          ["12.11", "Google", "разбор ошибок в решении ученика", "10", "2", "Drill apps and answer auto-checks, no analysis of reasoning"],
+          ["12.11", "G2", "math error diagnosis software", "15", "3", "Direct analogues, English interface"],
+          ["12.11", "Google Patents", "student reasoning error detection", "8", "1", "A close method; Russian and Kazakh not stated"],
+          ["12.11", "Interviews 1–3", "“What did you use?”", "3", "3", "A table of mistakes in Excel, a methodologist colleague, a general AI chat"],
         ],
       },
-      rule: "Log every search: date, source, query, what you found. Without a log, “there are no analogues” is not accepted. Open the website of every analogue an AI suggests: it can make products up.",
+      rule: "Don’t put an analogue into the matrix until you have opened its website or documentation: AI can make up both a product and a feature.",
     },
     {
       h: "Step 4. Compare the analogues in a matrix",
       figure: {
         kind: "matrix",
         title: "The running case’s analogue matrix",
-        legend:
-          "+ good · ± partly · − poor · ? could not check. There is no fast way that sees the cause of a mistake and keeps privacy.",
+        legend: "+ good · ± partly · − poor · ? could not check. There is no fast way that sees the cause of a mistake and keeps privacy.",
         head: ["Analogue", "Speed", "Cause of mistake", "Rus. & Kaz.", "Mistake map", "Privacy"],
         rows: [
           { name: "Excel and reading", cells: ["−", "+", "+", "±", "+"] },
@@ -196,51 +285,58 @@ export const lesson2: Lesson = {
           { name: "Answer only", cells: ["+", "−", "+", "−", "+"] },
         ],
       },
-      p: [
-        "A list of names explains nothing. A table puts all the ways side by side and shows who is strong at what.",
-      ],
+      p: ["Why: a list of names explains nothing. A table puts all the ways on equal terms and shows who is strong at what."],
       list: [
-        "Rows: 5–10 analogues. Columns: 4–7 criteria that people named in the interviews.",
-        "Scores: + good, ± partly, − poor, ? couldn’t check. Note the source of every score.",
-        "Try the 2 strongest analogues on the same made-up example.",
+        "5–10 rows are analogues, 4–7 columns are criteria.",
+        "Take the criteria from the interviews: what people called important. Don’t pick them to fit your idea.",
+        "Scores: “+” good, “±” partly, “−” poor, “?” could not check. Every score has a source: checked ourselves, documentation, a review.",
+        "Run the 2 strongest analogues on the same synthetic example: that way you compare them in practice, not by their advertising.",
       ],
+      table: {
+        head: ["Analogue", "Speed", "Cause of mistake", "Rus. & Kaz.", "Mistake map", "Privacy"],
+        rows: [
+          ["A table of mistakes in Excel and reading", "−", "+", "+", "±", "+"],
+          ["Methodologist colleague", "−", "+", "+", "+", "+"],
+          ["Answer-key auto-check", "+", "−", "+", "−", "+"],
+          ["Foreign AI tutor", "+", "+", "?", "±", "±"],
+          ["General AI chat", "±", "±", "+", "−", "−"],
+          ["Look at the answer only", "+", "−", "+", "−", "+"],
+        ],
+      },
     },
     {
-      h: "Step 5. Find the “white spot”",
+      h: "Step 5. Find the “white spot”: three conditions",
       figure: {
         kind: "venn",
         title: "The white spot is where three conditions meet",
         center: "White spot",
         items: [
           { title: "Weak for everyone", text: "No analogue covers it" },
-          {
-            title: "Matters to people",
-            text: "At least 2 respondents said so themselves, with quotes",
-          },
+          { title: "Matters to people", text: "At least 2 respondents said so themselves, with quotes" },
           { title: "Within your reach", text: "Can be built and tested during the course" },
         ],
       },
       p: [
-        "A white spot is something important that no analogue does well. It is the seed of your novelty. It counts only when all three conditions above hold.",
+        "Why: a white spot suggests how your project could be more useful than what already exists. The novelty statement is built on it next.",
+        "A white spot is something analogues don’t do or do badly. It can be one criterion or a combination. Not every gap is an opportunity, so check three conditions:",
       ],
-      rule: "Ask: why is this spot still empty? Maybe it is harder than it looks or nobody needs it. Write the answer down as a risk.",
+      list: [
+        "Weak for everyone: no analogue covers it.",
+        "Matters to people: at least 2 respondents said so themselves, and there are quotes.",
+        "Within your reach: it can be built and tested during the course.",
+      ],
+      rule: "Ask the awkward question: why is this spot still empty? Maybe the market is small, the task is harder than it looks, or nobody needs it. Write the answer down as a risk and test it in the pilot.",
       example:
-        "In the case, the fast ways don’t see the cause of a mistake or send children’s data outside, and the careful ways are slow. “You can’t paste work into a chat, it has the child’s name” (interview 2).",
+        "In the matrix above, the fast ways either don’t see the cause of a mistake or ignore the mistake map and send the work to an outside service, and the ones that take all this into account are slow. Quotes: “You can’t paste work into a chat, it has the child’s name and class” (interview 2); “There is one textbook, but every class makes its own mistakes” (interview 3).",
     },
   ],
   terms: [
     ["Problem Statement", "Who → when → what gets in the way → consequence, with no solution"],
-    [
-      "Problem card",
-      "Who suffers, the situation, how it’s done now, losses in numbers, cause, evidence, success",
-    ],
+    ["Problem card", "Who suffers, the situation, how it’s done now, losses in numbers, cause, evidence, success"],
     ["HMW", "How Might We — a “How might we…” question that allows several solutions"],
     ["Analogue", "Any way of solving the problem now, including manual work and doing nothing"],
     ["Analogue matrix", "5–10 analogues × 4–7 criteria from interviews; every score has a source"],
-    [
-      "“White spot”",
-      "What analogues don’t do or do badly and what matters to people; the basis of novelty",
-    ],
+    ["“White spot”", "What analogues don’t do or do badly and what matters to people; the basis of novelty"],
     ["Search log", "Where you searched, with what queries, when, and what you found"],
   ],
   templates: [
@@ -272,8 +368,7 @@ export const lesson2: Lesson = {
       "Step 4. Build the matrix: at least 5 analogues of 3 types and 5 criteria from the interviews. Give the source of the scores. (15 min)",
       "Step 5. Pick out 1–2 white spots, check the 3 conditions, back them with quotes and answer why this spot is empty. (10 min)",
     ],
-    deliverable:
-      "A problem card, a Problem Statement, an HMW, an analogue matrix and a search log.",
+    deliverable: "A problem card, a Problem Statement, an HMW, an analogue matrix and a search log.",
   },
   homework: [
     "Step 4. Run the 2 strongest analogues on one synthetic example and refine the scores in the matrix.",
