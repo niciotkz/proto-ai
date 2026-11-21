@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getContent } from "@/content";
+import { englishLessonIds, getContent } from "@/content";
 import {
   checkId,
   flowProgress,
@@ -78,6 +78,35 @@ describe("Lesson flow", () => {
     expect(kk.allLessons.map((item) => markableIds(item, "kk"))).toEqual(
       ru.allLessons.map((item) => markableIds(item, "ru")),
     );
+  });
+
+  it("builds the same stages, checks, workshop and quiz answers from the English module 1", () => {
+    const en = getContent("en");
+    const ids = [...englishLessonIds];
+    expect(ids).toEqual(m1.lessons.map((item) => item.id));
+    const pick = (locale: "ru" | "en") => {
+      const set = getContent(locale);
+      return ids.map((id) => {
+        const item = set.allLessons.find((l) => l.id === id)!;
+        return {
+          stages: lessonFlow(item, locale)?.map((stage) =>
+            stage.kind === "step"
+              ? [stage.id, stage.blocks.length, stage.tasks.length, stage.homework.length]
+              : [stage.id, "blocks" in stage ? stage.blocks.length : 0],
+          ),
+          marks: markableIds(item, locale),
+          quiz: item.quiz.map((q) => [q.options.length, q.correct]),
+          checks: set.checks[id]!.map((q) => [q.options.length, q.correct]),
+          studio: set.studio[id]!.map((s) => [s.example.length, s.fields.map((f) => f.id)]),
+          terms: item.terms.length,
+          templates: item.templates?.length,
+          checklist: item.checklist?.length,
+          mistakes: item.mistakes?.length,
+        };
+      });
+    };
+    expect(pick("en")).toEqual(pick("ru"));
+    expect(en.allLessons.map((item) => item.id)).toEqual(ru.allLessons.map((item) => item.id));
   });
 
   it("leaves a lesson without steps to the one-page view", () => {

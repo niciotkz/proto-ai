@@ -1,4 +1,8 @@
-import type { Locale } from "@/lib/locale";
+import type { ContentLocale } from "@/lib/locale";
+
+import { m1 as enM1 } from "./en/m1";
+import { m1Checks as enChecks } from "./en/m1-checks";
+import { m1Studio as enStudio } from "./en/m1-studio";
 
 import { kkGrading, kkModules, kkSafetyRules } from "./kk";
 import { kkLlmSim } from "./kk/llm-sim";
@@ -106,20 +110,44 @@ const compareKk = (a: string, b: string) => {
   return left < right ? -1 : left > right ? 1 : 0;
 };
 
+// English exists for module 1 only; the other modules stay in Russian in this set and are
+// never shown in English, because only a lesson that has a translation switches to it.
+const enModules: Module[] = [enM1, ...modules.filter((m) => m.id !== enM1.id)];
+const enAllLessons: typeof allLessons = enModules.flatMap((m) =>
+  m.lessons.map((l) => ({ ...l, moduleId: m.id, moduleCode: m.code })),
+);
+
+// The lessons a reader can switch to English.
+export const englishLessonIds: ReadonlySet<string> = new Set(enM1.lessons.map((l) => l.id));
+
+const ru = {
+  studio,
+  checks,
+  modules,
+  allLessons,
+  totalHours,
+  glossary,
+  templates,
+  safetyRules,
+  grading,
+  llmSim,
+  tracks,
+  syllabus,
+};
+
 const content = {
-  ru: {
-    studio,
-    checks,
-    modules,
-    allLessons,
-    totalHours,
-    glossary,
-    templates,
-    safetyRules,
-    grading,
-    llmSim,
-    tracks,
-    syllabus,
+  ru,
+  en: {
+    ...ru,
+    studio: { ...studio, ...enStudio } as typeof studio,
+    checks: { ...checks, ...enChecks } as typeof checks,
+    modules: enModules,
+    allLessons: enAllLessons,
+    templates: enModules.flatMap((m) =>
+      m.lessons.flatMap((l) =>
+        (l.templates ?? []).map((t) => ({ ...t, code: m.code, lessonId: l.id, lesson: l.title })),
+      ),
+    ),
   },
   kk: {
     studio: { ...kkStudio, ...kkStudio2, ...kkStudio3, ...kkStudio4, ...kkStudio5 } as typeof studio,
@@ -145,6 +173,6 @@ const content = {
   },
 };
 
-export function getContent(locale: Locale) {
+export function getContent(locale: ContentLocale) {
   return content[locale];
 }

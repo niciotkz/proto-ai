@@ -1,14 +1,18 @@
 import type { Lesson, TheoryBlock } from "@/content/types";
-import type { Locale } from "@/lib/locale";
+import type { ContentLocale } from "@/lib/locale";
 import type { QuizRecord } from "@/lib/progress";
 
 // A lesson whose text is written as a route of steps is taken in stages: an introduction, the
 // steps, a reference page, a self-check, the quiz and the finish. The text marks what belongs
 // to a step with a prefix: "Шаг 2. …" in Russian, "2-қадам. …" in Kazakh.
-const stepPrefix: Record<Locale, RegExp> = { ru: /^Шаг (\d+)\. /, kk: /^(\d+)-қадам\. / };
+const stepPrefix: Record<ContentLocale, RegExp> = {
+  ru: /^Шаг (\d+)\. /,
+  kk: /^(\d+)-қадам\. /,
+  en: /^Step (\d+)\. /,
+};
 const minutesSuffix = / \((\d+) мин\)$/;
 
-export function splitStep(text: string, locale: Locale): { step: number | null; text: string } {
+export function splitStep(text: string, locale: ContentLocale): { step: number | null; text: string } {
   const match = text.match(stepPrefix[locale]);
   return match
     ? { step: Number(match[1]), text: text.slice(match[0].length) }
@@ -37,7 +41,7 @@ export type Stage =
   | { id: "finish"; kind: "finish" };
 
 // The stages of a lesson in the order they are taken, or null for a lesson without steps.
-export function lessonFlow(lesson: Lesson, locale: Locale): Stage[] | null {
+export function lessonFlow(lesson: Lesson, locale: ContentLocale): Stage[] | null {
   const steps = new Map<number, StepStage>();
   const intro: TheoryBlock[] = [];
   const extra: TheoryBlock[] = [];
@@ -95,7 +99,7 @@ export const quizPassed = (record: QuizRecord | undefined) =>
 export const checkId = (index: number) => `check:${index}`;
 
 // The marks a reader can set by hand: the stages closed with a button and the self-check lines.
-export function markableIds(lesson: Lesson, locale: Locale): string[] {
+export function markableIds(lesson: Lesson, locale: ContentLocale): string[] {
   const flow = lessonFlow(lesson, locale);
   if (!flow) return [];
   return [

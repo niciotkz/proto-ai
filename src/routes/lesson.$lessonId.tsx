@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock, TriangleAlert } from "lucide-react";
 
 import { CopyButton } from "@/components/copy-button";
@@ -15,10 +15,12 @@ import { LlmSimulator } from "@/components/llm-simulator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getContent } from "@/content";
-import { useI18n } from "@/lib/i18n";
+import { englishLessonIds, getContent } from "@/content";
+import { EnglishLessonProvider, useI18n } from "@/lib/i18n";
 import { lessonFlow } from "@/lib/lesson-flow";
-import { ui } from "@/lib/ui-strings";
+import { getLessonEnglish, localeNames, saveLessonEnglish } from "@/lib/locale";
+import { ui, uiEn } from "@/lib/ui-strings";
+import { cn } from "@/lib/utils";
 import { useProgress } from "@/hooks/use-progress";
 
 export const Route = createFileRoute("/lesson/$lessonId")({
@@ -26,12 +28,16 @@ export const Route = createFileRoute("/lesson/$lessonId")({
   validateSearch: ({ step }: Record<string, unknown>): { step?: string } =>
     typeof step === "string" ? { step } : {},
   loader: ({ params, context }) => {
-    const lesson = getContent(context.locale).allLessons.find((l) => l.id === params.lessonId);
+    // A module 1 lesson opens in English when the reader chose it.
+    const english = englishLessonIds.has(params.lessonId) && getLessonEnglish();
+    const lesson = getContent(english ? "en" : context.locale).allLessons.find(
+      (l) => l.id === params.lessonId,
+    );
     if (!lesson) throw notFound();
-    return lesson;
+    return { ...lesson, english };
   },
   head: ({ loaderData, match }) => {
-    const strings = ui[match.context.locale];
+    const strings = loaderData?.english ? uiEn : ui[match.context.locale];
     const t = strings.lesson;
     const title = t.numbered(loaderData?.num ?? 0, loaderData?.title ?? t.fallbackTitle);
     return {
@@ -51,12 +57,53 @@ function LessonPage() {
   const lesson = Route.useLoaderData();
   const { step } = Route.useSearch();
   const { locale } = useI18n();
-  const flow = useMemo(() => lessonFlow(lesson, locale), [lesson, locale]);
+  const textLocale = lesson.english ? "en" : locale;
+  const flow = useMemo(() => lessonFlow(lesson, textLocale), [lesson, textLocale]);
   // A lesson written as a route of steps is taken in stages; the others read as one page.
   return flow ? (
-    <LessonPlayer key={lesson.id} lesson={lesson} flow={flow} step={step} />
+    <EnglishLessonProvider value={lesson.english}>
+      <div lang={textLocale}>
+        <LessonPlayer
+          key={lesson.id}
+          lesson={lesson}
+          flow={flow}
+          step={step}
+          extra={englishLessonIds.has(lesson.id) && <LessonLanguage english={lesson.english} />}
+        />
+      </div>
+    </EnglishLessonProvider>
   ) : (
     <ClassicLesson />
+  );
+}
+
+// Switches a lesson that has a translation between the site language and English.
+function LessonLanguage({ english }: { english: boolean }) {
+  const router = useRouter();
+  const { locale } = useI18n();
+  const choose = (next: boolean) => {
+    if (next === english) return;
+    saveLessonEnglish(next);
+    void router.invalidate();
+  };
+  const option = (active: boolean) =>
+    cn(
+      "press min-h-8 rounded-lg px-2.5 text-xs font-semibold transition-colors duration-150",
+      active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+    );
+  return (
+    <div
+      role="group"
+      aria-label={english ? "Lesson language" : ui[locale].chrome.languageLabel}
+      className="ml-auto flex items-center rounded-[10px] bg-secondary p-0.5"
+    >
+      <button type="button" aria-pressed={!english} onClick={() => choose(false)} className={option(!english)}>
+        {localeNames[locale]}
+      </button>
+      <button type="button" aria-pressed={english} onClick={() => choose(true)} lang="en" className={option(english)}>
+        EN
+      </button>
+    </div>
   );
 }
 

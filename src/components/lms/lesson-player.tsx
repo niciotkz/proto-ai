@@ -406,10 +406,13 @@ export function LessonPlayer({
   lesson,
   flow,
   step,
+  extra,
 }: {
   lesson: FlowLesson;
   flow: Stage[];
   step: string | undefined;
+  // Shown at the end of the breadcrumb row, e.g. the lesson language switch.
+  extra?: ReactNode;
 }) {
   const { t, lms, content } = useI18n();
   const f = t.lesson.flow;
@@ -511,6 +514,7 @@ export function LessonPlayer({
           </>
         )}
         <span>{t.lesson.number(lesson.num)}</span>
+        {extra}
       </div>
 
       <header className="relative mt-4 overflow-hidden py-2 text-foreground sm:py-4">
