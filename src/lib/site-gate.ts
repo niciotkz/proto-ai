@@ -1,11 +1,12 @@
-// Classroom password on the whole site. When the worker has the secret SITE_PASSWORD, every
-// request without the right cookie gets a one-field password page; with no secret the site is open
-// (local development, tests). The cookie holds a hash of the password, so changing the secret
-// signs every device out.
+// Classroom password on the whole site, locked like a phone: every new tab asks again.
+// When the worker has the secret SITE_PASSWORD, requests without the session cookie get a
+// one-field password page; with no secret the site is open (local development, tests).
+// The cookie (a hash of the password, gone when the browser closes) guards the server; a flag in
+// sessionStorage, which belongs to one tab, makes each new tab go through the gate again.
 
 const COOKIE = "site-pass";
 const GATE_PATH = "/__gate";
-const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+const TAB_KEY = "site-unlocked";
 
 type EnvLike = Record<string, unknown> | undefined;
 
@@ -98,17 +99,27 @@ export async function siteGate(request: Request, env: unknown): Promise<Response
     const next = safeNext(form?.get("next"));
     if (typeof given === "string" && sameText(await tokenFor(given), expected)) {
       const secure = url.protocol === "https:" ? "; Secure" : "";
-      return new Response(null, {
-        status: 303,
-        headers: {
-          location: next,
-          "set-cookie": `${COOKIE}=${expected}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; SameSite=Lax${secure}`,
+      // Mark this tab as unlocked, then go on; JSON.stringify keeps the address a safe JS string.
+      const script = `try{sessionStorage.setItem(${JSON.stringify(TAB_KEY)},"1")}catch(e){}location.replace(${JSON.stringify(next).replace(/</g, "\\u003c")})`;
+      return new Response(
+        `<!doctype html><meta charset="utf-8"><title>Proto AI</title><script>${script}</script>`,
+        {
+          status: 200,
+          headers: {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store",
+            "set-cookie": `${COOKIE}=${expected}; Path=/; HttpOnly; SameSite=Lax${secure}`,
+          },
         },
-      });
+      );
     }
     // A small pause makes guessing slower.
     await new Promise((resolve) => setTimeout(resolve, 800));
     return gatePage(next, true, 401);
+  }
+
+  if (url.pathname === GATE_PATH) {
+    return gatePage(safeNext(url.searchParams.get("next")), false, 200);
   }
 
   const cookie = readCookie(request, COOKIE);
@@ -119,4 +130,19 @@ export async function siteGate(request: Request, env: unknown): Promise<Response
     return new Response("Password required", { status: 401 });
   }
   return gatePage(safeNext(url.pathname + url.search), false, 401);
+}
+
+// Runs first in every page's <head>: a tab without the flag goes to the gate before anything shows.
+const TAB_CHECK = `<script>try{if(!sessionStorage.getItem(${JSON.stringify(TAB_KEY)})){document.documentElement.style.visibility="hidden";location.replace(${JSON.stringify(GATE_PATH)}+"?next="+encodeURIComponent(location.pathname+location.search))}}catch(e){}</script>`;
+
+/** Adds the per-tab check to HTML pages while the password is on. */
+export async function lockTab(response: Response, env: unknown): Promise<Response> {
+  if (!sitePassword(env)) return response;
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  const html = await response.text();
+  const locked = html.replace(/<head[^>]*>/i, (head) => head + TAB_CHECK);
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.set("cache-control", "no-store");
+  return new Response(locked, { status: response.status, statusText: response.statusText, headers });
 }

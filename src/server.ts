@@ -2,7 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { siteGate } from "./lib/site-gate";
+import { lockTab, siteGate } from "./lib/site-gate";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -52,7 +52,7 @@ export default {
       if (gate) return gate;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return await lockTab(await normalizeCatastrophicSsrResponse(response), env);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { siteGate } from "@/lib/site-gate";
+import { lockTab, siteGate } from "@/lib/site-gate";
 
 const env = { SITE_PASSWORD: "класс-42" };
 
@@ -24,13 +24,26 @@ describe("site gate", () => {
     expect((await post("нет"))?.status).toBe(401);
 
     const ok = await post("класс-42");
-    expect(ok?.status).toBe(303);
-    expect(ok?.headers.get("location")).toBe("/course");
+    expect(ok?.status).toBe(200);
+    expect(await ok?.text()).toContain('location.replace("/course")');
+    expect(ok?.headers.get("set-cookie")).not.toContain("Max-Age");
     const cookie = ok?.headers.get("set-cookie")?.split(";")[0] ?? "";
 
     const after = await siteGate(new Request("https://x.dev/course", { headers: { cookie } }), env);
     expect(after).toBeNull();
     const rpc = await siteGate(new Request("https://x.dev/_rpc", { method: "POST" }), env);
     expect(rpc?.status).toBe(401);
+  });
+
+  it("makes every page check its own tab", async () => {
+    const page = new Response("<html><head><title>x</title></head></html>", {
+      headers: { "content-type": "text/html" },
+    });
+    const locked = await (await lockTab(page, env)).text();
+    expect(locked).toMatch(/^<html><head><script>.*sessionStorage.*__gate/);
+    const open = new Response("<html><head></head></html>", { headers: { "content-type": "text/html" } });
+    expect(await (await lockTab(open, {})).text()).not.toContain("<script>");
+    const gate = await siteGate(new Request("https://x.dev/__gate?next=/teach"), env);
+    expect(await gate?.text()).toContain('value="/teach"');
   });
 });
