@@ -140,9 +140,6 @@ function Header() {
           <Link to="/tracks" className={link}>
             {lms.nav.tracks}
           </Link>
-          <Link to="/syllabus" className={link}>
-            {lms.nav.syllabus}
-          </Link>
           <a href="#programs" className={link}>
             {l.programs.nav}
           </a>
