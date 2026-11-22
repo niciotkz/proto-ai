@@ -21,6 +21,7 @@ import {
   LogOut,
   Map as MapIcon,
   Medal,
+  PackageCheck,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -165,6 +166,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
     ...(user
       ? [
           { to: "/assignments", label: nav.assignments, icon: ClipboardCheck },
+          ...(user.role === "student" ? [{ to: "/handin", label: lms.handin.nav, icon: PackageCheck }] : []),
           { to: "/achievements", label: nav.achievements, icon: Trophy },
           { to: "/leaderboard", label: nav.leaderboard, icon: Medal },
           { to: "/certificate", label: nav.certificate, icon: Award },

@@ -12,7 +12,9 @@ import {
   userProcedure,
   type AuthedCtx,
 } from "../core";
+import { emptyHandin } from "../../handin";
 import { ensureFacultyCode } from "./auth";
+import { handinsOf } from "./library";
 
 const groupId = z.string().max(40);
 
@@ -141,11 +143,13 @@ export const groupsApi = {
        WHERE memberships.group_id = ? ORDER BY projects.updated_at DESC`,
       input.id,
     );
+    const handins = await handinsOf(ctx.db, members.map((member) => member.id));
     return members.map((member) => ({
       id: member.id,
       name: member.name,
       email: member.email,
       hue: member.hue,
+      handin: handins.get(member.id) ?? { ...emptyHandin },
       lessons: member.lessons,
       points: member.points ?? 0,
       graded: member.graded,

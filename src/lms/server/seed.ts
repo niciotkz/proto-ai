@@ -425,6 +425,7 @@ export const DEMO_TABLES = [
   "oauth_accounts",
   "lesson_steps",
   "lesson_answers",
+  "handins",
   "fingerprints",
   "ai_logs",
   "documents",

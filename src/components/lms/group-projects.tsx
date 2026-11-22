@@ -1,10 +1,11 @@
-import { FolderGit2 } from "lucide-react";
+import { Cloud, FileText, FolderGit2, Github, Presentation, Video, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Avatar, Empty, Panel } from "@/components/lms/ui";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { trackLessons } from "@/lms/course";
+import { handinCount, handinItems, type Handin, type HandinItem } from "@/lms/handin";
 import { formatDay } from "@/lms/format";
 import type { RpcOutput } from "@/lms/rpc";
 
@@ -68,6 +69,60 @@ function RepoLink({ url }: { url: string }) {
   );
 }
 
+const handinIcons: Record<HandinItem, LucideIcon> = {
+  github: Github,
+  deploy: Cloud,
+  slides: Presentation,
+  video: Video,
+  report: FileText,
+};
+
+// The student's РК2 hand-in: a count and one button per link; missing links stay grey.
+function HandinCell({ handin }: { handin: Handin }) {
+  const { lms } = useI18n();
+  const h = lms.handin;
+  const done = handinCount(handin);
+  return (
+    <span className="block">
+      <span
+        className={cn(
+          "whitespace-nowrap text-xs font-semibold",
+          done === handinItems.length ? "text-success" : done > 0 ? "text-primary" : "text-muted-foreground",
+        )}
+      >
+        {done === 0 ? h.none : h.of(done, handinItems.length)}
+      </span>
+      <span className="mt-1 flex gap-1">
+        {handinItems.map((item) => {
+          const Icon = handinIcons[item];
+          const url = handin[item];
+          return url ? (
+            <a
+              key={item}
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              title={h.items[item].title}
+              aria-label={h.items[item].title}
+              className="press grid size-7 place-items-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground"
+            >
+              <Icon className="size-3.5" />
+            </a>
+          ) : (
+            <span
+              key={item}
+              title={`${h.items[item].title}: ${h.todo}`}
+              className="grid size-7 place-items-center rounded-lg bg-muted text-muted-foreground/50"
+            >
+              <Icon className="size-3.5" />
+            </span>
+          );
+        })}
+      </span>
+    </span>
+  );
+}
+
 const noveltyTone = (value: number | null) =>
   value === null ? "text-muted-foreground" : value >= 70 ? "text-success" : value >= 40 ? "text-chart-4" : "text-destructive";
 
@@ -83,13 +138,14 @@ export function ProjectsPanel({ rows, trackId }: { rows: RpcOutput<"groups.proje
         <Empty icon="👥">{tp.empty}</Empty>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-sm">
+          <table className="w-full min-w-[54rem] text-sm">
             <thead>
               <tr className="border-b border-border text-xs text-muted-foreground">
                 <th className="py-2 text-left font-medium">{tp.student}</th>
                 <th className="px-2 py-2 text-left font-medium">{tp.project}</th>
                 <th className="px-2 py-2 text-center font-medium">{tp.novelty}</th>
                 <th className="px-2 py-2 text-left font-medium">{tp.repo}</th>
+                <th className="px-2 py-2 text-left font-medium">{lms.handin.column}</th>
                 <th className="px-2 py-2 text-left font-medium">{tp.progress}</th>
               </tr>
             </thead>
@@ -129,7 +185,8 @@ export function ProjectsPanel({ rows, trackId }: { rows: RpcOutput<"groups.proje
                         </span>
                       )}
                     </td>
-                    <td className="max-w-56 px-2 py-2.5">{project && <RepoLink url={project.repoUrl} />}</td>
+                    <td className="max-w-56 px-2 py-2.5">{project && <RepoLink url={project.repoUrl || member.handin.github} />}</td>
+                    <td className="px-2 py-2.5">{index === 0 && <HandinCell handin={member.handin} />}</td>
                     <td className="px-2 py-2.5 text-xs">
                       {index === 0 && (
                         <>

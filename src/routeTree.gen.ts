@@ -19,6 +19,7 @@ import { Route as CourseRouteImport } from './routes/course'
 import { Route as CoursesRouteImport } from './routes/courses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as GlossaryRouteImport } from './routes/glossary'
+import { Route as HandinRouteImport } from './routes/handin'
 import { Route as IntegrityRouteImport } from './routes/integrity'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LoginRouteImport } from './routes/login'
@@ -106,6 +107,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const GlossaryRoute = GlossaryRouteImport.update({
   id: '/glossary',
   path: '/glossary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HandinRoute = HandinRouteImport.update({
+  id: '/handin',
+  path: '/handin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrityRoute = IntegrityRouteImport.update({
@@ -310,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
   '/glossary': typeof GlossaryRoute
+  '/handin': typeof HandinRoute
   '/integrity': typeof IntegrityRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByTo {
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
   '/glossary': typeof GlossaryRoute
+  '/handin': typeof HandinRoute
   '/integrity': typeof IntegrityRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
@@ -411,6 +419,7 @@ export interface FileRoutesById {
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
   '/glossary': typeof GlossaryRoute
+  '/handin': typeof HandinRoute
   '/integrity': typeof IntegrityRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
@@ -463,6 +472,7 @@ export interface FileRouteTypes {
     | '/courses'
     | '/dashboard'
     | '/glossary'
+    | '/handin'
     | '/integrity'
     | '/leaderboard'
     | '/login'
@@ -513,6 +523,7 @@ export interface FileRouteTypes {
     | '/courses'
     | '/dashboard'
     | '/glossary'
+    | '/handin'
     | '/integrity'
     | '/leaderboard'
     | '/login'
@@ -563,6 +574,7 @@ export interface FileRouteTypes {
     | '/courses'
     | '/dashboard'
     | '/glossary'
+    | '/handin'
     | '/integrity'
     | '/leaderboard'
     | '/login'
@@ -614,6 +626,7 @@ export interface RootRouteChildren {
   CoursesRoute: typeof CoursesRoute
   DashboardRoute: typeof DashboardRoute
   GlossaryRoute: typeof GlossaryRoute
+  HandinRoute: typeof HandinRoute
   IntegrityRoute: typeof IntegrityRoute
   LeaderboardRoute: typeof LeaderboardRoute
   LoginRoute: typeof LoginRoute
@@ -724,6 +737,13 @@ declare module '@tanstack/react-router' {
       path: '/glossary'
       fullPath: '/glossary'
       preLoaderRoute: typeof GlossaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/handin': {
+      id: '/handin'
+      path: '/handin'
+      fullPath: '/handin'
+      preLoaderRoute: typeof HandinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrity': {
@@ -1006,6 +1026,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoursesRoute: CoursesRoute,
   DashboardRoute: DashboardRoute,
   GlossaryRoute: GlossaryRoute,
+  HandinRoute: HandinRoute,
   IntegrityRoute: IntegrityRoute,
   LeaderboardRoute: LeaderboardRoute,
   LoginRoute: LoginRoute,

@@ -409,4 +409,16 @@ export const migrations: readonly (readonly string[])[] = [
   ],
   // A project links to its code: the teacher opens the repository from the group's project list.
   [`ALTER TABLE projects ADD COLUMN repo_url TEXT NOT NULL DEFAULT ''`],
+  // The РК2 hand-in: the five links of a student's project (src/lms/handin.ts), one row per student.
+  [
+    `CREATE TABLE IF NOT EXISTS handins (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      github TEXT NOT NULL DEFAULT '',
+      deploy TEXT NOT NULL DEFAULT '',
+      slides TEXT NOT NULL DEFAULT '',
+      video TEXT NOT NULL DEFAULT '',
+      report TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    )`,
+  ],
 ];

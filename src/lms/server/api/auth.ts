@@ -18,8 +18,9 @@ export function setGoogleKeys(source: KeySource | undefined) {
   googleKeySource = source;
 }
 
-// A new account: the first one becomes admin, a faculty code makes faculty, a group code puts a
-// student into that group. Shared by the password form and Google sign-in.
+// A new account: the first one becomes admin. Otherwise the person picks a role: a student may give
+// a group code, faculty must give the faculty code, an admin the admin code (both shown on /admin).
+// Without a picked role the code alone decides, as before. Shared by the form and Google sign-in.
 async function createAccount(
   ctx: Ctx,
   input: {
@@ -27,6 +28,7 @@ async function createAccount(
     email: string;
     passwordHash: string;
     code?: string | undefined;
+    role?: Role | undefined;
     locale: string;
   },
 ) {
@@ -36,8 +38,13 @@ async function createAccount(
   let role: Role = isFirst ? "admin" : "student";
   let groupId: string | null = null;
   const code = input.code?.toUpperCase();
-  if (!isFirst && code) {
-    if (code === (await setting(ctx, "faculty_code"))) {
+  if (!isFirst && (input.role === "faculty" || input.role === "admin")) {
+    const key = input.role === "faculty" ? "faculty_code" : "admin_code";
+    const expected = await setting(ctx, key);
+    if (!code || !expected || code !== expected) fail("invalid_code");
+    role = input.role;
+  } else if (!isFirst && code) {
+    if (!input.role && code === (await setting(ctx, "faculty_code"))) {
       role = "faculty";
     } else {
       const group = await ctx.db.first<{ id: string }>(
@@ -79,7 +86,10 @@ async function createAccount(
       ctx.iso,
     );
   }
-  if (isFirst) await ensureFacultyCode(ctx);
+  if (isFirst) {
+    await ensureFacultyCode(ctx);
+    await ensureAdminCode(ctx);
+  }
   return { id, role };
 }
 
@@ -139,6 +149,14 @@ export async function setting(ctx: Ctx, key: string) {
     (await ctx.db.first<{ value: string }>("SELECT value FROM settings WHERE key = ?", key))
       ?.value ?? null
   );
+}
+
+export async function ensureAdminCode(ctx: Ctx) {
+  const existing = await setting(ctx, "admin_code");
+  if (existing) return existing;
+  const code = `ADM-${randomCode(8)}`;
+  await ctx.db.run("INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_code', ?)", code);
+  return code;
 }
 
 export async function ensureFacultyCode(ctx: Ctx) {
@@ -211,6 +229,7 @@ export const authApi = {
       email,
       password,
       code: z.string().trim().max(40).optional(),
+      role: z.enum(["student", "faculty", "admin"]).optional(),
       locale: z.enum(["ru", "kk"]),
     }),
     async (ctx, input) => {
@@ -221,6 +240,7 @@ export const authApi = {
         email: input.email,
         passwordHash: await hashPassword(input.password),
         code: input.code,
+        role: input.role,
         locale: input.locale,
       });
       await startSession(ctx, id);
@@ -236,6 +256,7 @@ export const authApi = {
     z.object({
       credential: z.string().min(20).max(4096),
       code: z.string().trim().max(40).optional(),
+      role: z.enum(["student", "faculty", "admin"]).optional(),
       locale: z.enum(["ru", "kk"]),
     }),
     async (ctx, input) => {
@@ -267,6 +288,7 @@ export const authApi = {
           email: person.email,
           passwordHash: "",
           code: input.code,
+          role: input.role,
           locale: input.locale,
         });
         row = await ctx.db.first<UserRow>("SELECT * FROM users WHERE id = ?", id);

@@ -4,7 +4,7 @@ import { localDay } from "../../gamification";
 import type { Role } from "../../types";
 import { hashPassword, newId, randomCode } from "../crypto";
 import { adminProcedure, audit, fail, none } from "../core";
-import { ensureFacultyCode, startSession } from "./auth";
+import { ensureAdminCode, ensureFacultyCode, startSession } from "./auth";
 
 const role = z.enum(["student", "faculty", "admin"]);
 
@@ -45,6 +45,7 @@ export const adminApi = {
         : null,
       signups: signups.reverse(),
       facultyCode: await ensureFacultyCode(ctx),
+      adminCode: await ensureAdminCode(ctx),
       driver: ctx.db.driver,
     };
   }),

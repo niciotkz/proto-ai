@@ -2,12 +2,39 @@
 // student projects with their novelty check.
 import { z } from "zod";
 
+import { emptyHandin, handinItems, handinUrlOk, type Handin } from "../../handin";
 import { opportunities } from "../../opportunities";
 import { newId } from "../crypto";
 import { fail, none, parseJson, userProcedure, type Ctx } from "../core";
+import type { Db } from "../db";
 import { indexText } from "../campus-core";
 
 const id = z.string().max(40);
+
+type HandinRow = Omit<Handin, "updatedAt"> & { user_id: string; updated_at: string };
+
+const toHandin = (row: HandinRow | null | undefined): Handin =>
+  row
+    ? {
+        github: row.github,
+        deploy: row.deploy,
+        slides: row.slides,
+        video: row.video,
+        report: row.report,
+        updatedAt: row.updated_at,
+      }
+    : { ...emptyHandin };
+
+export async function handinsOf(db: Db, userIds: string[]) {
+  const result = new Map<string, Handin>();
+  if (userIds.length === 0) return result;
+  const rows = await db.all<HandinRow>(
+    `SELECT * FROM handins WHERE user_id IN (${userIds.map(() => "?").join(", ")})`,
+    ...userIds,
+  );
+  for (const row of rows) result.set(row.user_id, toHandin(row));
+  return result;
+}
 
 export type DocumentKind = "syllabus" | "grant" | "article" | "application" | "feedback" | "note";
 
@@ -160,6 +187,27 @@ export const libraryApi = {
     await ctx.db.run("DELETE FROM documents WHERE id = ? AND owner_id = ?", input.id, ctx.user.id);
     return { ok: true };
   }),
+
+  // The student's РК2 hand-in: five links, each saved on its own (an empty link clears it).
+  handin: userProcedure(none, async (ctx) =>
+    toHandin(await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id)),
+  ),
+
+  saveHandin: userProcedure(
+    z.object({ item: z.enum(handinItems), url: z.string().trim().max(300) }),
+    async (ctx, input) => {
+      if (input.url && !handinUrlOk(input.item, input.url)) fail("invalid");
+      const column = input.item; // one of handinItems, never user text
+      await ctx.db.run(
+        `INSERT INTO handins (user_id, ${column}, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(user_id) DO UPDATE SET ${column} = excluded.${column}, updated_at = excluded.updated_at`,
+        ctx.user.id,
+        input.url,
+        ctx.iso,
+      );
+      return toHandin(await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id));
+    },
+  ),
 
   // Every project in the registry, so students see what has been done before and avoid repeats.
   projects: userProcedure(none, async (ctx) =>

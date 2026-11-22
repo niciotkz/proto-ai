@@ -171,6 +171,8 @@ const ru = {
     demoDone: "Демо обновлено",
     facultyCode: "Код регистрации ППС",
     facultyCodeHint: "Преподаватели вводят его при регистрации и сразу получают роль ППС.",
+    adminCode: "Код администратора",
+    adminCodeHint: "Только для тех, кто управляет платформой. Не публикуйте его.",
     database: (driver: string) =>
       `База данных: ${driver === "d1" ? "Cloudflare D1" : "SQLite (локально)"}`,
     signups: "Регистрации",
@@ -368,6 +370,8 @@ const kk: TeachStrings = {
     demoDone: "Демо жаңартылды",
     facultyCode: "ПОҚ тіркелу коды",
     facultyCodeHint: "Оқытушылар оны тіркелгенде енгізіп, бірден ПОҚ рөлін алады.",
+    adminCode: "Әкімші коды",
+    adminCodeHint: "Тек платформаны басқаратындарға арналған. Оны жарияламаңыз.",
     database: (driver) => `Дерекқор: ${driver === "d1" ? "Cloudflare D1" : "SQLite (жергілікті)"}`,
     signups: "Тіркелулер",
     search: "Аты немесе поштасы бойынша іздеу",

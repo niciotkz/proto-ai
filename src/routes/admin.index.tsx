@@ -95,6 +95,16 @@ function AdminPage() {
             {s.facultyCode}
             <Copy className="size-5" />
           </button>
+          <p className="mt-5 text-sm font-medium text-foreground">{ta.adminCode}</p>
+          <p className="text-xs text-muted-foreground">{ta.adminCodeHint}</p>
+          <button
+            type="button"
+            onClick={() => void navigator.clipboard.writeText(s.adminCode)}
+            className="mt-2 flex items-center gap-3 rounded-xl border border-border bg-muted/50 px-4 py-2 font-mono text-base font-bold tracking-[0.15em] text-foreground"
+          >
+            {s.adminCode}
+            <Copy className="size-4" />
+          </button>
           <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
             <Database className="size-3.5" />
             {ta.database(s.driver)}

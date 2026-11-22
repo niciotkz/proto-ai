@@ -261,3 +261,62 @@ describe("group projects", () => {
     await expect(call(student, api.groups.projects, { id: groupId })).rejects.toThrow();
   });
 });
+
+describe("roles at sign-up", () => {
+  it("lets a person pick a role, but faculty and admin need their codes", async () => {
+    const db = await memoryDb();
+    const admin = await signUp(db, "Админ", "a@test.kz");
+    const codes = await call(admin, api.admin.stats);
+    const register = (email: string, extra: Record<string, string>) =>
+      call(client(db, `d-${email}`), api.auth.register, {
+        name: "Человек",
+        email,
+        password: "secret-123",
+        locale: "ru",
+        ...extra,
+      });
+
+    await expect(register("f0@test.kz", { role: "faculty" })).rejects.toThrow();
+    await expect(register("f1@test.kz", { role: "faculty", code: "PPS-WRONG" })).rejects.toThrow();
+    expect(await register("f2@test.kz", { role: "faculty", code: codes.facultyCode })).toEqual({ role: "faculty" });
+    await expect(register("a1@test.kz", { role: "admin", code: codes.facultyCode })).rejects.toThrow();
+    expect(await register("a2@test.kz", { role: "admin", code: codes.adminCode.toLowerCase() })).toEqual({ role: "admin" });
+    // A student cannot become faculty by typing the faculty code into the group-code field.
+    await expect(register("s1@test.kz", { role: "student", code: codes.facultyCode })).rejects.toThrow();
+    expect(await register("s2@test.kz", { role: "student" })).toEqual({ role: "student" });
+  });
+});
+
+describe("РК2 hand-in", () => {
+  it("collects five links one by one and shows them to the group's teacher", async () => {
+    const db = await memoryDb();
+    const teacher = await signUp(db, "Преподаватель", "t@test.kz");
+    const { id: groupId } = await call(teacher, api.groups.create, { name: "ИИ-25", trackId: "full" });
+    const code = (await call(teacher, api.groups.get, { id: groupId })).group?.code ?? "";
+    const student = await signUp(db, "Студент", "s@test.kz");
+    await call(student, api.groups.join, { code });
+
+    expect(await call(student, api.library.handin)).toMatchObject({ github: "", updatedAt: null });
+    await expect(
+      call(student, api.library.saveHandin, { item: "github", url: "https://gitlab.com/a/b" }),
+    ).rejects.toThrow();
+    await expect(call(student, api.library.saveHandin, { item: "video", url: "youtube.com/x" })).rejects.toThrow();
+
+    const links = {
+      github: "https://github.com/student/math-agent",
+      deploy: "https://math-agent.student.workers.dev",
+      slides: "https://docs.google.com/presentation/d/1",
+      video: "https://youtu.be/abc",
+      report: "https://docs.google.com/document/d/2",
+    } as const;
+    for (const [item, url] of Object.entries(links)) {
+      await call(student, api.library.saveHandin, { item, url });
+    }
+    const cleared = await call(student, api.library.saveHandin, { item: "video", url: "" });
+    expect(cleared).toMatchObject({ ...links, video: "" });
+    await call(student, api.library.saveHandin, { item: "video", url: links.video });
+
+    const [row] = await call(teacher, api.groups.projects, { id: groupId });
+    expect(row?.handin).toMatchObject(links);
+  });
+});
