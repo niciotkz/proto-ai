@@ -2,7 +2,8 @@
 // student projects with their novelty check.
 import { z } from "zod";
 
-import { emptyHandin, handinItems, handinUrlOk, type Handin } from "../../handin";
+import { emptyHandin, handinLinks, handinUrlOk, type Handin } from "../../handin";
+import { parseStoredMeta, publicMeta } from "../handin-files";
 import { opportunities } from "../../opportunities";
 import { newId } from "../crypto";
 import { fail, none, parseJson, userProcedure, type Ctx } from "../core";
@@ -11,16 +12,26 @@ import { indexText } from "../campus-core";
 
 const id = z.string().max(40);
 
-type HandinRow = Omit<Handin, "updatedAt"> & { user_id: string; updated_at: string };
+type HandinRow = {
+  user_id: string;
+  github: string;
+  deploy: string;
+  code_file: string;
+  slides_file: string;
+  video_file: string;
+  report_file: string;
+  updated_at: string;
+};
 
 const toHandin = (row: HandinRow | null | undefined): Handin =>
   row
     ? {
         github: row.github,
         deploy: row.deploy,
-        slides: row.slides,
-        video: row.video,
-        report: row.report,
+        code: publicMeta(parseStoredMeta(row.code_file)),
+        slides: publicMeta(parseStoredMeta(row.slides_file)),
+        video: publicMeta(parseStoredMeta(row.video_file)),
+        report: publicMeta(parseStoredMeta(row.report_file)),
         updatedAt: row.updated_at,
       }
     : { ...emptyHandin };
@@ -188,13 +199,14 @@ export const libraryApi = {
     return { ok: true };
   }),
 
-  // The student's РК2 hand-in: five links, each saved on its own (an empty link clears it).
+  // The student's РК2 hand-in: two links saved here (an empty link clears one) and four files that
+  // go through /api/handin/file (handin-files.ts).
   handin: userProcedure(none, async (ctx) =>
     toHandin(await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id)),
   ),
 
   saveHandin: userProcedure(
-    z.object({ item: z.enum(handinItems), url: z.string().trim().max(300) }),
+    z.object({ item: z.enum(handinLinks), url: z.string().trim().max(300) }),
     async (ctx, input) => {
       if (input.url && !handinUrlOk(input.item, input.url)) fail("invalid");
       const column = input.item; // one of handinItems, never user text
@@ -204,6 +216,23 @@ export const libraryApi = {
         ctx.user.id,
         input.url,
         ctx.iso,
+      );
+      return toHandin(await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id));
+    },
+  ),
+
+  // The video's length when the browser could not read it from the file: the student types it.
+  setVideoDuration: userProcedure(
+    z.object({ seconds: z.number().int().min(1).max(86_399) }),
+    async (ctx, input) => {
+      const row = await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id);
+      const meta = parseStoredMeta(row?.video_file);
+      if (!meta) fail("not_found");
+      await ctx.db.run(
+        "UPDATE handins SET video_file = ?, updated_at = ? WHERE user_id = ?",
+        JSON.stringify({ ...meta, duration: input.seconds }),
+        ctx.iso,
+        ctx.user.id,
       );
       return toHandin(await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id));
     },

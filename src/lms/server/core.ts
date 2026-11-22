@@ -42,6 +42,7 @@ export type ErrorCode =
   | "device_used"
   | "not_member"
   | "too_large"
+  | "storage_off"
   | "internal";
 
 export class LmsError extends Error {

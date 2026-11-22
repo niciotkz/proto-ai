@@ -421,4 +421,12 @@ export const migrations: readonly (readonly string[])[] = [
       updated_at TEXT NOT NULL
     )`,
   ],
+  // РК2 files: JSON with the storage key, name, size, type and (for the video) its duration.
+  // The slides, video and report links of migration 8 are no longer used: these files replace them.
+  [
+    `ALTER TABLE handins ADD COLUMN code_file TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE handins ADD COLUMN slides_file TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE handins ADD COLUMN video_file TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE handins ADD COLUMN report_file TEXT NOT NULL DEFAULT ''`,
+  ],
 ];

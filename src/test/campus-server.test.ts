@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { defaultInstitution, finalGrade, letterFor, periodScores } from "@/lms/campus";
+import { handinCount } from "@/lms/handin";
 import { coverage, fingerprintText, matchedSpans, summarizeProcess } from "@/lms/integrity";
 import { api } from "@/lms/server/api";
 import { userBySessionToken } from "@/lms/server/api/auth";
@@ -288,7 +293,7 @@ describe("roles at sign-up", () => {
 });
 
 describe("РК2 hand-in", () => {
-  it("collects five links one by one and shows them to the group's teacher", async () => {
+  it("keeps the GitHub and Cloudflare links one by one", async () => {
     const db = await memoryDb();
     const teacher = await signUp(db, "Преподаватель", "t@test.kz");
     const { id: groupId } = await call(teacher, api.groups.create, { name: "ИИ-25", trackId: "full" });
@@ -296,27 +301,73 @@ describe("РК2 hand-in", () => {
     const student = await signUp(db, "Студент", "s@test.kz");
     await call(student, api.groups.join, { code });
 
-    expect(await call(student, api.library.handin)).toMatchObject({ github: "", updatedAt: null });
+    expect(await call(student, api.library.handin)).toMatchObject({ github: "", code: null, updatedAt: null });
     await expect(
       call(student, api.library.saveHandin, { item: "github", url: "https://gitlab.com/a/b" }),
     ).rejects.toThrow();
-    await expect(call(student, api.library.saveHandin, { item: "video", url: "youtube.com/x" })).rejects.toThrow();
+    await expect(call(student, api.library.saveHandin, { item: "deploy", url: "x.workers.dev" })).rejects.toThrow();
+    await expect(call(student, api.library.saveHandin, { item: "video", url: "https://youtu.be/a" })).rejects.toThrow();
 
-    const links = {
-      github: "https://github.com/student/math-agent",
-      deploy: "https://math-agent.student.workers.dev",
-      slides: "https://docs.google.com/presentation/d/1",
-      video: "https://youtu.be/abc",
-      report: "https://docs.google.com/document/d/2",
-    } as const;
-    for (const [item, url] of Object.entries(links)) {
-      await call(student, api.library.saveHandin, { item, url });
-    }
-    const cleared = await call(student, api.library.saveHandin, { item: "video", url: "" });
-    expect(cleared).toMatchObject({ ...links, video: "" });
-    await call(student, api.library.saveHandin, { item: "video", url: links.video });
-
+    await call(student, api.library.saveHandin, { item: "github", url: "https://github.com/student/math-agent" });
+    const saved = await call(student, api.library.saveHandin, {
+      item: "deploy",
+      url: "https://math-agent.student.workers.dev",
+    });
+    expect(handinCount(saved)).toBe(1);
     const [row] = await call(teacher, api.groups.projects, { id: groupId });
-    expect(row?.handin).toMatchObject(links);
+    expect(row?.handin).toMatchObject({ github: "https://github.com/student/math-agent", video: null });
+  });
+
+  it("uploads, serves and removes files, and only the right people can read them", async () => {
+    globalThis.process.env["LMS_DB_PATH"] = ":memory:";
+    globalThis.process.env["LMS_FILES_PATH"] = mkdtempSync(join(tmpdir(), "handin-"));
+    const { getDb } = await import("@/lms/server/db");
+    const { handleHandinFile } = await import("@/lms/server/handin-files");
+    const db = (await getDb())!;
+    const teacher = await signUp(db, "Преподаватель", "t@test.kz");
+    const { id: groupId } = await call(teacher, api.groups.create, { name: "ИИ-25", trackId: "full" });
+    const code = (await call(teacher, api.groups.get, { id: groupId })).group?.code ?? "";
+    const student = await signUp(db, "Студент", "s@test.kz");
+    await call(student, api.groups.join, { code });
+    const outsider = await signUp(db, "Чужой", "o@test.kz");
+    const studentId = student.ctx.user?.id ?? "";
+
+    const send = (who: Client, method: string, query: string, body?: Uint8Array, headers: Record<string, string> = {}) =>
+      handleHandinFile(
+        new Request(`http://localhost/api/handin/file?${query}`, {
+          method,
+          headers: { cookie: `lms-session=${who.token}`, ...headers },
+          ...(body ? { body, duplex: "half" } : {}),
+        } as RequestInit),
+      );
+    const bytes = new TextEncoder().encode("0123456789");
+    const upload = (item: string, name: string, type: string, extra: Record<string, string> = {}) =>
+      send(student, "POST", `item=${item}`, bytes, {
+        "x-file-name": encodeURIComponent(name),
+        "content-type": type,
+        "content-length": String(bytes.length),
+        ...extra,
+      });
+
+    expect((await upload("report", "отчёт.exe", "application/octet-stream")).status).toBe(400);
+    expect((await upload("code", "code.pdf", "application/pdf")).status).toBe(400);
+    const video = await upload("video", "апробация.mkv", "video/x-matroska", { "x-duration": "272.4" });
+    expect(await video.json()).toMatchObject({ ok: true, file: { name: "апробация.mkv", size: 10, duration: 272 } });
+    expect((await upload("code", "proto.zip", "application/zip")).status).toBe(200);
+
+    const range = await send(teacher, "GET", `item=video&user=${studentId}`, undefined, { range: "bytes=2-5" });
+    expect(range.status).toBe(206);
+    expect(await range.text()).toBe("2345");
+    expect((await send(outsider, "GET", `item=video&user=${studentId}`)).status).toBe(403);
+    const zip = await send(student, "GET", "item=code");
+    expect(zip.headers.get("content-disposition")).toContain("attachment");
+
+    const handin = await call(student, api.library.handin);
+    expect(handin.code).toMatchObject({ name: "proto.zip" });
+    expect(JSON.stringify(handin)).not.toContain("handin/"); // storage keys stay on the server
+
+    expect((await send(student, "DELETE", "item=video")).status).toBe(200);
+    expect((await call(student, api.library.handin)).video).toBeNull();
+    expect((await send(teacher, "GET", `item=video&user=${studentId}`)).status).toBe(404);
   });
 });

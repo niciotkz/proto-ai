@@ -13,6 +13,14 @@
       "database_id": "e301379e-4276-4f26-a105-2f7439727c4c",
     },
   ],
+  "r2_buckets": [
+    {
+      // РК2 files (code ZIP, slides, video, report): src/lms/server/storage.ts.
+      // Created once with `wrangler r2 bucket create proto-ai-files`.
+      "binding": "FILES",
+      "bucket_name": "proto-ai-files",
+    },
+  ],
   "vars": {
     // Demo people and one-click logins stay off on the real site.
     "LMS_DEMO": "0",

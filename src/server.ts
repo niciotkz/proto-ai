@@ -50,6 +50,13 @@ export default {
     try {
       const gate = await siteGate(request, env);
       if (gate) return gate;
+      // РК2 files travel as raw bytes, outside the app's JSON calls.
+      if (new URL(request.url).pathname === "/api/handin/file") {
+        const scope = globalThis as { __env__?: unknown };
+        if (env && typeof env === "object" && !scope.__env__) scope.__env__ = env;
+        const { handleHandinFile } = await import("./lms/server/handin-files");
+        return await lockTab(await handleHandinFile(request), env);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await lockTab(await normalizeCatastrophicSsrResponse(response), env);
