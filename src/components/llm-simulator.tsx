@@ -402,7 +402,7 @@ export function LlmSimulator() {
   }
 
   return (
-    <div className="py-2 xl:ml-[calc(50%-min(50vw-10rem,38rem))] xl:w-[min(calc(100vw-20rem),76rem)]">
+    <div className="@container py-2">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary">{s.kicker}</p>
       <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">{s.title}</h3>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">{s.lead}</p>
@@ -411,9 +411,9 @@ export function LlmSimulator() {
       <section
         id="simulator"
         aria-label={s.title}
-        className="mt-4 grid grid-cols-[minmax(0,1fr)] scroll-mt-24 overflow-clip rounded-2xl border border-border shadow-xl shadow-primary/10 [contain:layout_paint] xl:h-[min(56rem,calc(100dvh-6rem))] xl:min-h-[34rem] xl:grid-cols-[23rem_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)] 2xl:grid-cols-[25rem_minmax(0,1fr)]"
+        className="mt-4 grid grid-cols-[minmax(0,1fr)] scroll-mt-24 overflow-clip rounded-2xl border border-border shadow-xl shadow-primary/10 [contain:layout_paint] @4xl:h-[min(56rem,calc(100dvh-6rem))] @4xl:min-h-[34rem] @4xl:grid-cols-[23rem_minmax(0,1fr)] @4xl:grid-rows-[minmax(0,1fr)] @6xl:grid-cols-[25rem_minmax(0,1fr)]"
       >
-        <div className="flex h-[38rem] min-h-0 flex-col bg-background xl:h-auto xl:border-r xl:border-border">
+        <div className="flex h-[38rem] min-h-0 flex-col bg-background @4xl:h-auto @4xl:border-r @4xl:border-border">
           <div className="flex items-center gap-2.5 border-b border-border px-3 py-2">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Sparkles className="size-4" />
@@ -425,7 +425,7 @@ export function LlmSimulator() {
             <div className="ml-auto flex shrink-0 items-center gap-1">
               <a
                 href="#llm-hood"
-                className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-secondary xl:hidden"
+                className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-secondary @4xl:hidden"
               >
                 <ArrowDown className="size-3.5" />
                 {c.toHood}

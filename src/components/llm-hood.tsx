@@ -897,7 +897,7 @@ export function LlmHood({
       </div>
 
       {/* On a phone the stages run long, so the controls stay under the site header while scrolling. */}
-      <div className="sticky top-16 z-10 bg-background xl:static">
+      <div className="sticky top-16 z-10 bg-background @4xl:static">
         <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
           <div role="group" aria-label={h.transport.label} className="flex shrink-0 items-center gap-0.5">
             <TransportButton
@@ -950,7 +950,7 @@ export function LlmHood({
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-2.5 p-3 md:grid-cols-2 xl:grid-cols-1 xl:overflow-y-auto 2xl:grid-cols-2">
+      <div className="grid min-h-0 flex-1 gap-2.5 p-3 @3xl:grid-cols-2 @4xl:grid-cols-1 @4xl:overflow-y-auto @6xl:grid-cols-2">
         <div className="min-w-0 space-y-2.5">
           <TokensStage
             h={h}
