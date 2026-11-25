@@ -149,6 +149,9 @@ function Header() {
           <a href="#qr" className={link}>
             {l.qrEyebrow}
           </a>
+          <Link to="/kumis" className={link}>
+            {lms.kumis.nav}
+          </Link>
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           {/* Radii nest: 8px segment + 2px padding. */}

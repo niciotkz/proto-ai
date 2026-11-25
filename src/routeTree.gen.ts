@@ -44,12 +44,15 @@ import { Route as AssignmentsIndexRouteImport } from './routes/assignments.index
 import { Route as AssignmentsLessonIdRouteImport } from './routes/assignments.$lessonId'
 import { Route as DocumentsIndexRouteImport } from './routes/documents.index'
 import { Route as DocumentsDocIdRouteImport } from './routes/documents.$docId'
+import { Route as KumisIndexRouteImport } from './routes/kumis.index'
+import { Route as KumisHelpRouteImport } from './routes/kumis.help'
 import { Route as LessonLessonIdRouteImport } from './routes/lesson.$lessonId'
 import { Route as ModuleModuleIdRouteImport } from './routes/module.$moduleId'
 import { Route as TeachIndexRouteImport } from './routes/teach.index'
 import { Route as TeachWorksRouteImport } from './routes/teach.works'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
 import { Route as CCourseIdIndexRouteImport } from './routes/c.$courseId.index'
+import { Route as KumisScamIdRouteImport } from './routes/kumis.scam.$id'
 import { Route as TeachCoursesIndexRouteImport } from './routes/teach.courses.index'
 import { Route as TeachCoursesCourseIdRouteImport } from './routes/teach.courses.$courseId'
 import { Route as TeachGroupsGroupIdRouteImport } from './routes/teach.groups.$groupId'
@@ -234,6 +237,16 @@ const DocumentsDocIdRoute = DocumentsDocIdRouteImport.update({
   path: '/documents/$docId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KumisIndexRoute = KumisIndexRouteImport.update({
+  id: '/kumis/',
+  path: '/kumis/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KumisHelpRoute = KumisHelpRouteImport.update({
+  id: '/kumis/help',
+  path: '/kumis/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LessonLessonIdRoute = LessonLessonIdRouteImport.update({
   id: '/lesson/$lessonId',
   path: '/lesson/$lessonId',
@@ -262,6 +275,11 @@ const VerifyIdRoute = VerifyIdRouteImport.update({
 const CCourseIdIndexRoute = CCourseIdIndexRouteImport.update({
   id: '/c/$courseId/',
   path: '/c/$courseId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KumisScamIdRoute = KumisScamIdRouteImport.update({
+  id: '/kumis/scam/$id',
+  path: '/kumis/scam/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TeachCoursesIndexRoute = TeachCoursesIndexRouteImport.update({
@@ -338,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
+  '/kumis/help': typeof KumisHelpRoute
   '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/module/$moduleId': typeof ModuleModuleIdRoute
   '/teach/works': typeof TeachWorksRoute
@@ -345,7 +364,9 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/assignments/': typeof AssignmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
+  '/kumis/': typeof KumisIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/kumis/scam/$id': typeof KumisScamIdRoute
   '/teach/courses/$courseId': typeof TeachCoursesCourseIdRoute
   '/teach/groups/$groupId': typeof TeachGroupsGroupIdRoute
   '/teach/live/$sessionId': typeof TeachLiveSessionIdRoute
@@ -389,6 +410,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
+  '/kumis/help': typeof KumisHelpRoute
   '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/module/$moduleId': typeof ModuleModuleIdRoute
   '/teach/works': typeof TeachWorksRoute
@@ -396,7 +418,9 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/assignments': typeof AssignmentsIndexRoute
   '/documents': typeof DocumentsIndexRoute
+  '/kumis': typeof KumisIndexRoute
   '/teach': typeof TeachIndexRoute
+  '/kumis/scam/$id': typeof KumisScamIdRoute
   '/teach/courses/$courseId': typeof TeachCoursesCourseIdRoute
   '/teach/groups/$groupId': typeof TeachGroupsGroupIdRoute
   '/teach/live/$sessionId': typeof TeachLiveSessionIdRoute
@@ -441,6 +465,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
+  '/kumis/help': typeof KumisHelpRoute
   '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/module/$moduleId': typeof ModuleModuleIdRoute
   '/teach/works': typeof TeachWorksRoute
@@ -448,7 +473,9 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/assignments/': typeof AssignmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
+  '/kumis/': typeof KumisIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/kumis/scam/$id': typeof KumisScamIdRoute
   '/teach/courses/$courseId': typeof TeachCoursesCourseIdRoute
   '/teach/groups/$groupId': typeof TeachGroupsGroupIdRoute
   '/teach/live/$sessionId': typeof TeachLiveSessionIdRoute
@@ -494,6 +521,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/assignments/$lessonId'
     | '/documents/$docId'
+    | '/kumis/help'
     | '/lesson/$lessonId'
     | '/module/$moduleId'
     | '/teach/works'
@@ -501,7 +529,9 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/assignments/'
     | '/documents/'
+    | '/kumis/'
     | '/teach/'
+    | '/kumis/scam/$id'
     | '/teach/courses/$courseId'
     | '/teach/groups/$groupId'
     | '/teach/live/$sessionId'
@@ -545,6 +575,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/assignments/$lessonId'
     | '/documents/$docId'
+    | '/kumis/help'
     | '/lesson/$lessonId'
     | '/module/$moduleId'
     | '/teach/works'
@@ -552,7 +583,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/assignments'
     | '/documents'
+    | '/kumis'
     | '/teach'
+    | '/kumis/scam/$id'
     | '/teach/courses/$courseId'
     | '/teach/groups/$groupId'
     | '/teach/live/$sessionId'
@@ -596,6 +629,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/assignments/$lessonId'
     | '/documents/$docId'
+    | '/kumis/help'
     | '/lesson/$lessonId'
     | '/module/$moduleId'
     | '/teach/works'
@@ -603,7 +637,9 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/assignments/'
     | '/documents/'
+    | '/kumis/'
     | '/teach/'
+    | '/kumis/scam/$id'
     | '/teach/courses/$courseId'
     | '/teach/groups/$groupId'
     | '/teach/live/$sessionId'
@@ -648,6 +684,7 @@ export interface RootRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
   AssignmentsLessonIdRoute: typeof AssignmentsLessonIdRoute
   DocumentsDocIdRoute: typeof DocumentsDocIdRoute
+  KumisHelpRoute: typeof KumisHelpRoute
   LessonLessonIdRoute: typeof LessonLessonIdRoute
   ModuleModuleIdRoute: typeof ModuleModuleIdRoute
   TeachWorksRoute: typeof TeachWorksRoute
@@ -655,7 +692,9 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AssignmentsIndexRoute: typeof AssignmentsIndexRoute
   DocumentsIndexRoute: typeof DocumentsIndexRoute
+  KumisIndexRoute: typeof KumisIndexRoute
   TeachIndexRoute: typeof TeachIndexRoute
+  KumisScamIdRoute: typeof KumisScamIdRoute
   TeachCoursesCourseIdRoute: typeof TeachCoursesCourseIdRoute
   TeachGroupsGroupIdRoute: typeof TeachGroupsGroupIdRoute
   TeachLiveSessionIdRoute: typeof TeachLiveSessionIdRoute
@@ -914,6 +953,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocumentsDocIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kumis/': {
+      id: '/kumis/'
+      path: '/kumis'
+      fullPath: '/kumis/'
+      preLoaderRoute: typeof KumisIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kumis/help': {
+      id: '/kumis/help'
+      path: '/kumis/help'
+      fullPath: '/kumis/help'
+      preLoaderRoute: typeof KumisHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lesson/$lessonId': {
       id: '/lesson/$lessonId'
       path: '/lesson/$lessonId'
@@ -954,6 +1007,13 @@ declare module '@tanstack/react-router' {
       path: '/c/$courseId'
       fullPath: '/c/$courseId/'
       preLoaderRoute: typeof CCourseIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kumis/scam/$id': {
+      id: '/kumis/scam/$id'
+      path: '/kumis/scam/$id'
+      fullPath: '/kumis/scam/$id'
+      preLoaderRoute: typeof KumisScamIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/teach/courses/': {
@@ -1048,6 +1108,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
   AssignmentsLessonIdRoute: AssignmentsLessonIdRoute,
   DocumentsDocIdRoute: DocumentsDocIdRoute,
+  KumisHelpRoute: KumisHelpRoute,
   LessonLessonIdRoute: LessonLessonIdRoute,
   ModuleModuleIdRoute: ModuleModuleIdRoute,
   TeachWorksRoute: TeachWorksRoute,
@@ -1055,7 +1116,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AssignmentsIndexRoute: AssignmentsIndexRoute,
   DocumentsIndexRoute: DocumentsIndexRoute,
+  KumisIndexRoute: KumisIndexRoute,
   TeachIndexRoute: TeachIndexRoute,
+  KumisScamIdRoute: KumisScamIdRoute,
   TeachCoursesCourseIdRoute: TeachCoursesCourseIdRoute,
   TeachGroupsGroupIdRoute: TeachGroupsGroupIdRoute,
   TeachLiveSessionIdRoute: TeachLiveSessionIdRoute,

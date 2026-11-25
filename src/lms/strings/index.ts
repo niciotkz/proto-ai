@@ -3,13 +3,30 @@ import type { Locale } from "@/lib/locale";
 import { campus } from "./campus";
 import { common } from "./common";
 import { handin } from "./handin";
+import { kumis } from "./kumis";
 import { landing } from "./landing";
 import { learn } from "./learn";
 import { teach } from "./teach";
 
 const strings = {
-  ru: { ...common.ru, ...learn.ru, teach: teach.ru, landing: landing.ru, campus: campus.ru, handin: handin.ru },
-  kk: { ...common.kk, ...learn.kk, teach: teach.kk, landing: landing.kk, campus: campus.kk, handin: handin.kk },
+  ru: {
+    ...common.ru,
+    ...learn.ru,
+    teach: teach.ru,
+    landing: landing.ru,
+    campus: campus.ru,
+    handin: handin.ru,
+    kumis: kumis.ru,
+  },
+  kk: {
+    ...common.kk,
+    ...learn.kk,
+    teach: teach.kk,
+    landing: landing.kk,
+    campus: campus.kk,
+    handin: handin.kk,
+    kumis: kumis.kk,
+  },
 };
 
 export type LmsStrings = (typeof strings)["ru"];
