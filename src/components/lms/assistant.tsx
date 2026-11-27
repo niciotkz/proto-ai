@@ -9,12 +9,18 @@ import { Markdown } from "@/components/lms/markdown";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useI18n } from "@/lib/i18n";
+import { localeTags } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { errorText, useLms } from "@/lms/client";
 import { rpc } from "@/lms/rpc";
 import { useDictation } from "@/lms/voice";
 
-type Turn = { role: "user" | "assistant"; text: string; mode?: "ai" | "offline"; sources?: string[] };
+type Turn = {
+  role: "user" | "assistant";
+  text: string;
+  mode?: "ai" | "offline";
+  sources?: string[];
+};
 
 // Course and task ids from the address: /c/<course>/i/<item>.
 export function useAssistantContext() {
@@ -24,7 +30,15 @@ export function useAssistantContext() {
   return { courseId: course, itemId: item };
 }
 
-export function AssistantChat({ courseId, itemId, className }: { courseId: string | null; itemId: string | null; className?: string }) {
+export function AssistantChat({
+  courseId,
+  itemId,
+  className,
+}: {
+  courseId: string | null;
+  itemId: string | null;
+  className?: string;
+}) {
   const { lms, locale } = useI18n();
   const { status } = useLms();
   const a = lms.campus.assistant;
@@ -34,11 +48,13 @@ export function AssistantChat({ courseId, itemId, className }: { courseId: strin
   const [level, setLevel] = useState<number | null>(null);
   const [ai, setAi] = useState<{ ai: boolean; model: string } | null>(null);
   const end = useRef<HTMLDivElement>(null);
-  const dictation = useDictation(locale === "kk" ? "kk-KZ" : "ru-RU");
+  const dictation = useDictation(localeTags[locale]);
 
   useEffect(() => {
     if (!status.user) return;
-    void rpc("assistant.status").then(setAi).catch(() => setAi(null));
+    void rpc("assistant.status")
+      .then(setAi)
+      .catch(() => setAi(null));
   }, [status.user]);
 
   // A new course or task starts a new conversation.
@@ -70,7 +86,10 @@ export function AssistantChat({ courseId, itemId, className }: { courseId: strin
         turns: next.slice(-12).map((turn) => ({ role: turn.role, text: turn.text })),
       });
       setLevel(reply.level);
-      setTurns([...next, { role: "assistant", text: reply.reply, mode: reply.mode, sources: reply.sources }]);
+      setTurns([
+        ...next,
+        { role: "assistant", text: reply.reply, mode: reply.mode, sources: reply.sources },
+      ]);
     } catch (error) {
       setTurns([...next, { role: "assistant", text: errorText(lms, error) }]);
     } finally {
@@ -80,7 +99,12 @@ export function AssistantChat({ courseId, itemId, className }: { courseId: strin
 
   if (!status.user) {
     return (
-      <div className={cn("flex flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted-foreground", className)}>
+      <div
+        className={cn(
+          "flex flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted-foreground",
+          className,
+        )}
+      >
         <Bot className="size-8 text-primary" />
         <Link to="/login" className="font-medium text-primary hover:underline">
           {lms.nav.signIn}
@@ -97,7 +121,11 @@ export function AssistantChat({ courseId, itemId, className }: { courseId: strin
         {level !== null && <AiLevelBadge level={level} />}
         <span className="ml-auto">{a.logged}</span>
         {turns.length > 0 && (
-          <button type="button" onClick={() => setTurns([])} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-secondary hover:text-foreground">
+          <button
+            type="button"
+            onClick={() => setTurns([])}
+            className="flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-secondary hover:text-foreground"
+          >
             <RotateCcw className="size-3" />
             {a.clear}
           </button>
@@ -110,15 +138,22 @@ export function AssistantChat({ courseId, itemId, className }: { courseId: strin
               <Sparkles className="size-4 text-primary" />
               {a.title}
             </p>
-            <p className="mt-1 text-muted-foreground">{teacher ? a.welcomeTeacher : a.welcomeStudent}</p>
+            <p className="mt-1 text-muted-foreground">
+              {teacher ? a.welcomeTeacher : a.welcomeStudent}
+            </p>
           </div>
         )}
         {turns.map((turn, index) => (
-          <div key={index} className={cn("flex", turn.role === "user" ? "justify-end" : "justify-start")}>
+          <div
+            key={index}
+            className={cn("flex", turn.role === "user" ? "justify-end" : "justify-start")}
+          >
             <div
               className={cn(
                 "max-w-[92%] rounded-2xl px-4 py-2.5 text-sm",
-                turn.role === "user" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border bg-card",
+                turn.role === "user"
+                  ? "rounded-br-md bg-primary text-primary-foreground"
+                  : "rounded-bl-md border border-border bg-card",
               )}
             >
               {turn.role === "user" ? (

@@ -93,7 +93,11 @@ export const m1Checks: Record<string, QuizItem[]> = {
     },
     {
       q: "You found a gap that matters to people. What do you ask before celebrating?",
-      options: ["Why is this spot still empty?", "What do we call the product?", "How much does advertising cost?"],
+      options: [
+        "Why is this spot still empty?",
+        "What do we call the product?",
+        "How much does advertising cost?",
+      ],
       correct: 0,
       why: "Perhaps the market is small or the task is harder than it looks. The answer is written down as a risk and tested in the pilot.",
     },
@@ -141,7 +145,11 @@ export const m1Checks: Record<string, QuizItem[]> = {
     },
     {
       q: "What is attached to the Passport separately rather than inside its 1–2 pages?",
-      options: ["The Problem Statement", "The hypothesis", "The interview notes and the search log"],
+      options: [
+        "The Problem Statement",
+        "The hypothesis",
+        "The interview notes and the search log",
+      ],
       correct: 2,
       why: "The Passport is 1–2 pages long; the notes and the log go in an appendix.",
     },

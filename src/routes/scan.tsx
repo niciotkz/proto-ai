@@ -9,13 +9,14 @@ import { useI18n } from "@/lib/i18n";
 import { celebrate, errorText } from "@/lms/client";
 import { requireUser } from "@/lms/guards";
 import { RpcError, rpc, type RpcOutput } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/scan")({
   beforeLoad: ({ context, location }) => {
     requireUser(context, location.href);
   },
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Белгілену" : "Отметиться"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "scan")} | Proto AI` }],
   }),
   component: ScanPage,
 });

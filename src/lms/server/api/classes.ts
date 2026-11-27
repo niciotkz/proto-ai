@@ -74,7 +74,11 @@ async function ownSession(ctx: AuthedCtx, id: string) {
   if (ctx.user.role === "admin" || row.teacher_id === ctx.user.id) return row;
   // A class of a campus course belongs to the course staff, whoever curates the group.
   const staff = row.course_id
-    ? await ctx.db.first("SELECT 1 AS ok FROM course_staff WHERE course_id = ? AND user_id = ?", row.course_id, ctx.user.id)
+    ? await ctx.db.first(
+        "SELECT 1 AS ok FROM course_staff WHERE course_id = ? AND user_id = ?",
+        row.course_id,
+        ctx.user.id,
+      )
     : null;
   if (!staff) fail("forbidden");
   return row;

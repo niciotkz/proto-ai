@@ -36,6 +36,7 @@ import {
 } from "../campus-core";
 import { computeGradebook, syncItemColumn } from "../gradebook-core";
 import { itemData, workView, type WorkRow } from "./work";
+import { locales } from "@/lib/locale";
 
 const id = z.string().max(40);
 
@@ -46,11 +47,16 @@ const courseFields = {
   unitId: z.string().max(40).nullable(),
   credits: z.number().int().min(1).max(30),
   term: z.string().trim().max(40),
-  language: z.enum(["ru", "kk", "en"]),
-  level: z.string().refine((value): value is CourseLevel => courseLevels.includes(value as CourseLevel)),
+  language: z.enum(locales),
+  level: z
+    .string()
+    .refine((value): value is CourseLevel => courseLevels.includes(value as CourseLevel)),
 };
 
-const aiLevel = z.number().int().refine((value): value is AiLevel => aiLevels.includes(value as AiLevel));
+const aiLevel = z
+  .number()
+  .int()
+  .refine((value): value is AiLevel => aiLevels.includes(value as AiLevel));
 
 const assignmentSchema = z.object({
   points: z.number().int().min(1).max(1000),
@@ -59,7 +65,13 @@ const assignmentSchema = z.object({
   weight: z.number().min(0).max(100),
   aiLevel,
   rubric: z
-    .array(z.object({ criterion: z.string().trim().min(1).max(300), points: z.number().int().min(0).max(1000), hint: z.string().max(500).optional() }))
+    .array(
+      z.object({
+        criterion: z.string().trim().min(1).max(300),
+        points: z.number().int().min(0).max(1000),
+        hint: z.string().max(500).optional(),
+      }),
+    )
     .max(20),
   deliverable: z.string().trim().max(2000),
 });
@@ -76,7 +88,15 @@ type ItemRow = {
   published: number;
 };
 
-function courseCard(row: CourseRow & { unit_name: string | null; owner_name: string; owner_hue: number; items?: number; students?: number }) {
+function courseCard(
+  row: CourseRow & {
+    unit_name: string | null;
+    owner_name: string;
+    owner_hue: number;
+    items?: number;
+    students?: number;
+  },
+) {
   return {
     id: row.id,
     code: row.code,
@@ -106,7 +126,13 @@ const CARD_SELECT = `SELECT courses.*, org_units.name AS unit_name, users.name A
      WHERE course_groups.course_id = courses.id)) AS students
   FROM courses JOIN users ON users.id = courses.owner_id LEFT JOIN org_units ON org_units.id = courses.unit_id`;
 
-type CardRow = CourseRow & { unit_name: string | null; owner_name: string; owner_hue: number; items: number; students: number };
+type CardRow = CourseRow & {
+  unit_name: string | null;
+  owner_name: string;
+  owner_hue: number;
+  items: number;
+  students: number;
+};
 
 async function myCourseIds(ctx: AuthedCtx) {
   const rows = await ctx.db.all<{ course_id: string }>(
@@ -150,7 +176,11 @@ async function progressFor(ctx: AuthedCtx, courseId: string, userId: string) {
       )
     ).map((row) => row.item_id),
   );
-  return { done: items.filter((item) => done.has(item.id)).length, total: items.length, doneIds: done };
+  return {
+    done: items.filter((item) => done.has(item.id)).length,
+    total: items.length,
+    doneIds: done,
+  };
 }
 
 function sessionView(row: {
@@ -207,7 +237,15 @@ export const campusApi = {
 
   units: userProcedure(none, async (ctx) =>
     (
-      await ctx.db.all<{ id: string; parent_id: string | null; kind: "faculty" | "department" | "program"; name: string; code: string; courses: number; people: number }>(
+      await ctx.db.all<{
+        id: string;
+        parent_id: string | null;
+        kind: "faculty" | "department" | "program";
+        name: string;
+        code: string;
+        courses: number;
+        people: number;
+      }>(
         `SELECT org_units.*, (SELECT COUNT(*) FROM courses WHERE courses.unit_id = org_units.id) AS courses,
            (SELECT COUNT(*) FROM users WHERE users.unit_id = org_units.id) AS people
          FROM org_units ORDER BY kind, name`,
@@ -263,7 +301,13 @@ export const campusApi = {
   }),
 
   catalog: userProcedure(
-    z.object({ q: z.string().max(80).optional(), unitId: id.optional(), level: z.string().max(20).optional() }).optional(),
+    z
+      .object({
+        q: z.string().max(80).optional(),
+        unitId: id.optional(),
+        level: z.string().max(20).optional(),
+      })
+      .optional(),
     async (ctx, input) => {
       const rows = await ctx.db.all<CardRow>(
         `${CARD_SELECT} WHERE courses.status = 'published' ORDER BY courses.kind = 'proto' DESC, courses.title`,
@@ -274,8 +318,16 @@ export const campusApi = {
       return rows
         .filter((row) => !input?.unitId || row.unit_id === input.unitId)
         .filter((row) => !input?.level || row.level === input.level)
-        .filter((row) => !q || `${row.code} ${row.title} ${row.summary} ${row.owner_name}`.toLowerCase().includes(q))
-        .map((row) => ({ ...courseCard(row), enrolled: mine.has(row.id), teaching: teaching.has(row.id) }));
+        .filter(
+          (row) =>
+            !q ||
+            `${row.code} ${row.title} ${row.summary} ${row.owner_name}`.toLowerCase().includes(q),
+        )
+        .map((row) => ({
+          ...courseCard(row),
+          enrolled: mine.has(row.id),
+          teaching: teaching.has(row.id),
+        }));
     },
   ),
 
@@ -286,9 +338,14 @@ export const campusApi = {
     const institution = await getInstitution(ctx.db);
     const rows = await ctx.db.all<CardRow>(`${CARD_SELECT} ORDER BY courses.title`);
     const learning = [];
-    for (const row of rows.filter((course) => mine.has(course.id) && course.status !== "archived")) {
+    for (const row of rows.filter(
+      (course) => mine.has(course.id) && course.status !== "archived",
+    )) {
       const progress = row.kind === "native" ? await progressFor(ctx, row.id, ctx.user.id) : null;
-      const book = row.kind === "native" ? await computeGradebook(ctx.db, row.id, institution, ctx.user.id) : null;
+      const book =
+        row.kind === "native"
+          ? await computeGradebook(ctx.db, row.id, institution, ctx.user.id)
+          : null;
       const me = book?.students[0];
       learning.push({
         ...courseCard(row),
@@ -300,30 +357,45 @@ export const campusApi = {
     }
     return {
       learning,
-      teaching: rows.filter((course) => teaching.has(course.id)).map((course) => courseCard(course)),
+      teaching: rows
+        .filter((course) => teaching.has(course.id))
+        .map((course) => courseCard(course)),
     };
   }),
 
-  enroll: userProcedure(z.object({ courseId: id.optional(), code: z.string().trim().toUpperCase().max(20).optional() }), async (ctx, input) => {
-    const course = input.code
-      ? await ctx.db.first<CourseRow>("SELECT * FROM courses WHERE join_code = ?", input.code)
-      : await ctx.db.first<CourseRow>("SELECT * FROM courses WHERE id = ?", input.courseId ?? "");
-    if (!course) fail(input.code ? "invalid_code" : "not_found");
-    const found = course as CourseRow;
-    if (found.status !== "published") fail("forbidden");
-    if (found.kind === "proto") fail("conflict");
-    await ctx.db.run(
-      "INSERT OR IGNORE INTO enrollments (course_id, user_id, enrolled_at) VALUES (?, ?, ?)",
-      found.id,
-      ctx.user.id,
-      ctx.iso,
-    );
-    await notify(ctx, found.owner_id, "course_joined", { name: ctx.user.name, title: found.title }, `/teach/courses/${found.id}`);
-    return { id: found.id };
-  }),
+  enroll: userProcedure(
+    z.object({ courseId: id.optional(), code: z.string().trim().toUpperCase().max(20).optional() }),
+    async (ctx, input) => {
+      const course = input.code
+        ? await ctx.db.first<CourseRow>("SELECT * FROM courses WHERE join_code = ?", input.code)
+        : await ctx.db.first<CourseRow>("SELECT * FROM courses WHERE id = ?", input.courseId ?? "");
+      if (!course) fail(input.code ? "invalid_code" : "not_found");
+      const found = course as CourseRow;
+      if (found.status !== "published") fail("forbidden");
+      if (found.kind === "proto") fail("conflict");
+      await ctx.db.run(
+        "INSERT OR IGNORE INTO enrollments (course_id, user_id, enrolled_at) VALUES (?, ?, ?)",
+        found.id,
+        ctx.user.id,
+        ctx.iso,
+      );
+      await notify(
+        ctx,
+        found.owner_id,
+        "course_joined",
+        { name: ctx.user.name, title: found.title },
+        `/teach/courses/${found.id}`,
+      );
+      return { id: found.id };
+    },
+  ),
 
   leave: userProcedure(z.object({ courseId: id }), async (ctx, input) => {
-    await ctx.db.run("DELETE FROM enrollments WHERE course_id = ? AND user_id = ?", input.courseId, ctx.user.id);
+    await ctx.db.run(
+      "DELETE FROM enrollments WHERE course_id = ? AND user_id = ?",
+      input.courseId,
+      ctx.user.id,
+    );
     return { ok: true };
   }),
 
@@ -333,7 +405,10 @@ export const campusApi = {
     // Published courses are open to look at; the work inside needs enrolment.
     if (!access.staff && !access.student && course.status !== "published") fail("forbidden");
     const unit = course.unit_id
-      ? await ctx.db.first<{ name: string }>("SELECT name FROM org_units WHERE id = ?", course.unit_id)
+      ? await ctx.db.first<{ name: string }>(
+          "SELECT name FROM org_units WHERE id = ?",
+          course.unit_id,
+        )
       : null;
     const teachers = (
       await ctx.db.all<{ id: string; name: string; hue: number; title: string; role: string }>(
@@ -342,7 +417,14 @@ export const campusApi = {
         input.id,
       )
     ).map((row) => ({ ...row }));
-    const modules = await ctx.db.all<{ id: string; title: string; summary: string; week_from: number | null; week_to: number | null; position: number }>(
+    const modules = await ctx.db.all<{
+      id: string;
+      title: string;
+      summary: string;
+      week_from: number | null;
+      week_to: number | null;
+      position: number;
+    }>(
       "SELECT id, title, summary, week_from, week_to, position FROM course_modules WHERE course_id = ? ORDER BY position, title",
       input.id,
     );
@@ -352,7 +434,11 @@ export const campusApi = {
     );
     const progress = access.student ? await progressFor(ctx, input.id, ctx.user.id) : null;
     const works = access.student
-      ? await ctx.db.all<WorkRow>("SELECT * FROM works WHERE course_id = ? AND user_id = ?", input.id, ctx.user.id)
+      ? await ctx.db.all<WorkRow>(
+          "SELECT * FROM works WHERE course_id = ? AND user_id = ?",
+          input.id,
+          ctx.user.id,
+        )
       : [];
     const workByItem = new Map(works.map((work) => [work.item_id, work]));
     const groups = await ctx.db.all<{ id: string; name: string }>(
@@ -361,11 +447,20 @@ export const campusApi = {
     );
     return {
       course: {
-        ...courseCard({ ...course, unit_name: unit?.name ?? null, owner_name: teachers[0]?.name ?? "", owner_hue: teachers[0]?.hue ?? 220 }),
+        ...courseCard({
+          ...course,
+          unit_name: unit?.name ?? null,
+          owner_name: teachers[0]?.name ?? "",
+          owner_hue: teachers[0]?.hue ?? 220,
+        }),
         joinCode: access.staff ? course.join_code : null,
         outcomes: parseJson<string[]>(course.outcomes, []),
       },
-      role: access.staff ? ("staff" as const) : access.student ? ("student" as const) : ("guest" as const),
+      role: access.staff
+        ? ("staff" as const)
+        : access.student
+          ? ("student" as const)
+          : ("guest" as const),
       teachers,
       groups,
       modules: modules.map((module) => ({
@@ -388,7 +483,9 @@ export const campusApi = {
               points: data?.points ?? null,
               aiLevel: data?.aiLevel ?? null,
               done: progress?.doneIds.has(item.id) ?? false,
-              work: work ? { status: work.status, score: work.score, maxScore: work.max_score } : null,
+              work: work
+                ? { status: work.status, score: work.score, maxScore: work.max_score }
+                : null,
             };
           }),
       })),
@@ -407,12 +504,23 @@ export const campusApi = {
       item.course_id,
     );
     const index = siblings.findIndex((sibling) => sibling.id === item.id);
-    const module = await ctx.db.first<{ title: string }>("SELECT title FROM course_modules WHERE id = ?", item.module_id);
+    const module = await ctx.db.first<{ title: string }>(
+      "SELECT title FROM course_modules WHERE id = ?",
+      item.module_id,
+    );
     const done = Boolean(
-      await ctx.db.first("SELECT 1 AS ok FROM item_progress WHERE item_id = ? AND user_id = ?", item.id, ctx.user.id),
+      await ctx.db.first(
+        "SELECT 1 AS ok FROM item_progress WHERE item_id = ? AND user_id = ?",
+        item.id,
+        ctx.user.id,
+      ),
     );
     const work = access.student
-      ? await ctx.db.first<WorkRow>("SELECT * FROM works WHERE item_id = ? AND user_id = ?", item.id, ctx.user.id)
+      ? await ctx.db.first<WorkRow>(
+          "SELECT * FROM works WHERE item_id = ? AND user_id = ?",
+          item.id,
+          ctx.user.id,
+        )
       : null;
     return {
       item: {
@@ -423,7 +531,7 @@ export const campusApi = {
         title: item.title,
         body: item.body,
         data: item.kind === "assignment" ? itemData(item.data) : null,
-        url: item.kind === "link" ? parseJson<{ url?: string }>(item.data, {}).url ?? null : null,
+        url: item.kind === "link" ? (parseJson<{ url?: string }>(item.data, {}).url ?? null) : null,
         published: item.published === 1,
       },
       course: {
@@ -453,7 +561,11 @@ export const campusApi = {
         ctx.iso,
       );
     } else {
-      await ctx.db.run("DELETE FROM item_progress WHERE item_id = ? AND user_id = ?", item.id, ctx.user.id);
+      await ctx.db.run(
+        "DELETE FROM item_progress WHERE item_id = ? AND user_id = ?",
+        item.id,
+        ctx.user.id,
+      );
     }
     return { ok: true };
   }),
@@ -481,7 +593,10 @@ export const campusApi = {
           ctx.iso,
         ],
       },
-      { sql: "INSERT INTO course_staff (course_id, user_id, role) VALUES (?, ?, 'owner')", params: [courseId, ctx.user.id] },
+      {
+        sql: "INSERT INTO course_staff (course_id, user_id, role) VALUES (?, ?, 'owner')",
+        params: [courseId, ctx.user.id],
+      },
       {
         sql: "INSERT INTO course_modules (id, course_id, position, title, summary, week_from, week_to) VALUES (?, ?, 0, ?, '', 1, 7)",
         params: [newId(), courseId, "Модуль 1"],
@@ -559,7 +674,12 @@ export const campusApi = {
         return { id: input.id };
       }
       const position =
-        (await ctx.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM course_modules WHERE course_id = ?", input.courseId))?.n ?? 0;
+        (
+          await ctx.db.first<{ n: number }>(
+            "SELECT COUNT(*) AS n FROM course_modules WHERE course_id = ?",
+            input.courseId,
+          )
+        )?.n ?? 0;
       const moduleId = newId();
       await ctx.db.run(
         "INSERT INTO course_modules (id, course_id, position, title, summary, week_from, week_to) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -577,7 +697,11 @@ export const campusApi = {
 
   removeModule: teacherProcedure(z.object({ id, courseId: id }), async (ctx, input) => {
     await requireStaff(ctx, input.courseId);
-    await ctx.db.run("DELETE FROM course_modules WHERE id = ? AND course_id = ?", input.id, input.courseId);
+    await ctx.db.run(
+      "DELETE FROM course_modules WHERE id = ? AND course_id = ?",
+      input.id,
+      input.courseId,
+    );
     return { ok: true };
   }),
 
@@ -618,7 +742,12 @@ export const campusApi = {
       } else {
         itemId = newId();
         const position =
-          (await ctx.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM course_items WHERE module_id = ?", input.moduleId))?.n ?? 0;
+          (
+            await ctx.db.first<{ n: number }>(
+              "SELECT COUNT(*) AS n FROM course_items WHERE module_id = ?",
+              input.moduleId,
+            )
+          )?.n ?? 0;
         await ctx.db.run(
           "INSERT INTO course_items (id, course_id, module_id, position, kind, title, body, data, published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
           itemId,
@@ -638,19 +767,33 @@ export const campusApi = {
         const assignment = data as AssignmentData;
         await syncItemColumn(
           ctx.db,
-          { id: itemId, courseId: input.courseId, title: input.title, period: assignment.period, weight: assignment.weight, points: assignment.points },
+          {
+            id: itemId,
+            courseId: input.courseId,
+            title: input.title,
+            period: assignment.period,
+            weight: assignment.weight,
+            points: assignment.points,
+          },
           newId,
         );
       } else {
         await ctx.db.run("DELETE FROM grade_columns WHERE item_id = ?", itemId);
       }
       // Course materials are part of the corpus, so copying them into an answer is visible.
-      if (input.kind === "lesson" && input.body.trim()) await indexText(ctx.db, `item:${itemId}`, input.body);
+      if (input.kind === "lesson" && input.body.trim())
+        await indexText(ctx.db, `item:${itemId}`, input.body);
       if (input.published && !input.id) {
         const roster = rosterQuery(input.courseId);
         const students = await ctx.db.all<{ id: string }>(roster.sql, ...roster.params);
         for (const student of students.slice(0, 200)) {
-          await notify(ctx, student.id, "item_published", { title: input.title }, `/c/${input.courseId}/i/${itemId}`);
+          await notify(
+            ctx,
+            student.id,
+            "item_published",
+            { title: input.title },
+            `/c/${input.courseId}/i/${itemId}`,
+          );
         }
       }
       return { id: itemId };
@@ -661,13 +804,21 @@ export const campusApi = {
     await requireStaff(ctx, input.courseId);
     await ctx.db.batch([
       { sql: "DELETE FROM fingerprints WHERE source = ?", params: [`item:${input.id}`] },
-      { sql: "DELETE FROM course_items WHERE id = ? AND course_id = ?", params: [input.id, input.courseId] },
+      {
+        sql: "DELETE FROM course_items WHERE id = ? AND course_id = ?",
+        params: [input.id, input.courseId],
+      },
     ]);
     return { ok: true };
   }),
 
   move: teacherProcedure(
-    z.object({ courseId: id, kind: z.enum(["module", "item"]), id, direction: z.enum(["up", "down"]) }),
+    z.object({
+      courseId: id,
+      kind: z.enum(["module", "item"]),
+      id,
+      direction: z.enum(["up", "down"]),
+    }),
     async (ctx, input) => {
       await requireStaff(ctx, input.courseId);
       const table = input.kind === "module" ? "course_modules" : "course_items";
@@ -676,7 +827,13 @@ export const campusApi = {
           ? { column: "course_id", value: input.courseId }
           : {
               column: "module_id",
-              value: (await ctx.db.first<{ module_id: string }>("SELECT module_id FROM course_items WHERE id = ?", input.id))?.module_id ?? "",
+              value:
+                (
+                  await ctx.db.first<{ module_id: string }>(
+                    "SELECT module_id FROM course_items WHERE id = ?",
+                    input.id,
+                  )
+                )?.module_id ?? "",
             };
       const rows = await ctx.db.all<{ id: string }>(
         `SELECT id FROM ${table} WHERE ${parent.column} = ? ORDER BY position, title`,
@@ -687,7 +844,12 @@ export const campusApi = {
       if (index < 0 || target < 0 || target >= rows.length) return { ok: true };
       const order = rows.map((row) => row.id);
       [order[index], order[target]] = [order[target]!, order[index]!];
-      await ctx.db.batch(order.map((rowId, position) => ({ sql: `UPDATE ${table} SET position = ? WHERE id = ?`, params: [position, rowId] })));
+      await ctx.db.batch(
+        order.map((rowId, position) => ({
+          sql: `UPDATE ${table} SET position = ? WHERE id = ?`,
+          params: [position, rowId],
+        })),
+      );
       return { ok: true };
     },
   ),
@@ -700,27 +862,42 @@ export const campusApi = {
        FROM groups WHERE groups.archived = 0 ORDER BY groups.name`,
       input.courseId,
     );
-    return all.map((row) => ({ id: row.id, name: row.name, members: row.members, linked: row.linked === 1 }));
+    return all.map((row) => ({
+      id: row.id,
+      name: row.name,
+      members: row.members,
+      linked: row.linked === 1,
+    }));
   }),
 
-  linkGroup: teacherProcedure(z.object({ courseId: id, groupId: id, linked: z.boolean() }), async (ctx, input) => {
-    await requireStaff(ctx, input.courseId);
-    if (input.linked) {
-      await ctx.db.run(
-        "INSERT OR IGNORE INTO course_groups (course_id, group_id) VALUES (?, ?)",
-        input.courseId,
-        input.groupId,
-      );
-    } else {
-      await ctx.db.run("DELETE FROM course_groups WHERE course_id = ? AND group_id = ?", input.courseId, input.groupId);
-    }
-    return { ok: true };
-  }),
+  linkGroup: teacherProcedure(
+    z.object({ courseId: id, groupId: id, linked: z.boolean() }),
+    async (ctx, input) => {
+      await requireStaff(ctx, input.courseId);
+      if (input.linked) {
+        await ctx.db.run(
+          "INSERT OR IGNORE INTO course_groups (course_id, group_id) VALUES (?, ?)",
+          input.courseId,
+          input.groupId,
+        );
+      } else {
+        await ctx.db.run(
+          "DELETE FROM course_groups WHERE course_id = ? AND group_id = ?",
+          input.courseId,
+          input.groupId,
+        );
+      }
+      return { ok: true };
+    },
+  ),
 
   roster: teacherProcedure(z.object({ courseId: id }), async (ctx, input) => {
     await requireStaff(ctx, input.courseId);
     const roster = rosterQuery(input.courseId);
-    const people = await ctx.db.all<{ id: string; name: string; hue: number; email: string }>(roster.sql, ...roster.params);
+    const people = await ctx.db.all<{ id: string; name: string; hue: number; email: string }>(
+      roster.sql,
+      ...roster.params,
+    );
     const result = [];
     for (const person of people) {
       const progress = await progressFor(ctx, input.courseId, person.id);
@@ -740,7 +917,12 @@ export const campusApi = {
   }),
 
   addSession: teacherProcedure(
-    z.object({ courseId: id, groupId: id, topic: z.string().trim().min(1).max(200), startsAt: z.string().datetime() }),
+    z.object({
+      courseId: id,
+      groupId: id,
+      topic: z.string().trim().min(1).max(200),
+      startsAt: z.string().datetime(),
+    }),
     async (ctx, input) => {
       await requireStaff(ctx, input.courseId);
       const sessionId = newId();
@@ -765,27 +947,50 @@ export const campusApi = {
     const book = await computeGradebook(ctx.db, input.courseId, institution);
     const letters: Record<string, number> = {};
     for (const student of book.students) {
-      if (student.final.letter) letters[student.final.letter] = (letters[student.final.letter] ?? 0) + 1;
+      if (student.final.letter)
+        letters[student.final.letter] = (letters[student.final.letter] ?? 0) + 1;
     }
     const pending =
-      (await ctx.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM works WHERE course_id = ? AND status = 'submitted'", input.courseId))?.n ?? 0;
+      (
+        await ctx.db.first<{ n: number }>(
+          "SELECT COUNT(*) AS n FROM works WHERE course_id = ? AND status = 'submitted'",
+          input.courseId,
+        )
+      )?.n ?? 0;
     const flagged =
-      (await ctx.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM works WHERE course_id = ? AND similarity >= 0.25", input.courseId))?.n ?? 0;
+      (
+        await ctx.db.first<{ n: number }>(
+          "SELECT COUNT(*) AS n FROM works WHERE course_id = ? AND similarity >= 0.25",
+          input.courseId,
+        )
+      )?.n ?? 0;
     const aiUse = await ctx.db.all<{ tool: string; n: number }>(
       "SELECT tool, COUNT(*) AS n FROM ai_logs WHERE course_id = ? GROUP BY tool ORDER BY n DESC",
       input.courseId,
     );
-    const admissions = book.students.map((student) => student.final.admission).filter((value): value is number => value !== null);
+    const admissions = book.students
+      .map((student) => student.final.admission)
+      .filter((value): value is number => value !== null);
     return {
       students: book.students.length,
       pending,
       flagged,
       letters,
-      averageAdmission: admissions.length ? Math.round((admissions.reduce((a, b) => a + b, 0) / admissions.length) * 10) / 10 : null,
+      averageAdmission: admissions.length
+        ? Math.round((admissions.reduce((a, b) => a + b, 0) / admissions.length) * 10) / 10
+        : null,
       atRisk: book.students
         // Below the admission threshold so far, including a rating that is still provisional.
-        .filter((student) => student.final.admission !== null && student.final.admission < institution.admissionMin)
-        .map((student) => ({ id: student.id, name: student.name, hue: student.hue, admission: student.final.admission })),
+        .filter(
+          (student) =>
+            student.final.admission !== null && student.final.admission < institution.admissionMin,
+        )
+        .map((student) => ({
+          id: student.id,
+          name: student.name,
+          hue: student.hue,
+          admission: student.final.admission,
+        })),
       aiUse,
     };
   }),

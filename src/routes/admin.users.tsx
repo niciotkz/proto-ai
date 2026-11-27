@@ -12,6 +12,7 @@ import { formatRelative } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
 import type { Role } from "@/lms/types";
+import { titleWord } from "@/lms/strings/titles";
 
 const roles = ["all", "student", "faculty", "admin"] as const;
 
@@ -23,9 +24,7 @@ export const Route = createFileRoute("/admin/users")({
   loaderDeps: ({ search }) => ({ q: search.q ?? "", role: search.role ?? "all" }),
   loader: ({ deps }) => rpc("admin.users", { query: deps.q, role: deps.role }),
   head: ({ match }) => ({
-    meta: [
-      { title: `${match.context.locale === "kk" ? "Пайдаланушылар" : "Пользователи"} | Proto AI` },
-    ],
+    meta: [{ title: `${titleWord(match.context.locale, "users")} | Proto AI` }],
   }),
   component: UsersPage,
 });

@@ -10,6 +10,7 @@ import { trackIds } from "@/lms/course";
 import { formatDateTime, formatDay, formatRelative } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/teach/")({
   beforeLoad: ({ context, location }) => {
@@ -23,9 +24,7 @@ export const Route = createFileRoute("/teach/")({
     return { overview, sessions };
   },
   head: ({ match }) => ({
-    meta: [
-      { title: `${match.context.locale === "kk" ? "ПОҚ кабинеті" : "Кабинет ППС"} | Proto AI` },
-    ],
+    meta: [{ title: `${titleWord(match.context.locale, "teach")} | Proto AI` }],
   }),
   component: TeachPage,
 });

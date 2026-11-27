@@ -44,11 +44,27 @@ export const lesson1: Lesson = {
       table: {
         head: ["Indicator", "Figure", "Source and what to know"],
         rows: [
-          ["Close in the first year", "About 20%", "BLS, USA: all new organisations with employees, not only start-ups"],
+          [
+            "Close in the first year",
+            "About 20%",
+            "BLS, USA: all new organisations with employees, not only start-ups",
+          ],
           ["Close within 5 years", "About 50%", "BLS, USA: the same data"],
-          ["Still running after 10 years", "About 35%", "BLS: 34.7% of organisations opened in 2013 were running in 2023"],
-          ["Reason: no market need", "42%", "CB Insights, 101 post-mortems of failed start-ups; the No. 1 reason in that sample"],
-          ["Reason: poor product-market fit", "43%", "CB Insights, 2026: 431 failed venture-backed companies; the most often named root cause"],
+          [
+            "Still running after 10 years",
+            "About 35%",
+            "BLS: 34.7% of organisations opened in 2013 were running in 2023",
+          ],
+          [
+            "Reason: no market need",
+            "42%",
+            "CB Insights, 101 post-mortems of failed start-ups; the No. 1 reason in that sample",
+          ],
+          [
+            "Reason: poor product-market fit",
+            "43%",
+            "CB Insights, 2026: 431 failed venture-backed companies; the most often named root cause",
+          ],
           ["Reason: ran out of money", "70%", "Same sample: usually the end, not the root cause"],
           ["Reason: bad timing", "29%", "Same sample"],
           ["Reason: unprofitable unit economics", "19%", "Same sample"],
@@ -86,8 +102,16 @@ export const lesson1: Lesson = {
         head: ["Question", "The usual way", "CustDev"],
         rows: [
           ["Where we start", "With an idea and features", "With people and their problem"],
-          ["When we learn the truth", "After launch, when the money is spent", "Before development, while change is cheap"],
-          ["What counts as confirmation", "Praise and forecasts", "Recent cases, numbers and attempts to solve the problem"],
+          [
+            "When we learn the truth",
+            "After launch, when the money is spent",
+            "Before development, while change is cheap",
+          ],
+          [
+            "What counts as confirmation",
+            "Praise and forecasts",
+            "Recent cases, numbers and attempts to solve the problem",
+          ],
           ["What a mistake costs", "Months of work", "A few conversations"],
         ],
       },
@@ -102,7 +126,12 @@ export const lesson1: Lesson = {
           { title: "3 problems with numbers", result: "3 entries", tag: "Class" },
           { title: "Scoring and choice", result: "Leading problem", tag: "Class" },
           { title: "Questions and invitations", result: "Script", tag: "Class" },
-          { title: "3 interviews of 20 minutes", result: "3 sets of notes", tag: "Home", home: true },
+          {
+            title: "3 interviews of 20 minutes",
+            result: "3 sets of notes",
+            tag: "Home",
+            home: true,
+          },
           { title: "Cause and decision", result: "5 Whys, JTBD", tag: "Home", home: true },
         ],
       },
@@ -112,11 +141,31 @@ export const lesson1: Lesson = {
       table: {
         head: ["Step", "What you do", "When", "What you get"],
         rows: [
-          ["1", "Find 3 problems and write them down with numbers", "In class", "3 entries by the formula"],
-          ["2", "Score them and choose one", "In class", "A screening table and the leading problem"],
-          ["3", "Prepare questions and invite people to interviews", "In class", "A script and invitations sent"],
+          [
+            "1",
+            "Find 3 problems and write them down with numbers",
+            "In class",
+            "3 entries by the formula",
+          ],
+          [
+            "2",
+            "Score them and choose one",
+            "In class",
+            "A screening table and the leading problem",
+          ],
+          [
+            "3",
+            "Prepare questions and invite people to interviews",
+            "In class",
+            "A script and invitations sent",
+          ],
           ["4", "Hold 3 interviews of 20 minutes", "At home", "3 sets of notes"],
-          ["5", "Find the cause and decide what next", "At home", "A chain of 5 Whys, a JTBD and a decision"],
+          [
+            "5",
+            "Find the cause and decide what next",
+            "At home",
+            "A chain of 5 Whys, a JTBD and a decision",
+          ],
         ],
       },
       rule: "Go through all the steps before you think about an agent. Right now your job is to learn the truth about the problem, not to defend the idea.",
@@ -141,9 +190,18 @@ export const lesson1: Lesson = {
       table: {
         head: ["Idea", "Problem"],
         rows: [
-          ["An agent for teachers", "A maths teacher marks students’ written solutions by hand: 40 minutes per set of 10 works, 12 sets a week"],
-          ["A chatbot for schools", "A form tutor collects parents’ replies from three group chats by hand: 3 hours a week, some replies get lost"],
-          ["AI for HR", "A recruiter reads 100 applications per vacancy by hand: 4 hours per vacancy, strong candidates get lost in the flow"],
+          [
+            "An agent for teachers",
+            "A maths teacher marks students’ written solutions by hand: 40 minutes per set of 10 works, 12 sets a week",
+          ],
+          [
+            "A chatbot for schools",
+            "A form tutor collects parents’ replies from three group chats by hand: 3 hours a week, some replies get lost",
+          ],
+          [
+            "AI for HR",
+            "A recruiter reads 100 applications per vacancy by hand: 4 hours per vacancy, strong candidates get lost in the flow",
+          ],
         ],
       },
       rule: "Write the problem by the formula: who → in what situation → what they lose → how much → how often.",
@@ -156,10 +214,22 @@ export const lesson1: Lesson = {
         kind: "cards",
         title: "Four places where problems hide",
         items: [
-          { title: "Your own work", text: "What you did by hand last week", note: "A home-made Excel is a sign of loss" },
+          {
+            title: "Your own work",
+            text: "What you did by hand last week",
+            note: "A home-made Excel is a sign of loss",
+          },
           { title: "A specialist", text: "What took the most time", note: "Ask them to show it" },
-          { title: "Observation", text: "An hour next to a person at work", note: "You see losses they got used to" },
-          { title: "Chats and job ads", text: "“By hand”, “again”, repeats in ads", note: "Work that people are paid for" },
+          {
+            title: "Observation",
+            text: "An hour next to a person at work",
+            note: "You see losses they got used to",
+          },
+          {
+            title: "Chats and job ads",
+            text: "“By hand”, “again”, repeats in ads",
+            note: "Work that people are paid for",
+          },
         ],
       },
       p: [
@@ -169,10 +239,22 @@ export const lesson1: Lesson = {
       table: {
         head: ["Source", "What to do"],
         rows: [
-          ["Your own work", "Recall last week: what did you do by hand, copy between files, double-check after others?"],
-          ["A specialist you know", "Ask: “What took the most time last week? Show me what it looks like”"],
-          ["Observation", "Sit next to someone for an hour. People get used to losses and stop mentioning them"],
-          ["Professional chats", "Search for “by hand”, “again”, “how do you do”, “is there a template?”"],
+          [
+            "Your own work",
+            "Recall last week: what did you do by hand, copy between files, double-check after others?",
+          ],
+          [
+            "A specialist you know",
+            "Ask: “What took the most time last week? Show me what it looks like”",
+          ],
+          [
+            "Observation",
+            "Sit next to someone for an hour. People get used to losses and stop mentioning them",
+          ],
+          [
+            "Professional chats",
+            "Search for “by hand”, “again”, “how do you do”, “is there a template?”",
+          ],
           ["Job ads", "A duty repeated in dozens of ads is regular work that people are paid for"],
         ],
       },
@@ -201,11 +283,36 @@ export const lesson1: Lesson = {
         head: ["Criterion", "0", "1", "2"],
         rows: [
           ["Frequency", "Less than once a month", "1–3 times a month", "Every week or more often"],
-          ["Cost", "Cannot be counted", "Up to 2 hours a week or minor mistakes", "2 hours a week or more, or mistakes that cost money or quality"],
-          ["Structure", "Input and result differ every time", "Input is clear, result depends on opinion", "Input is clear, result can be checked"],
-          ["Data", "No examples, cannot be simulated", "Only synthetic examples are possible", "Anonymised real examples can be obtained"],
-          ["Testability", "Unclear what “better” means", "Only an indirect measure", "A direct metric that can be taken right now"],
-          ["Safety", "A mistake is irreversible: health, rights, large sums", "A mistake is costly, but a person makes the decision", "A mistake is visible and easy to fix"],
+          [
+            "Cost",
+            "Cannot be counted",
+            "Up to 2 hours a week or minor mistakes",
+            "2 hours a week or more, or mistakes that cost money or quality",
+          ],
+          [
+            "Structure",
+            "Input and result differ every time",
+            "Input is clear, result depends on opinion",
+            "Input is clear, result can be checked",
+          ],
+          [
+            "Data",
+            "No examples, cannot be simulated",
+            "Only synthetic examples are possible",
+            "Anonymised real examples can be obtained",
+          ],
+          [
+            "Testability",
+            "Unclear what “better” means",
+            "Only an indirect measure",
+            "A direct metric that can be taken right now",
+          ],
+          [
+            "Safety",
+            "A mistake is irreversible: health, rights, large sums",
+            "A mistake is costly, but a person makes the decision",
+            "A mistake is visible and easy to fix",
+          ],
         ],
       },
       rule: "A problem passes if it scores 9 of 12 or more and has no zero for “Data” and “Safety”. A zero for either means rejection whatever the total: without examples the project cannot be tested, and a course agent must not work where a mistake is irreversible.",
@@ -221,7 +328,11 @@ export const lesson1: Lesson = {
         items: [
           { name: "Marking written solutions", score: 10, verdict: "We take it", pass: true },
           { name: "Term report", score: 7, verdict: "Too low: 9 needed" },
-          { name: "Final grade prediction", score: 3, verdict: "Rejected: zero for data and safety" },
+          {
+            name: "Final grade prediction",
+            score: 3,
+            verdict: "Rejected: zero for data and safety",
+          },
         ],
       },
       p: [
@@ -236,7 +347,12 @@ export const lesson1: Lesson = {
           ["Data", "1", "1", "0"],
           ["Testability", "2", "1", "0"],
           ["Safety", "1", "2", "0"],
-          ["Total", "10 — we take it", "7 — too low, 9 needed", "3 — rejected: zero for data and safety"],
+          [
+            "Total",
+            "10 — we take it",
+            "7 — too low, 9 needed",
+            "3 — rejected: zero for data and safety",
+          ],
         ],
       },
       rule: "If no one scores 9, look for new candidates rather than lowering the threshold. If two pass, take the one with the higher cost of the loss.",
@@ -266,10 +382,26 @@ export const lesson1: Lesson = {
       table: {
         head: ["Bad", "What’s wrong", "Good"],
         rows: [
-          ["“Would you use an AI agent to mark solutions?”", "Sells the idea; the answer will be polite", "“Tell me how you marked work the last time”"],
-          ["“Does marking usually take a lot of time?”", "Leading, and asks about “usually”", "“How long did the last marking take?”"],
-          ["“How much would you pay for it?”", "A hypothetical future", "“What have you already tried? What did it cost?”"],
-          ["“Is it a big problem?”", "Easy to say “yes”, but there is no fact", "“What happened the last time you missed a student’s mistake?”"],
+          [
+            "“Would you use an AI agent to mark solutions?”",
+            "Sells the idea; the answer will be polite",
+            "“Tell me how you marked work the last time”",
+          ],
+          [
+            "“Does marking usually take a lot of time?”",
+            "Leading, and asks about “usually”",
+            "“How long did the last marking take?”",
+          ],
+          [
+            "“How much would you pay for it?”",
+            "A hypothetical future",
+            "“What have you already tried? What did it cost?”",
+          ],
+          [
+            "“Is it a big problem?”",
+            "Easy to say “yes”, but there is no fact",
+            "“What happened the last time you missed a student’s mistake?”",
+          ],
         ],
       },
       rule: "Check every question: it is about the past, has no “would” and doesn’t mention your idea.",
@@ -295,11 +427,31 @@ export const lesson1: Lesson = {
       table: {
         head: ["Minutes", "Goal", "What to say"],
         rows: [
-          ["0–2", "Introduction", "“I’m studying how [role]s do [task]. I’m not selling anything. May I write down quotes without names or the company name?”"],
-          ["2–10", "Last case", "“Tell me about the last time you did this. How did it start? What were the steps? Where did you get stuck?”"],
-          ["10–15", "Cost", "“How long did it take? How often does it happen? What happens if you make a mistake? Who else is involved?”"],
-          ["15–18", "Attempts to solve", "“What have you already tried? Why did you give it up? Do you pay for it now?”"],
-          ["18–20", "Wrap-up", "“What didn’t I ask that I should have? Who else should I talk to? Can I see an example without personal or commercial data?”"],
+          [
+            "0–2",
+            "Introduction",
+            "“I’m studying how [role]s do [task]. I’m not selling anything. May I write down quotes without names or the company name?”",
+          ],
+          [
+            "2–10",
+            "Last case",
+            "“Tell me about the last time you did this. How did it start? What were the steps? Where did you get stuck?”",
+          ],
+          [
+            "10–15",
+            "Cost",
+            "“How long did it take? How often does it happen? What happens if you make a mistake? Who else is involved?”",
+          ],
+          [
+            "15–18",
+            "Attempts to solve",
+            "“What have you already tried? Why did you give it up? Do you pay for it now?”",
+          ],
+          [
+            "18–20",
+            "Wrap-up",
+            "“What didn’t I ask that I should have? Who else should I talk to? Can I see an example without personal or commercial data?”",
+          ],
         ],
       },
     },
@@ -311,7 +463,10 @@ export const lesson1: Lesson = {
         bad: "Guess",
         good: "Fact",
         rows: [
-          ["“Teachers find it inconvenient”", "“I spend almost an hour per set” — by their account"],
+          [
+            "“Teachers find it inconvenient”",
+            "“I spend almost an hour per set” — by their account",
+          ],
           ["A number with no label", "Time by stopwatch — measured"],
           ["A retelling in your own words", "A verbatim quote in quotation marks"],
           ["A student’s work with a name", "An anonymised example"],
@@ -332,8 +487,14 @@ export const lesson1: Lesson = {
         rows: [
           ["“Great idea!”", "“Thank you. And how did you solve it the last time?”"],
           ["“Usually I…”, “always”, “never”", "“Think of the last case. When was it?”"],
-          ["“I’d definitely buy it”", "“What have you already done to solve it? Have you paid for it?”"],
-          ["“It needs such-and-such a feature”", "“Why do you need it? How do you manage without it now?”"],
+          [
+            "“I’d definitely buy it”",
+            "“What have you already done to solve it? Have you paid for it?”",
+          ],
+          [
+            "“It needs such-and-such a feature”",
+            "“Why do you need it? How do you manage without it now?”",
+          ],
         ],
       },
     },
@@ -359,10 +520,26 @@ export const lesson1: Lesson = {
       table: {
         head: ["Question", "Answer", "How we know"],
         rows: [
-          ["Why does marking take 40 minutes?", "Every solution is read step by step by hand, next to a model solution", "Interviews 1, 2, 3"],
-          ["Why by hand?", "Students solve in their own way, and the auto-check only marks a wrong answer without showing where the reasoning broke", "Interview 2, an example was shown"],
-          ["Why can’t wrong answers simply be marked?", "The cause of the mistake matters, not only the answer; an answer-key check can’t tell them apart", "Interviews 1, 3"],
-          ["Why not mark only the weak works?", "The map of typical mistakes is written down nowhere; it is in the head of an experienced methodologist", "Interview 3"],
+          [
+            "Why does marking take 40 minutes?",
+            "Every solution is read step by step by hand, next to a model solution",
+            "Interviews 1, 2, 3",
+          ],
+          [
+            "Why by hand?",
+            "Students solve in their own way, and the auto-check only marks a wrong answer without showing where the reasoning broke",
+            "Interview 2, an example was shown",
+          ],
+          [
+            "Why can’t wrong answers simply be marked?",
+            "The cause of the mistake matters, not only the answer; an answer-key check can’t tell them apart",
+            "Interviews 1, 3",
+          ],
+          [
+            "Why not mark only the weak works?",
+            "The map of typical mistakes is written down nowhere; it is in the head of an experienced methodologist",
+            "Interview 3",
+          ],
           ["Why isn’t the map written down?", "Nobody is responsible for it", "Interview 3"],
         ],
       },
@@ -375,7 +552,8 @@ export const lesson1: Lesson = {
       figure: {
         kind: "formula",
         title: "The case teacher’s JTBD",
-        caption: "There is no solution in this sentence: no agent, no AI — only the situation, the action and the result.",
+        caption:
+          "There is no solution in this sentence: no agent, no AI — only the situation, the action and the result.",
         parts: [
           { label: "When", value: "I receive written solutions" },
           { label: "I want to", value: "See at once where and why the reasoning broke" },
@@ -395,9 +573,21 @@ export const lesson1: Lesson = {
         kind: "outcomes",
         title: "Three possible decisions",
         items: [
-          { title: "Go ahead", text: "2 of 3 described the problem themselves, with a recent case and numbers", tone: "go" },
-          { title: "Reframe", text: "The loss is real, but a different step, role or cause hurts", tone: "change" },
-          { title: "Drop it", text: "No case, no numbers: “inconvenient but bearable”", tone: "stop" },
+          {
+            title: "Go ahead",
+            text: "2 of 3 described the problem themselves, with a recent case and numbers",
+            tone: "go",
+          },
+          {
+            title: "Reframe",
+            text: "The loss is real, but a different step, role or cause hurts",
+            tone: "change",
+          },
+          {
+            title: "Drop it",
+            text: "No case, no numbers: “inconvenient but bearable”",
+            tone: "stop",
+          },
         ],
       },
       p: [
@@ -406,22 +596,45 @@ export const lesson1: Lesson = {
       table: {
         head: ["Decision", "What you heard"],
         rows: [
-          ["Go ahead", "At least 2 of 3 described the problem themselves, recalled a recent case, gave numbers and told you how they work around it now"],
-          ["Reframe", "The loss is real but different: a different step, a different role or a different cause hurts"],
-          ["Drop it", "No recent case, no numbers, nobody tried to change anything: “yes, inconvenient, but bearable”"],
+          [
+            "Go ahead",
+            "At least 2 of 3 described the problem themselves, recalled a recent case, gave numbers and told you how they work around it now",
+          ],
+          [
+            "Reframe",
+            "The loss is real but different: a different step, a different role or a different cause hurts",
+          ],
+          [
+            "Drop it",
+            "No recent case, no numbers, nobody tried to change anything: “yes, inconvenient, but bearable”",
+          ],
         ],
       },
       rule: "3 interviews don’t prove demand. They check that the problem isn’t made up. Dropping it is a good result: you won’t spend the course on a product nobody needs.",
     },
     {
       h: "What else may help",
-      p: ["These methods are optional in lesson 1. Use them if the interviews didn’t give a clear picture."],
+      p: [
+        "These methods are optional in lesson 1. Use them if the interviews didn’t give a clear picture.",
+      ],
       table: {
         head: ["Method", "When", "What you get"],
         rows: [
-          ["Observation", "The process is hard to describe in words", "The real steps and losses people don’t talk about"],
-          ["As-is process map", "After 2–3 interviews", "Steps, hand-offs, waiting and mistakes: you see exactly where time is lost"],
-          ["Survey", "Only after interviews", "Scale: how many people face this. A survey doesn’t reveal causes"],
+          [
+            "Observation",
+            "The process is hard to describe in words",
+            "The real steps and losses people don’t talk about",
+          ],
+          [
+            "As-is process map",
+            "After 2–3 interviews",
+            "Steps, hand-offs, waiting and mistakes: you see exactly where time is lost",
+          ],
+          [
+            "Survey",
+            "Only after interviews",
+            "Scale: how many people face this. A survey doesn’t reveal causes",
+          ],
         ],
       },
       rule: "An AI chat can find hypothetical questions in your script, but it won’t replace real people: answers of a “synthetic respondent” don’t count as interviews. Paste respondents’ quotes and documents into a chat only after anonymising them.",
@@ -429,10 +642,19 @@ export const lesson1: Lesson = {
   ],
   terms: [
     ["CustDev", "Testing the problem and the need on real people before development"],
-    ["Professional problem", "A recurring loss of time, money or quality for a specific specialist"],
+    [
+      "Professional problem",
+      "A recurring loss of time, money or quality for a specific specialist",
+    ],
     ["The Mom Test", "Ask about the person’s past behaviour, not about your idea"],
-    ["Workaround", "A home-made Excel, a macro or an intern instead of a ready tool; a sign of a real loss"],
-    ["Stop criterion", "A zero for “Data” or “Safety” rules a candidate out whatever the total score"],
+    [
+      "Workaround",
+      "A home-made Excel, a macro or an intern instead of a ready tool; a sign of a real loss",
+    ],
+    [
+      "Stop criterion",
+      "A zero for “Data” or “Safety” rules a candidate out whatever the total score",
+    ],
     ["As-is process map", "How the work is done now: steps, hand-offs, waiting, mistakes"],
     ["5 Whys", "Asking “why?” in a row until you reach a cause you can influence"],
     ["JTBD", "The “job” for which a person “hires” a solution"],
@@ -510,7 +732,11 @@ export const lesson1: Lesson = {
     },
     {
       q: "A problem scored 10 of 12, but it has 0 for “Safety”. What do you do?",
-      options: ["Take it: the total is above the threshold", "Drop it: this is a stop criterion", "Take it and change the score to 1"],
+      options: [
+        "Take it: the total is above the threshold",
+        "Drop it: this is a stop criterion",
+        "Take it and change the score to 1",
+      ],
       correct: 1,
       why: "A zero for safety means a mistake is irreversible. A high total doesn’t make up for it.",
     },

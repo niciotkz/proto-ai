@@ -148,7 +148,10 @@ export const libraryApi = {
   ),
 
   document: userProcedure(z.object({ id }), async (ctx, input) => {
-    const row = await ctx.db.first<DocRow & { owner_id: string }>("SELECT * FROM documents WHERE id = ?", input.id);
+    const row = await ctx.db.first<DocRow & { owner_id: string }>(
+      "SELECT * FROM documents WHERE id = ?",
+      input.id,
+    );
     if (!row || row.owner_id !== ctx.user.id) fail("not_found");
     const doc = row as DocRow;
     const versions = await ctx.db.all<{ id: string; version: number; updated_at: string }>(
@@ -157,7 +160,14 @@ export const libraryApi = {
       doc.kind,
       doc.title,
     );
-    return { ...docView(doc), versions: versions.map((item) => ({ id: item.id, version: item.version, updatedAt: item.updated_at })) };
+    return {
+      ...docView(doc),
+      versions: versions.map((item) => ({
+        id: item.id,
+        version: item.version,
+        updatedAt: item.updated_at,
+      })),
+    };
   }),
 
   saveDocument: userProcedure(
@@ -217,7 +227,9 @@ export const libraryApi = {
         input.url,
         ctx.iso,
       );
-      return toHandin(await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id));
+      return toHandin(
+        await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id),
+      );
     },
   ),
 
@@ -225,7 +237,10 @@ export const libraryApi = {
   setVideoDuration: userProcedure(
     z.object({ seconds: z.number().int().min(1).max(86_399) }),
     async (ctx, input) => {
-      const row = await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id);
+      const row = await ctx.db.first<HandinRow>(
+        "SELECT * FROM handins WHERE user_id = ?",
+        ctx.user.id,
+      );
       const meta = parseStoredMeta(row?.video_file);
       if (!meta) fail("not_found");
       await ctx.db.run(
@@ -234,7 +249,9 @@ export const libraryApi = {
         ctx.iso,
         ctx.user.id,
       );
-      return toHandin(await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id));
+      return toHandin(
+        await ctx.db.first<HandinRow>("SELECT * FROM handins WHERE user_id = ?", ctx.user.id),
+      );
     },
   ),
 
@@ -314,11 +331,18 @@ export const libraryApi = {
   ),
 
   removeProject: userProcedure(z.object({ id }), async (ctx, input) => {
-    const own = await ctx.db.first("SELECT 1 AS ok FROM projects WHERE id = ? AND owner_id = ?", input.id, ctx.user.id);
+    const own = await ctx.db.first(
+      "SELECT 1 AS ok FROM projects WHERE id = ? AND owner_id = ?",
+      input.id,
+      ctx.user.id,
+    );
     if (!own) fail("not_found");
     await ctx.db.batch([
       { sql: "DELETE FROM fingerprints WHERE source = ?", params: [`project:${input.id}`] },
-      { sql: "DELETE FROM projects WHERE id = ? AND owner_id = ?", params: [input.id, ctx.user.id] },
+      {
+        sql: "DELETE FROM projects WHERE id = ? AND owner_id = ?",
+        params: [input.id, ctx.user.id],
+      },
     ]);
     return { ok: true };
   }),

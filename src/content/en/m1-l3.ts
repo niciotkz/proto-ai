@@ -7,14 +7,16 @@ export const lesson3: Lesson = {
   title: "Novelty, rights and hypothesis",
   hours: 2,
   goal: "State a testable novelty and a hypothesis with a baseline and a failure criterion.",
-  outcome: "A novelty statement, a hypothesis, a metrics table — a finished Problem Passport (10 points).",
+  outcome:
+    "A novelty statement, a hypothesis, a metrics table — a finished Problem Passport (10 points).",
   theory: [
     {
       h: "Why this lesson: how to tell evidence from fine words",
       figure: {
         kind: "bars",
         title: "100 psychology studies were repeated",
-        caption: "Open Science Collaboration, Science, 2015. Share of studies with a statistically significant result.",
+        caption:
+          "Open Science Collaboration, Science, 2015. Share of studies with a statistically significant result.",
         groups: [
           {
             label: "Significant result",
@@ -33,10 +35,26 @@ export const lesson3: Lesson = {
         head: ["Trap", "What happens", "What protects you"],
         rows: [
           ["“We are unique”", "The difference can’t be shown or tested", "Three novelty checks"],
-          ["Rights are remembered at the end", "Before the defence or a contract it turns out the code or data can’t be used", "3 lines on rights"],
-          ["No starting point", "“It got faster”, but nobody knows how it was before", "A baseline measurement"],
-          ["One thing improved at the cost of another", "The number grows while quality falls", "Primary and guardrail metrics"],
-          ["The conclusion was fitted to the result", "The hypothesis is reworded after the experiment", "A failure criterion written down in advance"],
+          [
+            "Rights are remembered at the end",
+            "Before the defence or a contract it turns out the code or data can’t be used",
+            "3 lines on rights",
+          ],
+          [
+            "No starting point",
+            "“It got faster”, but nobody knows how it was before",
+            "A baseline measurement",
+          ],
+          [
+            "One thing improved at the cost of another",
+            "The number grows while quality falls",
+            "Primary and guardrail metrics",
+          ],
+          [
+            "The conclusion was fitted to the result",
+            "The hypothesis is reworded after the experiment",
+            "A failure criterion written down in advance",
+          ],
         ],
       },
       rule: "A number written down before the experiment is more honest than a number explained after it.",
@@ -63,13 +81,33 @@ export const lesson3: Lesson = {
       table: {
         head: ["Concept", "In plain words", "Why it’s needed"],
         rows: [
-          ["Course novelty", "A justified difference from the analogues found", "Shows why people should change their usual way"],
-          ["Rights to the result", "Who owns the code and data, and what may be used", "Removes risks before publication and contracts"],
+          [
+            "Course novelty",
+            "A justified difference from the analogues found",
+            "Shows why people should change their usual way",
+          ],
+          [
+            "Rights to the result",
+            "Who owns the code and data, and what may be used",
+            "Removes risks before publication and contracts",
+          ],
           ["Metric", "An indicator that can be measured", "Turns “better” into a number"],
           ["Baseline", "The value of the metric before your solution", "Gives a starting point"],
-          ["Hypothesis", "A testable claim: what will change and why", "Turns hope into an experiment"],
-          ["Failure criterion", "The threshold at which you admit you were wrong", "Stops you from fitting the conclusion"],
-          ["Problem Passport", "The module’s final document, 1–2 pages", "Gathers the evidence; 10 points"],
+          [
+            "Hypothesis",
+            "A testable claim: what will change and why",
+            "Turns hope into an experiment",
+          ],
+          [
+            "Failure criterion",
+            "The threshold at which you admit you were wrong",
+            "Stops you from fitting the conclusion",
+          ],
+          [
+            "Problem Passport",
+            "The module’s final document, 1–2 pages",
+            "Gathers the evidence; 10 points",
+          ],
         ],
       },
     },
@@ -82,7 +120,11 @@ export const lesson3: Lesson = {
           { title: "How you differ", result: "Novelty statement", tag: "20 min" },
           { title: "Who owns the result", result: "3 lines on rights", tag: "5 min" },
           { title: "How the work goes now", result: "Baseline measurement", tag: "15 min" },
-          { title: "Numbers and the failure condition", result: "Hypothesis and metrics", tag: "10 min" },
+          {
+            title: "Numbers and the failure condition",
+            result: "Hypothesis and metrics",
+            tag: "10 min",
+          },
           { title: "Everything in one document", result: "Passport draft", tag: "10 min" },
         ],
       },
@@ -93,10 +135,30 @@ export const lesson3: Lesson = {
         head: ["Step", "What you do", "Time", "What you get"],
         rows: [
           ["1", "Find and write down how you differ", "20 minutes", "A novelty statement"],
-          ["2", "Find out who owns the result and what may be used", "5 minutes", "3 lines on rights"],
-          ["3", "Prepare to measure how the work goes now", "15 minutes", "A prepared baseline measurement"],
-          ["4", "Write a hypothesis with numbers and the condition under which it is wrong", "10 minutes", "A hypothesis and a metrics table"],
-          ["5", "Put everything into one document", "10 minutes", "A draft of the Problem Passport"],
+          [
+            "2",
+            "Find out who owns the result and what may be used",
+            "5 minutes",
+            "3 lines on rights",
+          ],
+          [
+            "3",
+            "Prepare to measure how the work goes now",
+            "15 minutes",
+            "A prepared baseline measurement",
+          ],
+          [
+            "4",
+            "Write a hypothesis with numbers and the condition under which it is wrong",
+            "10 minutes",
+            "A hypothesis and a metrics table",
+          ],
+          [
+            "5",
+            "Put everything into one document",
+            "10 minutes",
+            "A draft of the Problem Passport",
+          ],
         ],
       },
       rule: "At home you will take the measurement, refine the numbers and hand in the Passport: 10 points, week 2.",
@@ -128,7 +190,10 @@ export const lesson3: Lesson = {
           ["“We use a neural network”", "It is a means, and almost everyone uses it"],
           ["“A convenient interface”", "Unclear what exactly is more convenient and by how much"],
           ["“The first in the world”", "Can’t be proven: you only know what you found"],
-          ["“More accurate than the analogues”", "Without numbers and a basis for comparison it is just words"],
+          [
+            "“More accurate than the analogues”",
+            "Without numbers and a basis for comparison it is just words",
+          ],
         ],
       },
     },
@@ -140,9 +205,15 @@ export const lesson3: Lesson = {
         bad: "Sounds strong",
         good: "Type of novelty in the case",
         rows: [
-          ["“We use a neural network”", "New method: a critic agent rechecks the cause of the mistake"],
+          [
+            "“We use a neural network”",
+            "New method: a critic agent rechecks the cause of the mistake",
+          ],
           ["“The first in the world”", "New constraint: the model gets no names or classes"],
-          ["“More accurate than the analogues”", "New quality: fewer misses, a measurement is needed"],
+          [
+            "“More accurate than the analogues”",
+            "New quality: fewer misses, a measurement is needed",
+          ],
           ["“All in one”", "New combination: step-by-step analysis + mistake map + anonymisation"],
         ],
       },
@@ -153,12 +224,36 @@ export const lesson3: Lesson = {
       table: {
         head: ["Type", "What the difference is", "Example"],
         rows: [
-          ["New field", "A known method in an industry where it isn’t used", "Step-by-step analysis of reasoning — for physics and chemistry problems"],
-          ["New combination", "A bundle the analogues don’t have", "Step-by-step analysis of reasoning + mistake map + anonymisation"],
-          ["New segment", "An unserved group: language, region, size", "Solutions in Russian and Kazakh for schools without a methodologist"],
-          ["New method", "A different way of processing", "An agent finds the mistake, a critic agent rechecks its cause"],
-          ["New quality", "Noticeably better on a measurable criterion", "Fewer misses in the same time; a measurement is needed"],
-          ["New constraint", "Works where the analogues can’t", "The model gets no students’ names or classes"],
+          [
+            "New field",
+            "A known method in an industry where it isn’t used",
+            "Step-by-step analysis of reasoning — for physics and chemistry problems",
+          ],
+          [
+            "New combination",
+            "A bundle the analogues don’t have",
+            "Step-by-step analysis of reasoning + mistake map + anonymisation",
+          ],
+          [
+            "New segment",
+            "An unserved group: language, region, size",
+            "Solutions in Russian and Kazakh for schools without a methodologist",
+          ],
+          [
+            "New method",
+            "A different way of processing",
+            "An agent finds the mistake, a critic agent rechecks its cause",
+          ],
+          [
+            "New quality",
+            "Noticeably better on a measurable criterion",
+            "Fewer misses in the same time; a measurement is needed",
+          ],
+          [
+            "New constraint",
+            "Works where the analogues can’t",
+            "The model gets no students’ names or classes",
+          ],
         ],
       },
     },
@@ -208,13 +303,41 @@ export const lesson3: Lesson = {
       table: {
         head: ["What", "How it works", "What to do"],
         rows: [
-          ["Idea and method", "Copyright doesn’t cover them (copyright law, art. 6)", "Protect the implementation, data and experience, not the idea"],
-          ["Program and database", "The right arises when they are created; no registration is needed (ibid., art. 7, 9). They can be entered into the state register voluntarily", "Keep the Git history: it shows who created the code and when"],
-          ["Result of working with AI", "Protected only if a person made a creative contribution; creative prompts are protected too (AI law, art. 23). Practice is still forming", "Keep a log: what you decided, what the agent generated, what you checked and changed"],
-          ["Work for hire", "If it is part of your job duties or an employer’s assignment, the economic rights are the employer’s unless the contract says otherwise (copyright law, art. 14)", "Check the employment contract and agree in writing if needed"],
-          ["Patent", "Programs and algorithms as such are not inventions. After public disclosure there are 6 months to file an invention application (Patent Law, art. 6)", "Thinking of a patent — first a consultation, then a presentation"],
-          ["Know-how", "Protected while it stays secret", "Don’t put the rules, prompts and data that hold your value in a public repository"],
-          ["Third-party components", "MIT and Apache-2.0 allow almost everything as long as notices are kept; GPL and AGPL may require you to open your code. Data and APIs have their own terms", "List libraries, data and services together with their licences and terms"],
+          [
+            "Idea and method",
+            "Copyright doesn’t cover them (copyright law, art. 6)",
+            "Protect the implementation, data and experience, not the idea",
+          ],
+          [
+            "Program and database",
+            "The right arises when they are created; no registration is needed (ibid., art. 7, 9). They can be entered into the state register voluntarily",
+            "Keep the Git history: it shows who created the code and when",
+          ],
+          [
+            "Result of working with AI",
+            "Protected only if a person made a creative contribution; creative prompts are protected too (AI law, art. 23). Practice is still forming",
+            "Keep a log: what you decided, what the agent generated, what you checked and changed",
+          ],
+          [
+            "Work for hire",
+            "If it is part of your job duties or an employer’s assignment, the economic rights are the employer’s unless the contract says otherwise (copyright law, art. 14)",
+            "Check the employment contract and agree in writing if needed",
+          ],
+          [
+            "Patent",
+            "Programs and algorithms as such are not inventions. After public disclosure there are 6 months to file an invention application (Patent Law, art. 6)",
+            "Thinking of a patent — first a consultation, then a presentation",
+          ],
+          [
+            "Know-how",
+            "Protected while it stays secret",
+            "Don’t put the rules, prompts and data that hold your value in a public repository",
+          ],
+          [
+            "Third-party components",
+            "MIT and Apache-2.0 allow almost everything as long as notices are kept; GPL and AGPL may require you to open your code. Data and APIs have their own terms",
+            "List libraries, data and services together with their licences and terms",
+          ],
         ],
       },
       rule: "3 lines are enough in the Passport: who owns the rights, which third-party components you use and on what terms, which data you take and whether you may use it.",
@@ -266,11 +389,27 @@ export const lesson3: Lesson = {
       table: {
         head: ["Part", "Question", "In the running case"],
         rows: [
-          ["Solution and audience", "What and for whom?", "A solution-marking agent for maths teachers"],
+          [
+            "Solution and audience",
+            "What and for whom?",
+            "A solution-marking agent for maths teachers",
+          ],
           ["Metric", "What will change?", "Time to mark one set of works"],
-          ["Baseline and target", "From what value to what value?", "From 43 to 26 minutes, with misses no higher than 13%"],
-          ["Mechanism", "Why will it work?", "The agent marks the step, the cause of the mistake and the next task in advance; the teacher only checks that"],
-          ["Failure criterion", "What will show you were wrong?", "Time over 34 minutes or misses over 13%"],
+          [
+            "Baseline and target",
+            "From what value to what value?",
+            "From 43 to 26 minutes, with misses no higher than 13%",
+          ],
+          [
+            "Mechanism",
+            "Why will it work?",
+            "The agent marks the step, the cause of the mistake and the next task in advance; the teacher only checks that",
+          ],
+          [
+            "Failure criterion",
+            "What will show you were wrong?",
+            "Time over 34 minutes or misses over 13%",
+          ],
         ],
       },
       example:
@@ -284,7 +423,11 @@ export const lesson3: Lesson = {
         items: [
           { title: "Primary: time", text: "The reason the project exists", note: "43 → ≤ 26 min" },
           { title: "Guardrail: quality", text: "Must not get worse", note: "Misses ≤ 13%" },
-          { title: "Guardrail: safety", text: "Must not get worse", note: "0 names and classes in requests" },
+          {
+            title: "Guardrail: safety",
+            text: "Must not get worse",
+            note: "0 names and classes in requests",
+          },
         ],
       },
       p: [
@@ -294,11 +437,41 @@ export const lesson3: Lesson = {
       table: {
         head: ["Type", "Metric in the case", "Baseline", "Target", "How to measure"],
         rows: [
-          ["Efficiency (primary)", "Time per set of works", "43 min (35–51)", "≤ 26 min", "A stopwatch on synthetic works"],
-          ["Quality (guardrail)", "Missed causes of mistakes", "13% (4 of 30)", "≤ 13%", "Check against the key of planted mistakes"],
-          ["Safety (guardrail)", "Names and classes in requests to the model", "—", "0 cases", "Spot checks of the request log"],
-          ["Adoption", "Share of participants who used the assistant again without a reminder", "—", "≥ 60%", "Usage log after the pilot"],
-          ["Cost", "Cost of marking a set", "≈ 3 600 ₸", "≤ 2 300 ₸", "Minutes × a rate of 5 000 ₸ an hour + the API bill"],
+          [
+            "Efficiency (primary)",
+            "Time per set of works",
+            "43 min (35–51)",
+            "≤ 26 min",
+            "A stopwatch on synthetic works",
+          ],
+          [
+            "Quality (guardrail)",
+            "Missed causes of mistakes",
+            "13% (4 of 30)",
+            "≤ 13%",
+            "Check against the key of planted mistakes",
+          ],
+          [
+            "Safety (guardrail)",
+            "Names and classes in requests to the model",
+            "—",
+            "0 cases",
+            "Spot checks of the request log",
+          ],
+          [
+            "Adoption",
+            "Share of participants who used the assistant again without a reminder",
+            "—",
+            "≥ 60%",
+            "Usage log after the pilot",
+          ],
+          [
+            "Cost",
+            "Cost of marking a set",
+            "≈ 3 600 ₸",
+            "≤ 2 300 ₸",
+            "Minutes × a rate of 5 000 ₸ an hour + the API bill",
+          ],
         ],
       },
     },
@@ -307,11 +480,16 @@ export const lesson3: Lesson = {
       figure: {
         kind: "outcomes",
         title: "What the pilot will show",
-        caption: "Target: 43 − 17 = 26 minutes (the agent removes 60% of the 28 minutes of searching). Threshold 34 minutes: saving less than 20% won’t pay off.",
+        caption:
+          "Target: 43 − 17 = 26 minutes (the agent removes 60% of the 28 minutes of searching). Threshold 34 minutes: saving less than 20% won’t pay off.",
         items: [
           { title: "Hypothesis confirmed", text: "≤ 26 minutes and misses ≤ 13%", tone: "go" },
           { title: "Partial effect", text: "27–34 minutes: explain the gap", tone: "change" },
-          { title: "Hypothesis rejected", text: "> 34 minutes or misses > 13%: an honest result", tone: "stop" },
+          {
+            title: "Hypothesis rejected",
+            text: "> 34 minutes or misses > 13%: an honest result",
+            tone: "stop",
+          },
         ],
       },
       p: [
@@ -323,8 +501,14 @@ export const lesson3: Lesson = {
         head: ["Pilot result", "Conclusion"],
         rows: [
           ["≤ 26 minutes and misses ≤ 13%", "Hypothesis confirmed"],
-          ["27–34 minutes and misses ≤ 13%", "Partial effect: the target wasn’t reached, but the hypothesis isn’t rejected. Explain the gap"],
-          ["> 34 minutes or misses > 13%", "Hypothesis rejected. It is an honest result: describe it and the reasons"],
+          [
+            "27–34 minutes and misses ≤ 13%",
+            "Partial effect: the target wasn’t reached, but the hypothesis isn’t rejected. Explain the gap",
+          ],
+          [
+            "> 34 minutes or misses > 13%",
+            "Hypothesis rejected. It is an honest result: describe it and the reasons",
+          ],
         ],
       },
     },
@@ -349,10 +533,22 @@ export const lesson3: Lesson = {
       table: {
         head: ["Section", "What’s inside", "Points"],
         rows: [
-          ["Problem and evidence", "Problem Statement, card, at least 3 interviews with quotes, root cause", "3"],
-          ["Analogues", "A matrix of at least 5 analogues of 3 types, search log, white spot with quotes", "3"],
+          [
+            "Problem and evidence",
+            "Problem Statement, card, at least 3 interviews with quotes, root cause",
+            "3",
+          ],
+          [
+            "Analogues",
+            "A matrix of at least 5 analogues of 3 types, search log, white spot with quotes",
+            "3",
+          ],
           ["Novelty and rights", "Novelty statement, 3 checks, 3 lines on rights", "2"],
-          ["Hypothesis and metrics", "Hypothesis, measured baseline, calculated target, failure criterion, metrics table", "2"],
+          [
+            "Hypothesis and metrics",
+            "Hypothesis, measured baseline, calculated target, failure criterion, metrics table",
+            "2",
+          ],
         ],
       },
     },
@@ -371,31 +567,69 @@ export const lesson3: Lesson = {
           { title: "M3", text: "We test the hypothesis" },
         ],
       },
-      p: ["This is what the result looks like in short. In your Passport the tables of the card, the matrix and the metrics are given in full."],
+      p: [
+        "This is what the result looks like in short. In your Passport the tables of the card, the matrix and the metrics are given in full.",
+      ],
       table: {
         head: ["Section", "Content"],
         rows: [
-          ["Problem", "When marking written solutions, a maths teacher searches by hand for where each student’s reasoning broke, spends about 40 minutes per set of 10 works and in about 1 case out of 10 misses the cause of a mistake"],
-          ["Evidence", "3 interviews. Losses: 8 hours a week per teacher. Causes: the mistake map isn’t written down; the auto-check sees the answer, not the reasoning"],
-          ["Analogues", "6 analogues of 4 types, the search log in the appendix. White spot: fast analysis of the causes of mistakes using the mistake map without sending students’ names outside"],
-          ["Novelty", "A new combination and a new constraint: step-by-step analysis of reasoning + mistake map + anonymisation"],
-          ["Rights", "The rights belong to the author; it is not work for hire. Libraries under MIT and Apache-2.0, a model via API, terms checked. The data is synthetic"],
-          ["Hypothesis", "From 43 to 26 minutes, misses no higher than 13%. Wrong if the time is over 34 minutes or misses exceed 13%"],
-          ["Metrics", "Primary: time. Guardrails: misses; names and classes in requests. Baseline: 6 measurements, 2 participants"],
+          [
+            "Problem",
+            "When marking written solutions, a maths teacher searches by hand for where each student’s reasoning broke, spends about 40 minutes per set of 10 works and in about 1 case out of 10 misses the cause of a mistake",
+          ],
+          [
+            "Evidence",
+            "3 interviews. Losses: 8 hours a week per teacher. Causes: the mistake map isn’t written down; the auto-check sees the answer, not the reasoning",
+          ],
+          [
+            "Analogues",
+            "6 analogues of 4 types, the search log in the appendix. White spot: fast analysis of the causes of mistakes using the mistake map without sending students’ names outside",
+          ],
+          [
+            "Novelty",
+            "A new combination and a new constraint: step-by-step analysis of reasoning + mistake map + anonymisation",
+          ],
+          [
+            "Rights",
+            "The rights belong to the author; it is not work for hire. Libraries under MIT and Apache-2.0, a model via API, terms checked. The data is synthetic",
+          ],
+          [
+            "Hypothesis",
+            "From 43 to 26 minutes, misses no higher than 13%. Wrong if the time is over 34 minutes or misses exceed 13%",
+          ],
+          [
+            "Metrics",
+            "Primary: time. Guardrails: misses; names and classes in requests. Baseline: 6 measurements, 2 participants",
+          ],
         ],
       },
     },
   ],
   terms: [
     ["Novelty (course)", "A justified and testable difference from the analogues"],
-    ["IP objects", "Program, database, invention, utility model, know-how; an idea is not protected"],
-    ["Work for hire", "Created as part of job duties or an employer’s assignment; the economic rights are the employer’s unless the contract says otherwise"],
-    ["Hypothesis", "Audience, action, effect, way of measuring and the condition under which it is wrong"],
+    [
+      "IP objects",
+      "Program, database, invention, utility model, know-how; an idea is not protected",
+    ],
+    [
+      "Work for hire",
+      "Created as part of job duties or an employer’s assignment; the economic rights are the employer’s unless the contract says otherwise",
+    ],
+    [
+      "Hypothesis",
+      "Audience, action, effect, way of measuring and the condition under which it is wrong",
+    ],
     ["Baseline", "The value of the metric before adoption, obtained by measurement"],
     ["Primary metric", "The indicator the project exists for"],
     ["Guardrail metric", "An indicator that must not get worse for the sake of the primary one"],
-    ["Failure criterion", "A threshold written down in advance at which the hypothesis is rejected"],
-    ["Problem Passport", "A 1–2 page document: problem, evidence, analogues, novelty, rights, hypothesis, metrics"],
+    [
+      "Failure criterion",
+      "A threshold written down in advance at which the hypothesis is rejected",
+    ],
+    [
+      "Problem Passport",
+      "A 1–2 page document: problem, evidence, analogues, novelty, rights, hypothesis, metrics",
+    ],
   ],
   templates: [
     {
@@ -430,7 +664,8 @@ export const lesson3: Lesson = {
       "Step 4. Write the hypothesis with a target and a failure criterion, fill in the metrics table: 1 primary and 1–2 guardrails. Until you have a measurement, mark the numbers as preliminary. (10 min)",
       "Step 5. Put together a Passport draft from the template and check the hypothesis with the prompt from the templates. (10 min)",
     ],
-    deliverable: "A draft of the Problem Passport: card, matrix, novelty, rights, hypothesis, metrics.",
+    deliverable:
+      "A draft of the Problem Passport: card, matrix, novelty, rights, hypothesis, metrics.",
   },
   homework: [
     "Step 3. Take the baseline measurement with at least 2 participants and record all the values.",
@@ -457,7 +692,11 @@ export const lesson3: Lesson = {
   quiz: [
     {
       q: "What does copyright protect?",
-      options: ["The idea of a solution-marking service", "A method for finding the cause of a mistake", "The program’s source code"],
+      options: [
+        "The idea of a solution-marking service",
+        "A method for finding the cause of a mistake",
+        "The program’s source code",
+      ],
       correct: 2,
       why: "A program is an object of copyright. Copyright doesn’t cover ideas and methods.",
     },
@@ -473,13 +712,21 @@ export const lesson3: Lesson = {
     },
     {
       q: "An interview said: “Marking takes an hour.” Can you take that as the baseline?",
-      options: ["Yes, if all three said so", "No: it is an estimate by their account; a measurement is needed", "Yes, if you round it down"],
+      options: [
+        "Yes, if all three said so",
+        "No: it is an estimate by their account; a measurement is needed",
+        "Yes, if you round it down",
+      ],
       correct: 1,
       why: "People often misjudge their own time. A baseline is obtained by measurement on identical tasks.",
     },
     {
       q: "When is the failure criterion written down?",
-      options: ["After the pilot, when the data is visible", "At the defence, if someone asks", "Before the experiment"],
+      options: [
+        "After the pilot, when the data is visible",
+        "At the defence, if someone asks",
+        "Before the experiment",
+      ],
       correct: 2,
       why: "Otherwise there is a temptation to fit the conclusion to the data.",
     },
@@ -495,7 +742,11 @@ export const lesson3: Lesson = {
     },
     {
       q: "You write a program as an assignment from your employer. Who owns the economic rights by default?",
-      options: ["The employer, unless the contract says otherwise", "You, as the author", "The developer of the AI agent"],
+      options: [
+        "The employer, unless the contract says otherwise",
+        "You, as the author",
+        "The developer of the AI agent",
+      ],
       correct: 0,
       why: "This is set by article 14 of the copyright law. Personal non-economic rights stay with the author.",
     },

@@ -144,5 +144,9 @@ export async function lockTab(response: Response, env: unknown): Promise<Respons
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.set("cache-control", "no-store");
-  return new Response(locked, { status: response.status, statusText: response.statusText, headers });
+  return new Response(locked, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }

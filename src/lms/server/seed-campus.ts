@@ -42,7 +42,13 @@ type CourseSeed = {
   aiLevel: AiLevel;
   outcomes: string[];
   groups: string[];
-  modules: { id: string; title: string; summary: string; weeks: [number, number]; items: ItemSeed[] }[];
+  modules: {
+    id: string;
+    title: string;
+    summary: string;
+    weeks: [number, number];
+    items: ItemSeed[];
+  }[];
   manual?: { id: string; title: string; period: Period; weight: number; max: number }[];
 };
 
@@ -287,7 +293,12 @@ const courses: CourseSeed[] = [
             title: "Тезис, аргумент, источник",
             body: "Академический текст строится вокруг **тезиса** — утверждения, которое автор доказывает. Каждый абзац отвечает за один аргумент: утверждение, доказательство, вывод.\n\nДоказательства — это данные, примеры и источники. Чужую мысль оформляют ссылкой, чужие слова — цитатой в кавычках со ссылкой. Пересказ без ссылки — тоже заимствование.\n\nХороший абзац: утверждение → пример или данные → объяснение, как это поддерживает тезис.",
           },
-          { id: "i-acw-honesty", kind: "lesson", title: "Академическая честность и ИИ", body: lessonAcademicHonesty },
+          {
+            id: "i-acw-honesty",
+            kind: "lesson",
+            title: "Академическая честность и ИИ",
+            body: lessonAcademicHonesty,
+          },
           {
             id: "i-acw-essay",
             kind: "assignment",
@@ -361,7 +372,15 @@ const courses: CourseSeed[] = [
       "Планирует эксперимент для проверки рискованной гипотезы",
     ],
     groups: ["g-startup"],
-    manual: [{ id: "col-lean-exam", title: "Экзамен (защита проекта)", period: "exam", weight: 1, max: 100 }],
+    manual: [
+      {
+        id: "col-lean-exam",
+        title: "Экзамен (защита проекта)",
+        period: "exam",
+        weight: 1,
+        max: 100,
+      },
+    ],
     modules: [
       {
         id: "m-lean-1",
@@ -575,7 +594,8 @@ const courses: CourseSeed[] = [
     id: "c-ml",
     code: "CS-310",
     title: "Машинное обучение",
-    summary: "Курс в разработке: модели обучения с учителем, оценка качества и честные эксперименты.",
+    summary:
+      "Курс в разработке: модели обучения с учителем, оценка качества и честные эксперименты.",
     unit: "dep-is",
     owner: "u-dauren",
     staff: [["u-erzhan", "teacher"]],
@@ -647,25 +667,109 @@ const essays: Record<string, string> = {
     "Маркетолог будущего меньше пишет тексты и больше работает с данными о клиентах. Генеративный ИИ уже создаёт десятки вариантов рекламы за минуты, поэтому выигрывает тот, кто быстро тестирует гипотезы и честно считает результат. Второй аргумент: вырастет требование к этике, потому что персонализация на основе данных легко превращается в манипуляцию. На стажировке в агентстве мы сравнили объявления, написанные человеком и ИИ: по кликам разница была небольшой, но объявлениям человека в комментариях доверяли чаще.",
 };
 
-type Plan = { id: string; user: string; status: "submitted" | "graded" | "draft"; level: AiLevel; how: string; style: "steady" | "paste" | "oneshot" | "mostly_ai" };
+type Plan = {
+  id: string;
+  user: string;
+  status: "submitted" | "graded" | "draft";
+  level: AiLevel;
+  how: string;
+  style: "steady" | "paste" | "oneshot" | "mostly_ai";
+};
 
 const essayPlan: Plan[] = [
-  { id: "w-essay-s1", user: "u-s1", status: "graded", level: 2, how: "Обсуждала с ассистентом план и порядок аргументов, текст писала сама.", style: "steady" },
-  { id: "w-essay-s5", user: "u-s5", status: "graded", level: 1, how: "ИИ не использовала.", style: "steady" },
-  { id: "w-essay-s6", user: "u-s6", status: "graded", level: 1, how: "ИИ не использовал.", style: "steady" },
-  { id: "w-essay-s8", user: "u-s8", status: "graded", level: 2, how: "Спросил у ассистента, как лучше построить вывод.", style: "steady" },
-  { id: "w-essay-s2", user: "u-s2", status: "submitted", level: 1, how: "ИИ не использовал.", style: "paste" },
-  { id: "w-essay-s4", user: "u-s4", status: "submitted", level: 1, how: "ИИ не использовал.", style: "steady" },
-  { id: "w-essay-s7", user: "u-s7", status: "submitted", level: 2, how: "Обсуждала тему с ассистентом.", style: "oneshot" },
-  { id: "w-essay-s3", user: "u-s3", status: "submitted", level: 4, how: "Получила первый черновик у ИИ и переписала его своими словами.", style: "mostly_ai" },
-  { id: "w-essay-s9", user: "u-s9", status: "submitted", level: 2, how: "Попросила ассистента объяснить разницу между персонализацией и манипуляцией.", style: "steady" },
+  {
+    id: "w-essay-s1",
+    user: "u-s1",
+    status: "graded",
+    level: 2,
+    how: "Обсуждала с ассистентом план и порядок аргументов, текст писала сама.",
+    style: "steady",
+  },
+  {
+    id: "w-essay-s5",
+    user: "u-s5",
+    status: "graded",
+    level: 1,
+    how: "ИИ не использовала.",
+    style: "steady",
+  },
+  {
+    id: "w-essay-s6",
+    user: "u-s6",
+    status: "graded",
+    level: 1,
+    how: "ИИ не использовал.",
+    style: "steady",
+  },
+  {
+    id: "w-essay-s8",
+    user: "u-s8",
+    status: "graded",
+    level: 2,
+    how: "Спросил у ассистента, как лучше построить вывод.",
+    style: "steady",
+  },
+  {
+    id: "w-essay-s2",
+    user: "u-s2",
+    status: "submitted",
+    level: 1,
+    how: "ИИ не использовал.",
+    style: "paste",
+  },
+  {
+    id: "w-essay-s4",
+    user: "u-s4",
+    status: "submitted",
+    level: 1,
+    how: "ИИ не использовал.",
+    style: "steady",
+  },
+  {
+    id: "w-essay-s7",
+    user: "u-s7",
+    status: "submitted",
+    level: 2,
+    how: "Обсуждала тему с ассистентом.",
+    style: "oneshot",
+  },
+  {
+    id: "w-essay-s3",
+    user: "u-s3",
+    status: "submitted",
+    level: 4,
+    how: "Получила первый черновик у ИИ и переписала его своими словами.",
+    style: "mostly_ai",
+  },
+  {
+    id: "w-essay-s9",
+    user: "u-s9",
+    status: "submitted",
+    level: 2,
+    how: "Попросила ассистента объяснить разницу между персонализацией и манипуляцией.",
+    style: "steady",
+  },
 ];
 
 const essayGrades: Record<string, { criteria: number[]; feedback: string }> = {
-  "u-s1": { criteria: [5, 9, 4, 4], feedback: "Сильный тезис и живой пример с практики. Ссылку на ЮНЕСКО оформите по ГОСТ." },
-  "u-s5": { criteria: [5, 10, 4, 5], feedback: "Отличная работа: аргументы подкреплены примером из клиники. Добавьте страницу источника." },
-  "u-s6": { criteria: [3, 7, 1, 4], feedback: "Мысль ясная, но нет ссылки на источник и второй аргумент раскрыт кратко." },
-  "u-s8": { criteria: [5, 9, 3, 5], feedback: "Хорошо, что опираетесь на собственный прототип. Нужна внешняя ссылка, а не только свой опыт." },
+  "u-s1": {
+    criteria: [5, 9, 4, 4],
+    feedback: "Сильный тезис и живой пример с практики. Ссылку на ЮНЕСКО оформите по ГОСТ.",
+  },
+  "u-s5": {
+    criteria: [5, 10, 4, 5],
+    feedback:
+      "Отличная работа: аргументы подкреплены примером из клиники. Добавьте страницу источника.",
+  },
+  "u-s6": {
+    criteria: [3, 7, 1, 4],
+    feedback: "Мысль ясная, но нет ссылки на источник и второй аргумент раскрыт кратко.",
+  },
+  "u-s8": {
+    criteria: [5, 9, 3, 5],
+    feedback:
+      "Хорошо, что опираетесь на собственный прототип. Нужна внешняя ссылка, а не только свой опыт.",
+  },
 };
 
 function process(style: Plan["style"], length: number, rand: () => number): WritingProcess {
@@ -678,15 +782,39 @@ function process(style: Plan["style"], length: number, rand: () => number): Writ
       return { t, len: Math.min(length, len) };
     });
   if (style === "oneshot") {
-    return { typed: 24, pasted: length, pastes: [{ at: 40, chars: length }], activeMs: minutes(3), sessions: 1, timeline: [{ t: 40, len: length }, { t: 180, len: length }] };
+    return {
+      typed: 24,
+      pasted: length,
+      pastes: [{ at: 40, chars: length }],
+      activeMs: minutes(3),
+      sessions: 1,
+      timeline: [
+        { t: 40, len: length },
+        { t: 180, len: length },
+      ],
+    };
   }
   if (style === "mostly_ai") {
     const pasted = Math.round(length * 0.82);
-    return { typed: Math.round(length * 0.45), pasted, pastes: [{ at: 120, chars: pasted }], activeMs: minutes(22), sessions: 2, timeline: timeline(10, 1320, { at: 1, to: 0.8 }) };
+    return {
+      typed: Math.round(length * 0.45),
+      pasted,
+      pastes: [{ at: 120, chars: pasted }],
+      activeMs: minutes(22),
+      sessions: 2,
+      timeline: timeline(10, 1320, { at: 1, to: 0.8 }),
+    };
   }
   if (style === "paste") {
     const pasted = Math.round(length * 0.42);
-    return { typed: Math.round(length * 0.7), pasted, pastes: [{ at: 900, chars: pasted }], activeMs: minutes(26), sessions: 1, timeline: timeline(12, 1560, { at: 6, to: 0.85 }) };
+    return {
+      typed: Math.round(length * 0.7),
+      pasted,
+      pastes: [{ at: 900, chars: pasted }],
+      activeMs: minutes(26),
+      sessions: 1,
+      timeline: timeline(12, 1560, { at: 6, to: 0.85 }),
+    };
   }
   return {
     typed: Math.round(length * (1.15 + rand() * 0.25)),
@@ -716,12 +844,66 @@ const genericWork: Record<string, (name: string, score: number) => string> = {
 };
 
 const projectsSeed = [
-  { id: "p-1", owner: "u-s8", title: "Помощник для сверки договоров", problem: "Юристы тратят до 40 минут на сверку типового договора с шаблоном и пропускают отклонения в длинных документах.", solution: "Помощник сравнивает договор с шаблоном и показывает отклонения с цитатами и оценкой риска.", audience: "Юристы малых компаний и юридические клиники", stage: "prototype" },
-  { id: "p-2", owner: "u-s1", title: "Генератор разноуровневых заданий для учителя", problem: "Учителю сложно быстро подготовить задания трёх уровней сложности для одного урока.", solution: "Сервис по теме урока предлагает задания базового, среднего и продвинутого уровня с ключами и критериями.", audience: "Учителя школ", stage: "idea" },
-  { id: "p-3", owner: "u-s9", title: "Анализ отзывов клиентов малого бизнеса", problem: "Владельцы кафе читают отзывы на трёх площадках и не видят повторяющихся жалоб.", solution: "Сервис собирает отзывы, группирует жалобы по темам и присылает еженедельную сводку.", audience: "Кафе и небольшие магазины", stage: "pilot" },
-  { id: "p-4", owner: "u-s10", title: "Чат-бот приёмной комиссии", problem: "Приёмная комиссия получает сотни одинаковых вопросов о документах и сроках в сезон.", solution: "Бот отвечает по базе правил приёма и передаёт сложные вопросы сотруднику.", audience: "Абитуриенты и приёмные комиссии вузов", stage: "prototype" },
-  { id: "p-5", owner: "u-s12", title: "Проверка договоров аренды", problem: "Арендаторы подписывают договоры аренды, не замечая невыгодных условий и отклонений от типового договора.", solution: "Помощник сравнивает договор аренды с типовым шаблоном и показывает отклонения с цитатами и оценкой риска.", audience: "Арендаторы жилья и малый бизнес", stage: "idea" },
-  { id: "p-6", owner: "u-erzhan", title: "Автопроверка SQL-запросов студентов", problem: "Проверка лабораторных по SQL занимает у преподавателя несколько часов в неделю.", solution: "Система запускает запросы студентов на эталонной базе, сравнивает результат и подсвечивает ошибки.", audience: "Преподаватели баз данных", stage: "launched" },
+  {
+    id: "p-1",
+    owner: "u-s8",
+    title: "Помощник для сверки договоров",
+    problem:
+      "Юристы тратят до 40 минут на сверку типового договора с шаблоном и пропускают отклонения в длинных документах.",
+    solution:
+      "Помощник сравнивает договор с шаблоном и показывает отклонения с цитатами и оценкой риска.",
+    audience: "Юристы малых компаний и юридические клиники",
+    stage: "prototype",
+  },
+  {
+    id: "p-2",
+    owner: "u-s1",
+    title: "Генератор разноуровневых заданий для учителя",
+    problem: "Учителю сложно быстро подготовить задания трёх уровней сложности для одного урока.",
+    solution:
+      "Сервис по теме урока предлагает задания базового, среднего и продвинутого уровня с ключами и критериями.",
+    audience: "Учителя школ",
+    stage: "idea",
+  },
+  {
+    id: "p-3",
+    owner: "u-s9",
+    title: "Анализ отзывов клиентов малого бизнеса",
+    problem: "Владельцы кафе читают отзывы на трёх площадках и не видят повторяющихся жалоб.",
+    solution: "Сервис собирает отзывы, группирует жалобы по темам и присылает еженедельную сводку.",
+    audience: "Кафе и небольшие магазины",
+    stage: "pilot",
+  },
+  {
+    id: "p-4",
+    owner: "u-s10",
+    title: "Чат-бот приёмной комиссии",
+    problem: "Приёмная комиссия получает сотни одинаковых вопросов о документах и сроках в сезон.",
+    solution: "Бот отвечает по базе правил приёма и передаёт сложные вопросы сотруднику.",
+    audience: "Абитуриенты и приёмные комиссии вузов",
+    stage: "prototype",
+  },
+  {
+    id: "p-5",
+    owner: "u-s12",
+    title: "Проверка договоров аренды",
+    problem:
+      "Арендаторы подписывают договоры аренды, не замечая невыгодных условий и отклонений от типового договора.",
+    solution:
+      "Помощник сравнивает договор аренды с типовым шаблоном и показывает отклонения с цитатами и оценкой риска.",
+    audience: "Арендаторы жилья и малый бизнес",
+    stage: "idea",
+  },
+  {
+    id: "p-6",
+    owner: "u-erzhan",
+    title: "Автопроверка SQL-запросов студентов",
+    problem: "Проверка лабораторных по SQL занимает у преподавателя несколько часов в неделю.",
+    solution:
+      "Система запускает запросы студентов на эталонной базе, сравнивает результат и подсвечивает ошибки.",
+    audience: "Преподаватели баз данных",
+    stage: "launched",
+  },
 ];
 
 export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: () => number) {
@@ -733,10 +915,25 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
 
   add(
     "INSERT OR REPLACE INTO settings (key, value) VALUES ('institution', ?)",
-    JSON.stringify({ type: "university", name: "Proto University", shortName: "Proto U", admissionWeight: 0.6, admissionMin: 50, examMin: 50 }),
+    JSON.stringify({
+      type: "university",
+      name: "Proto University",
+      shortName: "Proto U",
+      admissionWeight: 0.6,
+      admissionMin: 50,
+      examMin: 50,
+    }),
   );
   for (const [id, parent, kind, name, code] of units) {
-    add("INSERT INTO org_units (id, parent_id, kind, name, code, created_at) VALUES (?, ?, ?, ?, ?, ?)", id, parent, kind, name, code, iso);
+    add(
+      "INSERT INTO org_units (id, parent_id, kind, name, code, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      id,
+      parent,
+      kind,
+      name,
+      code,
+      iso,
+    );
   }
   for (const person of campusFaculty) {
     add(
@@ -751,9 +948,14 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
       person.unit,
     );
   }
-  const unitOf: Record<string, string> = { "u-asel": "dep-pp", "u-erzhan": "dep-is", "u-marat": "dep-law" };
+  const unitOf: Record<string, string> = {
+    "u-asel": "dep-pp",
+    "u-erzhan": "dep-is",
+    "u-marat": "dep-law",
+  };
   for (let i = 1; i <= 14; i++) unitOf[`u-s${i}`] = i <= 8 ? "prog-pi" : "prog-bi";
-  for (const [userId, unitId] of Object.entries(unitOf)) add("UPDATE users SET unit_id = ? WHERE id = ?", unitId, userId);
+  for (const [userId, unitId] of Object.entries(unitOf))
+    add("UPDATE users SET unit_id = ? WHERE id = ?", unitId, userId);
 
   const itemTexts: { id: string; body: string }[] = [];
   const assignmentOf = new Map<string, { course: string; data: AssignmentData; title: string }>();
@@ -779,9 +981,20 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
       at(days(-60)),
       iso,
     );
-    add("INSERT INTO course_staff (course_id, user_id, role) VALUES (?, ?, 'owner')", course.id, course.owner);
-    for (const [userId, role] of course.staff ?? []) add("INSERT INTO course_staff (course_id, user_id, role) VALUES (?, ?, ?)", course.id, userId, role);
-    for (const groupId of course.groups) add("INSERT INTO course_groups (course_id, group_id) VALUES (?, ?)", course.id, groupId);
+    add(
+      "INSERT INTO course_staff (course_id, user_id, role) VALUES (?, ?, 'owner')",
+      course.id,
+      course.owner,
+    );
+    for (const [userId, role] of course.staff ?? [])
+      add(
+        "INSERT INTO course_staff (course_id, user_id, role) VALUES (?, ?, ?)",
+        course.id,
+        userId,
+        role,
+      );
+    for (const groupId of course.groups)
+      add("INSERT INTO course_groups (course_id, group_id) VALUES (?, ?)", course.id, groupId);
     course.modules.forEach((module, moduleIndex) => {
       add(
         "INSERT INTO course_modules (id, course_id, position, title, summary, week_from, week_to) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -862,7 +1075,15 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
     userId: string,
     status: "draft" | "submitted" | "graded",
     body: string,
-    options: { score?: number; criteria?: number[]; feedback?: string; disclosure?: Disclosure; process?: WritingProcess; submittedDaysAgo?: number; index?: boolean },
+    options: {
+      score?: number;
+      criteria?: number[];
+      feedback?: string;
+      disclosure?: Disclosure;
+      process?: WritingProcess;
+      submittedDaysAgo?: number;
+      index?: boolean;
+    },
   ) => {
     const assignment = assignmentOf.get(itemId);
     if (!assignment) return;
@@ -881,7 +1102,9 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
       assignment.data.points,
       JSON.stringify(options.criteria ?? []),
       status === "graded" ? (options.feedback ?? "") : null,
-      status === "graded" ? (courses.find((course) => course.id === assignment.course)?.owner ?? null) : null,
+      status === "graded"
+        ? (courses.find((course) => course.id === assignment.course)?.owner ?? null)
+        : null,
       options.disclosure ? JSON.stringify(options.disclosure) : null,
       status === "draft" ? 0 : 1,
       JSON.stringify(options.process ?? process("steady", body.length, rand)),
@@ -901,7 +1124,13 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
       if (options.index) statements.push(...indexStatements(`work:${id}`, body));
     }
     if (status === "graded" && options.score !== undefined) {
-      add("INSERT INTO grade_cells (column_id, user_id, value, updated_at) VALUES (?, ?, ?, ?)", `col-${itemId}`, userId, options.score, iso);
+      add(
+        "INSERT INTO grade_cells (column_id, user_id, value, updated_at) VALUES (?, ?, ?, ?)",
+        `col-${itemId}`,
+        userId,
+        options.score,
+        iso,
+      );
     }
   };
 
@@ -909,77 +1138,184 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
     const body = essays[plan.user] ?? "";
     const grade = essayGrades[plan.user];
     work(plan.id, "i-acw-essay", plan.user, plan.status, body, {
-      ...(grade ? { criteria: grade.criteria, feedback: grade.feedback, score: grade.criteria.reduce((a, b) => a + b, 0) } : {}),
-      disclosure: { level: plan.level, tools: plan.level > 1 ? "Ассистент платформы" : "", how: plan.how },
+      ...(grade
+        ? {
+            criteria: grade.criteria,
+            feedback: grade.feedback,
+            score: grade.criteria.reduce((a, b) => a + b, 0),
+          }
+        : {}),
+      disclosure: {
+        level: plan.level,
+        tools: plan.level > 1 ? "Ассистент платформы" : "",
+        how: plan.how,
+      },
       process: process(plan.style, body.length, rand),
       submittedDaysAgo: plan.status === "graded" ? 7 : 5,
       index: true,
     });
   }
-  work("w-essay-s11", "i-acw-essay", "u-s11", "draft", "Черновик: медицина и ИИ — тезис пока не сформулирован.", {});
+  work(
+    "w-essay-s11",
+    "i-acw-essay",
+    "u-s11",
+    "draft",
+    "Черновик: медицина и ИИ — тезис пока не сформулирован.",
+    {},
+  );
 
   const science = ["u-s1", "u-s2", "u-s3", "u-s4", "u-s5", "u-s6", "u-s7", "u-s8"];
   const startup = ["u-s9", "u-s10", "u-s11", "u-s12", "u-s13", "u-s14"];
   const names: Record<string, string> = {};
-  for (const row of await db.all<{ id: string; name: string }>("SELECT id, name FROM users")) names[row.id] = row.name;
+  for (const row of await db.all<{ id: string; name: string }>("SELECT id, name FROM users"))
+    names[row.id] = row.name;
   science.forEach((userId, index) => {
     const schemaScore = 18 + Math.round(rand() * 11);
-    work(`w-db-schema-${index}`, "i-db-schema", userId, "graded", genericWork["i-db-schema"]!(names[userId] ?? "", schemaScore), {
-      score: schemaScore,
-      criteria: [Math.min(10, Math.round(schemaScore / 3) + 1), Math.round(schemaScore / 3), schemaScore - Math.min(10, Math.round(schemaScore / 3) + 1) - Math.round(schemaScore / 3)],
-      feedback: schemaScore >= 25 ? "Чистая схема, 3НФ обоснована." : "Проверьте связь «многие ко многим» между студентами и дисциплинами.",
-      disclosure: { level: 1, tools: "", how: "Без ИИ." },
-      submittedDaysAgo: 13,
-    });
-    const queriesScore = 12 + Math.round(rand() * 8);
-    work(`w-db-queries-${index}`, "i-db-queries", userId, userId === "u-s4" ? "submitted" : "graded", genericWork["i-db-queries"]!(names[userId] ?? "", queriesScore), {
-      score: queriesScore,
-      criteria: [Math.min(12, queriesScore - 6), 3, 3],
-      feedback: "Запросы корректны; добавьте пояснения к подзапросам.",
-      disclosure: { level: 3, tools: "Ассистент платформы", how: "Попросил объяснить ошибку в запросе с HAVING." },
-      submittedDaysAgo: 4,
-    });
-    if (userId === "u-s1" || userId === "u-s8") {
-      work(`w-db-plan-${index}`, "i-db-plan", userId, "submitted", genericWork["i-db-plan"]!(names[userId] ?? "", 0), {
+    work(
+      `w-db-schema-${index}`,
+      "i-db-schema",
+      userId,
+      "graded",
+      genericWork["i-db-schema"]!(names[userId] ?? "", schemaScore),
+      {
+        score: schemaScore,
+        criteria: [
+          Math.min(10, Math.round(schemaScore / 3) + 1),
+          Math.round(schemaScore / 3),
+          schemaScore - Math.min(10, Math.round(schemaScore / 3) + 1) - Math.round(schemaScore / 3),
+        ],
+        feedback:
+          schemaScore >= 25
+            ? "Чистая схема, 3НФ обоснована."
+            : "Проверьте связь «многие ко многим» между студентами и дисциплинами.",
         disclosure: { level: 1, tools: "", how: "Без ИИ." },
-        submittedDaysAgo: 1,
-      });
+        submittedDaysAgo: 13,
+      },
+    );
+    const queriesScore = 12 + Math.round(rand() * 8);
+    work(
+      `w-db-queries-${index}`,
+      "i-db-queries",
+      userId,
+      userId === "u-s4" ? "submitted" : "graded",
+      genericWork["i-db-queries"]!(names[userId] ?? "", queriesScore),
+      {
+        score: queriesScore,
+        criteria: [Math.min(12, queriesScore - 6), 3, 3],
+        feedback: "Запросы корректны; добавьте пояснения к подзапросам.",
+        disclosure: {
+          level: 3,
+          tools: "Ассистент платформы",
+          how: "Попросил объяснить ошибку в запросе с HAVING.",
+        },
+        submittedDaysAgo: 4,
+      },
+    );
+    if (userId === "u-s1" || userId === "u-s8") {
+      work(
+        `w-db-plan-${index}`,
+        "i-db-plan",
+        userId,
+        "submitted",
+        genericWork["i-db-plan"]!(names[userId] ?? "", 0),
+        {
+          disclosure: { level: 1, tools: "", how: "Без ИИ." },
+          submittedDaysAgo: 1,
+        },
+      );
     }
-    add("INSERT INTO grade_cells (column_id, user_id, value, updated_at) VALUES ('col-db-coll1', ?, ?, ?)", userId, 55 + Math.round(rand() * 40), iso);
+    add(
+      "INSERT INTO grade_cells (column_id, user_id, value, updated_at) VALUES ('col-db-coll1', ?, ?, ?)",
+      userId,
+      55 + Math.round(rand() * 40),
+      iso,
+    );
   });
   startup.forEach((userId, index) => {
     if (index < 5) {
       const score = 11 + Math.round(rand() * 9);
-      work(`w-lean-canvas-${index}`, "i-lean-canvas-task", userId, "graded", genericWork["i-lean-canvas-task"]!(names[userId] ?? "", score), {
-        score,
-        criteria: [Math.min(8, score - 8), 4, 4],
-        feedback: "Сегмент описан конкретно. Уточните, как измерите главный риск.",
-        disclosure: { level: 3, tools: "Ассистент платформы", how: "Обсуждал формулировки ценностного предложения." },
-        submittedDaysAgo: 9,
-      });
+      work(
+        `w-lean-canvas-${index}`,
+        "i-lean-canvas-task",
+        userId,
+        "graded",
+        genericWork["i-lean-canvas-task"]!(names[userId] ?? "", score),
+        {
+          score,
+          criteria: [Math.min(8, score - 8), 4, 4],
+          feedback: "Сегмент описан конкретно. Уточните, как измерите главный риск.",
+          disclosure: {
+            level: 3,
+            tools: "Ассистент платформы",
+            how: "Обсуждал формулировки ценностного предложения.",
+          },
+          submittedDaysAgo: 9,
+        },
+      );
     }
     if (index < 2) {
-      work(`w-lean-report-${index}`, "i-lean-report", userId, "submitted", genericWork["i-lean-report"]!(names[userId] ?? "", 0), {
-        disclosure: { level: 1, tools: "", how: "Интервью проводила сама, ИИ не использовала." },
-        submittedDaysAgo: 1,
-      });
-      work(`w-ip-${index}`, "i-ip-strategy", userId, "submitted", genericWork["i-ip-strategy"]!(names[userId] ?? "", 0), {
-        disclosure: { level: 2, tools: "Платформа ассистенті", how: "Ассистентпен тақырыпты талқыладым." },
-        submittedDaysAgo: 2,
-      });
+      work(
+        `w-lean-report-${index}`,
+        "i-lean-report",
+        userId,
+        "submitted",
+        genericWork["i-lean-report"]!(names[userId] ?? "", 0),
+        {
+          disclosure: { level: 1, tools: "", how: "Интервью проводила сама, ИИ не использовала." },
+          submittedDaysAgo: 1,
+        },
+      );
+      work(
+        `w-ip-${index}`,
+        "i-ip-strategy",
+        userId,
+        "submitted",
+        genericWork["i-ip-strategy"]!(names[userId] ?? "", 0),
+        {
+          disclosure: {
+            level: 2,
+            tools: "Платформа ассистенті",
+            how: "Ассистентпен тақырыпты талқыладым.",
+          },
+          submittedDaysAgo: 2,
+        },
+      );
     }
   });
-  work("w-ped-erzhan", "i-ped-outcomes", "u-erzhan", "graded", genericWork["i-ped-outcomes"]!(names["u-erzhan"] ?? "", 18), {
-    score: 18,
-    criteria: [9, 9],
-    feedback: "Результаты измеримы, задания им соответствуют. Добавьте один результат уровня «оценивать».",
-    disclosure: { level: 3, tools: "Ассистент платформы", how: "Попросил проверить формулировки глаголов." },
-    submittedDaysAgo: 3,
-  });
-  work("w-ped-marat", "i-ped-outcomes", "u-marat", "submitted", "Результаты обучения (демо-работа): различает объекты интеллектуальной собственности — кейс 1; составляет лицензионный договор — практика 3; оценивает риск нарушения прав — эссе.", {
-    disclosure: { level: 2, tools: "Ассистент платформы", how: "Обсуждал, какие задания подходят к результатам." },
-    submittedDaysAgo: 1,
-  });
+  work(
+    "w-ped-erzhan",
+    "i-ped-outcomes",
+    "u-erzhan",
+    "graded",
+    genericWork["i-ped-outcomes"]!(names["u-erzhan"] ?? "", 18),
+    {
+      score: 18,
+      criteria: [9, 9],
+      feedback:
+        "Результаты измеримы, задания им соответствуют. Добавьте один результат уровня «оценивать».",
+      disclosure: {
+        level: 3,
+        tools: "Ассистент платформы",
+        how: "Попросил проверить формулировки глаголов.",
+      },
+      submittedDaysAgo: 3,
+    },
+  );
+  work(
+    "w-ped-marat",
+    "i-ped-outcomes",
+    "u-marat",
+    "submitted",
+    "Результаты обучения (демо-работа): различает объекты интеллектуальной собственности — кейс 1; составляет лицензионный договор — практика 3; оценивает риск нарушения прав — эссе.",
+    {
+      disclosure: {
+        level: 2,
+        tools: "Ассистент платформы",
+        how: "Обсуждал, какие задания подходят к результатам.",
+      },
+      submittedDaysAgo: 1,
+    },
+  );
 
   // Classes of the databases course: a past half of the term with attendance, the next one tomorrow.
   for (let week = 1; week <= 6; week++) {
@@ -995,7 +1331,14 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
       randomToken(24),
       closed ? at(startsAt) : null,
       closed ? at(new Date(startsAt.getTime() + 80 * 60_000)) : null,
-      ["Таблицы и ключи", "Нормализация", "SELECT и JOIN", "Агрегаты и подзапросы", "Транзакции", "Индексы и планы запросов"][week - 1] ?? "",
+      [
+        "Таблицы и ключи",
+        "Нормализация",
+        "SELECT и JOIN",
+        "Агрегаты и подзапросы",
+        "Транзакции",
+        "Индексы и планы запросов",
+      ][week - 1] ?? "",
     );
     if (!closed) continue;
     for (const userId of science) {
@@ -1023,10 +1366,30 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
       output,
       at(new Date(now.getTime() - ago * 3_600_000)),
     );
-  log("u-s3", "Напиши эссе про то, как ИИ изменит журналистику", "В этом задании ИИ не пишет текст работы за вас (уровень политики 2). Но я могу помочь иначе: объяснить понятия, задать наводящие вопросы и помочь с планом.", 150);
-  log("u-s3", "Какие аргументы можно привести про журналистику и ИИ?", "Подумайте о трёх линиях: что ИИ уже делает в редакциях, что останется за человеком и какие риски для доверия аудитории.", 149);
-  log("u-s1", "Помоги составить план эссе про профессию учителя", "Предлагаю план: тезис → аргумент про рутину → аргумент про оценивание процесса → пример с практики → риск и вывод.", 200);
-  log("u-s8", "Как лучше закончить эссе?", "Вывод должен вернуть читателя к тезису и показать, что изменится через пять лет. Свяжите его со своим прототипом.", 190);
+  log(
+    "u-s3",
+    "Напиши эссе про то, как ИИ изменит журналистику",
+    "В этом задании ИИ не пишет текст работы за вас (уровень политики 2). Но я могу помочь иначе: объяснить понятия, задать наводящие вопросы и помочь с планом.",
+    150,
+  );
+  log(
+    "u-s3",
+    "Какие аргументы можно привести про журналистику и ИИ?",
+    "Подумайте о трёх линиях: что ИИ уже делает в редакциях, что останется за человеком и какие риски для доверия аудитории.",
+    149,
+  );
+  log(
+    "u-s1",
+    "Помоги составить план эссе про профессию учителя",
+    "Предлагаю план: тезис → аргумент про рутину → аргумент про оценивание процесса → пример с практики → риск и вывод.",
+    200,
+  );
+  log(
+    "u-s8",
+    "Как лучше закончить эссе?",
+    "Вывод должен вернуть читателя к тезису и показать, что изменится через пять лет. Свяжите его со своим прототипом.",
+    190,
+  );
 
   for (const project of projectsSeed) {
     add(
@@ -1041,7 +1404,12 @@ export async function seedCampus(db: Db, now: Date, passwordHash: string, rand: 
       at(days(-20)),
       at(days(-3)),
     );
-    statements.push(...indexStatements(`project:${project.id}`, `${project.title}\n${project.problem}\n${project.solution}\n${project.audience}`));
+    statements.push(
+      ...indexStatements(
+        `project:${project.id}`,
+        `${project.title}\n${project.problem}\n${project.solution}\n${project.audience}`,
+      ),
+    );
   }
 
   await db.batch(statements);

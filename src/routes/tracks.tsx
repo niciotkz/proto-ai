@@ -7,10 +7,12 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAction, useLms } from "@/lms/client";
 import { rpc } from "@/lms/rpc";
+import { parseLocale } from "@/lib/locale";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/tracks")({
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Тректер" : "Треки"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "tracks")} | Proto AI` }],
   }),
   component: TracksPage,
 });
@@ -90,7 +92,7 @@ function TracksPage() {
                           rpc("auth.updateProfile", {
                             name: user.name,
                             title: user.title,
-                            locale: user.locale === "kk" ? "kk" : "ru",
+                            locale: parseLocale(user.locale),
                             trackId: track.id,
                             hue: user.hue,
                           }),

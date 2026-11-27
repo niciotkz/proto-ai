@@ -150,7 +150,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const bare = useMatches({ select: (matches) => matches.some((match) => match.staticData?.chrome === "bare") });
+  const bare = useMatches({
+    select: (matches) => matches.some((match) => match.staticData?.chrome === "bare"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -33,7 +33,7 @@ const ru = {
     check: "Проверить сообщение",
     help: "Меня обманули — что делать?",
     image: "Белый робот — символ цифровой защиты",
-    trust: ["Без регистрации", "Текст не уходит с вашего устройства", "Қазақша и по-русски"],
+    trust: ["Без регистрации", "Текст не уходит с вашего устройства", "Пять языков"],
     facts: {
       scams: "схем обмана в гиде",
       authors: "авторов-слушательниц",
@@ -231,6 +231,10 @@ const ru = {
     download: "Скачать .txt",
     reset: "Начать заново",
     fileName: "chernovik-zayavleniya.txt",
+    // The police in Kazakhstan take statements in Kazakh or Russian, so the other site
+    // languages draft it in Russian and say so.
+    statementLocale: "ru" as "ru" | "kk",
+    statementLanguage: "",
     statement: ({ category, date, amount, details }: StatementInput) =>
       [
         "В органы внутренних дел (полиция)",
@@ -281,7 +285,7 @@ const kk: typeof ru = {
     check: "Хабарламаны тексеру",
     help: "Мені алдап кетті — не істеймін?",
     image: "Ақ робот — цифрлық қорғаныстың белгісі",
-    trust: ["Тіркелусіз", "Мәтін құрылғыңыздан шықпайды", "Қазақша және орысша"],
+    trust: ["Тіркелусіз", "Мәтін құрылғыңыздан шықпайды", "Бес тілде"],
     facts: {
       scams: "гидтегі алдау схемасы",
       authors: "тыңдаушы-автор",
@@ -480,6 +484,8 @@ const kk: typeof ru = {
     download: ".txt жүктеу",
     reset: "Қайта бастау",
     fileName: "aryz-zhobasy.txt",
+    statementLocale: "kk",
+    statementLanguage: "",
     statement: ({ category, date, amount, details }) =>
       [
         "Ішкі істер органдарына (полиция)",

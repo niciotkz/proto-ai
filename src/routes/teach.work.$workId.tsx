@@ -1,19 +1,39 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Check, Download, ExternalLink, Loader2, MessageCircleQuestion, Mic, MicOff, RefreshCw, Sparkles, Undo2, Wand2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Download,
+  ExternalLink,
+  Loader2,
+  MessageCircleQuestion,
+  Mic,
+  MicOff,
+  RefreshCw,
+  Sparkles,
+  Undo2,
+  Wand2,
+} from "lucide-react";
 import { useState } from "react";
 
 import { WorkStatusBadge } from "@/components/lms/campus-ui";
-import { DisclosurePanel, HighlightedText, ProcessPanel, SimilarityPanel } from "@/components/lms/integrity-views";
+import {
+  DisclosurePanel,
+  HighlightedText,
+  ProcessPanel,
+  SimilarityPanel,
+} from "@/components/lms/integrity-views";
 import { ModeBadge } from "@/components/lms/campus-ui";
 import { Avatar, Panel } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { localeTags } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { useAction } from "@/lms/client";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc, type RpcOutput } from "@/lms/rpc";
 import { useDictation } from "@/lms/voice";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/teach/work/$workId")({
   beforeLoad: ({ context, location }) => {
@@ -21,7 +41,11 @@ export const Route = createFileRoute("/teach/work/$workId")({
   },
   loader: ({ params }) => rpc("work.review", { id: params.workId }),
   head: ({ loaderData, match }) => ({
-    meta: [{ title: `${loaderData?.student.name ?? ""} · ${match.context.locale === "kk" ? "Тексеру" : "Проверка"} | Proto AI` }],
+    meta: [
+      {
+        title: `${loaderData?.student.name ?? ""} · ${titleWord(match.context.locale, "review")} | Proto AI`,
+      },
+    ],
   }),
   component: ReviewWorkPage,
 });
@@ -40,7 +64,10 @@ function ReviewWorkPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/teach/works" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
+      <Link
+        to="/teach/works"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary"
+      >
         <ArrowLeft className="size-4" />
         {r.queueTitle}
       </Link>
@@ -64,7 +91,13 @@ function ReviewWorkPage() {
             {(work.links.length > 0 || work.hasFile) && (
               <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3 text-sm">
                 {work.links.map((link) => (
-                  <a key={link} href={link} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-lg bg-secondary px-2 py-1 text-primary hover:underline">
+                  <a
+                    key={link}
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1 rounded-lg bg-secondary px-2 py-1 text-primary hover:underline"
+                  >
                     <ExternalLink className="size-3.5" />
                     {link.replace(/^https?:\/\//, "").slice(0, 48)}
                   </a>
@@ -101,7 +134,8 @@ function ReviewWorkPage() {
                     disabled={rechecking}
                     onClick={async () => {
                       setRechecking(true);
-                      if (await run(() => rpc("work.recheck", { id: work.id }))) await router.invalidate();
+                      if (await run(() => rpc("work.recheck", { id: work.id })))
+                        await router.invalidate();
                       setRechecking(false);
                     }}
                   >
@@ -132,7 +166,9 @@ function ReviewWorkPage() {
                       <ModeBadge mode={log.mode === "ai" ? "ai" : "offline"} />
                     </p>
                     <p className="mt-1 font-medium text-foreground">«{log.input}»</p>
-                    <p className="mt-1 line-clamp-4 whitespace-pre-wrap text-muted-foreground">{log.output}</p>
+                    <p className="mt-1 line-clamp-4 whitespace-pre-wrap text-muted-foreground">
+                      {log.output}
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -197,12 +233,16 @@ function GradingPanel() {
   const navigate = useNavigate();
   const run = useAction();
   const { work, item } = data;
-  const rubric = item.data.rubric.length ? item.data.rubric : [{ criterion: lms.campus.review.total, points: item.data.points }];
-  const [criteria, setCriteria] = useState<(number | null)[]>(rubric.map((_, index) => work.criteria[index] ?? null));
+  const rubric = item.data.rubric.length
+    ? item.data.rubric
+    : [{ criterion: lms.campus.review.total, points: item.data.points }];
+  const [criteria, setCriteria] = useState<(number | null)[]>(
+    rubric.map((_, index) => work.criteria[index] ?? null),
+  );
   const [feedback, setFeedback] = useState(work.feedback ?? "");
   const [draft, setDraft] = useState<Draft | null>((data.aiDraft as Draft | null) ?? null);
   const [busy, setBusy] = useState<"draft" | "voice" | "graded" | "returned" | null>(null);
-  const dictation = useDictation(locale === "kk" ? "kk-KZ" : "ru-RU");
+  const dictation = useDictation(localeTags[locale]);
   const total = criteria.reduce<number>((sum, value) => sum + (value ?? 0), 0);
 
   async function finish(status: "graded" | "returned") {
@@ -228,7 +268,7 @@ function GradingPanel() {
             disabled={busy !== null}
             onClick={async () => {
               setBusy("draft");
-              setDraft(await run(() => rpc("assistant.gradeDraft", { workId: work.id })));
+              setDraft(await run(() => rpc("assistant.gradeDraft", { workId: work.id, locale })));
               setBusy(null);
             }}
           >
@@ -239,7 +279,9 @@ function GradingPanel() {
           <div className="mt-3 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <ModeBadge mode={draft.mode} />
-              <span className="text-xs text-muted-foreground">{r.confidence[draft.confidence]}</span>
+              <span className="text-xs text-muted-foreground">
+                {r.confidence[draft.confidence]}
+              </span>
             </div>
             <ul className="space-y-2">
               {draft.criteria.map((row) => (
@@ -250,7 +292,9 @@ function GradingPanel() {
                       {row.score}/{row.max}
                     </span>
                   </p>
-                  {row.evidence && <p className="mt-1 text-xs text-muted-foreground">«{row.evidence}»</p>}
+                  {row.evidence && (
+                    <p className="mt-1 text-xs text-muted-foreground">«{row.evidence}»</p>
+                  )}
                   {row.comment && <p className="mt-1 text-xs text-foreground/80">{row.comment}</p>}
                 </li>
               ))}
@@ -281,9 +325,15 @@ function GradingPanel() {
       </Panel>
 
       <Panel title={r.voice}>
-        <p className="text-xs text-muted-foreground">{dictation.supported ? r.voiceHint : r.noSpeech}</p>
+        <p className="text-xs text-muted-foreground">
+          {dictation.supported ? r.voiceHint : r.noSpeech}
+        </p>
         {dictation.supported && (
-          <Button variant={dictation.listening ? "destructive" : "outline"} className="mt-3" onClick={() => (dictation.listening ? dictation.stop() : dictation.start())}>
+          <Button
+            variant={dictation.listening ? "destructive" : "outline"}
+            className="mt-3"
+            onClick={() => (dictation.listening ? dictation.stop() : dictation.start())}
+          >
             {dictation.listening ? <MicOff /> : <Mic />}
             {dictation.listening ? r.stop : r.listen}
           </Button>
@@ -302,15 +352,21 @@ function GradingPanel() {
           onClick={async () => {
             dictation.stop();
             setBusy("voice");
-            const parsed = await run(() => rpc("assistant.voiceGrade", { workId: work.id, transcript: dictation.transcript }));
+            const parsed = await run(() =>
+              rpc("assistant.voiceGrade", { workId: work.id, transcript: dictation.transcript }),
+            );
             setBusy(null);
             if (!parsed) return;
             if (parsed.criteria.some((value) => value !== null)) {
-              setCriteria(rubric.map((_, index) => parsed.criteria[index] ?? criteria[index] ?? null));
+              setCriteria(
+                rubric.map((_, index) => parsed.criteria[index] ?? criteria[index] ?? null),
+              );
             } else if (parsed.score !== null) {
               // One spoken total: spread it over the rubric in proportion to each criterion's points.
               const max = rubric.reduce((sum, row) => sum + row.points, 0) || 1;
-              setCriteria(rubric.map((row) => Math.round(((parsed.score ?? 0) * row.points) / max)));
+              setCriteria(
+                rubric.map((row) => Math.round(((parsed.score ?? 0) * row.points) / max)),
+              );
             }
             if (parsed.feedback) setFeedback(parsed.feedback);
           }}
@@ -331,7 +387,10 @@ function GradingPanel() {
                 max={row.points}
                 value={criteria[index] ?? ""}
                 onChange={(event) => {
-                  const value = event.target.value === "" ? null : Math.min(row.points, Math.max(0, Number(event.target.value)));
+                  const value =
+                    event.target.value === ""
+                      ? null
+                      : Math.min(row.points, Math.max(0, Number(event.target.value)));
                   setCriteria(criteria.map((item, i) => (i === index ? value : item)));
                 }}
                 className="h-9 w-16 rounded-lg border border-input bg-background text-center font-mono"
@@ -349,14 +408,27 @@ function GradingPanel() {
         </p>
         <label className="mt-3 block text-sm">
           {r.feedback}
-          <textarea value={feedback} onChange={(event) => setFeedback(event.target.value)} rows={5} className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+          <textarea
+            value={feedback}
+            onChange={(event) => setFeedback(event.target.value)}
+            rows={5}
+            className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm"
+          />
         </label>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button disabled={busy !== null || criteria.every((value) => value === null)} onClick={() => void finish("graded")}>
+          <Button
+            disabled={busy !== null || criteria.every((value) => value === null)}
+            onClick={() => void finish("graded")}
+          >
             {busy === "graded" ? <Loader2 className="animate-spin" /> : <Check />}
             {r.grade}
           </Button>
-          <Button variant="outline" disabled={busy !== null || !feedback.trim()} onClick={() => void finish("returned")} className={cn(busy === "returned" && "opacity-80")}>
+          <Button
+            variant="outline"
+            disabled={busy !== null || !feedback.trim()}
+            onClick={() => void finish("returned")}
+            className={cn(busy === "returned" && "opacity-80")}
+          >
             {busy === "returned" ? <Loader2 className="animate-spin" /> : <Undo2 />}
             {r.returnWork}
           </Button>

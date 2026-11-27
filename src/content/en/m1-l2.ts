@@ -7,7 +7,8 @@ export const lesson2: Lesson = {
   title: "Problem statement and analysis of analogues",
   hours: 2,
   goal: "State the problem without a solution and find a “white spot” among the analogues.",
-  outcome: "A problem card, a Problem Statement, an HMW, a matrix of 5–10 analogues, a search log and 1–2 white spots.",
+  outcome:
+    "A problem card, a Problem Statement, an HMW, a matrix of 5–10 analogues, a search log and 1–2 white spots.",
   theory: [
     {
       h: "Why this lesson: how not to solve the wrong problem",
@@ -30,11 +31,31 @@ export const lesson2: Lesson = {
       table: {
         head: ["What goes wrong", "What it looks like", "What protects you in this lesson"],
         rows: [
-          ["The problem is described vaguely", "“Teachers find it inconvenient”: unclear what to improve and how to check it", "A card with numbers and a Problem Statement"],
-          ["The solution is chosen in advance", "The statement already contains “agent” or “app”", "A Problem Statement with no solution, and an HMW"],
-          ["There seem to be no competitors", "“No analogues”, although people already cope somehow", "4 types of analogues and a search log"],
-          ["The product loses to other ways", "In the CB Insights review (101 start-ups) 19% named stronger competitors as the reason", "An analogue matrix"],
-          ["Nobody needs the novelty", "The product is different, but people don’t care about the difference", "The three conditions of a white spot"],
+          [
+            "The problem is described vaguely",
+            "“Teachers find it inconvenient”: unclear what to improve and how to check it",
+            "A card with numbers and a Problem Statement",
+          ],
+          [
+            "The solution is chosen in advance",
+            "The statement already contains “agent” or “app”",
+            "A Problem Statement with no solution, and an HMW",
+          ],
+          [
+            "There seem to be no competitors",
+            "“No analogues”, although people already cope somehow",
+            "4 types of analogues and a search log",
+          ],
+          [
+            "The product loses to other ways",
+            "In the CB Insights review (101 start-ups) 19% named stronger competitors as the reason",
+            "An analogue matrix",
+          ],
+          [
+            "Nobody needs the novelty",
+            "The product is different, but people don’t care about the difference",
+            "The three conditions of a white spot",
+          ],
         ],
       },
       rule: "The main competitor is often not another start-up but how the person copes today: by hand, in Excel or not at all.",
@@ -61,12 +82,36 @@ export const lesson2: Lesson = {
       table: {
         head: ["Concept", "In plain words", "Why it’s needed"],
         rows: [
-          ["Problem card", "All the interview findings on one page", "Shows what is proven and what is still a guess"],
-          ["Problem Statement", "The problem in one sentence, with no solution", "Stops you from choosing the solution in advance"],
-          ["HMW", "A “How might we…” question with several possible answers", "Opens options instead of the first idea"],
-          ["Analogue", "Any way of coping with the problem now, even a manual one", "Shows what you will be compared with"],
-          ["Analogue matrix", "A table: analogues in rows, criteria that matter to people in columns", "Compares options on facts, not on advertising"],
-          ["White spot", "Something important that analogues don’t do or do badly", "The basis of your project’s novelty"],
+          [
+            "Problem card",
+            "All the interview findings on one page",
+            "Shows what is proven and what is still a guess",
+          ],
+          [
+            "Problem Statement",
+            "The problem in one sentence, with no solution",
+            "Stops you from choosing the solution in advance",
+          ],
+          [
+            "HMW",
+            "A “How might we…” question with several possible answers",
+            "Opens options instead of the first idea",
+          ],
+          [
+            "Analogue",
+            "Any way of coping with the problem now, even a manual one",
+            "Shows what you will be compared with",
+          ],
+          [
+            "Analogue matrix",
+            "A table: analogues in rows, criteria that matter to people in columns",
+            "Compares options on facts, not on advertising",
+          ],
+          [
+            "White spot",
+            "Something important that analogues don’t do or do badly",
+            "The basis of your project’s novelty",
+          ],
         ],
       },
     },
@@ -90,7 +135,12 @@ export const lesson2: Lesson = {
         head: ["Step", "What you do", "Time", "What you get"],
         rows: [
           ["1", "Gather the interview findings on one page", "15 minutes", "A problem card"],
-          ["2", "Write the problem in one sentence and turn it into a question", "10 minutes", "A Problem Statement and an HMW"],
+          [
+            "2",
+            "Write the problem in one sentence and turn it into a question",
+            "10 minutes",
+            "A Problem Statement and an HMW",
+          ],
           ["3", "Look for all the ways the problem is solved now", "20 minutes", "A search log"],
           ["4", "Compare these ways on important criteria", "15 minutes", "An analogue matrix"],
           ["5", "Find what people are missing", "10 minutes", "1–2 white spots with quotes"],
@@ -103,7 +153,8 @@ export const lesson2: Lesson = {
       figure: {
         kind: "equation",
         title: "The cost of the problem for one teacher",
-        caption: "Frequency × time per case × number of people; in money — hours × cost of an hour.",
+        caption:
+          "Frequency × time per case × number of people; in money — hours × cost of an hour.",
         ops: ["×", "=", "×", "="],
         items: [
           { value: "40 min", label: "per set" },
@@ -121,12 +172,30 @@ export const lesson2: Lesson = {
         head: ["Field", "Running case"],
         rows: [
           ["Who suffers", "A maths teacher of grades 7–9 who marks students’ written solutions"],
-          ["Situation", "When students hand in written solutions, the teacher has to find the step where the reasoning broke, understand the cause and pick the next task"],
-          ["How it is done now", "Reads the solution next to a model solution and a table of typical mistakes, shows hard cases to an experienced methodologist"],
-          ["Losses", "40 minutes × 12 sets = 8 hours a week (by their account, 3 interviews). In about 1 set of 10, a second check finds a missed cause of a mistake (by their account, interviews 1 and 3)"],
-          ["Root cause", "The map of typical mistakes is written down nowhere; the auto-check sees the answer, not the reasoning"],
-          ["Evidence", "3 interviews, 2 examples of the process. “The auto-check puts a cross, and I still read the solution with my own eyes” (interview 2)"],
-          ["Success: before → after", "40 minutes per set → noticeably less, with no more misses than now. Exact numbers will come in the hypothesis (lesson 3)"],
+          [
+            "Situation",
+            "When students hand in written solutions, the teacher has to find the step where the reasoning broke, understand the cause and pick the next task",
+          ],
+          [
+            "How it is done now",
+            "Reads the solution next to a model solution and a table of typical mistakes, shows hard cases to an experienced methodologist",
+          ],
+          [
+            "Losses",
+            "40 minutes × 12 sets = 8 hours a week (by their account, 3 interviews). In about 1 set of 10, a second check finds a missed cause of a mistake (by their account, interviews 1 and 3)",
+          ],
+          [
+            "Root cause",
+            "The map of typical mistakes is written down nowhere; the auto-check sees the answer, not the reasoning",
+          ],
+          [
+            "Evidence",
+            "3 interviews, 2 examples of the process. “The auto-check puts a cross, and I still read the solution with my own eyes” (interview 2)",
+          ],
+          [
+            "Success: before → after",
+            "40 minutes per set → noticeably less, with no more misses than now. Exact numbers will come in the hypothesis (lesson 3)",
+          ],
         ],
       },
       rule: "Count losses like this: frequency × time per case × number of people. In money — hours × cost of an hour. In the case: 8 hours × 5 000 ₸ = 40 000 ₸ a week per teacher.",
@@ -139,7 +208,10 @@ export const lesson2: Lesson = {
         parts: [
           { label: "Who", value: "A maths teacher" },
           { label: "When", value: "Marking written solutions" },
-          { label: "What gets in the way", value: "Searches by hand for where the reasoning broke" },
+          {
+            label: "What gets in the way",
+            value: "Searches by hand for where the reasoning broke",
+          },
           { label: "Consequence", value: "40 minutes per 10 works and 1 miss in 10" },
         ],
       },
@@ -156,8 +228,14 @@ export const lesson2: Lesson = {
         head: ["Bad", "What’s wrong"],
         rows: [
           ["“An AI agent is needed to check work”", "It is a solution; there is no loss"],
-          ["“Teachers have no convenient system”", "A solution in disguise: the absence of a system is not yet a loss"],
-          ["“Teachers spend a lot of time checking”", "No situation and no numbers; cannot be checked"],
+          [
+            "“Teachers have no convenient system”",
+            "A solution in disguise: the absence of a system is not yet a loss",
+          ],
+          [
+            "“Teachers spend a lot of time checking”",
+            "No situation and no numbers; cannot be checked",
+          ],
         ],
       },
       example:
@@ -169,9 +247,21 @@ export const lesson2: Lesson = {
         kind: "outcomes",
         title: "Which HMW question fits",
         items: [
-          { title: "Too narrow", text: "“How do we add a check button to Word?” — the solution is already chosen", tone: "stop" },
-          { title: "Too broad", text: "“How do we improve teachers’ work?” — the result can’t be checked", tone: "stop" },
-          { title: "Fits", text: "“How might we cut marking time without missing more causes of mistakes?”", tone: "go" },
+          {
+            title: "Too narrow",
+            text: "“How do we add a check button to Word?” — the solution is already chosen",
+            tone: "stop",
+          },
+          {
+            title: "Too broad",
+            text: "“How do we improve teachers’ work?” — the result can’t be checked",
+            tone: "stop",
+          },
+          {
+            title: "Fits",
+            text: "“How might we cut marking time without missing more causes of mistakes?”",
+            tone: "go",
+          },
         ],
       },
       p: [
@@ -183,7 +273,10 @@ export const lesson2: Lesson = {
         rows: [
           ["How do we add a check button to Word?", "Too narrow: the solution is already chosen"],
           ["How do we improve teachers’ work?", "Too broad: the result can’t be checked"],
-          ["How might we cut marking time without increasing the number of missed causes of mistakes?", "Fits: there is a goal and a constraint, and several answers"],
+          [
+            "How might we cut marking time without increasing the number of missed causes of mistakes?",
+            "Fits: there is a goal and a constraint, and several answers",
+          ],
         ],
       },
     },
@@ -193,10 +286,22 @@ export const lesson2: Lesson = {
         kind: "cards",
         title: "4 types of analogues",
         items: [
-          { title: "Direct", text: "A product made for exactly this task", note: "A foreign AI tutor" },
+          {
+            title: "Direct",
+            text: "A product made for exactly this task",
+            note: "A foreign AI tutor",
+          },
           { title: "Indirect", text: "A general tool adapted to it", note: "Auto-check, AI chat" },
-          { title: "Manual", text: "Your own process or someone else’s work", note: "Excel, a methodologist colleague" },
-          { title: "Doing nothing", text: "Change nothing and accept the losses", note: "Look at the answer only" },
+          {
+            title: "Manual",
+            text: "Your own process or someone else’s work",
+            note: "Excel, a methodologist colleague",
+          },
+          {
+            title: "Doing nothing",
+            text: "Change nothing and accept the losses",
+            note: "Look at the answer only",
+          },
         ],
       },
       p: [
@@ -207,9 +312,21 @@ export const lesson2: Lesson = {
         head: ["Type", "What it is", "In the running case"],
         rows: [
           ["Direct", "A product made for exactly this task", "A foreign AI maths tutor"],
-          ["Indirect", "A general tool adapted to it", "Answer-key auto-check of tests, a general AI chat"],
-          ["Manual", "Your own process or someone else’s work", "A table of typical mistakes in Excel, a methodologist colleague"],
-          ["Doing nothing", "Change nothing and accept the losses", "Look at the answer only, don’t read the working"],
+          [
+            "Indirect",
+            "A general tool adapted to it",
+            "Answer-key auto-check of tests, a general AI chat",
+          ],
+          [
+            "Manual",
+            "Your own process or someone else’s work",
+            "A table of typical mistakes in Excel, a methodologist colleague",
+          ],
+          [
+            "Doing nothing",
+            "Change nothing and accept the losses",
+            "Look at the answer only, don’t read the working",
+          ],
         ],
       },
     },
@@ -221,9 +338,17 @@ export const lesson2: Lesson = {
         items: [
           { title: "Products", text: "Search engines, Product Hunt, G2", note: "What is sold" },
           { title: "Code and models", text: "GitHub, Hugging Face", note: "What can be built" },
-          { title: "Patents", text: "PATENTSCOPE, Espacenet, NIIP", note: "What is already protected" },
+          {
+            title: "Patents",
+            text: "PATENTSCOPE, Espacenet, NIIP",
+            note: "What is already protected",
+          },
           { title: "Papers", text: "Google Scholar", note: "What has been tested" },
-          { title: "People", text: "Respondents and professional chats", note: "What is actually used" },
+          {
+            title: "People",
+            text: "Respondents and professional chats",
+            note: "What is actually used",
+          },
         ],
       },
       p: [
@@ -235,9 +360,15 @@ export const lesson2: Lesson = {
         rows: [
           ["Products", "Search engines, Product Hunt, G2, Capterra"],
           ["Code and models", "GitHub, Hugging Face"],
-          ["Patents", "WIPO PATENTSCOPE, Espacenet, Google Patents, the NIIP state registers (Kazakhstan)"],
+          [
+            "Patents",
+            "WIPO PATENTSCOPE, Espacenet, Google Patents, the NIIP state registers (Kazakhstan)",
+          ],
           ["Papers", "Google Scholar"],
-          ["What people actually use", "Respondents and professional chats: “What did you use and why did you give it up?”"],
+          [
+            "What people actually use",
+            "Respondents and professional chats: “What did you use and why did you give it up?”",
+          ],
         ],
       },
       rule: "Stop when you have checked at least 3 types of sources and 3 queries in a row have brought no new options.",
@@ -247,7 +378,8 @@ export const lesson2: Lesson = {
       figure: {
         kind: "funnel",
         title: "The running case’s search log",
-        caption: "4 sources in the log; 6 analogues made it into the matrix after checking their websites and documentation.",
+        caption:
+          "4 sources in the log; 6 analogues made it into the matrix after checking their websites and documentation.",
         items: [
           { value: 36, label: "found by 4 queries" },
           { value: 9, label: "fit the task" },
@@ -261,10 +393,38 @@ export const lesson2: Lesson = {
       table: {
         head: ["Date", "Source", "Query", "Found", "Relevant", "Conclusion"],
         rows: [
-          ["12.11", "Google", "разбор ошибок в решении ученика", "10", "2", "Drill apps and answer auto-checks, no analysis of reasoning"],
-          ["12.11", "G2", "math error diagnosis software", "15", "3", "Direct analogues, English interface"],
-          ["12.11", "Google Patents", "student reasoning error detection", "8", "1", "A close method; Russian and Kazakh not stated"],
-          ["12.11", "Interviews 1–3", "“What did you use?”", "3", "3", "A table of mistakes in Excel, a methodologist colleague, a general AI chat"],
+          [
+            "12.11",
+            "Google",
+            "разбор ошибок в решении ученика",
+            "10",
+            "2",
+            "Drill apps and answer auto-checks, no analysis of reasoning",
+          ],
+          [
+            "12.11",
+            "G2",
+            "math error diagnosis software",
+            "15",
+            "3",
+            "Direct analogues, English interface",
+          ],
+          [
+            "12.11",
+            "Google Patents",
+            "student reasoning error detection",
+            "8",
+            "1",
+            "A close method; Russian and Kazakh not stated",
+          ],
+          [
+            "12.11",
+            "Interviews 1–3",
+            "“What did you use?”",
+            "3",
+            "3",
+            "A table of mistakes in Excel, a methodologist colleague, a general AI chat",
+          ],
         ],
       },
       rule: "Don’t put an analogue into the matrix until you have opened its website or documentation: AI can make up both a product and a feature.",
@@ -274,7 +434,8 @@ export const lesson2: Lesson = {
       figure: {
         kind: "matrix",
         title: "The running case’s analogue matrix",
-        legend: "+ good · ± partly · − poor · ? could not check. There is no fast way that sees the cause of a mistake and keeps privacy.",
+        legend:
+          "+ good · ± partly · − poor · ? could not check. There is no fast way that sees the cause of a mistake and keeps privacy.",
         head: ["Analogue", "Speed", "Cause of mistake", "Rus. & Kaz.", "Mistake map", "Privacy"],
         rows: [
           { name: "Excel and reading", cells: ["−", "+", "+", "±", "+"] },
@@ -285,7 +446,9 @@ export const lesson2: Lesson = {
           { name: "Answer only", cells: ["+", "−", "+", "−", "+"] },
         ],
       },
-      p: ["Why: a list of names explains nothing. A table puts all the ways on equal terms and shows who is strong at what."],
+      p: [
+        "Why: a list of names explains nothing. A table puts all the ways on equal terms and shows who is strong at what.",
+      ],
       list: [
         "5–10 rows are analogues, 4–7 columns are criteria.",
         "Take the criteria from the interviews: what people called important. Don’t pick them to fit your idea.",
@@ -312,7 +475,10 @@ export const lesson2: Lesson = {
         center: "White spot",
         items: [
           { title: "Weak for everyone", text: "No analogue covers it" },
-          { title: "Matters to people", text: "At least 2 respondents said so themselves, with quotes" },
+          {
+            title: "Matters to people",
+            text: "At least 2 respondents said so themselves, with quotes",
+          },
           { title: "Within your reach", text: "Can be built and tested during the course" },
         ],
       },
@@ -332,11 +498,17 @@ export const lesson2: Lesson = {
   ],
   terms: [
     ["Problem Statement", "Who → when → what gets in the way → consequence, with no solution"],
-    ["Problem card", "Who suffers, the situation, how it’s done now, losses in numbers, cause, evidence, success"],
+    [
+      "Problem card",
+      "Who suffers, the situation, how it’s done now, losses in numbers, cause, evidence, success",
+    ],
     ["HMW", "How Might We — a “How might we…” question that allows several solutions"],
     ["Analogue", "Any way of solving the problem now, including manual work and doing nothing"],
     ["Analogue matrix", "5–10 analogues × 4–7 criteria from interviews; every score has a source"],
-    ["“White spot”", "What analogues don’t do or do badly and what matters to people; the basis of novelty"],
+    [
+      "“White spot”",
+      "What analogues don’t do or do badly and what matters to people; the basis of novelty",
+    ],
     ["Search log", "Where you searched, with what queries, when, and what you found"],
   ],
   templates: [
@@ -368,7 +540,8 @@ export const lesson2: Lesson = {
       "Step 4. Build the matrix: at least 5 analogues of 3 types and 5 criteria from the interviews. Give the source of the scores. (15 min)",
       "Step 5. Pick out 1–2 white spots, check the 3 conditions, back them with quotes and answer why this spot is empty. (10 min)",
     ],
-    deliverable: "A problem card, a Problem Statement, an HMW, an analogue matrix and a search log.",
+    deliverable:
+      "A problem card, a Problem Statement, an HMW, an analogue matrix and a search log.",
   },
   homework: [
     "Step 4. Run the 2 strongest analogues on one synthetic example and refine the scores in the matrix.",

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { errorText, forgetLmsStatus } from "@/lms/client";
 import { homeFor } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 type PickedRole = "student" | "faculty" | "admin";
 const roleIcons = { student: GraduationCap, faculty: Presentation, admin: ShieldCheck } as const;
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/register")({
   }),
   staticData: { chrome: "bare" },
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Тіркелу" : "Регистрация"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "register")} | Proto AI` }],
   }),
   component: RegisterPage,
 });

@@ -11,6 +11,7 @@ import { downloadSubmissionFile } from "@/lms/files";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/teach/review/$id")({
   beforeLoad: ({ context, location }) => {
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/teach/review/$id")({
   head: ({ loaderData, match }) => ({
     meta: [
       {
-        title: `${loaderData?.submission.userName ?? ""} · ${match.context.locale === "kk" ? "Тексеру" : "Проверка"} | Proto AI`,
+        title: `${loaderData?.submission.userName ?? ""} · ${titleWord(match.context.locale, "review")} | Proto AI`,
       },
     ],
   }),

@@ -3,8 +3,8 @@ import { createContext, useCallback, useContext } from "react";
 
 import { getContent } from "@/content";
 import { saveLocale, type ContentLocale, type Locale } from "@/lib/locale";
-import { ui, uiEn } from "@/lib/ui-strings";
-import { lmsEn, lmsStrings } from "@/lms/strings";
+import { ui } from "@/lib/ui-strings";
+import { lmsStrings } from "@/lms/strings";
 
 // A lesson read in English (module 1) wraps its page in this, so everything inside it reads
 // English text; the site language, links and the rest of the platform stay as they are.
@@ -19,7 +19,8 @@ function rememberReadingPosition() {
     (item) => item.getBoundingClientRect().top <= middle,
   );
   // Sections can nest, so take the innermost one under the middle of the screen.
-  const section = above.reverse().find((item) => item.getBoundingClientRect().bottom >= middle) ?? above[0];
+  const section =
+    above.reverse().find((item) => item.getBoundingClientRect().bottom >= middle) ?? above[0];
   if (!section) return () => {};
 
   const before = section.getBoundingClientRect();
@@ -51,6 +52,13 @@ export function useI18n() {
   // The language of the text on screen: English inside an English lesson, else the site's.
   const contentLocale: ContentLocale = english ? "en" : locale;
   return english
-    ? { locale, contentLocale, setLocale, t: uiEn, lms: lmsEn, content: getContent("en") }
-    : { locale, contentLocale, setLocale, t: ui[locale], lms: lmsStrings[locale], content: getContent(locale) };
+    ? { locale, contentLocale, setLocale, t: ui.en, lms: lmsStrings.en, content: getContent("en") }
+    : {
+        locale,
+        contentLocale,
+        setLocale,
+        t: ui[locale],
+        lms: lmsStrings[locale],
+        content: getContent(locale),
+      };
 }

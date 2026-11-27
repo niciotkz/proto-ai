@@ -29,6 +29,7 @@ import { formatDateTime, formatRelative } from "@/lms/format";
 import { achievementIcons, levelOf, type AchievementKey } from "@/lms/gamification";
 import { requireUser } from "@/lms/guards";
 import { rpc, type RpcOutput } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/dashboard")({
   beforeLoad: ({ context, location }) => {
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/dashboard")({
     return { dashboard, announcements, teaching, campus, tasks };
   },
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Басты бет" : "Главная"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "dashboard")} | Proto AI` }],
   }),
   component: DashboardPage,
 });

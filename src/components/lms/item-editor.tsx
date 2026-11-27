@@ -8,7 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { aiLevels, defaultAssignment, periods, type AiLevel, type AssignmentData, type ItemKind } from "@/lms/campus";
+import {
+  aiLevels,
+  defaultAssignment,
+  periods,
+  type AiLevel,
+  type AssignmentData,
+  type ItemKind,
+} from "@/lms/campus";
 import { useAction } from "@/lms/client";
 import { fromLocalParts, toLocalParts } from "@/lms/format";
 import { rpc } from "@/lms/rpc";
@@ -44,7 +51,9 @@ export function ItemEditor({
   const t = c.teachCourse;
   const run = useAction();
   const [draft, setDraft] = useState(item);
-  const [assignment, setAssignment] = useState<AssignmentData>(item.assignment ?? defaultAssignment);
+  const [assignment, setAssignment] = useState<AssignmentData>(
+    item.assignment ?? defaultAssignment,
+  );
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const due = assignment.dueAt ? toLocalParts(assignment.dueAt) : { day: "", time: "18:00" };
@@ -62,7 +71,12 @@ export function ItemEditor({
           body: draft.body,
           published: draft.published,
           ...(draft.kind === "assignment"
-            ? { assignment: { ...assignment, rubric: assignment.rubric.filter((row) => row.criterion.trim()) } }
+            ? {
+                assignment: {
+                  ...assignment,
+                  rubric: assignment.rubric.filter((row) => row.criterion.trim()),
+                },
+              }
             : {}),
           ...(draft.kind === "link" && draft.url ? { url: draft.url } : {}),
         }),
@@ -81,7 +95,11 @@ export function ItemEditor({
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[10rem_1fr]">
           <label className="text-sm">
             {t.kind}
-            <select value={draft.kind} onChange={(event) => setDraft({ ...draft, kind: event.target.value as ItemKind })} className={`mt-1 ${field}`}>
+            <select
+              value={draft.kind}
+              onChange={(event) => setDraft({ ...draft, kind: event.target.value as ItemKind })}
+              className={`mt-1 ${field}`}
+            >
               {(["lesson", "assignment", "link"] as const).map((kind) => (
                 <option key={kind} value={kind}>
                   {c.course.kinds[kind]}
@@ -91,11 +109,19 @@ export function ItemEditor({
           </label>
           <label className="text-sm">
             {t.titleField}
-            <input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className={`mt-1 ${field}`} />
+            <input
+              value={draft.title}
+              onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+              className={`mt-1 ${field}`}
+            />
           </label>
           <label className="text-sm md:col-span-2">
             {lms.campus.course.contents}
-            <select value={draft.moduleId} onChange={(event) => setDraft({ ...draft, moduleId: event.target.value })} className={`mt-1 ${field}`}>
+            <select
+              value={draft.moduleId}
+              onChange={(event) => setDraft({ ...draft, moduleId: event.target.value })}
+              className={`mt-1 ${field}`}
+            >
               {modules.map((module) => (
                 <option key={module.id} value={module.id}>
                   {module.title}
@@ -108,14 +134,23 @@ export function ItemEditor({
         {draft.kind === "link" && (
           <label className="text-sm">
             {t.url}
-            <input value={draft.url} onChange={(event) => setDraft({ ...draft, url: event.target.value })} placeholder="https://" className={`mt-1 ${field}`} />
+            <input
+              value={draft.url}
+              onChange={(event) => setDraft({ ...draft, url: event.target.value })}
+              placeholder="https://"
+              className={`mt-1 ${field}`}
+            />
           </label>
         )}
 
         <div>
           <div className="mb-1 flex items-center justify-between text-sm">
             <span>{t.body}</span>
-            <button type="button" onClick={() => setPreview(!preview)} className="flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+            <button
+              type="button"
+              onClick={() => setPreview(!preview)}
+              className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
               {preview ? <Pencil className="size-3.5" /> : <Eye className="size-3.5" />}
               {preview ? t.editItem : lms.campus.documents.preview}
             </button>
@@ -125,7 +160,12 @@ export function ItemEditor({
               <Markdown text={draft.body} />
             </div>
           ) : (
-            <textarea value={draft.body} onChange={(event) => setDraft({ ...draft, body: event.target.value })} rows={10} className="w-full rounded-xl border border-input bg-background p-3 font-mono text-sm" />
+            <textarea
+              value={draft.body}
+              onChange={(event) => setDraft({ ...draft, body: event.target.value })}
+              rows={10}
+              className="w-full rounded-xl border border-input bg-background p-3 font-mono text-sm"
+            />
           )}
         </div>
 
@@ -134,11 +174,28 @@ export function ItemEditor({
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <label className="text-sm">
                 {t.points}
-                <input type="number" min={1} value={assignment.points} onChange={(event) => setAssignment({ ...assignment, points: Number(event.target.value) })} className={`mt-1 ${field}`} />
+                <input
+                  type="number"
+                  min={1}
+                  value={assignment.points}
+                  onChange={(event) =>
+                    setAssignment({ ...assignment, points: Number(event.target.value) })
+                  }
+                  className={`mt-1 ${field}`}
+                />
               </label>
               <label className="text-sm">
                 {t.period}
-                <select value={assignment.period} onChange={(event) => setAssignment({ ...assignment, period: event.target.value as AssignmentData["period"] })} className={`mt-1 ${field}`}>
+                <select
+                  value={assignment.period}
+                  onChange={(event) =>
+                    setAssignment({
+                      ...assignment,
+                      period: event.target.value as AssignmentData["period"],
+                    })
+                  }
+                  className={`mt-1 ${field}`}
+                >
                   {periods.map((period) => (
                     <option key={period} value={period}>
                       {c.periods[period]}
@@ -148,7 +205,16 @@ export function ItemEditor({
               </label>
               <label className="text-sm">
                 {t.weight}
-                <input type="number" min={0} step={0.5} value={assignment.weight} onChange={(event) => setAssignment({ ...assignment, weight: Number(event.target.value) })} className={`mt-1 ${field}`} />
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={assignment.weight}
+                  onChange={(event) =>
+                    setAssignment({ ...assignment, weight: Number(event.target.value) })
+                  }
+                  className={`mt-1 ${field}`}
+                />
               </label>
               <label className="text-sm">
                 {t.dueAt}
@@ -156,7 +222,12 @@ export function ItemEditor({
                   type="date"
                   value={due.day}
                   onChange={(event) =>
-                    setAssignment({ ...assignment, dueAt: event.target.value ? fromLocalParts(event.target.value, due.time || "18:00") : null })
+                    setAssignment({
+                      ...assignment,
+                      dueAt: event.target.value
+                        ? fromLocalParts(event.target.value, due.time || "18:00")
+                        : null,
+                    })
                   }
                   className={`mt-1 ${field}`}
                 />
@@ -173,7 +244,9 @@ export function ItemEditor({
                     onClick={() => setAssignment({ ...assignment, aiLevel: value })}
                     className={cn(
                       "rounded-xl border px-2 py-2 text-left text-xs transition-colors",
-                      assignment.aiLevel === value ? "border-primary bg-background text-foreground" : "border-border bg-background/60 text-muted-foreground hover:border-primary/40",
+                      assignment.aiLevel === value
+                        ? "border-primary bg-background text-foreground"
+                        : "border-border bg-background/60 text-muted-foreground hover:border-primary/40",
                     )}
                   >
                     <span className="block font-mono font-bold">{value}</span>
@@ -181,16 +254,31 @@ export function ItemEditor({
                   </button>
                 ))}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">{c.ai.levels[assignment.aiLevel]?.text}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {c.ai.levels[assignment.aiLevel]?.text}
+              </p>
             </div>
             <label className="block text-sm">
               {t.deliverable}
-              <input value={assignment.deliverable} onChange={(event) => setAssignment({ ...assignment, deliverable: event.target.value })} className={`mt-1 ${field}`} />
+              <input
+                value={assignment.deliverable}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, deliverable: event.target.value })
+                }
+                className={`mt-1 ${field}`}
+              />
             </label>
             <div className="space-y-2">
               <p className="flex items-center justify-between text-sm">
                 {t.rubric}
-                <span className={cn("font-mono text-xs", rubricTotal !== assignment.points && assignment.rubric.length > 0 ? "text-destructive" : "text-muted-foreground")}>
+                <span
+                  className={cn(
+                    "font-mono text-xs",
+                    rubricTotal !== assignment.points && assignment.rubric.length > 0
+                      ? "text-destructive"
+                      : "text-muted-foreground",
+                  )}
+                >
                   {rubricTotal}/{assignment.points}
                 </span>
               </p>
@@ -199,7 +287,12 @@ export function ItemEditor({
                   <input
                     value={row.criterion}
                     onChange={(event) =>
-                      setAssignment({ ...assignment, rubric: assignment.rubric.map((item, i) => (i === index ? { ...item, criterion: event.target.value } : item)) })
+                      setAssignment({
+                        ...assignment,
+                        rubric: assignment.rubric.map((item, i) =>
+                          i === index ? { ...item, criterion: event.target.value } : item,
+                        ),
+                      })
                     }
                     placeholder={t.criterion}
                     className={`${field} flex-1`}
@@ -209,16 +302,41 @@ export function ItemEditor({
                     min={0}
                     value={row.points}
                     onChange={(event) =>
-                      setAssignment({ ...assignment, rubric: assignment.rubric.map((item, i) => (i === index ? { ...item, points: Number(event.target.value) } : item)) })
+                      setAssignment({
+                        ...assignment,
+                        rubric: assignment.rubric.map((item, i) =>
+                          i === index ? { ...item, points: Number(event.target.value) } : item,
+                        ),
+                      })
                     }
                     className={`${field} w-24`}
                   />
-                  <Button type="button" variant="ghost" size="icon" onClick={() => setAssignment({ ...assignment, rubric: assignment.rubric.filter((_, i) => i !== index) })}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() =>
+                      setAssignment({
+                        ...assignment,
+                        rubric: assignment.rubric.filter((_, i) => i !== index),
+                      })
+                    }
+                  >
                     <X />
                   </Button>
                 </div>
               ))}
-              <Button type="button" variant="outline" size="sm" onClick={() => setAssignment({ ...assignment, rubric: [...assignment.rubric, { criterion: "", points: 5 }] })}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setAssignment({
+                    ...assignment,
+                    rubric: [...assignment.rubric, { criterion: "", points: 5 }],
+                  })
+                }
+              >
                 <Plus />
                 {t.addCriterion}
               </Button>
@@ -227,7 +345,12 @@ export function ItemEditor({
         )}
 
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={draft.published} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} className="size-4 accent-[var(--primary)]" />
+          <input
+            type="checkbox"
+            checked={draft.published}
+            onChange={(event) => setDraft({ ...draft, published: event.target.checked })}
+            className="size-4 accent-[var(--primary)]"
+          />
           {t.published}
         </label>
         <div className="flex gap-2">

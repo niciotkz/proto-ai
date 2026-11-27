@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 const filters = ["submitted", "returned", "graded", "all"] as const;
 
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/teach/works")({
   loaderDeps: ({ search }) => ({ status: search.status ?? "submitted" }),
   loader: ({ deps }) => rpc("work.queue", { status: deps.status }),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Тексерудегі жұмыстар" : "Работы на проверке"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "works")} | Proto AI` }],
   }),
   component: WorksQueuePage,
 });
@@ -41,14 +42,20 @@ function WorksQueuePage() {
             onClick={() => void navigate({ to: "/teach/works", search: { status: filter } })}
             className={cn(
               "whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-colors",
-              status === filter ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+              status === filter
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
             {r.filters[filter]}
           </button>
         ))}
       </div>
-      {works.length === 0 ? <Empty icon="📭">{r.empty}</Empty> : <WorkList works={works} locale={locale} />}
+      {works.length === 0 ? (
+        <Empty icon="📭">{r.empty}</Empty>
+      ) : (
+        <WorkList works={works} locale={locale} />
+      )}
     </div>
   );
 }

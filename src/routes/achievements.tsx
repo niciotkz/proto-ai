@@ -8,6 +8,7 @@ import { formatFullDate } from "@/lms/format";
 import { ACHIEVEMENTS, achievementIcons } from "@/lms/gamification";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/achievements")({
   beforeLoad: ({ context, location }) => {
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/achievements")({
   },
   loader: () => rpc("learn.achievements"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Жетістіктер" : "Достижения"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "achievements")} | Proto AI` }],
   }),
   component: AchievementsPage,
 });

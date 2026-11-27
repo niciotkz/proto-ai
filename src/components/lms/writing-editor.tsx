@@ -57,7 +57,8 @@ export function WritingEditor({
     if (!lastPoint || seconds - lastPoint.t >= 30 || pastedNow > 0) {
       timeline = [...previous.timeline, { t: seconds, len: nextValue.length }];
       // Keep the record small: thin out the older half when it grows long.
-      if (timeline.length > 380) timeline = timeline.filter((_, index) => index % 2 === 0 || index > timeline.length - 60);
+      if (timeline.length > 380)
+        timeline = timeline.filter((_, index) => index % 2 === 0 || index > timeline.length - 60);
     }
     // The paste handler and this one run in the same event, before the parent re-renders.
     const next = { ...previous, typed, activeMs, sessions, timeline };
@@ -79,7 +80,9 @@ export function WritingEditor({
           const next = {
             ...previous,
             pasted: previous.pasted + chars,
-            pastes: [...previous.pastes, { at: Math.round(previous.activeMs / 1000), chars }].slice(-300),
+            pastes: [...previous.pastes, { at: Math.round(previous.activeMs / 1000), chars }].slice(
+              -300,
+            ),
           };
           latest.current = next;
           onProcess(next);

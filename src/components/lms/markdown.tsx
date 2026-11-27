@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 
 function inline(text: string, keyPrefix: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\((https?:\/\/[^)\s]+)\))|(_[^_\s][^_]*_)|(\*[^*\s][^*]*\*)/g;
+  const pattern =
+    /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\((https?:\/\/[^)\s]+)\))|(_[^_\s][^_]*_)|(\*[^*\s][^*]*\*)/g;
   let last = 0;
   let index = 0;
   for (const match of text.matchAll(pattern)) {
@@ -16,7 +17,10 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     const key = `${keyPrefix}-${index++}`;
     if (match[1]) {
       nodes.push(
-        <code key={key} className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground">
+        <code
+          key={key}
+          className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground"
+        >
           {token.slice(1, -1)}
         </code>,
       );
@@ -29,7 +33,13 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     } else if (match[3]) {
       const label = token.slice(1, token.indexOf("]("));
       nodes.push(
-        <a key={key} href={match[4]} target="_blank" rel="noreferrer" className="font-medium text-primary underline-offset-2 hover:underline">
+        <a
+          key={key}
+          href={match[4]}
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-primary underline-offset-2 hover:underline"
+        >
           {label}
         </a>,
       );
@@ -65,10 +75,14 @@ export function Markdown({ text, className }: { text: string; className?: string
     if (trimmed.startsWith("```")) {
       const body: string[] = [];
       i++;
-      while (i < lines.length && !(lines[i] ?? "").trim().startsWith("```")) body.push(lines[i++] ?? "");
+      while (i < lines.length && !(lines[i] ?? "").trim().startsWith("```"))
+        body.push(lines[i++] ?? "");
       i++;
       blocks.push(
-        <pre key={key++} className="overflow-x-auto rounded-xl bg-[oklch(0.2_0.04_265)] p-4 font-mono text-[13px] leading-relaxed text-white/90">
+        <pre
+          key={key++}
+          className="overflow-x-auto rounded-xl bg-[oklch(0.2_0.04_265)] p-4 font-mono text-[13px] leading-relaxed text-white/90"
+        >
           <code>{body.join("\n")}</code>
         </pre>,
       );
@@ -102,7 +116,8 @@ export function Markdown({ text, className }: { text: string; className?: string
       const head = cells(trimmed);
       i += 2;
       const rows: string[][] = [];
-      while (i < lines.length && (lines[i] ?? "").trim().startsWith("|")) rows.push(cells(lines[i++] ?? ""));
+      while (i < lines.length && (lines[i] ?? "").trim().startsWith("|"))
+        rows.push(cells(lines[i++] ?? ""));
       blocks.push(
         <div key={key++} className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">
@@ -133,9 +148,13 @@ export function Markdown({ text, className }: { text: string; className?: string
     }
     if (trimmed.startsWith(">")) {
       const quote: string[] = [];
-      while (i < lines.length && (lines[i] ?? "").trim().startsWith(">")) quote.push((lines[i++] ?? "").trim().replace(/^>\s?/, ""));
+      while (i < lines.length && (lines[i] ?? "").trim().startsWith(">"))
+        quote.push((lines[i++] ?? "").trim().replace(/^>\s?/, ""));
       blocks.push(
-        <blockquote key={key++} className="border-l-4 border-primary/40 bg-secondary/40 px-4 py-2 text-foreground/85">
+        <blockquote
+          key={key++}
+          className="border-l-4 border-primary/40 bg-secondary/40 px-4 py-2 text-foreground/85"
+        >
           {quote.map((part, index) => (
             <p key={index}>{inline(part, `q${key}-${index}`)}</p>
           ))}
@@ -156,7 +175,13 @@ export function Markdown({ text, className }: { text: string; className?: string
       }
       const List = ordered ? "ol" : "ul";
       blocks.push(
-        <List key={key++} className={cn("space-y-1 pl-5 text-foreground/90", ordered ? "list-decimal" : "list-disc")}>
+        <List
+          key={key++}
+          className={cn(
+            "space-y-1 pl-5 text-foreground/90",
+            ordered ? "list-decimal" : "list-disc",
+          )}
+        >
           {items.map((item, index) => (
             <li key={index}>{inline(item, `li${key}-${index}`)}</li>
           ))}

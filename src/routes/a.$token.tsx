@@ -61,7 +61,9 @@ function CheckinPage() {
           </h1>
         ) : (
           "topic" in look &&
-          look.topic && <h1 className="mt-2 font-display text-xl font-bold text-foreground">{look.topic}</h1>
+          look.topic && (
+            <h1 className="mt-2 font-display text-xl font-bold text-foreground">{look.topic}</h1>
+          )
         )}
         {"groupName" in look && <p className="text-sm text-muted-foreground">{look.groupName}</p>}
         {user ? (

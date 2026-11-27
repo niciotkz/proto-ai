@@ -26,10 +26,14 @@ import {
   type SimState,
 } from "@/lib/llm-sim";
 
-const locales = ["ru", "kk"] as const;
+const locales = ["ru", "kk", "en", "uz", "ky"] as const;
 const sim = (locale: (typeof locales)[number]) => getContent(locale).llmSim;
 
-function runToEnd(state: SimState, reducer: (state: SimState, action: SimAction) => SimState, r = 0.5) {
+function runToEnd(
+  state: SimState,
+  reducer: (state: SimState, action: SimAction) => SimState,
+  r = 0.5,
+) {
   let current = state;
   for (let i = 0; current.run && i < 5000; i++) current = reducer(current, { type: "advance", r });
   return current;
@@ -65,12 +69,16 @@ describe("Simulator tokenizer", () => {
     expect(tokenId(" Аста")).not.toBe(tokenId("Аста"));
   });
 
-  it("spends more tokens per character on Cyrillic than on English", () => {
+  it("spends more tokens per character on the course languages than on English", () => {
     for (const locale of locales) {
       const content = sim(locale);
-      const native = content.presets.find((preset) => preset.id === "homework")?.prompt ?? "";
-      const english = content.scenarios.homework.next?.prompt ?? "";
-      expect(native.length / tokenize(native).length, locale).toBeLessThan(english.length / tokenize(english).length);
+      const own = content.presets.find((preset) => preset.id === "homework")?.prompt ?? "";
+      const other = content.scenarios.homework.next?.prompt ?? "";
+      // In the English version the experiment goes the other way: from English to Russian.
+      const [native, english] = locale === "en" ? [other, own] : [own, other];
+      expect(native.length / tokenize(native).length, locale).toBeLessThan(
+        english.length / tokenize(english).length,
+      );
       expect(tokenize(native).length, locale).toBeGreaterThan(tokenize(english).length);
     }
   });
@@ -113,7 +121,9 @@ describe("Simulator probabilities", () => {
 
 describe("Simulator reply graph", () => {
   it("merges a shared beginning and forks where the options differ", () => {
-    const graph = compileReply([["Астана стала столицей не сразу", "Астана стала столицей в 1997"]]);
+    const graph = compileReply([
+      ["Астана стала столицей не сразу", "Астана стала столицей в 1997"],
+    ]);
     let cursor = startCursor();
     for (const token of tokenize("Астана стала столицей")) {
       expect([...nextTokens(graph, cursor).keys()]).toEqual([token]);
@@ -123,16 +133,27 @@ describe("Simulator reply graph", () => {
   });
 
   it("weighs options and keeps going after an off-script token", () => {
-    const graph = compileReply([[{ w: 3, then: ["да"] }, { w: 1, then: ["нет"] }]]);
+    const graph = compileReply([
+      [
+        { w: 3, then: ["да"] },
+        { w: 1, then: ["нет"] },
+      ],
+    ]);
     const tokens = nextTokens(graph, startCursor());
     expect(tokens.get("да")).toBeCloseTo(0.75);
     expect(advanceCursor(graph, startCursor(), " и")).toEqual(startCursor());
-    expect([...nextTokens(graph, advanceCursor(graph, startCursor(), "да")).keys()]).toEqual([STOP_TOKEN]);
+    expect([...nextTokens(graph, advanceCursor(graph, startCursor(), "да")).keys()]).toEqual([
+      STOP_TOKEN,
+    ]);
   });
 
   it("offers off-script tokens and the rest of the vocabulary alongside the script", () => {
     const graph = compileReply(["да"]);
-    const candidates = candidatesAt(graph, startCursor(), { noise: 0.02, pool: [" и", " это", ",", "да"], step: 1 });
+    const candidates = candidatesAt(graph, startCursor(), {
+      noise: 0.02,
+      pool: [" и", " это", ",", "да"],
+      step: 1,
+    });
     expect(candidates[0]?.token).toBe("да");
     expect(candidates.filter((candidate) => candidate.token === "да")).toHaveLength(1);
     expect(candidates.filter((candidate) => candidate.kind === "noise")).toHaveLength(3);
@@ -148,12 +169,24 @@ describe("Simulator content", () => {
         : piece.flatMap((option) => (typeof option === "string" ? [option] : strings(option.then))),
     );
 
-  it("has the same experiments in both languages", () => {
-    expect(sim("kk").presets.map((preset) => preset.id)).toEqual(sim("ru").presets.map((preset) => preset.id));
-    expect(Object.keys(sim("kk").scenarios).sort()).toEqual(Object.keys(sim("ru").scenarios).sort());
-    for (const id of Object.keys(sim("ru").scenarios) as (keyof SimContent["scenarios"])[]) {
-      expect(Boolean(sim("kk").scenarios[id].note), id).toBe(Boolean(sim("ru").scenarios[id].note));
-      expect(Boolean(sim("kk").scenarios[id].next), id).toBe(Boolean(sim("ru").scenarios[id].next));
+  it("has the same experiments in every language", () => {
+    for (const locale of locales) {
+      const content = sim(locale);
+      expect(
+        content.presets.map((preset) => preset.id),
+        locale,
+      ).toEqual(sim("ru").presets.map((preset) => preset.id));
+      expect(Object.keys(content.scenarios).sort(), locale).toEqual(
+        Object.keys(sim("ru").scenarios).sort(),
+      );
+      for (const id of Object.keys(sim("ru").scenarios) as (keyof SimContent["scenarios"])[]) {
+        expect(Boolean(content.scenarios[id].note), `${locale}/${id}`).toBe(
+          Boolean(sim("ru").scenarios[id].note),
+        );
+        expect(Boolean(content.scenarios[id].next), `${locale}/${id}`).toBe(
+          Boolean(sim("ru").scenarios[id].next),
+        );
+      }
     }
   });
 
@@ -161,10 +194,18 @@ describe("Simulator content", () => {
     for (const locale of locales) {
       for (const preset of sim(locale).presets) {
         if (preset.id === "math" || preset.id === "remember") continue;
-        expect(routeScenario(preset.prompt), `${locale}: ${preset.prompt}`).toBe(preset.id);
+        expect(routeScenario(preset.prompt, sim(locale)), `${locale}: ${preset.prompt}`).toBe(
+          preset.id,
+        );
       }
-      expect(routeScenario(sim(locale).scenarios.capital.next?.prompt ?? "")).toBe("pushback");
-      expect(routeScenario(sim(locale).scenarios.homework.next?.prompt ?? "")).toBe("homeworkEn");
+      expect(
+        routeScenario(sim(locale).scenarios.capital.next?.prompt ?? "", sim(locale)),
+        locale,
+      ).toBe("pushback");
+      expect(
+        routeScenario(sim(locale).scenarios.homework.next?.prompt ?? "", sim(locale)),
+        locale,
+      ).toBe("homeworkEn");
     }
   });
 
@@ -186,8 +227,14 @@ describe("Simulator content", () => {
         const scenario = content.scenarios[id];
         // Math is built from the numbers asked about, a name comes from the student: tested below.
         if (scenario.reply.length === 0 || id === "remember" || id === "recallKnown") continue;
-        const reducer = createSimReducer({ ...content, scenarios: { ...content.scenarios, fallback: scenario } });
-        const started = reducer({ ...createSimState(), temperature: 0 }, { type: "send", text: "Как дела?" });
+        const reducer = createSimReducer({
+          ...content,
+          scenarios: { ...content.scenarios, fallback: scenario },
+        });
+        const started = reducer(
+          { ...createSimState(), temperature: 0 },
+          { type: "send", text: "Как дела?" },
+        );
         const { messages, frame } = runToEnd(started, reducer);
         const reply = messages.at(-1);
         expect(reply?.status, `${locale}/${id}`).toBe("done");
@@ -207,6 +254,19 @@ describe("Simulator conversation", () => {
 
     const kk = chat(sim("kk"), ["Қазақстанның астанасы қай қала?"]).state;
     expect(kk.messages.at(-1)?.text).toContain("Қазақстанның астанасы — Астана.");
+
+    for (const [locale, prompt, answer] of [
+      ["en", "What is the capital of Kazakhstan?", "The capital of Kazakhstan is Astana."],
+      ["uz", "Qozogʻistonning poytaxti qaysi shahar?", "Qozogʻiston poytaxti — Astana."],
+      ["ky", "Казакстандын борбору кайсы шаар?", "Казакстандын борбору — Астана."],
+      // The English version answers a Russian question in Russian: the other side of its comparison.
+      ["en", "Какая столица Казахстана?", "Столица Казахстана — Астана."],
+    ] as const) {
+      expect(
+        chat(sim(locale), [prompt]).state.messages.at(-1)?.text,
+        `${locale}: ${prompt}`,
+      ).toContain(answer);
+    }
   });
 
   it("repeats itself at T = 0 and varies with temperature", () => {
@@ -215,7 +275,9 @@ describe("Simulator conversation", () => {
     expect(chat(sim("ru"), [prompt], {}, 0.9).state.messages.at(-1)?.text).toBe(first);
 
     const warm = new Set(
-      [0.1, 0.3, 0.5, 0.7, 0.9].map((r) => chat(sim("ru"), [prompt], { temperature: 0.7 }, r).state.messages.at(-1)?.text),
+      [0.1, 0.3, 0.5, 0.7, 0.9].map(
+        (r) => chat(sim("ru"), [prompt], { temperature: 0.7 }, r).state.messages.at(-1)?.text,
+      ),
     );
     expect(warm.size).toBeGreaterThan(1);
   });
@@ -226,11 +288,18 @@ describe("Simulator conversation", () => {
     expect(sure).toContain("не в 1950 году, а в 1997-м");
 
     const reducer = createSimReducer(sim("ru"));
-    let state = reducer({ ...createSimState(), temperature: 0.7, paused: true }, { type: "send", text: prompt });
+    let state = reducer(
+      { ...createSimState(), temperature: 0.7, paused: true },
+      { type: "send", text: prompt },
+    );
     for (let i = 0; state.run && i < 500; i++) {
       state = reducer(state, { type: "advance", r: 0 });
       const options = state.frame?.candidates?.map((candidate) => candidate.token) ?? [];
-      if (state.frame?.phase === "probabilities" && options.includes(" в") && options.includes(" не")) {
+      if (
+        state.frame?.phase === "probabilities" &&
+        options.includes(" в") &&
+        options.includes(" не")
+      ) {
         state = reducer(state, { type: "pick", index: options.indexOf(" в") });
       }
     }
@@ -261,6 +330,9 @@ describe("Simulator conversation", () => {
     for (const [locale, intro, ask] of [
       ["ru", "Меня зовут Айгерим", "Как меня зовут?"],
       ["kk", "Менің атым Айгерім", "Менің атым кім?"],
+      ["en", "My name is Aigerim", "What is my name?"],
+      ["uz", "Mening ismim Aygerim", "Mening ismim nima?"],
+      ["ky", "Менин атым Айгерим", "Менин атым ким?"],
     ] as const) {
       const content = sim(locale);
       const remembered = chat(content, [intro, ask]).state;
@@ -270,7 +342,9 @@ describe("Simulator conversation", () => {
       expect(narrow.firstVisible, locale).toBeGreaterThan(0);
       expect(narrow.messages.at(-1)?.text, locale).not.toContain(intro.split(" ").at(-1));
 
-      expect(chat(content, [ask]).state.messages.at(-1)?.text, locale).not.toContain(intro.split(" ").at(-1));
+      expect(chat(content, [ask]).state.messages.at(-1)?.text, locale).not.toContain(
+        intro.split(" ").at(-1),
+      );
     }
   });
 
@@ -290,7 +364,9 @@ describe("Simulator conversation", () => {
 
   it("cuts a reply off when the window fills up", () => {
     const content = sim("ru");
-    const { state } = chat(content, ["Дай научную статью про ИИ в образовании со ссылкой"], { windowSize: 64 });
+    const { state } = chat(content, ["Дай научную статью про ИИ в образовании со ссылкой"], {
+      windowSize: 64,
+    });
     const reply = state.messages.at(-1);
     expect(reply?.status).toBe("cut");
     expect(state.frame?.phase).toBe("cut");
@@ -329,7 +405,10 @@ describe("Simulator conversation", () => {
 
   it("does not let a moved slider rewrite a token already drawn", () => {
     const reducer = createSimReducer(sim("ru"));
-    let state = reducer({ ...createSimState(), paused: true }, { type: "send", text: "Какая столица Казахстана?" });
+    let state = reducer(
+      { ...createSimState(), paused: true },
+      { type: "send", text: "Какая столица Казахстана?" },
+    );
     while (state.frame?.phase !== "sampling") state = reducer(state, { type: "advance", r: 0.9 });
     state = reducer(state, { type: "advance", r: 0.9 });
     expect(state.frame?.phase).toBe("append");
@@ -341,9 +420,14 @@ describe("Simulator conversation", () => {
   describe("playback", () => {
     const prompt = "Почему Астана — столица с 1950 года?";
     const finished = () => chat(sim("ru"), [prompt], { temperature: 0.7 }, 0.9);
-    const playToEnd = (state: SimState, reducer: ReturnType<typeof createSimReducer>, r: number) => {
+    const playToEnd = (
+      state: SimState,
+      reducer: ReturnType<typeof createSimReducer>,
+      r: number,
+    ) => {
       let current = state;
-      for (let i = 0; hasNextMoment(current) && i < 5000; i++) current = reducer(current, { type: "advance", r });
+      for (let i = 0; hasNextMoment(current) && i < 5000; i++)
+        current = reducer(current, { type: "advance", r });
       return current;
     };
 
@@ -408,11 +492,15 @@ describe("Simulator conversation", () => {
           moment.frame.candidates?.some((candidate) => candidate.token === " не") &&
           moment.frame.candidates.some((candidate) => candidate.token === " в"),
       );
-      const options = state.timeline[fork]?.frame?.candidates?.map((candidate) => candidate.token) ?? [];
+      const options =
+        state.timeline[fork]?.frame?.candidates?.map((candidate) => candidate.token) ?? [];
       const before = state.messages.at(-1)?.text ?? "";
       const other = before.includes("потому что") ? " не" : " в";
 
-      const picked = reducer(reducer(state, { type: "seek", position: fork }), { type: "pick", index: options.indexOf(other) });
+      const picked = reducer(reducer(state, { type: "seek", position: fork }), {
+        type: "pick",
+        index: options.indexOf(other),
+      });
       expect(picked.timeline).toHaveLength(fork + 2);
       const done = playToEnd({ ...picked, paused: false }, reducer, 0.5);
       expect(done.messages.at(-1)?.text).not.toBe(before);
@@ -439,7 +527,9 @@ describe("Simulator conversation", () => {
       expect(done.run).toBeNull();
       expect(done.messages.at(-1)?.status).toBe("done");
       expect(hasNextMoment(done)).toBe(false);
-      expect(reducer(reducer(done, { type: "seek", position: 5 }), { type: "toEnd", rs }).position).toBe(done.position);
+      expect(
+        reducer(reducer(done, { type: "seek", position: 5 }), { type: "toEnd", rs }).position,
+      ).toBe(done.position);
     });
 
     it("lets a new message follow a finished reply even after rewinding it", () => {
@@ -509,7 +599,10 @@ describe("Simulator conversation", () => {
     const garbledShare = (temperature: number) => {
       let garbled = 0;
       for (let i = 0; i < 100; i++) {
-        let state = reducer({ ...createSimState(), temperature }, { type: "send", text: "Какая столица Казахстана?" });
+        let state = reducer(
+          { ...createSimState(), temperature },
+          { type: "send", text: "Какая столица Казахстана?" },
+        );
         while (state.run) state = reducer(state, { type: "advance", r: random() });
         if (state.messages.at(-1)?.tokens.some((token) => !script.has(token))) garbled++;
       }
@@ -525,10 +618,16 @@ describe("Simulator conversation", () => {
     const content = sim("ru");
     const clean = chat(content, ["Какая столица Казахстана?"]).state.messages.at(-1)?.text ?? "";
     const reducer = createSimReducer(content);
-    let state = reducer({ ...createSimState(), temperature: 2 }, { type: "send", text: "Какая столица Казахстана?" });
+    let state = reducer(
+      { ...createSimState(), temperature: 2 },
+      { type: "send", text: "Какая столица Казахстана?" },
+    );
     let tick = 0;
-    for (; state.run && tick < 5000; tick++) state = reducer(state, { type: "advance", r: ((tick * 37) % 100) / 100 });
+    for (; state.run && tick < 5000; tick++)
+      state = reducer(state, { type: "advance", r: ((tick * 37) % 100) / 100 });
     expect(state.messages.at(-1)?.text).not.toBe(clean);
-    expect(content.tailTokens.some((token) => state.messages.at(-1)?.tokens.includes(token))).toBe(true);
+    expect(content.tailTokens.some((token) => state.messages.at(-1)?.tokens.includes(token))).toBe(
+      true,
+    );
   });
 });

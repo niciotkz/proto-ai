@@ -1,4 +1,13 @@
-import { Cloud, FileArchive, FileText, FolderGit2, Github, Presentation, Video, type LucideIcon } from "lucide-react";
+import {
+  Cloud,
+  FileArchive,
+  FileText,
+  FolderGit2,
+  Github,
+  Presentation,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Avatar, Empty, Panel } from "@/components/lms/ui";
@@ -26,16 +35,30 @@ function useRepo(url: string) {
     const path = url.replace("https://github.com/", "");
     if (!url || path.split("/").length !== 2) return;
     let alive = true;
-    fetch(`https://api.github.com/repos/${path}`, { headers: { Accept: "application/vnd.github+json" } })
+    fetch(`https://api.github.com/repos/${path}`, {
+      headers: { Accept: "application/vnd.github+json" },
+    })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { stargazers_count?: number; language?: string | null; pushed_at?: string | null } | null) => {
-        if (!alive) return;
-        setRepo(
-          data
-            ? { stars: data.stargazers_count ?? 0, language: data.language ?? null, pushedAt: data.pushed_at ?? null }
-            : "missing",
-        );
-      })
+      .then(
+        (
+          data: {
+            stargazers_count?: number;
+            language?: string | null;
+            pushed_at?: string | null;
+          } | null,
+        ) => {
+          if (!alive) return;
+          setRepo(
+            data
+              ? {
+                  stars: data.stargazers_count ?? 0,
+                  language: data.language ?? null,
+                  pushedAt: data.pushed_at ?? null,
+                }
+              : "missing",
+          );
+        },
+      )
       .catch(() => alive && setRepo("missing"));
     return () => {
       alive = false;
@@ -100,7 +123,11 @@ function HandinCell({ handin, userId }: { handin: Handin; userId: string }) {
       <span
         className={cn(
           "whitespace-nowrap text-xs font-semibold",
-          done === handinSteps.length ? "text-success" : done > 0 ? "text-primary" : "text-muted-foreground",
+          done === handinSteps.length
+            ? "text-success"
+            : done > 0
+              ? "text-primary"
+              : "text-muted-foreground",
         )}
       >
         {done === 0 && !handin.github && !handin.deploy ? h.none : h.of(done, handinSteps.length)}
@@ -148,9 +175,21 @@ function HandinCell({ handin, userId }: { handin: Handin; userId: string }) {
 }
 
 const noveltyTone = (value: number | null) =>
-  value === null ? "text-muted-foreground" : value >= 70 ? "text-success" : value >= 40 ? "text-chart-4" : "text-destructive";
+  value === null
+    ? "text-muted-foreground"
+    : value >= 70
+      ? "text-success"
+      : value >= 40
+        ? "text-chart-4"
+        : "text-destructive";
 
-export function ProjectsPanel({ rows, trackId }: { rows: RpcOutput<"groups.projects">; trackId: string }) {
+export function ProjectsPanel({
+  rows,
+  trackId,
+}: {
+  rows: RpcOutput<"groups.projects">;
+  trackId: string;
+}) {
   const { lms } = useI18n();
   const tp = lms.teach.group.projects;
   const stages = lms.campus.projects.stages as Record<string, string>;
@@ -179,15 +218,22 @@ export function ProjectsPanel({ rows, trackId }: { rows: RpcOutput<"groups.proje
                 return projects.map((project, index) => (
                   <tr
                     key={`${member.id}-${project?.id ?? "none"}`}
-                    className={cn("align-top", index === projects.length - 1 && "border-b border-border/60 last:border-0")}
+                    className={cn(
+                      "align-top",
+                      index === projects.length - 1 && "border-b border-border/60 last:border-0",
+                    )}
                   >
                     <td className="py-2.5 pr-2">
                       {index === 0 && (
                         <span className="flex items-center gap-2.5">
                           <Avatar name={member.name} hue={member.hue} size={32} />
                           <span className="min-w-0">
-                            <span className="block truncate font-medium text-foreground">{member.name}</span>
-                            <span className="block truncate text-xs text-muted-foreground">{member.email}</span>
+                            <span className="block truncate font-medium text-foreground">
+                              {member.name}
+                            </span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {member.email}
+                            </span>
                           </span>
                         </span>
                       )}
@@ -196,7 +242,9 @@ export function ProjectsPanel({ rows, trackId }: { rows: RpcOutput<"groups.proje
                       {project ? (
                         <>
                           <span className="block font-medium text-foreground">{project.title}</span>
-                          <span className="text-xs text-muted-foreground">{stages[project.stage] ?? project.stage}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {stages[project.stage] ?? project.stage}
+                          </span>
                         </>
                       ) : (
                         <span className="text-xs text-muted-foreground">{tp.noProject}</span>
@@ -204,18 +252,33 @@ export function ProjectsPanel({ rows, trackId }: { rows: RpcOutput<"groups.proje
                     </td>
                     <td className="px-2 py-2.5 text-center">
                       {project && (
-                        <span className={cn("font-display text-lg font-bold", noveltyTone(project.novelty))}>
-                          {project.novelty ?? <span className="text-xs font-normal">{tp.notChecked}</span>}
+                        <span
+                          className={cn(
+                            "font-display text-lg font-bold",
+                            noveltyTone(project.novelty),
+                          )}
+                        >
+                          {project.novelty ?? (
+                            <span className="text-xs font-normal">{tp.notChecked}</span>
+                          )}
                         </span>
                       )}
                     </td>
-                    <td className="max-w-56 px-2 py-2.5">{project && <RepoLink url={project.repoUrl || member.handin.github} />}</td>
-                    <td className="px-2 py-2.5">{index === 0 && <HandinCell handin={member.handin} userId={member.id} />}</td>
+                    <td className="max-w-56 px-2 py-2.5">
+                      {project && <RepoLink url={project.repoUrl || member.handin.github} />}
+                    </td>
+                    <td className="px-2 py-2.5">
+                      {index === 0 && <HandinCell handin={member.handin} userId={member.id} />}
+                    </td>
                     <td className="px-2 py-2.5 text-xs">
                       {index === 0 && (
                         <>
-                          <span className="block text-foreground">{tp.lessons(member.lessons, total)}</span>
-                          <span className="text-muted-foreground">{tp.points(member.points, member.graded)}</span>
+                          <span className="block text-foreground">
+                            {tp.lessons(member.lessons, total)}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {tp.points(member.points, member.graded)}
+                          </span>
                         </>
                       )}
                     </td>

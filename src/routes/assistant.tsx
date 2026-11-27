@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { useAction } from "@/lms/client";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/assistant")({
   beforeLoad: ({ context, location }) => {
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/assistant")({
   },
   loader: () => rpc("campus.mine"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "ЖИ-ассистент" : "ИИ-ассистент"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "assistant")} | Proto AI` }],
   }),
   component: AssistantPage,
 });
@@ -32,18 +33,44 @@ function AssistantPage() {
   const navigate = useNavigate();
   const run = useAction();
   const courses = [...mine.learning, ...mine.teaching].filter(
-    (course, index, list) => course.kind === "native" && list.findIndex((other) => other.id === course.id) === index,
+    (course, index, list) =>
+      course.kind === "native" && list.findIndex((other) => other.id === course.id) === index,
   );
   const [courseId, setCourseId] = useState<string>("");
-  const [article, setArticle] = useState({ topic: "", field: "", findings: "", journal: "", style: "gost" as "gost" | "apa" });
+  const [article, setArticle] = useState({
+    topic: "",
+    field: "",
+    findings: "",
+    journal: "",
+    style: "gost" as "gost" | "apa",
+  });
   const [busy, setBusy] = useState(false);
   const teacher = user?.role !== "student";
 
   const tools = [
-    { to: "/opportunities" as const, icon: Rocket, title: a.toolApplication, text: c.opportunities.subtitle },
+    {
+      to: "/opportunities" as const,
+      icon: Rocket,
+      title: a.toolApplication,
+      text: c.opportunities.subtitle,
+    },
     { to: "/projects" as const, icon: Lightbulb, title: a.toolProjects, text: c.projects.subtitle },
-    ...(teacher ? [{ to: "/teach/courses" as const, icon: BookMarked, title: a.toolSyllabus, text: c.teachCourse.syllabusText }] : []),
-    { to: "/documents" as const, icon: FileText, title: c.nav.documents, text: c.documents.subtitle },
+    ...(teacher
+      ? [
+          {
+            to: "/teach/courses" as const,
+            icon: BookMarked,
+            title: a.toolSyllabus,
+            text: c.teachCourse.syllabusText,
+          },
+        ]
+      : []),
+    {
+      to: "/documents" as const,
+      icon: FileText,
+      title: c.nav.documents,
+      text: c.documents.subtitle,
+    },
   ];
 
   return (
@@ -53,7 +80,11 @@ function AssistantPage() {
         <div className="flex h-[38rem] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
             <span className="text-sm text-muted-foreground">{a.context}</span>
-            <select value={courseId} onChange={(event) => setCourseId(event.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 text-sm">
+            <select
+              value={courseId}
+              onChange={(event) => setCourseId(event.target.value)}
+              className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 text-sm"
+            >
               <option value="">{a.general}</option>
               {courses.map((course) => (
                 <option key={course.id} value={course.id}>
@@ -68,7 +99,11 @@ function AssistantPage() {
           {tools.map((tool) => {
             const Icon = tool.icon;
             return (
-              <Link key={tool.to} to={tool.to} className="flex gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40">
+              <Link
+                key={tool.to}
+                to={tool.to}
+                className="flex gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40"
+              >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-chart-5 text-white">
                   <Icon className="size-5" />
                 </span>
@@ -96,23 +131,48 @@ function AssistantPage() {
         >
           <label className="text-sm">
             {c.article.topic}
-            <input required minLength={3} value={article.topic} onChange={(event) => setArticle({ ...article, topic: event.target.value })} className={`mt-1 ${field}`} />
+            <input
+              required
+              minLength={3}
+              value={article.topic}
+              onChange={(event) => setArticle({ ...article, topic: event.target.value })}
+              className={`mt-1 ${field}`}
+            />
           </label>
           <label className="text-sm">
             {c.article.field}
-            <input value={article.field} onChange={(event) => setArticle({ ...article, field: event.target.value })} className={`mt-1 ${field}`} />
+            <input
+              value={article.field}
+              onChange={(event) => setArticle({ ...article, field: event.target.value })}
+              className={`mt-1 ${field}`}
+            />
           </label>
           <label className="text-sm md:col-span-2">
             {c.article.findings}
-            <textarea value={article.findings} onChange={(event) => setArticle({ ...article, findings: event.target.value })} rows={5} className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+            <textarea
+              value={article.findings}
+              onChange={(event) => setArticle({ ...article, findings: event.target.value })}
+              rows={5}
+              className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm"
+            />
           </label>
           <label className="text-sm">
             {c.article.journal}
-            <input value={article.journal} onChange={(event) => setArticle({ ...article, journal: event.target.value })} className={`mt-1 ${field}`} />
+            <input
+              value={article.journal}
+              onChange={(event) => setArticle({ ...article, journal: event.target.value })}
+              className={`mt-1 ${field}`}
+            />
           </label>
           <label className="text-sm">
             {c.article.style}
-            <select value={article.style} onChange={(event) => setArticle({ ...article, style: event.target.value as "gost" | "apa" })} className={`mt-1 ${field}`}>
+            <select
+              value={article.style}
+              onChange={(event) =>
+                setArticle({ ...article, style: event.target.value as "gost" | "apa" })
+              }
+              className={`mt-1 ${field}`}
+            >
               <option value="gost">{c.article.styles["gost"]}</option>
               <option value="apa">{c.article.styles["apa"]}</option>
             </select>

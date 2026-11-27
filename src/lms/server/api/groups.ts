@@ -143,7 +143,10 @@ export const groupsApi = {
        WHERE memberships.group_id = ? ORDER BY projects.updated_at DESC`,
       input.id,
     );
-    const handins = await handinsOf(ctx.db, members.map((member) => member.id));
+    const handins = await handinsOf(
+      ctx.db,
+      members.map((member) => member.id),
+    );
     return members.map((member) => ({
       id: member.id,
       name: member.name,

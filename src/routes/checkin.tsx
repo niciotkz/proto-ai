@@ -5,6 +5,7 @@ import { z } from "zod";
 import { CheckinFrame, CheckinResult, useClaimCheckin } from "@/components/lms/checkin-result";
 import { useI18n } from "@/lib/i18n";
 import { requireUser } from "@/lms/guards";
+import { titleWord } from "@/lms/strings/titles";
 
 // Where sign-in returns a student who scanned the QR before logging in: the claim from that scan
 // stays valid for a few minutes.
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/checkin")({
   },
   head: ({ match }) => ({
     meta: [
-      { title: `${match.context.locale === "kk" ? "Белгілену" : "Отметка"} | Proto AI` },
+      { title: `${titleWord(match.context.locale, "checkin")} | Proto AI` },
       { name: "robots", content: "noindex" },
     ],
   }),

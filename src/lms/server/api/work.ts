@@ -91,10 +91,14 @@ export type WorkView = ReturnType<typeof workView>;
 const processSchema = z.object({
   typed: z.number().int().min(0).max(5_000_000),
   pasted: z.number().int().min(0).max(5_000_000),
-  pastes: z.array(z.object({ at: z.number().int().min(0), chars: z.number().int().min(0) })).max(300),
+  pastes: z
+    .array(z.object({ at: z.number().int().min(0), chars: z.number().int().min(0) }))
+    .max(300),
   activeMs: z.number().int().min(0).max(1_000_000_000),
   sessions: z.number().int().min(0).max(10_000),
-  timeline: z.array(z.object({ t: z.number().int().min(0), len: z.number().int().min(0) })).max(400),
+  timeline: z
+    .array(z.object({ t: z.number().int().min(0), len: z.number().int().min(0) }))
+    .max(400),
 });
 
 async function loadItem(ctx: Ctx, itemId: string) {
@@ -127,11 +131,7 @@ async function staffIds(ctx: Ctx, courseId: string) {
 
 // The report keeps the matched passages so the teacher and the student see the same evidence.
 async function checkSimilarity(ctx: Ctx, row: WorkRow) {
-  const report = await similarityReport(
-    ctx.db,
-    row.body,
-    (source) => source === `work:${row.id}`,
-  );
+  const report = await similarityReport(ctx.db, row.body, (source) => source === `work:${row.id}`);
   await ctx.db.run(
     "UPDATE works SET similarity = ?, similarity_report = ?, checked_at = ? WHERE id = ?",
     report.score,
@@ -149,14 +149,21 @@ export const workApi = {
       body: z.string().max(60_000),
       links: z.array(z.string().trim().url().max(500)).max(10),
       file: z
-        .object({ name: z.string().max(200), type: z.string().max(120), data: z.string().max(1_400_000) })
+        .object({
+          name: z.string().max(200),
+          type: z.string().max(120),
+          data: z.string().max(1_400_000),
+        })
         .nullable()
         .optional(),
       removeFile: z.boolean().optional(),
       process: processSchema,
       disclosure: z
         .object({
-          level: z.number().int().refine((value): value is AiLevel => aiLevels.includes(value as AiLevel)),
+          level: z
+            .number()
+            .int()
+            .refine((value): value is AiLevel => aiLevels.includes(value as AiLevel)),
           tools: z.string().max(300),
           how: z.string().max(2000),
         })
@@ -175,7 +182,8 @@ export const workApi = {
         item.id,
         ctx.user.id,
       );
-      if (existing && (existing.status === "submitted" || existing.status === "graded")) fail("conflict");
+      if (existing && (existing.status === "submitted" || existing.status === "graded"))
+        fail("conflict");
       if (input.submit && (!input.pledge || !input.disclosure)) fail("invalid");
       const data = itemData(item.data);
       const id = existing?.id ?? newId();
@@ -183,7 +191,9 @@ export const workApi = {
       const fileName = input.removeFile ? null : (input.file?.name ?? existing?.file_name ?? null);
       const fileType = input.removeFile ? null : (input.file?.type ?? existing?.file_type ?? null);
       const fileData = input.removeFile ? null : (input.file?.data ?? existing?.file_data ?? null);
-      const disclosure = input.disclosure ? JSON.stringify(input.disclosure) : (existing?.disclosure ?? null);
+      const disclosure = input.disclosure
+        ? JSON.stringify(input.disclosure)
+        : (existing?.disclosure ?? null);
       if (existing) {
         await ctx.db.run(
           `UPDATE works SET status = ?, body = ?, links = ?, file_name = ?, file_type = ?, file_data = ?, disclosure = ?,
@@ -239,7 +249,13 @@ export const workApi = {
         await ctx.db.batch(indexStatements(`work:${id}`, input.body));
         await checkSimilarity(ctx, await workRow(ctx, id));
         for (const teacher of await staffIds(ctx, item.course_id)) {
-          await notify(ctx, teacher, "work_submitted", { name: ctx.user.name, title: item.title }, `/teach/work/${id}`);
+          await notify(
+            ctx,
+            teacher,
+            "work_submitted",
+            { name: ctx.user.name, title: item.title },
+            `/teach/work/${id}`,
+          );
         }
       }
       return workView(await workRow(ctx, id));
@@ -253,7 +269,11 @@ export const workApi = {
       if (!access.staff) fail("forbidden");
     }
     if (!row.file_data) fail("not_found");
-    return { name: row.file_name ?? "file", type: row.file_type ?? "application/octet-stream", data: row.file_data ?? "" };
+    return {
+      name: row.file_name ?? "file",
+      type: row.file_type ?? "application/octet-stream",
+      data: row.file_data ?? "",
+    };
   }),
 
   // Everything the student has to hand in across their courses.
@@ -309,7 +329,10 @@ export const workApi = {
 
   // Work waiting for the teacher in the courses they teach.
   queue: teacherProcedure(
-    z.object({ courseId: z.string().max(40).optional(), status: z.enum(["submitted", "returned", "graded", "all"]).optional() }),
+    z.object({
+      courseId: z.string().max(40).optional(),
+      status: z.enum(["submitted", "returned", "graded", "all"]).optional(),
+    }),
     async (ctx, input) => {
       const status = input.status ?? "submitted";
       const rows = await ctx.db.all<{
@@ -377,7 +400,14 @@ export const workApi = {
       "SELECT name, hue, email FROM users WHERE id = ?",
       row.user_id,
     );
-    const logs = await ctx.db.all<{ id: string; tool: string; input: string; output: string; mode: string; at: string }>(
+    const logs = await ctx.db.all<{
+      id: string;
+      tool: string;
+      input: string;
+      output: string;
+      mode: string;
+      at: string;
+    }>(
       "SELECT id, tool, input, output, mode, at FROM ai_logs WHERE user_id = ? AND item_id = ? ORDER BY at",
       row.user_id,
       row.item_id,
@@ -394,7 +424,12 @@ export const workApi = {
       staff: access.staff,
       course: { id: access.course.id, code: access.course.code, title: access.course.title },
       item: { id: row.item_id, title: item?.title ?? "", body: item?.body ?? "", data },
-      student: { id: row.user_id, name: student?.name ?? "", hue: student?.hue ?? 220, email: student?.email ?? "" },
+      student: {
+        id: row.user_id,
+        name: student?.name ?? "",
+        hue: student?.hue ?? 220,
+        email: student?.email ?? "",
+      },
       report: parseJson<SimilarityReport | null>(row.similarity_report, null),
       process: summarizeProcess(view.process, row.body.length),
       aiDraft: access.staff ? parseJson<unknown>(row.ai_draft, null) : null,
@@ -452,7 +487,14 @@ export const workApi = {
       if (input.status === "graded" && item) {
         const columnId = await syncItemColumn(
           ctx.db,
-          { id: item.id, courseId: row.course_id, title: item.title, period: data.period, weight: data.weight, points: data.points },
+          {
+            id: item.id,
+            courseId: row.course_id,
+            title: item.title,
+            period: data.period,
+            weight: data.weight,
+            points: data.points,
+          },
           newId,
         );
         await ctx.db.run(

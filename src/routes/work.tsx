@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/work")({
   beforeLoad: ({ context, location }) => {
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/work")({
   },
   loader: () => rpc("work.mine", {}),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Менің тапсырмаларым" : "Мои задания"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "work")} | Proto AI` }],
   }),
   component: WorkPage,
 });
@@ -34,7 +35,10 @@ function WorkPage() {
       ) : (
         <ul className="space-y-2">
           {rows.map((row) => {
-            const overdue = row.dueAt !== null && Date.parse(row.dueAt) < now && (row.status === null || row.status === "draft");
+            const overdue =
+              row.dueAt !== null &&
+              Date.parse(row.dueAt) < now &&
+              (row.status === null || row.status === "draft");
             return (
               <li key={row.itemId}>
                 <Link
@@ -42,7 +46,10 @@ function WorkPage() {
                   params={{ courseId: row.courseId, itemId: row.itemId }}
                   className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl text-white" style={{ background: courseGradient(row.hue) }}>
+                  <span
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl text-white"
+                    style={{ background: courseGradient(row.hue) }}
+                  >
                     <ClipboardCheck className="size-5" />
                   </span>
                   <span className="min-w-48 flex-1">
@@ -53,8 +60,15 @@ function WorkPage() {
                   </span>
                   <AiLevelBadge level={row.aiLevel} />
                   {row.dueAt && (
-                    <span className={cn("text-xs", overdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
-                      {overdue ? w.overdue : lms.campus.course.due(formatDateTime(row.dueAt, locale))}
+                    <span
+                      className={cn(
+                        "text-xs",
+                        overdue ? "font-semibold text-destructive" : "text-muted-foreground",
+                      )}
+                    >
+                      {overdue
+                        ? w.overdue
+                        : lms.campus.course.due(formatDateTime(row.dueAt, locale))}
                     </span>
                   )}
                   <WorkStatusBadge status={row.status ?? "draft"} />

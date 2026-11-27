@@ -21,10 +21,10 @@ import { Programs } from "@/components/lms/landing-programs";
 import { at, HandLine, IconSwap } from "@/components/lms/landing-parts";
 import { PlatformGrid } from "@/components/lms/landing-platform";
 import { useI18n } from "@/lib/i18n";
-import { localeNames, locales } from "@/lib/locale";
 import { getTheme, saveTheme, type Theme } from "@/lib/theme";
 import { ui } from "@/lib/ui-strings";
 import { cn } from "@/lib/utils";
+import { LanguageMenu } from "@/components/language-menu";
 
 export const Route = createFileRoute("/")({
   staticData: { chrome: "bare" },
@@ -154,25 +154,7 @@ function Header() {
           </Link>
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          {/* Radii nest: 8px segment + 2px padding. */}
-          <div className="flex items-center rounded-[10px] bg-secondary p-0.5">
-            {locales.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={item === locale}
-                onClick={() => setLocale(item)}
-                className={cn(
-                  "press min-h-8 rounded-[8px] px-2.5 text-[0.8125rem] font-semibold",
-                  item === locale
-                    ? "surface bg-card text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {localeNames[item]}
-              </button>
-            ))}
-          </div>
+          <LanguageMenu />
           <ThemeSwitch />
           {status.user ? (
             <Link to="/dashboard" className={account}>

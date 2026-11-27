@@ -10,6 +10,7 @@ import { formatRelative } from "@/lms/format";
 import { achievementIcons, type AchievementKey } from "@/lms/gamification";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/notifications")({
   beforeLoad: ({ context, location }) => {
@@ -17,9 +18,7 @@ export const Route = createFileRoute("/notifications")({
   },
   loader: () => rpc("social.notifications"),
   head: ({ match }) => ({
-    meta: [
-      { title: `${match.context.locale === "kk" ? "Хабарландырулар" : "Уведомления"} | Proto AI` },
-    ],
+    meta: [{ title: `${titleWord(match.context.locale, "notifications")} | Proto AI` }],
   }),
   component: NotificationsPage,
 });

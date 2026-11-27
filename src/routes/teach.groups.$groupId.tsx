@@ -30,7 +30,15 @@ import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
 
-const tabs = ["members", "projects", "schedule", "attendance", "grades", "analytics", "settings"] as const;
+const tabs = [
+  "members",
+  "projects",
+  "schedule",
+  "attendance",
+  "grades",
+  "analytics",
+  "settings",
+] as const;
 
 export const Route = createFileRoute("/teach/groups/$groupId")({
   validateSearch: z.object({ tab: z.enum(tabs).optional() }),

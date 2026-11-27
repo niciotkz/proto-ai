@@ -22,11 +22,8 @@ import type { ReactNode } from "react";
 
 import { LogoMark } from "@/components/lms/brand";
 import { useI18n } from "@/lib/i18n";
-import { localeNames, locales } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-
-// Full names, so the Kazakh version is easy to find for a reader who looks for it.
-const languageNames = { ru: "Русский", kk: "Қазақша" } as const;
+import { LanguageMenu } from "@/components/language-menu";
 
 export const kumisFrame = "mx-auto max-w-6xl px-4 sm:px-8";
 export const kumisButton =
@@ -125,29 +122,7 @@ export function KumisHeader({ anchors }: { anchors?: boolean }) {
           </nav>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <div
-            role="group"
-            aria-label="Тіл / Язык"
-            className="flex items-center rounded-xl border border-border bg-card p-1"
-          >
-            {locales.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={item === locale}
-                onClick={() => setLocale(item)}
-                className={cn(
-                  "press min-h-10 rounded-lg px-3 text-base font-semibold sm:px-4",
-                  item === locale
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span className="sm:hidden">{localeNames[item]}</span>
-                <span className="hidden sm:inline">{languageNames[item]}</span>
-              </button>
-            ))}
-          </div>
+          <LanguageMenu full className="min-h-11 px-3 text-base" />
           <a
             href="tel:102"
             className="press hidden min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-secondary sm:inline-flex"

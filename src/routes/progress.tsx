@@ -39,7 +39,10 @@ function ProgressPage() {
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
-          [t.progress.stats.lessons, hydrated ? `${stats.completedCount} / ${stats.totalLessons}` : "—"],
+          [
+            t.progress.stats.lessons,
+            hydrated ? `${stats.completedCount} / ${stats.totalLessons}` : "—",
+          ],
           [t.progress.stats.percent, hydrated ? `${stats.percent}%` : "—"],
           [t.progress.stats.quizzes, hydrated ? String(stats.quizCount) : "—"],
           [t.progress.stats.hours, hydrated ? `${stats.hoursDone} / ${totalHours}` : "—"],
@@ -95,7 +98,9 @@ function ProgressPage() {
                           <CheckCircle2
                             className={`size-4 shrink-0 ${isDone ? "text-success" : "text-muted-foreground/40"}`}
                           />
-                          <span className="truncate">{t.lesson.numbered(lesson.num, lesson.title)}</span>
+                          <span className="truncate">
+                            {t.lesson.numbered(lesson.num, lesson.title)}
+                          </span>
                         </Link>
                         <span className="shrink-0 text-xs text-muted-foreground">
                           {quizRecord ? t.lesson.quizScore(quizRecord.best, quizRecord.total) : `—`}

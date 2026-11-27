@@ -26,7 +26,7 @@ export const Route = createFileRoute("/glossary")({
 });
 
 function GlossaryPage() {
-  const { t, content } = useI18n();
+  const { t, content, locale } = useI18n();
   const { glossary } = content;
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
@@ -42,13 +42,18 @@ function GlossaryPage() {
   const groups = useMemo(() => {
     const map = new Map<string, typeof glossary>();
     for (const entry of filtered) {
-      const letter = (glossaryKey(entry.t)[0] ?? "").toUpperCase();
+      // Uzbek oʻ, gʻ, sh and ch are letters of their own and head their own group.
+      const key = glossaryKey(entry.t);
+      const pair = locale === "uz" ? /^(oʻ|gʻ|sh|ch)/i.exec(key)?.[0] : undefined;
+      const letter = pair
+        ? `${pair[0]?.toUpperCase()}${pair.slice(1).toLowerCase()}`
+        : (key[0] ?? "").toUpperCase();
       const list = map.get(letter);
       if (list) list.push(entry);
       else map.set(letter, [entry]);
     }
     return [...map.entries()];
-  }, [filtered]);
+  }, [filtered, locale]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">

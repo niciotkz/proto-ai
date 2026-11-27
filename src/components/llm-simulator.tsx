@@ -69,6 +69,7 @@ const AssistantMessage = memo(function AssistantMessage({
   onRepeat: () => void;
   onPrompt: (prompt: string) => void;
 }) {
+  const { t } = useI18n();
   const streaming = message.status === "streaming";
 
   return (
@@ -102,7 +103,7 @@ const AssistantMessage = memo(function AssistantMessage({
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
             {message.variants.length > 0 && <span className="font-medium">{c.variant(message.variants.length + 1)}</span>}
             <span>{c.tokens(message.tokens.length)}</span>
-            <span>T {message.temperature.toFixed(1).replace(".", ",")}</span>
+            <span>T {message.temperature.toFixed(1).replace(".", t.simulator.hood.decimalMark)}</span>
             {message.status === "stopped" && <span>{c.stopped}</span>}
             {message.status === "cut" && <span className="font-medium text-destructive">{c.cut}</span>}
             {isLatest && (

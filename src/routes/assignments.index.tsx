@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/assignments/")({
   beforeLoad: ({ context, location }) => {
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/assignments/")({
   },
   loader: () => rpc("assignments.mine"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Тапсырмалар" : "Задания"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "assignments")} | Proto AI` }],
   }),
   component: AssignmentsPage,
 });

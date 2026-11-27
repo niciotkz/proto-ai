@@ -3,8 +3,15 @@
 
 type R2ObjectLike = { body: ReadableStream; size: number };
 type R2Like = {
-  put(key: string, value: ReadableStream | ArrayBuffer, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
-  get(key: string, options?: { range?: { offset: number; length: number } }): Promise<R2ObjectLike | null>;
+  put(
+    key: string,
+    value: ReadableStream | ArrayBuffer,
+    options?: { httpMetadata?: { contentType?: string } },
+  ): Promise<unknown>;
+  get(
+    key: string,
+    options?: { range?: { offset: number; length: number } },
+  ): Promise<R2ObjectLike | null>;
   head(key: string): Promise<{ size: number } | null>;
   delete(key: string): Promise<void>;
 };
@@ -51,8 +58,12 @@ async function diskStorage(): Promise<Storage | null> {
   const pipeName = "node:stream/promises";
   const fs = (await import(/* @vite-ignore */ fsName)) as typeof import("node:fs");
   const path = (await import(/* @vite-ignore */ pathName)) as typeof import("node:path");
-  const { Readable } = (await import(/* @vite-ignore */ streamName)) as typeof import("node:stream");
-  const { pipeline } = (await import(/* @vite-ignore */ pipeName)) as typeof import("node:stream/promises");
+  const { Readable } = (await import(
+    /* @vite-ignore */ streamName
+  )) as typeof import("node:stream");
+  const { pipeline } = (await import(
+    /* @vite-ignore */ pipeName
+  )) as typeof import("node:stream/promises");
   const root = process.env["LMS_FILES_PATH"] ?? path.join(process.cwd(), ".data", "files");
   // Keys are made by the server ("handin/<user>/<item>/<id>"), never by the client.
   const fileOf = (key: string) => path.join(root, ...key.split("/"));
@@ -67,7 +78,10 @@ async function diskStorage(): Promise<Storage | null> {
       const file = fileOf(key);
       if (!fs.existsSync(file)) return null;
       const size = range ? range.end - range.start + 1 : fs.statSync(file).size;
-      const stream = fs.createReadStream(file, range ? { start: range.start, end: range.end } : undefined);
+      const stream = fs.createReadStream(
+        file,
+        range ? { start: range.start, end: range.end } : undefined,
+      );
       return { body: Readable.toWeb(stream) as unknown as ReadableStream, size };
     },
     async size(key) {

@@ -1,5 +1,9 @@
 import type { Locale } from "@/lib/locale";
 
+import { en } from "./ui-strings-en";
+import { ky } from "./ui-strings-ky";
+import { uz } from "./ui-strings-uz";
+
 const ru = {
   brand: "Проект с ИИ-агентом",
   chrome: {
@@ -53,13 +57,15 @@ const ru = {
     glossaryTitle: "Глоссарий курса",
     glossaryText: (terms: number) => `Термины от CustDev до юнит-экономики с поиском: ${terms}.`,
     templatesTitle: "Шаблоны документов",
-    templatesText: (count: number) => `Готовые формулировки и таблицы: ${count}. Копируйте в свой проект.`,
+    templatesText: (count: number) =>
+      `Готовые формулировки и таблицы: ${count}. Копируйте в свой проект.`,
   },
   module: {
     fallbackCode: "Модуль",
     fallbackTitle: "Модуль курса",
     fallbackDescription: "Модуль курса «Проект с ИИ-агентом».",
-    metaDescription: (subtitle: string, result: string) => `${subtitle}. Результат модуля: ${result}.`,
+    metaDescription: (subtitle: string, result: string) =>
+      `${subtitle}. Результат модуля: ${result}.`,
     back: "← Программа курса",
     result: "Результат модуля:",
     done: (done: number, total: number) => `Пройдено ${done} из ${total}`,
@@ -241,6 +247,8 @@ const ru = {
       tryNext: "Попробуйте дальше:",
     },
     hood: {
+      // English writes a decimal point; the other site languages a decimal comma.
+      decimalMark: ",",
       title: "Под капотом LLM",
       speedLabel: "Скорость генерации",
       speeds: { slow: "Медленно", normal: "Обычно", fast: "Быстро" },
@@ -264,13 +272,20 @@ const ru = {
         tokenize: (tokens: number, total: number) =>
           `Сообщение разбито на ${tokens} ток. и добавлено в контекст. Теперь модель видит ${total} ток.`,
         embed: (step: number) => `Токен ${step}. Контекст превращается в векторы чисел.`,
-        attention: (step: number) => `Токен ${step}. Слои сети взвешивают, какие токены контекста важнее для продолжения.`,
-        probabilities: (step: number) => `Токен ${step}. Сеть оценила весь словарь, а softmax перевёл оценки в вероятности.`,
-        sampling: (step: number, token: string) => `Токен ${step}. Случайное число выбрало ${token}.`,
-        greedy: (step: number, token: string) => `Токен ${step}. При T = 0 случайности нет: берём самый вероятный, ${token}.`,
-        forced: (step: number, token: string) => `Токен ${step}. Вы выбрали ${token} вместо модели.`,
-        append: (step: number, token: string) => `Токен ${step}. ${token} дописан в контекст, и цикл начинается заново.`,
-        done: (tokens: number) => `Готово: ${tokens} ток. в ответе. Выпал стоп-токен, и модель остановилась.`,
+        attention: (step: number) =>
+          `Токен ${step}. Слои сети взвешивают, какие токены контекста важнее для продолжения.`,
+        probabilities: (step: number) =>
+          `Токен ${step}. Сеть оценила весь словарь, а softmax перевёл оценки в вероятности.`,
+        sampling: (step: number, token: string) =>
+          `Токен ${step}. Случайное число выбрало ${token}.`,
+        greedy: (step: number, token: string) =>
+          `Токен ${step}. При T = 0 случайности нет: берём самый вероятный, ${token}.`,
+        forced: (step: number, token: string) =>
+          `Токен ${step}. Вы выбрали ${token} вместо модели.`,
+        append: (step: number, token: string) =>
+          `Токен ${step}. ${token} дописан в контекст, и цикл начинается заново.`,
+        done: (tokens: number) =>
+          `Готово: ${tokens} ток. в ответе. Выпал стоп-токен, и модель остановилась.`,
         stopped: "Генерация остановлена.",
         cut: "Контекстное окно заполнено, и ответ оборвался.",
       },
@@ -278,13 +293,20 @@ const ru = {
         title: "Деление на токены",
         hint: "Модель читает не буквы, а токены: части слов, слова и знаки. У каждого токена есть номер в словаре.",
         draft: "Черновик",
-        stats: (chars: number, tokens: number, ratio: string) => `${chars} симв. → ${tokens} ток. · ${ratio} симв. на токен`,
+        stats: (chars: number, tokens: number, ratio: string) =>
+          `${chars} симв. → ${tokens} ток. · ${ratio} симв. на токен`,
       },
       window: {
         title: "Контекстное окно",
         hint: "Столько токенов модель видит за один раз. Историю сервис присылает заново, а то, что не влезло, для модели не существует.",
         sizeLabel: "Размер окна",
-        legend: { system: "Системный промпт", history: "История", user: "Ваше сообщение", reply: "Ответ", draft: "Черновик" },
+        legend: {
+          system: "Системный промпт",
+          history: "История",
+          user: "Ваше сообщение",
+          reply: "Ответ",
+          draft: "Черновик",
+        },
         outside: (tokens: number) => `Вне окна: ${tokens} ток.`,
         real: "В настоящих моделях окно вмещает сотни тысяч токенов и больше. Здесь оно мало, чтобы увидеть переполнение.",
       },
@@ -312,7 +334,8 @@ const ru = {
         token: "Токен",
         logit: "Логит",
         rest: "Остальные",
-        pickHint: "На паузе можно нажать на токен и выбрать его вместо модели, даже после перемотки назад.",
+        pickHint:
+          "На паузе можно нажать на токен и выбрать его вместо модели, даже после перемотки назад.",
       },
       sampling: {
         title: "Случайный выбор",
@@ -330,7 +353,8 @@ const ru = {
       },
       cost: {
         title: "Цена запроса",
-        request: (cost: string, input: number, output: number) => `≈ ${cost} $ · вход ${input} · выход ${output}`,
+        request: (cost: string, input: number, output: number) =>
+          `≈ ${cost} $ · вход ${input} · выход ${output}`,
         chat: (cost: string) => `Весь чат ≈ ${cost} $`,
         hint: "Условный тариф: 3 $ и 15 $ за 1 млн токенов. Каждое сообщение отправляет историю заново, поэтому длинный чат дороже.",
       },
@@ -387,7 +411,8 @@ const kk: UiStrings = {
     academicHours: (hours) => `${hours} академиялық сағат`,
     nav: { home: "Бағдарлама", glossary: "Глоссарий", templates: "Үлгілер", progress: "Прогресс" },
     languageLabel: "Сайт тілі",
-    footerCourse: (modules, hours) => `«ЖИ-агентпен жоба» курсы · ${modules} модуль · ${hours} сағат`,
+    footerCourse: (modules, hours) =>
+      `«ЖИ-агентпен жоба» курсы · ${modules} модуль · ${hours} сағат`,
     footerProgress: "Прогресс браузеріңізде жергілікті түрде сақталады",
   },
   root: {
@@ -400,7 +425,8 @@ const kk: UiStrings = {
     notFoundText: "Курста мұндай сабақ немесе бөлім жоқ.",
     toProgram: "Курс бағдарламасына өту",
     errorTitle: "Бет жүктелмеді",
-    errorText: "Біз жақта бірдеңе бұзылды. Бетті жаңартып көріңіз немесе курс бағдарламасына оралыңыз.",
+    errorText:
+      "Біз жақта бірдеңе бұзылды. Бетті жаңартып көріңіз немесе курс бағдарламасына оралыңыз.",
     retry: "Қайта көру",
   },
   home: {
@@ -428,9 +454,11 @@ const kk: UiStrings = {
     points: (points) => `${points} ұпай`,
     safetyTitle: "Қауіпсіздік ережелері",
     glossaryTitle: "Курс глоссарийі",
-    glossaryText: (terms) => `CustDev-тен юнит-экономикаға дейінгі терминдер, іздеу мүмкіндігімен: ${terms}.`,
+    glossaryText: (terms) =>
+      `CustDev-тен юнит-экономикаға дейінгі терминдер, іздеу мүмкіндігімен: ${terms}.`,
     templatesTitle: "Құжат үлгілері",
-    templatesText: (count) => `Дайын тұжырымдар мен кестелер: ${count}. Өз жобаңызға көшіріп алыңыз.`,
+    templatesText: (count) =>
+      `Дайын тұжырымдар мен кестелер: ${count}. Өз жобаңызға көшіріп алыңыз.`,
   },
   module: {
     fallbackCode: "Модуль",
@@ -543,7 +571,8 @@ const kk: UiStrings = {
       saving: "Сақталуда…",
       filled: (done, total) => `${total} өрістің ${done}-і толтырылды`,
       myWork: "Менің жобам: осы сабақта жазғандарыңыз",
-      myWorkEmpty: "Әзірге ештеңе жазылмаған. Қадамдарға оралып, «Сіздің жобаңыз» өрістерін толтырыңыз.",
+      myWorkEmpty:
+        "Әзірге ештеңе жазылмаған. Қадамдарға оралып, «Сіздің жобаңыз» өрістерін толтырыңыз.",
       inClass: "Сабақта",
       atHome: "Үйде",
       minutesShort: (minutes) => `${minutes} мин`,
@@ -612,6 +641,7 @@ const kk: UiStrings = {
       tryNext: "Әрі қарай көріңіз:",
     },
     hood: {
+      decimalMark: ",",
       title: "LLM ішінде",
       speedLabel: "Генерация жылдамдығы",
       speeds: { slow: "Баяу", normal: "Қалыпты", fast: "Жылдам" },
@@ -635,12 +665,16 @@ const kk: UiStrings = {
         tokenize: (tokens, total) =>
           `Хабарлама ${tokens} токенге бөлініп, контекстке қосылды. Енді модель ${total} токен көреді.`,
         embed: (step) => `${step}-токен. Контекст сан векторларына айналады.`,
-        attention: (step) => `${step}-токен. Желі қабаттары жалғасы үшін контексттегі қай токендер маңыздырақ екенін бағалайды.`,
-        probabilities: (step) => `${step}-токен. Желі бүкіл сөздікті бағалады, ал softmax бағаларды ықтималдыққа айналдырды.`,
+        attention: (step) =>
+          `${step}-токен. Желі қабаттары жалғасы үшін контексттегі қай токендер маңыздырақ екенін бағалайды.`,
+        probabilities: (step) =>
+          `${step}-токен. Желі бүкіл сөздікті бағалады, ал softmax бағаларды ықтималдыққа айналдырды.`,
         sampling: (step, token) => `${step}-токен. Кездейсоқ сан ${token} токенін таңдады.`,
-        greedy: (step, token) => `${step}-токен. T = 0 болғанда кездейсоқтық жоқ: ең ықтимал ${token} токені алынады.`,
+        greedy: (step, token) =>
+          `${step}-токен. T = 0 болғанда кездейсоқтық жоқ: ең ықтимал ${token} токені алынады.`,
         forced: (step, token) => `${step}-токен. Модельдің орнына ${token} токенін таңдадыңыз.`,
-        append: (step, token) => `${step}-токен. ${token} контекстке жазылды, цикл қайта басталады.`,
+        append: (step, token) =>
+          `${step}-токен. ${token} контекстке жазылды, цикл қайта басталады.`,
         done: (tokens) => `Дайын: жауапта ${tokens} токен. Тоқтату токені түсіп, модель тоқтады.`,
         stopped: "Генерация тоқтатылды.",
         cut: "Контексттік терезе толып, жауап үзілді.",
@@ -649,13 +683,20 @@ const kk: UiStrings = {
         title: "Токендерге бөлу",
         hint: "Модель әріптерді емес, токендерді оқиды: сөз бөліктерін, сөздерді және таңбаларды. Әр токеннің сөздікте нөмірі бар.",
         draft: "Нобай",
-        stats: (chars, tokens, ratio) => `${chars} таңба → ${tokens} токен · бір токенге ${ratio} таңба`,
+        stats: (chars, tokens, ratio) =>
+          `${chars} таңба → ${tokens} токен · бір токенге ${ratio} таңба`,
       },
       window: {
         title: "Контексттік терезе",
         hint: "Модель бір уақытта осынша токенді көреді. Тарихты сервис қайта жібереді, ал сыймағаны модель үшін жоқ.",
         sizeLabel: "Терезе өлшемі",
-        legend: { system: "Жүйелік промпт", history: "Тарих", user: "Хабарламаңыз", reply: "Жауап", draft: "Нобай" },
+        legend: {
+          system: "Жүйелік промпт",
+          history: "Тарих",
+          user: "Хабарламаңыз",
+          reply: "Жауап",
+          draft: "Нобай",
+        },
         outside: (tokens) => `Терезеден тыс: ${tokens} токен`,
         real: "Нақты модельдерде терезеге жүз мыңдаған токен және одан да көп сыяды. Мұнда толып кетуін көру үшін ол кішкентай.",
       },
@@ -683,7 +724,8 @@ const kk: UiStrings = {
         token: "Токен",
         logit: "Логит",
         rest: "Қалғандары",
-        pickHint: "Кідірісте токенді басып, оны модельдің орнына таңдауға болады, тіпті артқа айналдырғаннан кейін де.",
+        pickHint:
+          "Кідірісте токенді басып, оны модельдің орнына таңдауға болады, тіпті артқа айналдырғаннан кейін де.",
       },
       sampling: {
         title: "Кездейсоқ таңдау",
@@ -750,117 +792,5 @@ const kk: UiStrings = {
   },
 };
 
-export const ui: Record<Locale, UiStrings> = { ru, kk };
-
-// English covers only the lessons that have a translation (module 1), so only the lesson and
-// quiz text is translated; the rest falls back to Russian and is never shown in English.
-export const uiEn: UiStrings = {
-  ...ru,
-  brand: "AI Agent Project",
-  lesson: {
-    number: (num) => `Lesson ${num}`,
-    numbered: (num, title) => `Lesson ${num}. ${title}`,
-    fallbackTitle: "Lesson",
-    fallbackDescription: "A lesson of the course “AI Agent Project”.",
-    hours: (hours) => `${hours} academic hours`,
-    quizScore: (best, total) => `Quiz: ${best}/${total}`,
-    goal: "Lesson goal",
-    outcome: "Outcome",
-    sectionsLabel: "Lesson sections",
-    sections: {
-      theory: "Theory",
-      terms: "Terms",
-      templates: "Templates",
-      practice: "Practice",
-      homework: "Homework",
-      checklist: "Checklist",
-      mistakes: "Mistakes",
-      quiz: "Quiz",
-      simulator: "Simulator",
-    },
-    minutes: (minutes) => `${minutes} minutes`,
-    rule: "Rule: ",
-    example: "Example: ",
-    termsTitle: "Lesson terms",
-    practiceResult: "Practice result:",
-    checklistTitle: "Readiness checklist",
-    checklistText: "The work is ready when every statement is true.",
-    mistakesTitle: "Common mistakes",
-    quizTitle: "Check yourself",
-    quizText: "Answer every question — the result is saved to your progress.",
-    markDone: "Mark the lesson as done",
-    undoDone: "Lesson done — undo",
-    previous: "Previous",
-    next: "Next",
-    flow: {
-      stagesLabel: "Lesson stages",
-      hideStages: "Hide stages",
-      tips: {
-        intro: "Hi! First, let’s see why this lesson matters. It takes a couple of minutes.",
-        step: "Read it part by part. After the theory I’ll show an example, then it’s your turn.",
-        tools: "Everything is at hand here: terms and templates you can copy.",
-        check: "Be honest about what is ready. Whatever isn’t is easy to finish right now.",
-        quiz: "A short quiz. Mistakes are fine: you can retake it as often as you like.",
-        finish: "Almost there! Check that everything is done and finish the lesson.",
-      },
-      showStages: "Show stages",
-      progress: (done, total) => `Stages done: ${done} of ${total}`,
-      position: (current, total) => `Stage ${current} of ${total}`,
-      kinds: {
-        intro: "Introduction",
-        tools: "Reference",
-        check: "Self-check",
-        quiz: "Quiz",
-        finish: "Wrap-up",
-      },
-      step: (num) => `Step ${num}`,
-      introTitle: "Why this lesson and what you will do",
-      toolsTitle: "Terms and templates",
-      finishTitle: "Finishing the lesson",
-      caseTitle: "Example: an AI agent for a maths teacher",
-      workTitle: "Your project",
-      workHint: "Do the same for your own topic. Answers are saved automatically.",
-      saved: "Saved",
-      saving: "Saving…",
-      filled: (done, total) => `Filled ${done} of ${total}`,
-      myWork: "My project: what you wrote in this lesson",
-      myWorkEmpty: "Nothing written yet. Go back to the steps and fill in the “Your project” fields.",
-      inClass: "In class",
-      atHome: "At home",
-      minutesShort: (minutes) => `${minutes} min`,
-      done: "Done, next",
-      next: "Next",
-      back: "Back",
-      undo: "Unmark",
-      stageDone: "Stage done",
-      parts: { read: "Understand", example: "Example", check: "Check yourself", work: "Do it" },
-      reveal: "Next",
-      partsLeft: (left) => `parts left: ${left}`,
-      readTime: (minutes) => `≈ ${minutes} min`,
-      checkTitle: "Quick check",
-      checkRight: "Correct.",
-      checkWrong: "Not quite.",
-      checkRetry: "Try again",
-      more: "More",
-      checkHint: "Tick an item once it is done. The stage closes when all are ticked.",
-      checkLeft: (left) => `Left to tick: ${left}`,
-      quizPassed: (best, total) => `Quiz passed: ${best} of ${total}.`,
-      quizNeed: (need, total) =>
-        `The quiz counts from ${need} correct answers out of ${total}. You can retake it as often as you like.`,
-      quizRetry: (best, need) => `Best result: ${best}. You need at least ${need}.`,
-      left: "Still to take",
-      ready: "All stages are done. You can finish the lesson.",
-      notReady: "To finish the lesson, take the remaining stages.",
-      finish: "Finish the lesson",
-      finished: "Lesson done",
-      reopen: "Reopen the lesson",
-      nextLesson: "Next lesson",
-      toModule: "To the module",
-    },
-  },
-  quiz: {
-    allCorrect: "Great — every answer is correct.",
-    tryAgainHint: "Good. Reread the explanations of the mistakes and try again.",
-    retry: "Retake",
-  },
-};
+// Every site language, each in its own file with the Russian keys.
+export const ui: Record<Locale, UiStrings> = { ru, kk, en, uz, ky };

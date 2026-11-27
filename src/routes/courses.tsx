@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { useAction } from "@/lms/client";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/courses")({
   beforeLoad: ({ context, location }) => {
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/courses")({
   },
   loader: () => rpc("campus.mine"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Менің курстарым" : "Мои курсы"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "courses")} | Proto AI` }],
   }),
   component: CoursesPage,
 });
@@ -87,7 +88,9 @@ function CoursesPage() {
       {teacher && (
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold text-foreground">{c.courses.teaching}</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">
+              {c.courses.teaching}
+            </h2>
             <Button asChild size="sm">
               <Link to="/teach/courses">
                 <Plus />

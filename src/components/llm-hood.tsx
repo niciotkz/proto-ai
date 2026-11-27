@@ -40,12 +40,15 @@ type SimDispatch = Dispatch<SimAction>;
 const NO_WEIGHTS: ReadonlyMap<string, number> = new Map();
 const NO_TOKENS: readonly string[] = [];
 
-const formatDecimal = (value: number, digits: number) => value.toFixed(digits).replace(".", ",");
+// English writes a decimal point, the other site languages a decimal comma.
+type DecimalMark = Pick<HoodStrings, "decimalMark">;
 
-function formatPercent(probability: number) {
+const formatDecimal = (value: number, digits: number, h: DecimalMark) => value.toFixed(digits).replace(".", h.decimalMark);
+
+function formatPercent(probability: number, h: DecimalMark) {
   if (probability <= 0) return "0%";
-  if (probability < 0.001) return "<0,1%";
-  return `${formatDecimal(probability * 100, 1)}%`;
+  if (probability < 0.001) return `<${formatDecimal(0.1, 1, h)}%`;
+  return `${formatDecimal(probability * 100, 1, h)}%`;
 }
 
 const showToken = (token: string) => token.replaceAll("\n", "↵");
@@ -213,7 +216,7 @@ const TokensStage = memo(function TokensStage({
       <TokenChips tokens={chips} inspected={inspected} weights={weights} onInspect={onInspect} />
       {count > 0 && (
         <p className="mt-1.5 font-mono text-[10px] text-muted-foreground">
-          {h.tokens.stats(text.length, count, formatDecimal(text.length / count, 1))}
+          {h.tokens.stats(text.length, count, formatDecimal(text.length / count, 1, h))}
         </p>
       )}
     </Stage>
@@ -343,13 +346,13 @@ const EmbeddingStage = memo(function EmbeddingStage({ h, active, token }: { h: H
         <span>→</span>
         <span className="shrink-0">ID {tokenId(token)}</span>
         <span>→</span>
-        <span className="truncate">[{vector.slice(0, 3).map((value) => formatDecimal(value, 2)).join("; ")}; …]</span>
+        <span className="truncate">[{vector.slice(0, 3).map((value) => formatDecimal(value, 2, h)).join("; ")}; …]</span>
       </div>
       <div className="mt-1.5 grid grid-cols-[repeat(16,minmax(0,1fr))] gap-px overflow-hidden rounded">
         {vector.map((value, i) => (
           <span
             key={i}
-            title={formatDecimal(value, 2)}
+            title={formatDecimal(value, 2, h)}
             className="h-3"
             style={{
               backgroundColor: `color-mix(in oklab, var(${value < 0 ? "--chart-4" : "--primary"}) ${Math.round(Math.abs(value) * 90) + 8}%, transparent)`,
@@ -437,7 +440,7 @@ const TemperatureControl = memo(function TemperatureControl({
         <span id="llm-temperature" className="text-[11px] font-medium text-foreground">
           {h.probabilities.temperature}
         </span>
-        <span className="font-mono text-sm font-semibold text-primary">{formatDecimal(temperature, 1)}</span>
+        <span className="font-mono text-sm font-semibold text-primary">{formatDecimal(temperature, 1, h)}</span>
       </div>
       <Slider
         aria-labelledby="llm-temperature"
@@ -499,7 +502,7 @@ const ProbabilitiesStage = memo(function ProbabilitiesStage({
               type="button"
               disabled={!pickable || !candidate}
               onClick={() => dispatch({ type: "pick", index: i })}
-              aria-label={candidate ? `${showToken(candidate.token).trim()}: ${formatPercent(share)}` : undefined}
+              aria-label={candidate ? `${showToken(candidate.token).trim()}: ${formatPercent(share, h)}` : undefined}
               className={cn(ROW_GRID, "w-full rounded px-1 text-left", pickable && candidate && "cursor-pointer hover:bg-foreground/10")}
             >
               <span className="min-w-0">
@@ -512,9 +515,9 @@ const ProbabilitiesStage = memo(function ProbabilitiesStage({
                 />
               </span>
               <span className="text-right font-mono text-[10px] text-muted-foreground">
-                {candidate ? formatDecimal(candidate.logit, 1) : ""}
+                {candidate ? formatDecimal(candidate.logit, 1, h) : ""}
               </span>
-              <span className="text-right font-mono text-[11px] text-foreground">{candidate ? formatPercent(share) : ""}</span>
+              <span className="text-right font-mono text-[11px] text-foreground">{candidate ? formatPercent(share, h) : ""}</span>
             </button>
           );
         })}
@@ -531,7 +534,7 @@ const ProbabilitiesStage = memo(function ProbabilitiesStage({
           </span>
           <span />
           <span className="text-right font-mono text-[11px] text-muted-foreground">
-            {probabilities ? formatPercent(restShare) : ""}
+            {probabilities ? formatPercent(restShare, h) : ""}
           </span>
         </div>
       </div>
@@ -650,10 +653,10 @@ const CostCard = memo(function CostCard({
           {h.cost.title}
         </h5>
         <span className="font-mono text-[11px] text-foreground">
-          {h.cost.request(formatDecimal(requestCost(input, output), 5), input, output)}
+          {h.cost.request(formatDecimal(requestCost(input, output), 5, h), input, output)}
         </span>
         {chatCost !== null && (
-          <span className="font-mono text-[11px] text-muted-foreground">{h.cost.chat(formatDecimal(chatCost, 5))}</span>
+          <span className="font-mono text-[11px] text-muted-foreground">{h.cost.chat(formatDecimal(chatCost, 5, h))}</span>
         )}
       </div>
       <p className="mt-1 text-[10px] leading-snug text-muted-foreground">{h.cost.hint}</p>
@@ -829,11 +832,11 @@ export function LlmHood({
   let samplingText = h.sampling.waiting;
   if (idle && roll !== null) {
     const rolled = rollPick !== null && rollPick < top.length ? (top[rollPick]?.token ?? "") : (data.tailTokens[0] ?? "");
-    samplingText = h.sampling.drawn(formatDecimal(roll, 2), quoted(rolled));
+    samplingText = h.sampling.drawn(formatDecimal(roll, 2, h), quoted(rolled));
   } else if (frozen && frame?.token) {
     if (frame.forced) samplingText = h.sampling.forced(quoted(frame.token));
     else if (frame.r === null || temperature <= 0) samplingText = h.sampling.greedy(quoted(frame.token));
-    else samplingText = h.sampling.drawn(formatDecimal(frame.r, 2), quoted(frame.token));
+    else samplingText = h.sampling.drawn(formatDecimal(frame.r, 2, h), quoted(frame.token));
   }
 
   const lastMessage = messages.at(-1);

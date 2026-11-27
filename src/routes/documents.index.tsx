@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/documents/")({
   beforeLoad: ({ context, location }) => {
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/documents/")({
   },
   loader: () => rpc("library.documents"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Құжаттар" : "Документы"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "documents")} | Proto AI` }],
   }),
   component: DocumentsPage,
 });
@@ -40,11 +41,19 @@ function DocumentsPage() {
               <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <FileText className="size-4 text-primary" />
                 {d.kinds[doc.kind] ?? doc.kind} · {d.version(doc.version)}
-                {typeof doc.meta["mode"] === "string" && <ModeBadge mode={doc.meta["mode"] === "ai" ? "ai" : "offline"} />}
+                {typeof doc.meta["mode"] === "string" && (
+                  <ModeBadge mode={doc.meta["mode"] === "ai" ? "ai" : "offline"} />
+                )}
               </span>
-              <span className="line-clamp-2 font-display font-semibold text-foreground">{doc.title}</span>
-              <span className="line-clamp-3 text-xs text-muted-foreground">{doc.body.replace(/[#>*_|`-]/g, " ")}</span>
-              <span className="mt-auto text-[11px] text-muted-foreground">{formatDateTime(doc.updatedAt, locale)}</span>
+              <span className="line-clamp-2 font-display font-semibold text-foreground">
+                {doc.title}
+              </span>
+              <span className="line-clamp-3 text-xs text-muted-foreground">
+                {doc.body.replace(/[#>*_|`-]/g, " ")}
+              </span>
+              <span className="mt-auto text-[11px] text-muted-foreground">
+                {formatDateTime(doc.updatedAt, locale)}
+              </span>
             </Link>
           ))}
         </div>

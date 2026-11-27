@@ -1,8 +1,25 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Cpu, ExternalLink, FileText, GraduationCap, Link2, Settings2 } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Cpu,
+  ExternalLink,
+  FileText,
+  GraduationCap,
+  Link2,
+  Settings2,
+} from "lucide-react";
 import { z } from "zod";
 
-import { AiLevelBadge, LetterBadge, ProgressBar, WorkStatusBadge } from "@/components/lms/campus-ui";
+import {
+  AiLevelBadge,
+  LetterBadge,
+  ProgressBar,
+  WorkStatusBadge,
+} from "@/components/lms/campus-ui";
 import { Avatar, Empty, Panel } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -25,8 +42,12 @@ export const Route = createFileRoute("/c/$courseId/")({
     const course = await rpc("campus.course", { id: params.courseId });
     const student = course.role === "student";
     const [grades, sessions] = await Promise.all([
-      student && deps.tab === "grades" ? rpc("gradebook.mine", { courseId: params.courseId }) : Promise.resolve(null),
-      course.role !== "guest" && deps.tab === "sessions" ? rpc("campus.sessions", { courseId: params.courseId }) : Promise.resolve(null),
+      student && deps.tab === "grades"
+        ? rpc("gradebook.mine", { courseId: params.courseId })
+        : Promise.resolve(null),
+      course.role !== "guest" && deps.tab === "sessions"
+        ? rpc("campus.sessions", { courseId: params.courseId })
+        : Promise.resolve(null),
     ]);
     return { ...course, grades, sessions };
   },
@@ -34,7 +55,12 @@ export const Route = createFileRoute("/c/$courseId/")({
   component: CoursePage,
 });
 
-const kindIcon = { lesson: BookOpen, assignment: ClipboardCheck, quiz: CheckCircle2, link: Link2 } as const;
+const kindIcon = {
+  lesson: BookOpen,
+  assignment: ClipboardCheck,
+  quiz: CheckCircle2,
+  link: Link2,
+} as const;
 
 function CoursePage() {
   const { lms, locale } = useI18n();
@@ -45,7 +71,11 @@ function CoursePage() {
   const router = useRouter();
   const run = useAction();
   const { course } = data;
-  const tabLabels = { content: c.course.contents, grades: c.course.myGrades, sessions: c.course.sessions };
+  const tabLabels = {
+    content: c.course.contents,
+    grades: c.course.myGrades,
+    sessions: c.course.sessions,
+  };
 
   return (
     <div className="space-y-6">
@@ -53,19 +83,30 @@ function CoursePage() {
         <div className="flex flex-wrap items-start gap-6">
           <div className="min-w-0 flex-[1_1_20rem]">
             <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-secondary-foreground">{course.code}</span>
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-secondary-foreground">
+                {course.code}
+              </span>
               <span>{course.unitName}</span>
             </p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{course.title}</h1>
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {course.title}
+            </h1>
             <p className="mt-2 max-w-2xl text-muted-foreground">{course.summary}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
               <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
                 <GraduationCap className="size-3.5" />
                 {c.levels[course.level] ?? course.level}
               </span>
-              <span className="rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">{c.courses.credits(course.credits)}</span>
-              <span className="rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">{c.langs[course.language] ?? course.language}</span>
-              <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground" title={c.ai.levels[course.aiLevel]?.text}>
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
+                {c.courses.credits(course.credits)}
+              </span>
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
+                {c.langs[course.language] ?? course.language}
+              </span>
+              <span
+                className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground"
+                title={c.ai.levels[course.aiLevel]?.text}
+              >
                 <Cpu className="size-3.5" />
                 {c.course.aiPolicy}: {course.aiLevel} · {c.ai.levels[course.aiLevel]?.short}
               </span>
@@ -78,7 +119,9 @@ function CoursePage() {
                 <Avatar name={teacher.name} hue={teacher.hue} size={30} />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{teacher.name}</span>
-                  <span className="block truncate text-[11px] text-muted-foreground">{teacher.title}</span>
+                  <span className="block truncate text-[11px] text-muted-foreground">
+                    {teacher.title}
+                  </span>
                 </span>
               </div>
             ))}
@@ -89,7 +132,12 @@ function CoursePage() {
                   <span>{c.courses.progress(data.progress.done, data.progress.total)}</span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${data.progress.total ? Math.round((data.progress.done / data.progress.total) * 100) : 0}%` }} />
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{
+                      width: `${data.progress.total ? Math.round((data.progress.done / data.progress.total) * 100) : 0}%`,
+                    }}
+                  />
                 </div>
               </div>
             )}
@@ -106,7 +154,10 @@ function CoursePage() {
                 size="sm"
                 className="w-full"
                 onClick={async () => {
-                  if (await run(() => rpc("campus.enroll", { courseId: course.id }), c.courses.joined)) await router.invalidate();
+                  if (
+                    await run(() => rpc("campus.enroll", { courseId: course.id }), c.courses.joined)
+                  )
+                    await router.invalidate();
                 }}
               >
                 {c.courses.enroll}
@@ -116,7 +167,11 @@ function CoursePage() {
         </div>
       </section>
 
-      {data.role === "guest" && <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">{c.course.guest}</p>}
+      {data.role === "guest" && (
+        <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+          {c.course.guest}
+        </p>
+      )}
 
       {data.role !== "guest" && (
         <div className="flex gap-1 overflow-x-auto rounded-2xl border border-border bg-card p-1">
@@ -126,10 +181,18 @@ function CoursePage() {
               <button
                 key={item}
                 type="button"
-                onClick={() => void navigate({ to: "/c/$courseId", params: { courseId: course.id }, search: { tab: item } })}
+                onClick={() =>
+                  void navigate({
+                    to: "/c/$courseId",
+                    params: { courseId: course.id },
+                    search: { tab: item },
+                  })
+                }
                 className={cn(
                   "whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-colors",
-                  tab === item ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                  tab === item
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                 )}
               >
                 {tabLabels[item]}
@@ -143,17 +206,31 @@ function CoursePage() {
           <div className="space-y-4">
             {data.modules.length === 0 && <Empty icon="🗂️">{c.course.empty}</Empty>}
             {data.modules.map((module, index) => (
-              <section key={module.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <section
+                key={module.id}
+                className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+              >
                 <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border bg-muted/40 px-5 py-3">
-                  <span className="font-mono text-xs font-semibold text-primary">{String(index + 1).padStart(2, "0")}</span>
-                  <h2 className="font-display text-base font-semibold text-foreground">{module.title}</h2>
-                  <span className="text-xs text-muted-foreground">{c.course.weeks(module.weekFrom, module.weekTo)}</span>
-                  {module.summary && <p className="w-full text-sm text-muted-foreground">{module.summary}</p>}
+                  <span className="font-mono text-xs font-semibold text-primary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="font-display text-base font-semibold text-foreground">
+                    {module.title}
+                  </h2>
+                  <span className="text-xs text-muted-foreground">
+                    {c.course.weeks(module.weekFrom, module.weekTo)}
+                  </span>
+                  {module.summary && (
+                    <p className="w-full text-sm text-muted-foreground">{module.summary}</p>
+                  )}
                 </header>
                 <ul className="divide-y divide-border">
                   {module.items.map((item) => {
                     const Icon = kindIcon[item.kind] ?? FileText;
-                    const finished = item.done || item.work?.status === "submitted" || item.work?.status === "graded";
+                    const finished =
+                      item.done ||
+                      item.work?.status === "submitted" ||
+                      item.work?.status === "graded";
                     return (
                       <li key={item.id}>
                         <Link
@@ -164,16 +241,23 @@ function CoursePage() {
                           <span
                             className={cn(
                               "flex size-9 shrink-0 items-center justify-center rounded-xl",
-                              finished ? "bg-success/15 text-success" : item.kind === "assignment" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                              finished
+                                ? "bg-success/15 text-success"
+                                : item.kind === "assignment"
+                                  ? "bg-primary/10 text-primary"
+                                  : "bg-muted text-muted-foreground",
                             )}
                           >
                             {finished ? <Check className="size-4" /> : <Icon className="size-4" />}
                           </span>
                           <span className="min-w-40 flex-1">
-                            <span className="block text-sm font-medium text-foreground">{item.title}</span>
+                            <span className="block text-sm font-medium text-foreground">
+                              {item.title}
+                            </span>
                             <span className="block text-xs text-muted-foreground">
                               {c.course.kinds[item.kind]}
-                              {item.dueAt && ` · ${c.course.due(formatDateTime(item.dueAt, locale))}`}
+                              {item.dueAt &&
+                                ` · ${c.course.due(formatDateTime(item.dueAt, locale))}`}
                               {item.points !== null && ` · ${c.course.points(item.points)}`}
                               {!item.published && ` · ${c.course.hidden}`}
                             </span>
@@ -209,14 +293,19 @@ function CoursePage() {
             )}
             <Panel title={c.course.aiPolicy}>
               <AiLevelBadge level={course.aiLevel} />
-              <p className="mt-2 text-sm text-muted-foreground">{c.ai.levels[course.aiLevel]?.text}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {c.ai.levels[course.aiLevel]?.text}
+              </p>
               <p className="mt-2 text-xs text-muted-foreground">{c.ai.scaleNote}</p>
             </Panel>
             {data.groups.length > 0 && (
               <Panel title={c.course.groups}>
                 <div className="flex flex-wrap gap-1.5">
                   {data.groups.map((group) => (
-                    <span key={group.id} className="rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground">
+                    <span
+                      key={group.id}
+                      className="rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground"
+                    >
                       {group.name}
                     </span>
                   ))}
@@ -238,10 +327,14 @@ function CoursePage() {
               {data.sessions.map((session) => (
                 <li key={session.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
                   <CalendarDays className="size-4 text-primary" />
-                  <span className="w-36 font-medium text-foreground">{formatDateTime(session.startsAt, locale)}</span>
+                  <span className="w-36 font-medium text-foreground">
+                    {formatDateTime(session.startsAt, locale)}
+                  </span>
                   <span className="min-w-40 flex-1 text-foreground/90">{session.topic}</span>
                   <span className="text-xs text-muted-foreground">{session.groupName}</span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{lms.status[session.status]}</span>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                    {lms.status[session.status]}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -274,7 +367,9 @@ function MyGrades({ grades }: { grades: GradesData }) {
                   const value = me.cells[column.id];
                   return (
                     <li key={column.id} className="flex items-center gap-3 py-2">
-                      <span className="min-w-0 flex-1 truncate text-foreground">{column.title}</span>
+                      <span className="min-w-0 flex-1 truncate text-foreground">
+                        {column.title}
+                      </span>
                       <span className="text-xs text-muted-foreground">×{column.weight}</span>
                       <span className="w-16 text-right font-mono font-semibold text-foreground">
                         {value ?? "—"}/{column.max}
@@ -293,11 +388,19 @@ function MyGrades({ grades }: { grades: GradesData }) {
             <dt className="text-muted-foreground">{t.admission}</dt>
             <dd
               title={me.final.provisional ? t.provisional : undefined}
-              className={cn("font-semibold", me.final.admission !== null && me.final.admission < grades.institution.admissionMin && "text-destructive")}
+              className={cn(
+                "font-semibold",
+                me.final.admission !== null &&
+                  me.final.admission < grades.institution.admissionMin &&
+                  "text-destructive",
+              )}
             >
               {me.final.admission ?? "—"}
               {me.final.provisional && me.final.admission !== null && "*"}
-              {!me.final.provisional && me.final.admission !== null && !me.final.admitted && ` · ${t.notAdmitted}`}
+              {!me.final.provisional &&
+                me.final.admission !== null &&
+                !me.final.admitted &&
+                ` · ${t.notAdmitted}`}
             </dd>
           </div>
           <div className="flex justify-between">
@@ -320,7 +423,10 @@ function MyGrades({ grades }: { grades: GradesData }) {
         </dl>
         <ProgressBar value={(me.final.admission ?? 0) / 100} className="mt-4" />
         <p className="mt-2 text-xs text-muted-foreground">{t.gradebookHint}</p>
-        <Link to="/integrity" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+        <Link
+          to="/integrity"
+          className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
           {c.nav.integrity}
           <ExternalLink className="size-3" />
         </Link>

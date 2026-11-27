@@ -12,13 +12,14 @@ import { errorText, forgetLmsStatus } from "@/lms/client";
 import { homeFor, safeNext } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
 import type { Role } from "@/lms/types";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({ next: z.string().optional() }),
   staticData: { chrome: "bare" },
   loader: async ({ context }) => (context.lms.demo ? await rpc("auth.demoAccounts") : []),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Кіру" : "Вход"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "login")} | Proto AI` }],
   }),
   component: LoginPage,
 });

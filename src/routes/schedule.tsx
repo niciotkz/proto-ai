@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatDay, formatRelative, formatTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/schedule")({
   beforeLoad: ({ context, location }) => {
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/schedule")({
   },
   loader: () => rpc("classes.mine"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Сабақтар" : "Занятия"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "schedule")} | Proto AI` }],
   }),
   component: SchedulePage,
 });

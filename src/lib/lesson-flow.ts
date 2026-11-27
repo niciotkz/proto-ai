@@ -4,19 +4,29 @@ import type { QuizRecord } from "@/lib/progress";
 
 // A lesson whose text is written as a route of steps is taken in stages: an introduction, the
 // steps, a reference page, a self-check, the quiz and the finish. The text marks what belongs
-// to a step with a prefix: "Шаг 2. …" in Russian, "2-қадам. …" in Kazakh.
+// to a step with a prefix: "Шаг 2. …" in Russian, "2-қадам. …" in Kazakh, "Step 2. …" in English,
+// "2-qadam. …" in Uzbek and "2-кадам. …" in Kyrgyz.
 const stepPrefix: Record<ContentLocale, RegExp> = {
   ru: /^Шаг (\d+)\. /,
   kk: /^(\d+)-қадам\. /,
   en: /^Step (\d+)\. /,
+  uz: /^(\d+)-qadam\. /,
+  ky: /^(\d+)-кадам\. /,
 };
-const minutesSuffix = / \((\d+) мин\)$/;
+// Minutes: «мин» in Russian and Kazakh, «min» in English, «daq» in Uzbek, «мүн» in Kyrgyz.
+const minutesSuffix = / \((\d+) (?:мин|min|daq|мүн)\)$/;
 
-export function splitStep(text: string, locale: ContentLocale): { step: number | null; text: string } {
-  const match = text.match(stepPrefix[locale]);
-  return match
-    ? { step: Number(match[1]), text: text.slice(match[0].length) }
-    : { step: null, text };
+export function splitStep(
+  text: string,
+  locale: ContentLocale,
+): { step: number | null; text: string } {
+  // A lesson a language has not translated yet is shown in Russian, so the site language's
+  // prefix is tried first and then every other one: the prefixes cannot be mistaken for each other.
+  for (const prefix of [stepPrefix[locale], ...Object.values(stepPrefix)]) {
+    const match = text.match(prefix);
+    if (match) return { step: Number(match[1]), text: text.slice(match[0].length) };
+  }
+  return { step: null, text };
 }
 
 export type FlowTask = { text: string; minutes: number | null };

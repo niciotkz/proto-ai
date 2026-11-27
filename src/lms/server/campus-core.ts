@@ -93,7 +93,9 @@ const CHUNK = 90;
 
 export function indexStatements(source: string, text: string): Statement[] {
   const prints = fingerprints(tokenize(text));
-  const statements: Statement[] = [{ sql: "DELETE FROM fingerprints WHERE source = ?", params: [source] }];
+  const statements: Statement[] = [
+    { sql: "DELETE FROM fingerprints WHERE source = ?", params: [source] },
+  ];
   for (let i = 0; i < prints.length; i += 30) {
     const slice = prints.slice(i, i + 30);
     statements.push({
@@ -160,7 +162,9 @@ async function sourceInfo(db: Db, source: string) {
        JOIN course_items ON course_items.id = works.item_id JOIN users ON users.id = works.user_id WHERE works.id = ?`,
       id,
     );
-    return row ? { kind: "work" as const, title: row.title, owner: row.owner, text: row.body } : null;
+    return row
+      ? { kind: "work" as const, title: row.title, owner: row.owner, text: row.body }
+      : null;
   }
   if (kind === "item") {
     const row = await db.first<{ body: string; title: string; course: string }>(
@@ -168,12 +172,19 @@ async function sourceInfo(db: Db, source: string) {
        JOIN courses ON courses.id = course_items.course_id WHERE course_items.id = ?`,
       id,
     );
-    return row ? { kind: "item" as const, title: `${row.course}: ${row.title}`, owner: null, text: row.body } : null;
+    return row
+      ? { kind: "item" as const, title: `${row.course}: ${row.title}`, owner: null, text: row.body }
+      : null;
   }
   if (kind === "lesson") {
     const lesson = getContent("ru").allLessons.find((item) => item.id === id);
     return lesson
-      ? { kind: "lesson" as const, title: `Proto AI: ${lesson.title}`, owner: null, text: lessonText(lesson) }
+      ? {
+          kind: "lesson" as const,
+          title: `Proto AI: ${lesson.title}`,
+          owner: null,
+          text: lessonText(lesson),
+        }
       : null;
   }
   if (kind === "submission") {
@@ -184,7 +195,12 @@ async function sourceInfo(db: Db, source: string) {
     );
     if (!row) return null;
     const lesson = getContent("ru").allLessons.find((item) => item.id === row.lesson_id);
-    return { kind: "submission" as const, title: `Proto AI: ${lesson?.title ?? row.lesson_id}`, owner: row.owner, text: row.body };
+    return {
+      kind: "submission" as const,
+      title: `Proto AI: ${lesson?.title ?? row.lesson_id}`,
+      owner: row.owner,
+      text: row.body,
+    };
   }
   if (kind === "project") {
     const row = await db.first<{ title: string; problem: string; solution: string; owner: string }>(
@@ -193,7 +209,12 @@ async function sourceInfo(db: Db, source: string) {
       id,
     );
     return row
-      ? { kind: "project" as const, title: row.title, owner: row.owner, text: `${row.title}\n${row.problem}\n${row.solution}` }
+      ? {
+          kind: "project" as const,
+          title: row.title,
+          owner: row.owner,
+          text: `${row.title}\n${row.problem}\n${row.solution}`,
+        }
       : null;
   }
   return null;

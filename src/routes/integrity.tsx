@@ -8,6 +8,7 @@ import { aiLevels } from "@/lms/campus";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/integrity")({
   beforeLoad: ({ context, location }) => {
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/integrity")({
   },
   loader: () => rpc("assistant.myLog"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Академиялық адалдық" : "Академическая честность"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "integrity")} | Proto AI` }],
   }),
   component: IntegrityPage,
 });
@@ -34,7 +35,10 @@ function IntegrityPage() {
         {t.principles.map(([title, text], index) => {
           const Icon = icons[index] ?? ShieldCheck;
           return (
-            <article key={title} className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <article
+              key={title}
+              className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm"
+            >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-chart-5 text-white">
                 <Icon className="size-5" />
               </span>
@@ -52,7 +56,9 @@ function IntegrityPage() {
           {aiLevels.map((level) => (
             <li key={level} className="rounded-xl border border-border p-3">
               <AiLevelBadge level={level} />
-              <p className="mt-2 text-xs text-muted-foreground">{lms.campus.ai.levels[level]?.text}</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {lms.campus.ai.levels[level]?.text}
+              </p>
             </li>
           ))}
         </ul>
@@ -68,11 +74,15 @@ function IntegrityPage() {
               <li key={entry.id} className="rounded-xl border border-border p-3 text-sm">
                 <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   {formatDateTime(entry.at, locale)}
-                  <span className="rounded-full bg-secondary px-2 py-0.5 font-mono text-[10px] text-secondary-foreground">{entry.tool}</span>
+                  <span className="rounded-full bg-secondary px-2 py-0.5 font-mono text-[10px] text-secondary-foreground">
+                    {entry.tool}
+                  </span>
                   <ModeBadge mode={entry.mode} />
                 </p>
                 <p className="mt-1 line-clamp-2 font-medium text-foreground">{entry.input}</p>
-                <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-muted-foreground">{entry.output}</p>
+                <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-muted-foreground">
+                  {entry.output}
+                </p>
               </li>
             ))}
           </ul>

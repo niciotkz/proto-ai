@@ -43,12 +43,17 @@ function DocumentView() {
 
   return (
     <div className="space-y-6">
-      <Link to="/documents" className="print-hide inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
+      <Link
+        to="/documents"
+        className="print-hide inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary"
+      >
         <ArrowLeft className="size-4" />
         {d.back}
       </Link>
       <div className="print-hide flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">{d.kinds[doc.kind] ?? doc.kind}</span>
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
+          {d.kinds[doc.kind] ?? doc.kind}
+        </span>
         <span className="text-xs text-muted-foreground">
           {d.version(doc.version)} · {formatDateTime(doc.updatedAt, locale)}
         </span>
@@ -78,7 +83,8 @@ function DocumentView() {
             size="sm"
             onClick={async () => {
               if (!window.confirm(lms.campus.teachCourse.removeConfirm)) return;
-              if (await run(() => rpc("library.removeDocument", { id: doc.id }))) await navigate({ to: "/documents" });
+              if (await run(() => rpc("library.removeDocument", { id: doc.id })))
+                await navigate({ to: "/documents" });
             }}
           >
             <Trash2 />
@@ -91,11 +97,25 @@ function DocumentView() {
         <article className="min-w-0 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
           {editing ? (
             <div className="space-y-3">
-              <input value={title} onChange={(event) => setTitle(event.target.value)} className="h-11 w-full rounded-xl border border-input bg-background px-3 font-display text-lg font-semibold" />
-              <textarea value={body} onChange={(event) => setBody(event.target.value)} rows={28} className="w-full rounded-xl border border-input bg-background p-4 font-mono text-sm leading-relaxed" />
+              <input
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                className="h-11 w-full rounded-xl border border-input bg-background px-3 font-display text-lg font-semibold"
+              />
+              <textarea
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                rows={28}
+                className="w-full rounded-xl border border-input bg-background p-4 font-mono text-sm leading-relaxed"
+              />
               <Button
                 onClick={async () => {
-                  if (await run(() => rpc("library.saveDocument", { id: doc.id, title, body }), d.saved)) {
+                  if (
+                    await run(
+                      () => rpc("library.saveDocument", { id: doc.id, title, body }),
+                      d.saved,
+                    )
+                  ) {
                     setEditing(false);
                     await router.invalidate();
                   }
@@ -119,11 +139,15 @@ function DocumentView() {
                     params={{ docId: version.id }}
                     className={cn(
                       "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm",
-                      version.id === doc.id ? "bg-primary/10 font-medium text-primary" : "text-foreground hover:bg-secondary",
+                      version.id === doc.id
+                        ? "bg-primary/10 font-medium text-primary"
+                        : "text-foreground hover:bg-secondary",
                     )}
                   >
                     {d.version(version.version)}
-                    <span className="text-[11px] text-muted-foreground">{formatDateTime(version.updatedAt, locale)}</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {formatDateTime(version.updatedAt, locale)}
+                    </span>
                   </Link>
                 </li>
               ))}

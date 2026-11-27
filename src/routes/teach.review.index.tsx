@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 const filters = ["submitted", "returned", "accepted", "all"] as const;
 
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/teach/review/")({
   head: ({ match }) => ({
     meta: [
       {
-        title: `${match.context.locale === "kk" ? "Жұмыстарды тексеру" : "Проверка работ"} | Proto AI`,
+        title: `${titleWord(match.context.locale, "reviewQueue")} | Proto AI`,
       },
     ],
   }),

@@ -58,13 +58,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useI18n } from "@/lib/i18n";
-import { localeNames, locales } from "@/lib/locale";
 import { getTheme, saveTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { forgetLmsStatus, useLms } from "@/lms/client";
 import { trackLessons } from "@/lms/course";
 import { levelOf } from "@/lms/gamification";
 import { rpc } from "@/lms/rpc";
+import { LanguageMenu } from "@/components/language-menu";
 
 type Item = { to: string; label: string; icon: LucideIcon; exact?: boolean };
 
@@ -166,7 +166,9 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
     ...(user
       ? [
           { to: "/assignments", label: nav.assignments, icon: ClipboardCheck },
-          ...(user.role === "student" ? [{ to: "/handin", label: lms.handin.nav, icon: PackageCheck }] : []),
+          ...(user.role === "student"
+            ? [{ to: "/handin", label: lms.handin.nav, icon: PackageCheck }]
+            : []),
           { to: "/achievements", label: nav.achievements, icon: Trophy },
           { to: "/leaderboard", label: nav.leaderboard, icon: Medal },
           { to: "/certificate", label: nav.certificate, icon: Award },
@@ -248,32 +250,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
 }
 
 function LanguageToggle() {
-  const { locale, setLocale, lms } = useI18n();
-  return (
-    <div
-      role="group"
-      aria-label={lms.nav.menu}
-      className="flex items-center rounded-lg border border-border p-0.5"
-    >
-      {locales.map((item) => (
-        <button
-          key={item}
-          type="button"
-          lang={item}
-          aria-pressed={item === locale}
-          onClick={() => setLocale(item)}
-          className={cn(
-            "rounded-md px-1.5 py-1 text-xs font-medium transition-colors sm:px-2",
-            item === locale
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {localeNames[item]}
-        </button>
-      ))}
-    </div>
-  );
+  return <LanguageMenu />;
 }
 
 function ThemeToggle() {

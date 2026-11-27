@@ -42,7 +42,11 @@ export function HighlightedText({ text, spans }: { text: string; spans: readonly
     last = span.end;
   });
   if (last < text.length) parts.push(text.slice(last));
-  return <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90">{parts}</div>;
+  return (
+    <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90">
+      {parts}
+    </div>
+  );
 }
 
 export function similarityTone(score: number | null) {
@@ -52,7 +56,13 @@ export function similarityTone(score: number | null) {
   return "text-success";
 }
 
-export function SimilarityPanel({ report, action }: { report: SimilarityReportView | null; action?: ReactNode }) {
+export function SimilarityPanel({
+  report,
+  action,
+}: {
+  report: SimilarityReportView | null;
+  action?: ReactNode;
+}) {
   const { lms } = useI18n();
   const t = lms.campus.integrity;
   return (
@@ -63,10 +73,14 @@ export function SimilarityPanel({ report, action }: { report: SimilarityReportVi
         </div>
         <div className="min-w-40 flex-1">
           <p className="text-sm text-muted-foreground">{t.similarity}</p>
-          <p className={cn("font-display text-3xl font-bold", similarityTone(report?.score ?? null))}>
+          <p
+            className={cn("font-display text-3xl font-bold", similarityTone(report?.score ?? null))}
+          >
             {report ? percent(report.score) : "—"}
           </p>
-          <p className="text-xs text-muted-foreground">{report ? t.similarityHint : t.notChecked}</p>
+          <p className="text-xs text-muted-foreground">
+            {report ? t.similarityHint : t.notChecked}
+          </p>
         </div>
         {action}
       </div>
@@ -84,14 +98,18 @@ export function SimilarityPanel({ report, action }: { report: SimilarityReportVi
                 <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
                   {t.kinds[match.kind] ?? match.kind}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-medium text-foreground">{match.title}</span>
+                <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+                  {match.title}
+                </span>
                 {match.owner && (
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Avatar name={match.owner} hue={210} size={20} />
                     {match.owner}
                   </span>
                 )}
-                <span className={cn("font-mono text-sm font-bold", similarityTone(match.share))}>{percent(match.share)}</span>
+                <span className={cn("font-mono text-sm font-bold", similarityTone(match.share))}>
+                  {percent(match.share)}
+                </span>
               </div>
               <div className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                 <div className="rounded-lg bg-chart-4/10 p-2">
@@ -118,16 +136,35 @@ function Sparkline({ points }: { points: readonly { t: number; len: number }[] }
   const maxT = Math.max(1, ...points.map((point) => point.t));
   const maxLen = Math.max(1, ...points.map((point) => point.len));
   const coords = points.map(
-    (point) => `${Math.round((point.t / maxT) * width * 10) / 10},${Math.round((height - (point.len / maxLen) * (height - 6) - 3) * 10) / 10}`,
+    (point) =>
+      `${Math.round((point.t / maxT) * width * 10) / 10},${Math.round((height - (point.len / maxLen) * (height - 6) - 3) * 10) / 10}`,
   );
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="h-16 w-full" preserveAspectRatio="none" aria-hidden>
-      <polyline points={coords.join(" ")} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="h-16 w-full"
+      preserveAspectRatio="none"
+      aria-hidden
+    >
+      <polyline
+        points={coords.join(" ")}
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
-export function ProcessPanel({ process, summary }: { process: WritingProcess; summary: ProcessSummary }) {
+export function ProcessPanel({
+  process,
+  summary,
+}: {
+  process: WritingProcess;
+  summary: ProcessSummary;
+}) {
   const { lms } = useI18n();
   const t = lms.campus.integrity;
   const total = process.typed + process.pasted;
@@ -144,8 +181,14 @@ export function ProcessPanel({ process, summary }: { process: WritingProcess; su
           </span>
         </div>
         <div className="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full bg-primary" style={{ width: total ? percent(process.typed / total) : "0%" }} />
-          <div className="h-full bg-chart-4" style={{ width: total ? percent(process.pasted / total) : "0%" }} />
+          <div
+            className="h-full bg-primary"
+            style={{ width: total ? percent(process.typed / total) : "0%" }}
+          />
+          <div
+            className="h-full bg-chart-4"
+            style={{ width: total ? percent(process.pasted / total) : "0%" }}
+          />
         </div>
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -168,7 +211,10 @@ export function ProcessPanel({ process, summary }: { process: WritingProcess; su
       ) : (
         <div className="space-y-1.5">
           {summary.signals.map((signal) => (
-            <p key={signal} className="flex items-center gap-2 rounded-lg bg-chart-4/10 px-3 py-1.5 text-sm text-foreground">
+            <p
+              key={signal}
+              className="flex items-center gap-2 rounded-lg bg-chart-4/10 px-3 py-1.5 text-sm text-foreground"
+            >
               <AlertTriangle className="size-4 shrink-0 text-chart-4" />
               {t.signals[signal] ?? signal}
             </p>
@@ -180,7 +226,13 @@ export function ProcessPanel({ process, summary }: { process: WritingProcess; su
   );
 }
 
-export function DisclosurePanel({ disclosure, allowed }: { disclosure: Disclosure | null; allowed: number }) {
+export function DisclosurePanel({
+  disclosure,
+  allowed,
+}: {
+  disclosure: Disclosure | null;
+  allowed: number;
+}) {
   const { lms } = useI18n();
   const t = lms.campus.integrity;
   if (!disclosure) return <p className="text-sm text-muted-foreground">—</p>;

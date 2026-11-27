@@ -55,7 +55,15 @@ const blockTones = [
   { head: "border-l-chart-4 bg-chart-4/10", cell: "bg-chart-4/20 hover:bg-chart-4/35" },
   { head: "border-l-chart-5 bg-chart-5/10", cell: "bg-chart-5/15 hover:bg-chart-5/30" },
 ];
-const pointTones = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5", "bg-primary/60", "bg-chart-2/60"];
+const pointTones = [
+  "bg-chart-1",
+  "bg-chart-2",
+  "bg-chart-3",
+  "bg-chart-4",
+  "bg-chart-5",
+  "bg-primary/60",
+  "bg-chart-2/60",
+];
 
 // The section under the sticky header; the last one once the page has reached its end.
 function useActiveSection() {
@@ -64,7 +72,8 @@ function useActiveSection() {
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const atEnd =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
       const passed = sectionIds.filter(
         (id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= 120,
       );
@@ -140,7 +149,11 @@ const labelStyle =
 const rowStyle =
   "block scroll-mt-24 py-2 md:table-row md:py-0 print:table-row print:break-inside-avoid";
 
-type TableGroup = { title?: string; tone?: string | undefined; rows: readonly { id?: string; cells: readonly ReactNode[] }[] };
+type TableGroup = {
+  title?: string;
+  tone?: string | undefined;
+  rows: readonly { id?: string; cells: readonly ReactNode[] }[];
+};
 
 // A real table on wide screens and on paper; on a phone every row stacks and each cell names its column.
 function DocTable({
@@ -156,11 +169,17 @@ function DocTable({
   columns?: readonly string[];
   skipLabels?: readonly number[];
 }) {
-  const labelOf = (column: number) => (column > 0 && !skipLabels.includes(column) ? head[column] : undefined);
+  const labelOf = (column: number) =>
+    column > 0 && !skipLabels.includes(column) ? head[column] : undefined;
   const renderCell = (value: ReactNode, column: number, colSpan?: number) => {
     const label = labelOf(column);
     return (
-      <td key={column} colSpan={colSpan} data-label={label} className={cn(cellStyle, label && labelStyle, columns[column])}>
+      <td
+        key={column}
+        colSpan={colSpan}
+        data-label={label}
+        className={cn(cellStyle, label && labelStyle, columns[column])}
+      >
         {value}
       </td>
     );
@@ -206,7 +225,11 @@ function DocTable({
           <tfoot className="border-t border-border bg-muted/40 font-semibold">
             <tr className={rowStyle}>
               {foot.map((value, column) =>
-                renderCell(value, column, column === foot.length - 1 ? head.length - foot.length + 1 : undefined),
+                renderCell(
+                  value,
+                  column,
+                  column === foot.length - 1 ? head.length - foot.length + 1 : undefined,
+                ),
               )}
             </tr>
           </tfoot>
@@ -216,7 +239,9 @@ function DocTable({
   );
 }
 
-const plainRows = (rows: readonly (readonly string[])[]): TableGroup[] => [{ rows: rows.map((cells) => ({ cells })) }];
+const plainRows = (rows: readonly (readonly string[])[]): TableGroup[] => [
+  { rows: rows.map((cells) => ({ cells })) },
+];
 
 function SyllabusPage() {
   const { content, lms } = useI18n();
@@ -231,7 +256,9 @@ function SyllabusPage() {
       <header className="py-2 text-foreground print:p-0">
         <div>
           <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">{s.eyebrow}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              {s.eyebrow}
+            </p>
             <Button
               variant="secondary"
               size="sm"
@@ -242,7 +269,9 @@ function SyllabusPage() {
               {lms.campus.documents.print}
             </Button>
           </div>
-          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">{s.title}</h1>
+          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
+            {s.title}
+          </h1>
           <p className="mt-2 max-w-2xl text-base text-muted-foreground sm:text-lg">{s.subtitle}</p>
           <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {s.highlights.map((item) => (
@@ -251,7 +280,9 @@ function SyllabusPage() {
                 className="flex flex-col-reverse rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4"
               >
                 <dt className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{item.label}</dt>
-                <dd className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{item.value}</dd>
+                <dd className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                  {item.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -288,10 +319,13 @@ function SyllabusPage() {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
               <div className="rounded-2xl border border-primary/25 bg-secondary p-5 text-sm leading-relaxed text-secondary-foreground lg:col-span-2">
                 <Target className="mb-2 size-5 text-primary" />
-                <span className="font-semibold text-primary">{s.goal.goalLabel}:</span> {s.goal.goal}
+                <span className="font-semibold text-primary">{s.goal.goalLabel}:</span>{" "}
+                {s.goal.goal}
               </div>
               <Panel className="lg:col-span-3">
-                <p className="mb-3 font-display font-semibold text-foreground">{s.goal.tasksLabel}:</p>
+                <p className="mb-3 font-display font-semibold text-foreground">
+                  {s.goal.tasksLabel}:
+                </p>
                 <Bullets items={s.goal.tasks} />
               </Panel>
             </div>
@@ -300,11 +334,16 @@ function SyllabusPage() {
           <Section id="concept" title={s.concept.title}>
             <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
               {s.concept.stages.map((stage, index) => (
-                <li key={stage.name} className="rounded-2xl border border-border bg-card p-4 shadow-sm print:break-inside-avoid">
+                <li
+                  key={stage.name}
+                  className="rounded-2xl border border-border bg-card p-4 shadow-sm print:break-inside-avoid"
+                >
                   <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-chart-5 font-display text-sm font-bold text-white print:bg-none print:text-foreground">
                     {index + 1}
                   </span>
-                  <h3 className="mt-3 font-display text-base font-semibold text-foreground">{stage.name}</h3>
+                  <h3 className="mt-3 font-display text-base font-semibold text-foreground">
+                    {stage.name}
+                  </h3>
                   <p className="mt-1 text-sm text-muted-foreground">{stage.text}</p>
                 </li>
               ))}
@@ -373,7 +412,11 @@ function SyllabusPage() {
             <DocTable
               head={s.examples.head}
               groups={plainRows(s.examples.rows)}
-              columns={["font-semibold text-foreground md:w-44", "text-muted-foreground", "font-medium text-primary md:w-[30%]"]}
+              columns={[
+                "font-semibold text-foreground md:w-44",
+                "text-muted-foreground",
+                "font-medium text-primary md:w-[30%]",
+              ]}
             />
           </Section>
 
@@ -421,10 +464,16 @@ function SyllabusPage() {
             <DocTable
               head={s.grading.head}
               groups={[
-                { rows: s.grading.rows.map((row) => ({ cells: [row.item, row.points, row.when] })) },
+                {
+                  rows: s.grading.rows.map((row) => ({ cells: [row.item, row.points, row.when] })),
+                },
               ]}
               foot={[s.grading.totalLabel, totalPoints]}
-              columns={["text-foreground", "font-mono font-semibold text-primary md:w-20", "text-muted-foreground md:w-[34%]"]}
+              columns={[
+                "text-foreground",
+                "font-mono font-semibold text-primary md:w-20",
+                "text-muted-foreground md:w-[34%]",
+              ]}
             />
             <h3 className="pt-2 font-display text-lg font-semibold text-foreground print:break-after-avoid">
               {s.grading.criteriaTitle}
@@ -432,7 +481,11 @@ function SyllabusPage() {
             <DocTable
               head={s.grading.criteria.head}
               groups={plainRows(s.grading.criteria.rows)}
-              columns={["font-semibold text-foreground md:w-48", "text-foreground", "text-muted-foreground"]}
+              columns={[
+                "font-semibold text-foreground md:w-48",
+                "text-foreground",
+                "text-muted-foreground",
+              ]}
             />
             <p className="rounded-xl border border-primary/25 bg-secondary px-4 py-3 text-sm font-medium leading-relaxed text-secondary-foreground">
               {s.grading.passRule}
@@ -460,8 +513,13 @@ function SyllabusPage() {
           </Section>
         </div>
 
-        <nav aria-label={contentsLabel} className="print-hide sticky top-24 hidden self-start xl:block">
-          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{contentsLabel}</p>
+        <nav
+          aria-label={contentsLabel}
+          className="print-hide sticky top-24 hidden self-start xl:block"
+        >
+          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {contentsLabel}
+          </p>
           <Contents items={toc} active={active} />
         </nav>
       </div>

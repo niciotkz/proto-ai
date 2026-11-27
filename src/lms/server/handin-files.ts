@@ -40,7 +40,13 @@ export function parseStoredMeta(raw: string | null | undefined): StoredMeta | nu
 
 export const publicMeta = (meta: StoredMeta | null): FileMeta | null =>
   meta
-    ? { name: meta.name, size: meta.size, type: meta.type, uploadedAt: meta.uploadedAt, duration: meta.duration }
+    ? {
+        name: meta.name,
+        size: meta.size,
+        type: meta.type,
+        uploadedAt: meta.uploadedAt,
+        duration: meta.duration,
+      }
     : null;
 
 async function canRead(db: Db, viewer: { id: string; role: string }, ownerId: string) {
@@ -85,9 +91,12 @@ export async function handleHandinFile(request: Request): Promise<Response> {
 
   const current = async (ownerId: string) =>
     parseStoredMeta(
-      (await db.first<Record<string, string>>(`SELECT ${column} AS meta FROM handins WHERE user_id = ?`, ownerId))?.[
-        "meta"
-      ],
+      (
+        await db.first<Record<string, string>>(
+          `SELECT ${column} AS meta FROM handins WHERE user_id = ?`,
+          ownerId,
+        )
+      )?.["meta"],
     );
 
   if (request.method === "GET" || request.method === "HEAD") {
@@ -109,24 +118,34 @@ export async function handleHandinFile(request: Request): Promise<Response> {
       "x-content-type-options": "nosniff",
     });
     if (range) headers.set("content-range", `bytes ${range.start}-${range.end}/${total}`);
-    return new Response(request.method === "HEAD" ? null : stored.body, { status: range ? 206 : 200, headers });
+    return new Response(request.method === "HEAD" ? null : stored.body, {
+      status: range ? 206 : 200,
+      headers,
+    });
   }
 
   if (request.method === "DELETE") {
     const meta = await current(user.id);
     if (meta) {
       await storage.remove(meta.key);
-      await db.run(`UPDATE handins SET ${column} = '', updated_at = ? WHERE user_id = ?`, iso, user.id);
+      await db.run(
+        `UPDATE handins SET ${column} = '', updated_at = ? WHERE user_id = ?`,
+        iso,
+        user.id,
+      );
     }
     return json(200, { ok: true });
   }
 
   if (request.method !== "POST") return failure(405, "invalid");
-  const name = decodeURIComponent(request.headers.get("x-file-name") ?? "").trim().slice(0, 160);
+  const name = decodeURIComponent(request.headers.get("x-file-name") ?? "")
+    .trim()
+    .slice(0, 160);
   const type = (request.headers.get("content-type") ?? "application/octet-stream").slice(0, 100);
   const size = Number(request.headers.get("content-length") ?? NaN);
   if (!name || !fileAllowed(item, name, type) || !request.body) return failure(400, "invalid");
-  if (!Number.isFinite(size) || size <= 0 || size > fileRules[item].maxBytes) return failure(413, "too_large");
+  if (!Number.isFinite(size) || size <= 0 || size > fileRules[item].maxBytes)
+    return failure(413, "too_large");
   const rawDuration = Number(request.headers.get("x-duration"));
   const duration =
     fileRules[item].video && Number.isFinite(rawDuration) && rawDuration > 0 && rawDuration < 86_400

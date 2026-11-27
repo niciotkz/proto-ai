@@ -48,6 +48,7 @@ import {
   type HandinStep,
 } from "@/lms/handin";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/handin")({
   beforeLoad: ({ context, location }) => {
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/handin")({
   },
   loader: () => rpc("library.handin"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "АБ2 жобасы" : "Проект к РК2"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "handin")} | Proto AI` }],
   }),
   component: HandinPage,
 });
@@ -102,7 +103,12 @@ function readDuration(file: File) {
 }
 
 // XMLHttpRequest rather than fetch: it reports upload progress for the bar.
-function sendFile(item: HandinFile, file: File, duration: number | null, onProgress: (percent: number) => void) {
+function sendFile(
+  item: HandinFile,
+  file: File,
+  duration: number | null,
+  onProgress: (percent: number) => void,
+) {
   return new Promise<{ ok: boolean; file?: FileMeta; code?: string }>((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", handinFileUrl(item));
@@ -139,7 +145,9 @@ function HandinPage() {
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/60">{h.eyebrow}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+              {h.eyebrow}
+            </p>
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
               <span className="text-gradient">{h.title}</span>
             </h1>
@@ -213,7 +221,9 @@ function HandinPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-mono text-xs text-muted-foreground">{index + 1}</span>
-                  <h2 className="font-display text-base font-semibold text-foreground">{text.title}</h2>
+                  <h2 className="font-display text-base font-semibold text-foreground">
+                    {text.title}
+                  </h2>
                   <span
                     className={cn(
                       "ml-auto rounded-full px-2 py-0.5 text-[11px] font-medium",
@@ -240,7 +250,9 @@ function HandinPage() {
       </ol>
 
       {handin.updatedAt && (
-        <p className="text-center text-xs text-muted-foreground">{h.updated(formatDay(handin.updatedAt, locale))}</p>
+        <p className="text-center text-xs text-muted-foreground">
+          {h.updated(formatDay(handin.updatedAt, locale))}
+        </p>
       )}
     </div>
   );
@@ -269,7 +281,10 @@ function LinkField({ item, value, update }: { item: HandinLink; value: string; u
     }
     setBusy(true);
     setError(null);
-    const result = await run(() => rpc("library.saveHandin", { item, url: clean }), clean ? h.saved : undefined);
+    const result = await run(
+      () => rpc("library.saveHandin", { item, url: clean }),
+      clean ? h.saved : undefined,
+    );
     setBusy(false);
     if (result) {
       update(() => result);
@@ -361,7 +376,15 @@ function LinkField({ item, value, update }: { item: HandinLink; value: string; u
   );
 }
 
-function FileField({ item, file, update }: { item: HandinFile; file: FileMeta | null; update: Update }) {
+function FileField({
+  item,
+  file,
+  update,
+}: {
+  item: HandinFile;
+  file: FileMeta | null;
+  update: Update;
+}) {
   const { lms } = useI18n();
   const h = lms.handin;
   const run = useAction();
@@ -431,7 +454,10 @@ function FileField({ item, file, update }: { item: HandinFile; file: FileMeta | 
           {h.uploading(progress)}
         </p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${progress}%` }} />
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-200"
+            style={{ width: `${progress}%` }}
+          />
         </div>
       </div>
     );
@@ -461,7 +487,11 @@ function FileField({ item, file, update }: { item: HandinFile; file: FileMeta | 
           </span>
           <span className="flex flex-wrap gap-1">
             <Button asChild variant="ghost" size="sm">
-              <a href={handinFileUrl(item)} target={isVideo ? "_blank" : undefined} rel="noreferrer">
+              <a
+                href={handinFileUrl(item)}
+                target={isVideo ? "_blank" : undefined}
+                rel="noreferrer"
+              >
                 {isVideo ? <Play /> : <Download />}
                 {isVideo ? h.watch : h.download}
               </a>
@@ -514,13 +544,24 @@ function FileField({ item, file, update }: { item: HandinFile; file: FileMeta | 
         )}
       >
         <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary">
-          {item === "code" ? <FileArchive className="size-5" /> : <UploadCloud className="size-5" />}
+          {item === "code" ? (
+            <FileArchive className="size-5" />
+          ) : (
+            <UploadCloud className="size-5" />
+          )}
         </span>
-        {item === "code" && <span className="text-sm font-semibold text-foreground">{h.zipLabel}</span>}
+        {item === "code" && (
+          <span className="text-sm font-semibold text-foreground">{h.zipLabel}</span>
+        )}
         <span className="text-sm text-muted-foreground">
-          {h.drop} <span className="font-medium text-primary underline-offset-2 hover:underline">{h.choose}</span>
+          {h.drop}{" "}
+          <span className="font-medium text-primary underline-offset-2 hover:underline">
+            {h.choose}
+          </span>
         </span>
-        <span className="text-xs text-muted-foreground/80">{h.formats(formatList(item), maxText)}</span>
+        <span className="text-xs text-muted-foreground/80">
+          {h.formats(formatList(item), maxText)}
+        </span>
       </button>
       {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
     </div>
@@ -548,7 +589,9 @@ function DurationField({ update }: { update: Update }) {
       }}
     >
       <Clock className="size-4 text-muted-foreground" />
-      <span className="text-xs text-muted-foreground">{error ? h.badDuration : h.durationUnknown}</span>
+      <span className="text-xs text-muted-foreground">
+        {error ? h.badDuration : h.durationUnknown}
+      </span>
       <input
         value={draft}
         onChange={(event) => {
@@ -558,7 +601,10 @@ function DurationField({ update }: { update: Update }) {
         placeholder={h.durationPlaceholder}
         inputMode="numeric"
         aria-label={h.duration}
-        className={cn("h-8 w-24 rounded-lg border bg-background px-2 text-sm", error ? "border-destructive" : "border-input")}
+        className={cn(
+          "h-8 w-24 rounded-lg border bg-background px-2 text-sm",
+          error ? "border-destructive" : "border-input",
+        )}
       />
       <Button type="submit" size="sm" className="h-8 rounded-lg">
         {h.save}

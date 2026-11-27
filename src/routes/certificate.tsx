@@ -11,6 +11,7 @@ import { maxCourseScore } from "@/lms/course";
 import { formatFullDate } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/certificate")({
   beforeLoad: ({ context, location }) => {
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/certificate")({
   },
   loader: () => rpc("learn.certificate"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Сертификат" : "Сертификат"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "certificate")} | Proto AI` }],
   }),
   component: CertificatePage,
 });

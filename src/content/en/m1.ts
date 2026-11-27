@@ -1,11 +1,10 @@
-import { m1Deck } from "../m1-deck";
 import type { Module } from "../types";
+import { m1Deck } from "./m1-deck";
 import { lesson1 } from "./m1-l1";
 import { lesson2 } from "./m1-l2";
 import { lesson3 } from "./m1-l3";
 
-// Module 1 in English. Only its lessons are read in English (a switch on the lesson page);
-// the module page and its presentation stay in the site language, so the deck is shared.
+// Module 1 in English: lessons, module page and presentation.
 export const m1: Module = {
   id: "m1",
   deck: m1Deck,

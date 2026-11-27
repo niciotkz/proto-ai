@@ -18,27 +18,53 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { AiLevelBadge, courseGradient, LetterBadge, ModeBadge, WorkStatusBadge } from "@/components/lms/campus-ui";
+import {
+  AiLevelBadge,
+  courseGradient,
+  LetterBadge,
+  ModeBadge,
+  WorkStatusBadge,
+} from "@/components/lms/campus-ui";
 import { similarityTone } from "@/components/lms/integrity-views";
 import { Avatar, Bars, Empty, Panel, Stat } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { aiLevels, courseLevels, letterScale, periods, type AiLevel, type CourseLevel } from "@/lms/campus";
+import {
+  aiLevels,
+  courseLevels,
+  letterScale,
+  periods,
+  type AiLevel,
+  type CourseLevel,
+} from "@/lms/campus";
 import { useAction } from "@/lms/client";
 import { downloadCsv, formatDateTime, fromLocalParts } from "@/lms/format";
 import { rpc, type RpcOutput } from "@/lms/rpc";
+import { localeTitles, locales, parseLocale, type Locale } from "@/lib/locale";
 
 const field = "h-10 w-full rounded-xl border border-input bg-background px-3 text-sm";
 
-function GradeCell({ columnId, userId, value, max }: { columnId: string; userId: string; value: number | null; max: number }) {
+function GradeCell({
+  columnId,
+  userId,
+  value,
+  max,
+}: {
+  columnId: string;
+  userId: string;
+  value: number | null;
+  max: number;
+}) {
   const router = useRouter();
   const run = useAction();
   const [text, setText] = useState(value === null ? "" : String(value));
   async function commit() {
-    const next = text.trim() === "" ? null : Math.min(max, Math.max(0, Number(text.replace(",", "."))));
+    const next =
+      text.trim() === "" ? null : Math.min(max, Math.max(0, Number(text.replace(",", "."))));
     if (next === value || (next !== null && Number.isNaN(next))) return;
-    if (await run(() => rpc("gradebook.setCell", { columnId, userId, value: next }))) await router.invalidate();
+    if (await run(() => rpc("gradebook.setCell", { columnId, userId, value: next })))
+      await router.invalidate();
   }
   return (
     <input
@@ -54,18 +80,43 @@ function GradeCell({ columnId, userId, value, max }: { columnId: string; userId:
   );
 }
 
-export function GradebookTab({ courseId, courseCode, book }: { courseId: string; courseCode: string; book: RpcOutput<"gradebook.get"> }) {
+export function GradebookTab({
+  courseId,
+  courseCode,
+  book,
+}: {
+  courseId: string;
+  courseCode: string;
+  book: RpcOutput<"gradebook.get">;
+}) {
   const { lms } = useI18n();
   const c = lms.campus;
   const t = c.teachCourse;
   const router = useRouter();
   const run = useAction();
-  const [column, setColumn] = useState({ title: "", period: "rk1" as (typeof periods)[number], weight: 1, max: 100 });
+  const [column, setColumn] = useState({
+    title: "",
+    period: "rk1" as (typeof periods)[number],
+    weight: 1,
+    max: 100,
+  });
   const college = book.institution.type === "college";
-  const ordered = periods.flatMap((period) => book.columns.filter((item) => item.period === period));
+  const ordered = periods.flatMap((period) =>
+    book.columns.filter((item) => item.period === period),
+  );
 
   function exportCsv() {
-    const header = [lms.campus.review.student, ...ordered.map((item) => `${c.periods[item.period]}: ${item.title}`), c.periods.rk1, c.periods.rk2, t.admission, c.periods.exam, t.final, t.letter, college ? t.mark : t.gpa];
+    const header = [
+      lms.campus.review.student,
+      ...ordered.map((item) => `${c.periods[item.period]}: ${item.title}`),
+      c.periods.rk1,
+      c.periods.rk2,
+      t.admission,
+      c.periods.exam,
+      t.final,
+      t.letter,
+      college ? t.mark : t.gpa,
+    ];
     const rows = book.students.map((student) => [
       student.name,
       ...ordered.map((item) => student.cells[item.id] ?? null),
@@ -84,7 +135,8 @@ export function GradebookTab({ courseId, courseCode, book }: { courseId: string;
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <p className="min-w-60 flex-1 text-sm text-muted-foreground">
-          {t.gradebookHint} {Math.round(book.institution.admissionWeight * 100)}/{Math.round((1 - book.institution.admissionWeight) * 100)}.
+          {t.gradebookHint} {Math.round(book.institution.admissionWeight * 100)}/
+          {Math.round((1 - book.institution.admissionWeight) * 100)}.
         </p>
         <Button variant="outline" onClick={exportCsv}>
           <Download />
@@ -98,10 +150,14 @@ export function GradebookTab({ courseId, courseCode, book }: { courseId: string;
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="sticky left-0 z-10 bg-muted/90 px-3 py-2 text-left font-medium backdrop-blur">{lms.campus.review.student}</th>
+                <th className="sticky left-0 z-10 bg-muted/90 px-3 py-2 text-left font-medium backdrop-blur">
+                  {lms.campus.review.student}
+                </th>
                 {ordered.map((item) => (
                   <th key={item.id} className="min-w-20 px-2 py-2 text-center font-medium">
-                    <span className="block text-[10px] uppercase text-primary">{c.periods[item.period]}</span>
+                    <span className="block text-[10px] uppercase text-primary">
+                      {c.periods[item.period]}
+                    </span>
                     <span className="block max-w-28 truncate" title={item.title}>
                       {item.title}
                     </span>
@@ -114,7 +170,11 @@ export function GradebookTab({ courseId, courseCode, book }: { courseId: string;
                         type="button"
                         aria-label={t.remove}
                         onClick={async () => {
-                          if (window.confirm(t.removeConfirm) && (await run(() => rpc("gradebook.removeColumn", { id: item.id })))) await router.invalidate();
+                          if (
+                            window.confirm(t.removeConfirm) &&
+                            (await run(() => rpc("gradebook.removeColumn", { id: item.id })))
+                          )
+                            await router.invalidate();
                         }}
                         className="mt-0.5 text-muted-foreground hover:text-destructive"
                       >
@@ -142,23 +202,37 @@ export function GradebookTab({ courseId, courseCode, book }: { courseId: string;
                   </td>
                   {ordered.map((item) => (
                     <td key={item.id} className="px-1 text-center">
-                      <GradeCell columnId={item.id} userId={student.id} value={student.cells[item.id] ?? null} max={item.max} />
+                      <GradeCell
+                        columnId={item.id}
+                        userId={student.id}
+                        value={student.cells[item.id] ?? null}
+                        max={item.max}
+                      />
                     </td>
                   ))}
                   <td className="px-2 text-center font-mono">{student.scores.rk1 ?? "—"}</td>
                   <td className="px-2 text-center font-mono">{student.scores.rk2 ?? "—"}</td>
                   <td
                     title={student.final.provisional ? t.provisional : undefined}
-                    className={cn("px-2 text-center font-mono font-semibold", student.final.admission !== null && student.final.admission < book.institution.admissionMin && "text-destructive")}
+                    className={cn(
+                      "px-2 text-center font-mono font-semibold",
+                      student.final.admission !== null &&
+                        student.final.admission < book.institution.admissionMin &&
+                        "text-destructive",
+                    )}
                   >
                     {student.final.admission ?? "—"}
                     {student.final.provisional && student.final.admission !== null && "*"}
                   </td>
-                  <td className="px-2 text-center font-mono font-semibold">{student.final.final ?? "—"}</td>
+                  <td className="px-2 text-center font-mono font-semibold">
+                    {student.final.final ?? "—"}
+                  </td>
                   <td className="px-2 text-center">
                     <LetterBadge letter={student.final.letter} />
                   </td>
-                  <td className="px-2 text-center font-mono">{(college ? student.final.mark : student.final.gpa) ?? "—"}</td>
+                  <td className="px-2 text-center font-mono">
+                    {(college ? student.final.mark : student.final.gpa) ?? "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -177,11 +251,22 @@ export function GradebookTab({ courseId, courseCode, book }: { courseId: string;
       >
         <label className="min-w-48 flex-1 text-xs text-muted-foreground">
           {t.columnTitle}
-          <input required value={column.title} onChange={(event) => setColumn({ ...column, title: event.target.value })} className={`mt-1 ${field}`} />
+          <input
+            required
+            value={column.title}
+            onChange={(event) => setColumn({ ...column, title: event.target.value })}
+            className={`mt-1 ${field}`}
+          />
         </label>
         <label className="text-xs text-muted-foreground">
           {t.period}
-          <select value={column.period} onChange={(event) => setColumn({ ...column, period: event.target.value as (typeof periods)[number] })} className={`mt-1 ${field} w-32`}>
+          <select
+            value={column.period}
+            onChange={(event) =>
+              setColumn({ ...column, period: event.target.value as (typeof periods)[number] })
+            }
+            className={`mt-1 ${field} w-32`}
+          >
             {periods.map((period) => (
               <option key={period} value={period}>
                 {c.periods[period]}
@@ -191,11 +276,24 @@ export function GradebookTab({ courseId, courseCode, book }: { courseId: string;
         </label>
         <label className="text-xs text-muted-foreground">
           {t.weight}
-          <input type="number" min={0} step={0.5} value={column.weight} onChange={(event) => setColumn({ ...column, weight: Number(event.target.value) })} className={`mt-1 ${field} w-24`} />
+          <input
+            type="number"
+            min={0}
+            step={0.5}
+            value={column.weight}
+            onChange={(event) => setColumn({ ...column, weight: Number(event.target.value) })}
+            className={`mt-1 ${field} w-24`}
+          />
         </label>
         <label className="text-xs text-muted-foreground">
           {t.max}
-          <input type="number" min={1} value={column.max} onChange={(event) => setColumn({ ...column, max: Number(event.target.value) })} className={`mt-1 ${field} w-24`} />
+          <input
+            type="number"
+            min={1}
+            value={column.max}
+            onChange={(event) => setColumn({ ...column, max: Number(event.target.value) })}
+            className={`mt-1 ${field} w-24`}
+          />
         </label>
         <Button type="submit">
           <Plus />
@@ -213,7 +311,7 @@ export function WorksTab({ works }: { works: RpcOutput<"work.queue"> }) {
   return <WorkList works={works} locale={locale} />;
 }
 
-export function WorkList({ works, locale }: { works: RpcOutput<"work.queue">; locale: "ru" | "kk" }) {
+export function WorkList({ works, locale }: { works: RpcOutput<"work.queue">; locale: Locale }) {
   const { lms } = useI18n();
   const c = lms.campus;
   return (
@@ -234,15 +332,26 @@ export function WorkList({ works, locale }: { works: RpcOutput<"work.queue">; lo
               </span>
             </span>
             {work.signals.length > 0 && (
-              <span className="flex items-center gap-1 rounded-full bg-chart-4/15 px-2 py-0.5 text-[11px] font-medium text-foreground" title={work.signals.map((signal) => c.integrity.signals[signal]).join("\n")}>
+              <span
+                className="flex items-center gap-1 rounded-full bg-chart-4/15 px-2 py-0.5 text-[11px] font-medium text-foreground"
+                title={work.signals.map((signal) => c.integrity.signals[signal]).join("\n")}
+              >
                 <AlertTriangle className="size-3 text-chart-4" />
                 {work.signals.length}
               </span>
             )}
             {work.overPolicy && (
-              <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">{c.review.overPolicyShort}</span>
+              <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
+                {c.review.overPolicyShort}
+              </span>
             )}
-            <span className={cn("w-12 text-right font-mono text-sm font-bold", similarityTone(work.similarity))} title={c.integrity.similarity}>
+            <span
+              className={cn(
+                "w-12 text-right font-mono text-sm font-bold",
+                similarityTone(work.similarity),
+              )}
+              title={c.integrity.similarity}
+            >
               {work.similarity === null ? "—" : `${Math.round(work.similarity * 100)}%`}
             </span>
             <WorkStatusBadge status={work.status} />
@@ -280,7 +389,9 @@ export function PeopleTab({
                 <Avatar name={person.name} hue={person.hue} size={30} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-foreground">{person.name}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{person.email}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {person.email}
+                  </span>
                 </span>
                 <span className="font-mono text-xs text-muted-foreground">
                   {person.done}/{person.total}
@@ -306,7 +417,8 @@ export function PeopleTab({
               size="icon"
               aria-label={t.newCode}
               onClick={async () => {
-                if (await run(() => rpc("campus.newJoinCode", { id: courseId }))) await router.invalidate();
+                if (await run(() => rpc("campus.newJoinCode", { id: courseId })))
+                  await router.invalidate();
               }}
             >
               <RefreshCw />
@@ -323,7 +435,16 @@ export function PeopleTab({
                     type="checkbox"
                     checked={group.linked}
                     onChange={async (event) => {
-                      if (await run(() => rpc("campus.linkGroup", { courseId, groupId: group.id, linked: event.target.checked }))) await router.invalidate();
+                      if (
+                        await run(() =>
+                          rpc("campus.linkGroup", {
+                            courseId,
+                            groupId: group.id,
+                            linked: event.target.checked,
+                          }),
+                        )
+                      )
+                        await router.invalidate();
                     }}
                     className="size-4 accent-[var(--primary)]"
                   />
@@ -358,7 +479,12 @@ export function SessionsTab({
   const run = useAction();
   const linked = groups.filter((group) => group.linked);
   const today = new Date().toISOString().slice(0, 10);
-  const [form, setForm] = useState({ groupId: linked[0]?.id ?? "", topic: "", day: today, time: "09:00" });
+  const [form, setForm] = useState({
+    groupId: linked[0]?.id ?? "",
+    topic: "",
+    day: today,
+    time: "09:00",
+  });
 
   async function start(id: string, open: boolean) {
     if (!open && !(await run(() => rpc("classes.open", { id })))) return;
@@ -374,14 +500,22 @@ export function SessionsTab({
           <ul className="divide-y divide-border">
             {sessions.map((session) => (
               <li key={session.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
-                <span className="w-32 font-medium text-foreground">{formatDateTime(session.startsAt, locale)}</span>
+                <span className="w-32 font-medium text-foreground">
+                  {formatDateTime(session.startsAt, locale)}
+                </span>
                 <span className="min-w-40 flex-1">
                   <span className="block text-foreground">{session.topic}</span>
                   <span className="block text-xs text-muted-foreground">{session.groupName}</span>
                 </span>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{lms.status[session.status]}</span>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                  {lms.status[session.status]}
+                </span>
                 {session.status !== "closed" && (
-                  <Button size="sm" variant={session.status === "open" ? "default" : "outline"} onClick={() => void start(session.id, session.status === "open")}>
+                  <Button
+                    size="sm"
+                    variant={session.status === "open" ? "default" : "outline"}
+                    onClick={() => void start(session.id, session.status === "open")}
+                  >
                     {session.status === "open" ? <MonitorPlay /> : <Play />}
                     {session.status === "open" ? t.openLive : t.startLive}
                   </Button>
@@ -400,7 +534,12 @@ export function SessionsTab({
             onSubmit={async (event) => {
               event.preventDefault();
               const created = await run(() =>
-                rpc("campus.addSession", { courseId, groupId: form.groupId, topic: form.topic, startsAt: fromLocalParts(form.day, form.time) }),
+                rpc("campus.addSession", {
+                  courseId,
+                  groupId: form.groupId,
+                  topic: form.topic,
+                  startsAt: fromLocalParts(form.day, form.time),
+                }),
               );
               if (created) {
                 setForm({ ...form, topic: "" });
@@ -410,7 +549,11 @@ export function SessionsTab({
           >
             <label className="block text-sm">
               {t.group}
-              <select value={form.groupId} onChange={(event) => setForm({ ...form, groupId: event.target.value })} className={`mt-1 ${field}`}>
+              <select
+                value={form.groupId}
+                onChange={(event) => setForm({ ...form, groupId: event.target.value })}
+                className={`mt-1 ${field}`}
+              >
                 {linked.map((group) => (
                   <option key={group.id} value={group.id}>
                     {group.name}
@@ -420,16 +563,31 @@ export function SessionsTab({
             </label>
             <label className="block text-sm">
               {t.topic}
-              <input required value={form.topic} onChange={(event) => setForm({ ...form, topic: event.target.value })} className={`mt-1 ${field}`} />
+              <input
+                required
+                value={form.topic}
+                onChange={(event) => setForm({ ...form, topic: event.target.value })}
+                className={`mt-1 ${field}`}
+              />
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="text-sm">
                 {t.startsAt}
-                <input type="date" value={form.day} onChange={(event) => setForm({ ...form, day: event.target.value })} className={`mt-1 ${field}`} />
+                <input
+                  type="date"
+                  value={form.day}
+                  onChange={(event) => setForm({ ...form, day: event.target.value })}
+                  className={`mt-1 ${field}`}
+                />
               </label>
               <label className="text-sm">
                 &nbsp;
-                <input type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} className={`mt-1 ${field}`} />
+                <input
+                  type="time"
+                  value={form.time}
+                  onChange={(event) => setForm({ ...form, time: event.target.value })}
+                  className={`mt-1 ${field}`}
+                />
               </label>
             </div>
             <Button type="submit">
@@ -443,7 +601,13 @@ export function SessionsTab({
   );
 }
 
-export function SyllabusTab({ courseId, documents }: { courseId: string; documents: RpcOutput<"library.documents"> }) {
+export function SyllabusTab({
+  courseId,
+  documents,
+}: {
+  courseId: string;
+  documents: RpcOutput<"library.documents">;
+}) {
   const { lms, locale } = useI18n();
   const t = lms.campus.teachCourse;
   const navigate = useNavigate();
@@ -475,11 +639,21 @@ export function SyllabusTab({ courseId, documents }: { courseId: string; documen
           <ul className="space-y-1.5">
             {mine.map((doc) => (
               <li key={doc.id}>
-                <Link to="/documents/$docId" params={{ docId: doc.id }} className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm hover:border-primary/40">
+                <Link
+                  to="/documents/$docId"
+                  params={{ docId: doc.id }}
+                  className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm hover:border-primary/40"
+                >
                   <FileText className="size-4 text-primary" />
-                  <span className="min-w-0 flex-1 truncate">{lms.campus.documents.version(doc.version)}</span>
-                  <span className="text-xs text-muted-foreground">{formatDateTime(doc.updatedAt, locale)}</span>
-                  {typeof doc.meta["mode"] === "string" && <ModeBadge mode={doc.meta["mode"] === "ai" ? "ai" : "offline"} />}
+                  <span className="min-w-0 flex-1 truncate">
+                    {lms.campus.documents.version(doc.version)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {formatDateTime(doc.updatedAt, locale)}
+                  </span>
+                  {typeof doc.meta["mode"] === "string" && (
+                    <ModeBadge mode={doc.meta["mode"] === "ai" ? "ai" : "offline"} />
+                  )}
                 </Link>
               </li>
             ))}
@@ -500,8 +674,16 @@ export function StatsTab({ stats }: { stats: RpcOutput<"campus.stats"> }) {
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t.statsStudents} value={stats.students} icon={<Users className="size-4" />} />
-        <Stat label={t.statsPending} value={stats.pending} icon={<ClipboardList className="size-4" />} />
-        <Stat label={t.statsFlagged} value={stats.flagged} icon={<AlertTriangle className="size-4" />} />
+        <Stat
+          label={t.statsPending}
+          value={stats.pending}
+          icon={<ClipboardList className="size-4" />}
+        />
+        <Stat
+          label={t.statsFlagged}
+          value={stats.flagged}
+          icon={<AlertTriangle className="size-4" />}
+        />
         <Stat label={t.statsAdmission} value={stats.averageAdmission ?? "—"} />
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -509,7 +691,13 @@ export function StatsTab({ stats }: { stats: RpcOutput<"campus.stats"> }) {
           {totalLetters === 0 ? (
             <Empty>{t.noData}</Empty>
           ) : (
-            <Bars rows={letters.map((letter) => ({ label: letter, value: ((stats.letters[letter] ?? 0) / totalLetters) * 100, hint: String(stats.letters[letter] ?? 0) }))} />
+            <Bars
+              rows={letters.map((letter) => ({
+                label: letter,
+                value: ((stats.letters[letter] ?? 0) / totalLetters) * 100,
+                hint: String(stats.letters[letter] ?? 0),
+              }))}
+            />
           )}
         </Panel>
         <Panel title={t.atRisk}>
@@ -528,14 +716,30 @@ export function StatsTab({ stats }: { stats: RpcOutput<"campus.stats"> }) {
           )}
         </Panel>
         <Panel title={t.aiUse}>
-          {totalAi === 0 ? <Empty>{t.noData}</Empty> : <Bars rows={stats.aiUse.map((row) => ({ label: row.tool, value: (row.n / totalAi) * 100, hint: String(row.n) }))} />}
+          {totalAi === 0 ? (
+            <Empty>{t.noData}</Empty>
+          ) : (
+            <Bars
+              rows={stats.aiUse.map((row) => ({
+                label: row.tool,
+                value: (row.n / totalAi) * 100,
+                hint: String(row.n),
+              }))}
+            />
+          )}
         </Panel>
       </div>
     </div>
   );
 }
 
-export function SettingsTab({ course, units }: { course: RpcOutput<"campus.course">["course"]; units: RpcOutput<"campus.units"> }) {
+export function SettingsTab({
+  course,
+  units,
+}: {
+  course: RpcOutput<"campus.course">["course"];
+  units: RpcOutput<"campus.units">;
+}) {
   const { lms } = useI18n();
   const c = lms.campus;
   const t = c.teachCourse;
@@ -548,7 +752,7 @@ export function SettingsTab({ course, units }: { course: RpcOutput<"campus.cours
     unitId: course.unitId ?? "",
     credits: course.credits,
     term: course.term,
-    language: course.language as "ru" | "kk" | "en",
+    language: parseLocale(course.language),
     level: course.level as CourseLevel,
     status: course.status,
     aiLevel: course.aiLevel as AiLevel,
@@ -581,19 +785,38 @@ export function SettingsTab({ course, units }: { course: RpcOutput<"campus.cours
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <label className="text-sm">
             {t.code}
-            <input required value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} className={`mt-1 ${field} font-mono`} />
+            <input
+              required
+              value={form.code}
+              onChange={(event) => setForm({ ...form, code: event.target.value })}
+              className={`mt-1 ${field} font-mono`}
+            />
           </label>
           <label className="text-sm">
             {t.titleField}
-            <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className={`mt-1 ${field}`} />
+            <input
+              required
+              value={form.title}
+              onChange={(event) => setForm({ ...form, title: event.target.value })}
+              className={`mt-1 ${field}`}
+            />
           </label>
           <label className="text-sm md:col-span-2">
             {t.summary}
-            <textarea value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} rows={3} className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+            <textarea
+              value={form.summary}
+              onChange={(event) => setForm({ ...form, summary: event.target.value })}
+              rows={3}
+              className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm"
+            />
           </label>
           <label className="text-sm">
             {t.unit}
-            <select value={form.unitId} onChange={(event) => setForm({ ...form, unitId: event.target.value })} className={`mt-1 ${field}`}>
+            <select
+              value={form.unitId}
+              onChange={(event) => setForm({ ...form, unitId: event.target.value })}
+              className={`mt-1 ${field}`}
+            >
               <option value="">{t.noUnit}</option>
               {units
                 .filter((unit) => unit.kind === "department")
@@ -607,26 +830,45 @@ export function SettingsTab({ course, units }: { course: RpcOutput<"campus.cours
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm">
               {t.credits}
-              <input type="number" min={1} max={30} value={form.credits} onChange={(event) => setForm({ ...form, credits: Number(event.target.value) })} className={`mt-1 ${field}`} />
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={form.credits}
+                onChange={(event) => setForm({ ...form, credits: Number(event.target.value) })}
+                className={`mt-1 ${field}`}
+              />
             </label>
             <label className="text-sm">
               {t.term}
-              <input value={form.term} onChange={(event) => setForm({ ...form, term: event.target.value })} className={`mt-1 ${field}`} />
+              <input
+                value={form.term}
+                onChange={(event) => setForm({ ...form, term: event.target.value })}
+                className={`mt-1 ${field}`}
+              />
             </label>
           </div>
           <label className="text-sm">
             {t.language}
-            <select value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value as "ru" | "kk" | "en" })} className={`mt-1 ${field}`}>
-              {(["ru", "kk", "en"] as const).map((value) => (
+            <select
+              value={form.language}
+              onChange={(event) => setForm({ ...form, language: parseLocale(event.target.value) })}
+              className={`mt-1 ${field}`}
+            >
+              {locales.map((value) => (
                 <option key={value} value={value}>
-                  {c.langs[value]}
+                  {localeTitles[value]}
                 </option>
               ))}
             </select>
           </label>
           <label className="text-sm">
             {t.level}
-            <select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value as CourseLevel })} className={`mt-1 ${field}`}>
+            <select
+              value={form.level}
+              onChange={(event) => setForm({ ...form, level: event.target.value as CourseLevel })}
+              className={`mt-1 ${field}`}
+            >
               {courseLevels.map((value) => (
                 <option key={value} value={value}>
                   {c.levels[value]}
@@ -636,7 +878,12 @@ export function SettingsTab({ course, units }: { course: RpcOutput<"campus.cours
           </label>
           <label className="text-sm md:col-span-2">
             {t.outcomes}
-            <textarea value={form.outcomes} onChange={(event) => setForm({ ...form, outcomes: event.target.value })} rows={5} className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+            <textarea
+              value={form.outcomes}
+              onChange={(event) => setForm({ ...form, outcomes: event.target.value })}
+              rows={5}
+              className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm"
+            />
           </label>
         </div>
       </Panel>
@@ -644,15 +891,30 @@ export function SettingsTab({ course, units }: { course: RpcOutput<"campus.cours
         <Panel title={t.status}>
           <div className="space-y-1.5">
             {(["draft", "published", "archived"] as const).map((status) => (
-              <label key={status} className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm">
-                <input type="radio" name="status" checked={form.status === status} onChange={() => setForm({ ...form, status })} className="accent-[var(--primary)]" />
+              <label
+                key={status}
+                className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+              >
+                <input
+                  type="radio"
+                  name="status"
+                  checked={form.status === status}
+                  onChange={() => setForm({ ...form, status })}
+                  className="accent-[var(--primary)]"
+                />
                 {t.statuses[status]}
               </label>
             ))}
           </div>
         </Panel>
         <Panel title={t.aiLevel}>
-          <select value={form.aiLevel} onChange={(event) => setForm({ ...form, aiLevel: Number(event.target.value) as AiLevel })} className={field}>
+          <select
+            value={form.aiLevel}
+            onChange={(event) =>
+              setForm({ ...form, aiLevel: Number(event.target.value) as AiLevel })
+            }
+            className={field}
+          >
             {aiLevels.map((value) => (
               <option key={value} value={value}>
                 {value} · {c.ai.levels[value]?.short}
@@ -664,7 +926,14 @@ export function SettingsTab({ course, units }: { course: RpcOutput<"campus.cours
           </div>
         </Panel>
         <Panel title={t.color}>
-          <input type="range" min={0} max={359} value={form.hue} onChange={(event) => setForm({ ...form, hue: Number(event.target.value) })} className="w-full accent-[var(--primary)]" />
+          <input
+            type="range"
+            min={0}
+            max={359}
+            value={form.hue}
+            onChange={(event) => setForm({ ...form, hue: Number(event.target.value) })}
+            className="w-full accent-[var(--primary)]"
+          />
           <div className="mt-2 h-12 rounded-xl" style={{ background: courseGradient(form.hue) }} />
         </Panel>
         <Button type="submit" className="w-full">

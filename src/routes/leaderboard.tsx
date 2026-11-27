@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { levelOf } from "@/lms/gamification";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/leaderboard")({
   validateSearch: z.object({ group: z.string().optional() }),
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/leaderboard")({
   loaderDeps: ({ search }) => ({ group: search.group }),
   loader: ({ deps }) => rpc("learn.leaderboard", deps.group ? { groupId: deps.group } : {}),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Рейтинг" : "Рейтинг"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "leaderboard")} | Proto AI` }],
   }),
   component: LeaderboardPage,
 });

@@ -146,13 +146,23 @@ function HelpPage() {
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
               {k.draftNote}
             </p>
+            {k.statementLanguage && (
+              <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+                {k.statementLanguage}
+              </p>
+            )}
             <form
               className="mt-6 space-y-5"
               onSubmit={(event) => {
                 event.preventDefault();
                 setCopied(false);
                 setStatement(
-                  k.statement({ category: c.incidents[incident], date, amount, details }),
+                  k.statement({
+                    category: getKumis(k.statementLocale).incidents[incident],
+                    date,
+                    amount,
+                    details,
+                  }),
                 );
               }}
             >

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 
 import { useI18n } from "@/lib/i18n";
-import { localeNames, locales } from "@/lib/locale";
 import { cn } from "@/lib/utils";
+import { LanguageMenu } from "@/components/language-menu";
 
 export function SiteHeader() {
   const { t, content } = useI18n();
@@ -17,7 +17,9 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 md:h-14 md:flex-nowrap md:py-0">
         <Link to="/" className="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
-          <span className="font-display text-base font-bold tracking-tight text-primary">{t.brand}</span>
+          <span className="font-display text-base font-bold tracking-tight text-primary">
+            {t.brand}
+          </span>
           <span className="hidden text-xs text-muted-foreground lg:inline">
             · {t.chrome.academicHours(content.totalHours)}
           </span>
@@ -41,33 +43,7 @@ export function SiteHeader() {
 }
 
 function LanguageSwitcher() {
-  const { locale, setLocale, t } = useI18n();
-
-  return (
-    <div
-      role="group"
-      aria-label={t.chrome.languageLabel}
-      className="flex shrink-0 items-center rounded-md border border-border p-0.5"
-    >
-      {locales.map((item) => (
-        <button
-          key={item}
-          type="button"
-          lang={item}
-          aria-pressed={item === locale}
-          onClick={() => setLocale(item)}
-          className={cn(
-            "rounded px-2 py-1 text-xs font-medium transition-colors",
-            item === locale
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-secondary hover:text-primary",
-          )}
-        >
-          {localeNames[item]}
-        </button>
-      ))}
-    </div>
-  );
+  return <LanguageMenu />;
 }
 
 export function SiteFooter() {
@@ -83,7 +59,13 @@ export function SiteFooter() {
   );
 }
 
-export function SectionTitle({ children, className }: { children: React.ReactNode; className?: string }) {
+export function SectionTitle({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <h2
       className={cn(

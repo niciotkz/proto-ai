@@ -259,4 +259,7 @@ export type SimContent = {
   tailTokens: readonly string[];
   presets: readonly { id: SimScenarioId; title: string; prompt: string }[];
   scenarios: Record<SimScenarioId, SimScenario>;
+  // Scenarios a language trades after routing. In the English version English is the interface
+  // language, so English prompts get the main scenarios and Russian ones show the other language.
+  swap?: Partial<Record<SimScenarioId, SimScenarioId>>;
 };

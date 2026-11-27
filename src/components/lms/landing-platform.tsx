@@ -80,7 +80,7 @@ function TemperatureToy() {
           className="h-6 min-w-0 flex-1 cursor-pointer accent-[var(--primary)]"
         />
         <span className="w-8 shrink-0 text-end font-semibold tabular-nums text-primary">
-          {temperature.toFixed(1).replace(".", ",")}
+          {temperature.toFixed(1).replace(".", t.simulator.hood.decimalMark)}
         </span>
       </label>
     </div>

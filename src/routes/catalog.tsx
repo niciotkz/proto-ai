@@ -10,6 +10,7 @@ import { useAction } from "@/lms/client";
 import { courseLevels } from "@/lms/campus";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/catalog")({
   beforeLoad: ({ context, location }) => {
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/catalog")({
     return { courses, units };
   },
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Курстар каталогы" : "Каталог курсов"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "catalog")} | Proto AI` }],
   }),
   component: CatalogPage,
 });
@@ -43,13 +44,20 @@ function CatalogPage() {
       (course) =>
         (!unit || course.unitId === unit) &&
         (!level || course.level === level) &&
-        (!q || `${course.code} ${course.title} ${course.summary} ${course.ownerName}`.toLowerCase().includes(q)),
+        (!q ||
+          `${course.code} ${course.title} ${course.summary} ${course.ownerName}`
+            .toLowerCase()
+            .includes(q)),
     );
   }, [courses, query, unit, level]);
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={c.nav.learning} title={c.courses.catalogTitle} subtitle={c.courses.catalogSubtitle} />
+      <PageHeader
+        eyebrow={c.nav.learning}
+        title={c.courses.catalogTitle}
+        subtitle={c.courses.catalogSubtitle}
+      />
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm md:flex-row md:items-center">
         <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted/60 px-3">
           <Search className="size-4 text-muted-foreground" />
@@ -60,7 +68,11 @@ function CatalogPage() {
             className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
         </label>
-        <select value={unit} onChange={(event) => setUnit(event.target.value)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm">
+        <select
+          value={unit}
+          onChange={(event) => setUnit(event.target.value)}
+          className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+        >
           <option value="">{c.courses.allUnits}</option>
           {departments.map((item) => (
             <option key={item.id} value={item.id}>
@@ -68,7 +80,11 @@ function CatalogPage() {
             </option>
           ))}
         </select>
-        <select value={level} onChange={(event) => setLevel(event.target.value)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm">
+        <select
+          value={level}
+          onChange={(event) => setLevel(event.target.value)}
+          className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+        >
           <option value="">{c.courses.allLevels}</option>
           {courseLevels.map((item) => (
             <option key={item} value={item}>
@@ -100,7 +116,10 @@ function CatalogPage() {
                   <Button
                     size="sm"
                     onClick={async () => {
-                      const joined = await run(() => rpc("campus.enroll", { courseId: course.id }), c.courses.joined);
+                      const joined = await run(
+                        () => rpc("campus.enroll", { courseId: course.id }),
+                        c.courses.joined,
+                      );
                       if (joined) {
                         await router.invalidate();
                         await navigate({ to: "/c/$courseId", params: { courseId: joined.id } });

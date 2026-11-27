@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 import { Logo } from "@/components/lms/brand";
 import { useI18n } from "@/lib/i18n";
-import { localeNames, locales } from "@/lib/locale";
 import { cn } from "@/lib/utils";
+import { LanguageMenu } from "@/components/language-menu";
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   const { lms, locale, setLocale } = useI18n();
@@ -46,21 +46,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div className="lg:invisible">
             <Logo />
           </div>
-          <div className="flex items-center rounded-lg border border-border p-0.5">
-            {locales.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setLocale(item)}
-                className={cn(
-                  "rounded-md px-2 py-1 text-xs font-medium",
-                  item === locale ? "bg-primary text-primary-foreground" : "text-muted-foreground",
-                )}
-              >
-                {localeNames[item]}
-              </button>
-            ))}
-          </div>
+          <LanguageMenu />
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           {children}

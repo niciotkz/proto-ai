@@ -1,0 +1,255 @@
+import type { LandingStrings } from "../landing";
+
+export const landing: LandingStrings = {
+  eyebrow: "Proto AI · project-based learning with AI",
+  heroStruck: "from theory to practice",
+  heroTitle: ["From a professional problem to an innovative ", "prototype", ""],
+  notebook: {
+    examples: "Worked examples of solutions",
+    work: "Classwork",
+    agent: "Teacher’s AI agent",
+    reading: "Reading the reasoning…",
+    done: "Analysis ready",
+    error: "Error",
+    cause: "Cause",
+    next: "Next step",
+    draft: "A draft for the teacher: a person makes the decision.",
+    caption:
+      "This is the course’s running case, shown here as an illustration. In the lessons you build such an agent step by step, and then your own, for your profession.",
+    cases: [
+      {
+        grade: "Year 7",
+        topic: "equation",
+        task: "Solve the equation:",
+        error: "Step 2: −7 was moved to the right without changing its sign. It should be 9 + 7.",
+        cause:
+          "The student moved 5x with a change of sign but not the number. For them, moving a term is a trick, not one operation on both sides of the equation.",
+        next: "Solve 2x − 5 = 7, writing the operation on both sides: +5 on the left and on the right. Then solve the same equation by moving terms.",
+      },
+      {
+        grade: "Year 8",
+        topic: "roots",
+        task: "Solve the equation:",
+        error: "Step 1: only the positive root was taken. x − 1 = −3 was lost, and with it x = −2.",
+        cause:
+          "The student confuses √9 = 3 with the question “which numbers squared give 9”. So they expect one answer where there are two.",
+        next: "Substitute x = −2 into the original equation and make sure it holds. Then solve (x + 2)² = 25 and check both roots.",
+      },
+      {
+        grade: "Year 9",
+        topic: "progression",
+        task: "Find the fifth term:",
+        error: "Step 2: 5 steps were taken instead of 4. It should be 2 + 4 · 3 = 14.",
+        cause:
+          "The term’s number was taken for the number of steps. From the first term to the fifth there are only 4 steps: the first is already in place.",
+        next: "Write out the first five terms in a row and count the steps between them. Then find the tenth term without writing them out and check it with the formula.",
+      },
+    ],
+  },
+  proof: {
+    given: "Given:",
+    givenText: "A live problem in your profession",
+    find: "Find:",
+    findText: "A prototype of your own that solves it and has novelty",
+    solution: "Solution:",
+    answer: "Answer:",
+    answerText: "The prototype is the basis of a product",
+    hours: (n) => `${n} h`,
+  },
+  ctaHand: "Your move",
+  skip: "Skip to content",
+  motion: { pause: "Pause the demo", play: "Resume the demo" },
+  primary: "Start learning",
+  primaryAuthed: "Go to my workspace",
+  secondary: "See the programme",
+  demo: "Try the demo",
+  stats: {
+    modules: "modules",
+    lessons: "lessons",
+    hours: "academic hours",
+    terms: "terms in the glossary",
+  },
+  methodEyebrow: "The reverse method",
+  methodTitle: "Not from theory to practice, but from a live problem to a prototype",
+  methodText: "Every module ends with an artefact that becomes part of your product.",
+  heroLead:
+    "Proto AI teaches students to find a live problem in their profession and solve it with the help of AI. Humanities students go all the way to a prototype in one course; engineering students take the prototype to production over four years of study.",
+  heroNext: "and engineering students take it to production in 4 years",
+  methodTag: "Programme for the humanities",
+  programs: {
+    nav: "Programmes",
+    eyebrow: "Two programmes",
+    title: "One method, two trajectories",
+    lead: "Everyone starts the same way: a live problem in their profession and a prototype that solves it. After that, the path depends on the field.",
+    items: [
+      {
+        tag: "Humanities and teacher education",
+        name: "The Proto AI course",
+        duration: "5 modules · 36 hours",
+        title: "From a professional problem to an innovative prototype",
+        text: "The student finds a problem in their profession, builds a prototype with an AI agent without knowing how to code, tests it on people and prepares it for a defence, an article or a start-up.",
+        points: [
+          "The agent writes the code; the student sets the tasks and checks the result",
+          "Pilot testing with real people and a check of novelty",
+          "The outcome: a defence, an article or a start-up",
+        ],
+        result: "A prototype with proven novelty",
+        cta: "Course programme",
+      },
+      {
+        tag: "Engineering and computing",
+        name: "Proto AI Engineering",
+        duration: "4 years · from year 1 to the diploma",
+        title: "From a prototype to production",
+        text: "The prototype appears in year 1, and every later subject — algorithms, databases, architecture, security, DevOps — develops the same product instead of a separate lab assignment.",
+        points: [
+          "One product instead of scattered lab assignments",
+          "Every year ends with a release tested on users",
+          "The diploma project is a product in production",
+        ],
+        result: "A product in production by graduation",
+        cta: "The 4-year trajectory",
+      },
+    ],
+  },
+  path: {
+    nav: "4 years",
+    eyebrow: "Engineering · Proto AI Engineering · 4 years",
+    title: "One product for the whole degree",
+    lead: "In year 1 the student builds a prototype. Over the next three years every engineering subject adds a new layer to it: a database, architecture, tests, security, operations. By graduation it is a product in production that people use.",
+    principles: [
+      "One product instead of scattered lab assignments",
+      "Every subject adds its own layer to the product",
+      "Every year ends with a release and a test on users",
+    ],
+    stages: [
+      {
+        mark: "Stage I",
+        years: "Year 1",
+        title: "From a professional problem to an innovative prototype",
+        text: "The Proto AI method on engineering material: the student finds a problem, writes a prototype together with an AI coding agent in their own repository and tests it on the first users.",
+        result: "A working prototype in a repository",
+        link: "The Proto AI method",
+      },
+      {
+        mark: "Stage II",
+        years: "Years 2–4",
+        title: "From a prototype to production",
+        text: "Algorithms, databases, architecture, testing, security and DevOps are not separate lab assignments: they develop the same product, and each subject adds its own layer to it.",
+        result: "A product in production and the defence of the diploma project",
+        link: "",
+      },
+    ],
+    layers: "Layers",
+    artifact: "Artefact",
+    gate: "Checkpoint",
+    years: [
+      {
+        year: "Year 1",
+        level: "Prototype",
+        layers: [
+          "Proto AI: from a problem to a prototype",
+          "Programming in Python",
+          "Git and an AI coding agent",
+        ],
+        artifact: "A Problem Passport and a prototype in a repository, tested on the first users",
+        gate: "Prototype demo day",
+      },
+      {
+        year: "Year 2",
+        level: "MVP",
+        layers: ["Algorithms and data structures", "Databases and SQL", "Web development and APIs"],
+        artifact: "An MVP with a database, an API and automated tests; the first users on staging",
+        gate: "Code review and a pilot with users",
+      },
+      {
+        year: "Year 3",
+        level: "Beta",
+        layers: [
+          "Software architecture and the cloud",
+          "Testing and quality",
+          "Information security",
+          "Machine learning and model evaluation",
+        ],
+        artifact: "A beta with CI/CD, monitoring, a security audit and model quality metrics",
+        gate: "Load test and security audit",
+      },
+      {
+        year: "Year 4",
+        level: "Production",
+        layers: [
+          "DevOps and operations",
+          "Personal data and a server in Kazakhstan",
+          "Pre-diploma internship",
+        ],
+        artifact: "A product in production: SLA, monitoring, documentation, real users",
+        gate: "Diploma project defence",
+      },
+    ],
+    note: "Kazakhstan’s state education standards (GOSO) allow a working project to be defended instead of a diploma thesis; the university approves the exact format. Real users’ personal data is stored on a server in Kazakhstan.",
+  },
+  featuresEyebrow: "Platform",
+  featuresTitle: "Everything the course needs, in one place",
+  features: {
+    tracks: [
+      "Four tracks",
+      "Research, start-up, faculty and the full course: each has its own route and its own certificate.",
+    ],
+    assignments: [
+      "Reviewed assignments",
+      "Handing in work, the lesson checklist, points from the course table and a history of revisions.",
+    ],
+    qr: [
+      "QR attendance",
+      "The code on the screen changes every 20 seconds: you can only check in from the classroom.",
+    ],
+    progress: [
+      "Progress and excitement",
+      "Experience, levels, day streaks, achievements and the group leaderboard.",
+    ],
+    simulator: [
+      "LLM simulator",
+      "A chat and the model “under the hood”: tokens, the window, probabilities and temperature.",
+    ],
+    faculty: [
+      "Faculty workspace",
+      "The schedule, the gradebook, group analytics and students at risk.",
+    ],
+  },
+  qrEyebrow: "Attendance",
+  qrTitle: "Check-in in 3 seconds, no paper registers",
+  qrSteps: [
+    [
+      "The teacher opens the class",
+      "A QR code appears on the projector and refreshes every 20 seconds.",
+    ],
+    [
+      "The student points the phone camera",
+      "The link opens by itself, and one tap records the check-in.",
+    ],
+    [
+      "The register fills itself",
+      "Late arrivals, absences and attempts to check in from someone else’s phone are visible at once.",
+    ],
+  ],
+  qrDemoChecked: "Checked in",
+  tracksEyebrow: "Tracks",
+  tracksTitle: "Choose your route",
+  rolesEyebrow: "Who it is for",
+  rolesTitle: "One platform, three roles",
+  roles: {
+    student: [
+      "Students",
+      "A clear path from lesson to lesson, assignments, feedback, the leaderboard and a certificate.",
+    ],
+    faculty: [
+      "Faculty",
+      "Take the course as a learner and run your own groups: classes, reviewing, analytics.",
+    ],
+    admin: ["Administrators", "Users, roles, sign-up codes, statistics and the activity log."],
+  },
+  ctaTitle: "Start with a problem that hurts in your profession",
+  ctaText:
+    "The first lesson takes two academic hours. The result is a Problem Passport you can build on.",
+  footer: "The “AI Agent Project” course · 5 modules · 36 hours · 5 languages",
+};

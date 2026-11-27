@@ -1,5 +1,18 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Loader2, Paperclip, Plus, Save, Send, ShieldCheck, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Download,
+  ExternalLink,
+  Loader2,
+  Paperclip,
+  Plus,
+  Save,
+  Send,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { AssistantChat } from "@/components/lms/assistant";
@@ -24,7 +37,10 @@ export const Route = createFileRoute("/c/$courseId/i/$itemId")({
   },
   loader: async ({ params }) => {
     const data = await rpc("campus.item", { id: params.itemId });
-    const review = data.work && data.work.status !== "draft" ? await rpc("work.review", { id: data.work.id }) : null;
+    const review =
+      data.work && data.work.status !== "draft"
+        ? await rpc("work.review", { id: data.work.id })
+        : null;
     return { ...data, review };
   },
   head: ({ loaderData }) => ({ meta: [{ title: `${loaderData?.item.title ?? ""} | Proto AI` }] }),
@@ -42,7 +58,11 @@ function ItemPage() {
   return (
     <div className="space-y-6">
       <nav className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <Link to="/c/$courseId" params={{ courseId: course.id }} className="flex items-center gap-1.5 hover:text-primary">
+        <Link
+          to="/c/$courseId"
+          params={{ courseId: course.id }}
+          className="flex items-center gap-1.5 hover:text-primary"
+        >
           <ArrowLeft className="size-4" />
           <span className="font-mono text-xs">{course.code}</span> {course.title}
         </Link>
@@ -51,14 +71,20 @@ function ItemPage() {
       </nav>
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">{c.course.kinds[item.kind]}</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">{item.title}</h1>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            {c.course.kinds[item.kind]}
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground">
+            {item.title}
+          </h1>
           {item.data && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <AiLevelBadge level={item.data.aiLevel} />
               <span>{c.course.points(item.data.points)}</span>
               <span>· {c.periods[item.data.period]}</span>
-              {item.data.dueAt && <span>· {c.course.due(formatDateTime(item.data.dueAt, locale))}</span>}
+              {item.data.dueAt && (
+                <span>· {c.course.due(formatDateTime(item.data.dueAt, locale))}</span>
+              )}
             </div>
           )}
         </div>
@@ -66,7 +92,8 @@ function ItemPage() {
           <Button
             variant={data.done ? "secondary" : "default"}
             onClick={async () => {
-              if (await run(() => rpc("campus.complete", { itemId: item.id, done: !data.done }))) await router.invalidate();
+              if (await run(() => rpc("campus.complete", { itemId: item.id, done: !data.done })))
+                await router.invalidate();
             }}
           >
             <Check />
@@ -94,7 +121,10 @@ function ItemPage() {
           <div className="flex items-center justify-between gap-3">
             {data.prevId ? (
               <Button asChild variant="outline">
-                <Link to="/c/$courseId/i/$itemId" params={{ courseId: course.id, itemId: data.prevId }}>
+                <Link
+                  to="/c/$courseId/i/$itemId"
+                  params={{ courseId: course.id, itemId: data.prevId }}
+                >
                   <ArrowLeft />
                   {c.item.prev}
                 </Link>
@@ -104,7 +134,10 @@ function ItemPage() {
             )}
             {data.nextId && (
               <Button asChild variant="outline">
-                <Link to="/c/$courseId/i/$itemId" params={{ courseId: course.id, itemId: data.nextId }}>
+                <Link
+                  to="/c/$courseId/i/$itemId"
+                  params={{ courseId: course.id, itemId: data.nextId }}
+                >
                   {c.item.next}
                   <ArrowRight />
                 </Link>
@@ -124,18 +157,24 @@ function ItemPage() {
                 {item.data.rubric.map((row) => (
                   <li key={row.criterion} className="flex items-start justify-between gap-3 py-2">
                     <span className="text-foreground/90">{row.criterion}</span>
-                    <span className="font-mono text-xs font-semibold text-foreground">{row.points}</span>
+                    <span className="font-mono text-xs font-semibold text-foreground">
+                      {row.points}
+                    </span>
                   </li>
                 ))}
               </ul>
               <div className="mt-3 rounded-xl bg-secondary/60 p-3">
                 <p className="text-xs font-medium text-foreground">{c.item.policy}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{c.ai.levels[item.data.aiLevel]?.text}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {c.ai.levels[item.data.aiLevel]?.text}
+                </p>
               </div>
             </Panel>
           )}
           <div className="flex h-[32rem] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-            <p className="border-b border-border px-4 py-2.5 font-display text-sm font-semibold text-foreground">{c.item.askAssistant}</p>
+            <p className="border-b border-border px-4 py-2.5 font-display text-sm font-semibold text-foreground">
+              {c.item.askAssistant}
+            </p>
             <AssistantChat courseId={course.id} itemId={item.id} className="flex-1" />
           </div>
         </aside>
@@ -278,19 +317,31 @@ function AssignmentWork() {
                 <input
                   value={link}
                   disabled={locked}
-                  onChange={(event) => setLinks(links.map((item, i) => (i === index ? event.target.value : item)))}
+                  onChange={(event) =>
+                    setLinks(links.map((item, i) => (i === index ? event.target.value : item)))
+                  }
                   placeholder="https://"
                   className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm"
                 />
                 {!locked && (
-                  <Button type="button" variant="ghost" size="icon" onClick={() => setLinks(links.filter((_, i) => i !== index))}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setLinks(links.filter((_, i) => i !== index))}
+                  >
                     <X />
                   </Button>
                 )}
               </div>
             ))}
             {!locked && links.length < 10 && (
-              <Button type="button" variant="outline" size="sm" onClick={() => setLinks([...links, ""])}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setLinks([...links, ""])}
+              >
                 <Plus />
                 {w.addLink}
               </Button>
@@ -318,7 +369,12 @@ function AssignmentWork() {
                   {work.fileName}
                 </button>
                 {!locked && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setRemoveFile(true)}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setRemoveFile(true)}
+                  >
                     {w.removeFile}
                   </Button>
                 )}
@@ -329,7 +385,12 @@ function AssignmentWork() {
                 type="file"
                 onChange={async (event) => {
                   const picked = event.target.files?.[0];
-                  if (picked) setFile({ name: picked.name, type: picked.type || "application/octet-stream", data: await readFileBase64(picked) });
+                  if (picked)
+                    setFile({
+                      name: picked.name,
+                      type: picked.type || "application/octet-stream",
+                      data: await readFileBase64(picked),
+                    });
                 }}
                 className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-secondary-foreground"
               />
@@ -354,7 +415,9 @@ function AssignmentWork() {
                     title={c.ai.levels[value]?.text}
                     className={cn(
                       "rounded-xl border px-2 py-2 text-left text-xs transition-colors",
-                      level === value ? "border-primary bg-primary/10 text-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40",
+                      level === value
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border bg-background text-muted-foreground hover:border-primary/40",
                       value > assignment.aiLevel && "border-dashed",
                     )}
                   >
@@ -363,12 +426,18 @@ function AssignmentWork() {
                   </button>
                 ))}
               </div>
-              {level > assignment.aiLevel && <p className="mt-2 text-xs text-destructive">{w.overPolicy}</p>}
+              {level > assignment.aiLevel && (
+                <p className="mt-2 text-xs text-destructive">{w.overPolicy}</p>
+              )}
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="text-sm">
                 <span className="text-foreground">{w.disclosureTools}</span>
-                <input value={tools} onChange={(event) => setTools(event.target.value)} className="mt-1 h-9 w-full rounded-lg border border-input bg-background px-3 text-sm" />
+                <input
+                  value={tools}
+                  onChange={(event) => setTools(event.target.value)}
+                  className="mt-1 h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                />
               </label>
               <label className="text-sm">
                 <span className="text-foreground">{w.disclosureHow}</span>
@@ -381,7 +450,12 @@ function AssignmentWork() {
               </label>
             </div>
             <label className="flex items-start gap-3 rounded-xl bg-background p-3 text-sm">
-              <input type="checkbox" checked={pledge} onChange={(event) => setPledge(event.target.checked)} className="mt-1 size-4 accent-[var(--primary)]" />
+              <input
+                type="checkbox"
+                checked={pledge}
+                onChange={(event) => setPledge(event.target.checked)}
+                className="mt-1 size-4 accent-[var(--primary)]"
+              />
               <span>
                 <span className="block font-medium text-foreground">{w.pledgeTitle}</span>
                 <span className="text-muted-foreground">{w.pledge}</span>
@@ -392,7 +466,10 @@ function AssignmentWork() {
                 {busy === "draft" ? <Loader2 className="animate-spin" /> : <Save />}
                 {w.saveDraft}
               </Button>
-              <Button disabled={busy !== null || !pledge || !body.trim()} onClick={() => void save(true)}>
+              <Button
+                disabled={busy !== null || !pledge || !body.trim()}
+                onClick={() => void save(true)}
+              >
                 {busy === "submit" ? <Loader2 className="animate-spin" /> : <Send />}
                 {w.submit}
               </Button>
@@ -401,7 +478,9 @@ function AssignmentWork() {
         )}
         {locked && work?.disclosure && (
           <div className="mt-4 rounded-xl border border-border p-3">
-            <p className="mb-2 text-xs font-medium text-muted-foreground">{c.integrity.disclosure}</p>
+            <p className="mb-2 text-xs font-medium text-muted-foreground">
+              {c.integrity.disclosure}
+            </p>
             <DisclosurePanel disclosure={work.disclosure} allowed={assignment.aiLevel} />
           </div>
         )}

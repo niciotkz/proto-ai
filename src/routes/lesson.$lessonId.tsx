@@ -19,7 +19,7 @@ import { englishLessonIds, getContent } from "@/content";
 import { EnglishLessonProvider, useI18n } from "@/lib/i18n";
 import { lessonFlow } from "@/lib/lesson-flow";
 import { getLessonEnglish, localeNames, saveLessonEnglish } from "@/lib/locale";
-import { ui, uiEn } from "@/lib/ui-strings";
+import { ui } from "@/lib/ui-strings";
 import { cn } from "@/lib/utils";
 import { useProgress } from "@/hooks/use-progress";
 
@@ -29,7 +29,9 @@ export const Route = createFileRoute("/lesson/$lessonId")({
     typeof step === "string" ? { step } : {},
   loader: ({ params, context }) => {
     // A module 1 lesson opens in English when the reader chose it.
-    const english = englishLessonIds.has(params.lessonId) && getLessonEnglish();
+    // English is also a site language: the switch only matters for the others.
+    const english =
+      context.locale !== "en" && englishLessonIds.has(params.lessonId) && getLessonEnglish();
     const lesson = getContent(english ? "en" : context.locale).allLessons.find(
       (l) => l.id === params.lessonId,
     );
@@ -37,7 +39,7 @@ export const Route = createFileRoute("/lesson/$lessonId")({
     return { ...lesson, english };
   },
   head: ({ loaderData, match }) => {
-    const strings = loaderData?.english ? uiEn : ui[match.context.locale];
+    const strings = loaderData?.english ? ui.en : ui[match.context.locale];
     const t = strings.lesson;
     const title = t.numbered(loaderData?.num ?? 0, loaderData?.title ?? t.fallbackTitle);
     return {
@@ -68,7 +70,10 @@ function LessonPage() {
           lesson={lesson}
           flow={flow}
           step={step}
-          extra={englishLessonIds.has(lesson.id) && <LessonLanguage english={lesson.english} />}
+          extra={
+            locale !== "en" &&
+            englishLessonIds.has(lesson.id) && <LessonLanguage english={lesson.english} />
+          }
         />
       </div>
     </EnglishLessonProvider>
@@ -89,18 +94,31 @@ function LessonLanguage({ english }: { english: boolean }) {
   const option = (active: boolean) =>
     cn(
       "press min-h-8 rounded-lg px-2.5 text-xs font-semibold transition-colors duration-150",
-      active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+      active
+        ? "bg-background text-foreground shadow-sm"
+        : "text-muted-foreground hover:text-foreground",
     );
   return (
     <div
       role="group"
-      aria-label={english ? "Lesson language" : ui[locale].chrome.languageLabel}
+      aria-label={ui[english ? "en" : locale].chrome.languageLabel}
       className="ml-auto flex items-center rounded-[10px] bg-secondary p-0.5"
     >
-      <button type="button" aria-pressed={!english} onClick={() => choose(false)} className={option(!english)}>
+      <button
+        type="button"
+        aria-pressed={!english}
+        onClick={() => choose(false)}
+        className={option(!english)}
+      >
         {localeNames[locale]}
       </button>
-      <button type="button" aria-pressed={english} onClick={() => choose(true)} lang="en" className={option(english)}>
+      <button
+        type="button"
+        aria-pressed={english}
+        onClick={() => choose(true)}
+        lang="en"
+        className={option(english)}
+      >
         EN
       </button>
     </div>

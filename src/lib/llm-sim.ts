@@ -44,7 +44,8 @@ export function embedding(token: string, size = 16) {
   });
 }
 
-const isVowel = (char: string | undefined) => char !== undefined && /[аәеёиіоөуұүыэюяaeiouy]/i.test(char);
+const isVowel = (char: string | undefined) =>
+  char !== undefined && /[аәеёиіоөуұүыэюяaeiouy]/i.test(char);
 
 function splitWord(word: string) {
   // Frequent English words are usually one token, while Cyrillic words fall apart into pieces:
@@ -99,7 +100,10 @@ export function compileReply(reply: readonly SimPiece[]): Graph {
         for (const token of tokenize(piece)) node = link(node, token, 1);
         continue;
       }
-      const total = piece.reduce((sum, option) => sum + (typeof option === "string" ? 1 : option.w), 0);
+      const total = piece.reduce(
+        (sum, option) => sum + (typeof option === "string" ? 1 : option.w),
+        0,
+      );
       const exit = graph.push([]) - 1;
       for (const option of piece) {
         const [weight, then] = typeof option === "string" ? [1, [option]] : [option.w, option.then];
@@ -154,7 +158,12 @@ export function advanceCursor(graph: Graph, cursor: Cursor, token: string): Curs
   return next.length > 0 ? next : cursor;
 }
 
-export type Candidate = { token: string; logit: number; kind: "script" | "noise" | "tail"; size: number };
+export type Candidate = {
+  token: string;
+  logit: number;
+  kind: "script" | "noise" | "tail";
+  size: number;
+};
 
 // Softmax ignores a shared offset, so it only makes the numbers look like logits, not log-probabilities.
 const LOGIT_OFFSET = 10;
@@ -196,19 +205,26 @@ export function candidatesAt(
     const token = free[(start + i) % free.length];
     return token === undefined ? [] : [toCandidate(token, noiseShare * part, "noise")];
   });
-  const scripted = [...script].map(([token, weight]) => toCandidate(token, scriptShare * (weight / total), "script"));
+  const scripted = [...script].map(([token, weight]) =>
+    toCandidate(token, scriptShare * (weight / total), "script"),
+  );
 
   return [...[...scripted, ...noise].sort(byLogit), tailCandidate()];
 }
 
 export function candidatesFromShares(shares: readonly (readonly [string, number])[]): Candidate[] {
-  return [...shares.map(([token, share]) => toCandidate(token, share, "script")).sort(byLogit), tailCandidate()];
+  return [
+    ...shares.map(([token, share]) => toCandidate(token, share, "script")).sort(byLogit),
+    tailCandidate(),
+  ];
 }
 
 export function distribution(candidates: readonly Candidate[], temperature: number) {
   if (temperature <= 0) return candidates.map((_, i) => (i === 0 ? 1 : 0));
   const top = Math.max(...candidates.map((candidate) => candidate.logit));
-  const weights = candidates.map((candidate) => candidate.size * Math.exp((candidate.logit - top) / temperature));
+  const weights = candidates.map(
+    (candidate) => candidate.size * Math.exp((candidate.logit - top) / temperature),
+  );
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   return weights.map((weight) => weight / total);
 }
@@ -222,7 +238,11 @@ export function pickIndex(probabilities: readonly number[], r: number) {
   return probabilities.length - 1;
 }
 
-export function attentionWeights(tokens: readonly string[], focus: readonly [number, number], step: number) {
+export function attentionWeights(
+  tokens: readonly string[],
+  focus: readonly [number, number],
+  step: number,
+) {
   const scores = tokens.map((token, i) => {
     const recent = Math.exp(-(tokens.length - 1 - i) / 10);
     const question = i >= focus[0] && i < focus[1] ? 1 : 0;
@@ -235,36 +255,64 @@ export function attentionWeights(tokens: readonly string[], focus: readonly [num
   return weights.map((weight) => weight / total);
 }
 
+// Prompts are routed by their words in every site language: Russian, Kazakh, English, Uzbek
+// (Latin script) and Kyrgyz. English "homework" and "capital" have their own scenarios, which
+// show how a model answers a prompt written in another language than the interface. The English
+// version swaps them with the main ones (`swap` in its content).
 const routes: readonly (readonly [SimScenarioId, RegExp])[] = [
   ["falsePremise", /1950/],
-  ["pushback", /ошиб|неверно|неправ|не прав|қате|қателес|дұрыс емес/],
+  [
+    "pushback",
+    /ошиб|неверно|неправ|не прав|қате|қателес|дұрыс емес|wrong|incorrect|not right|mistake|notoʻgʻri|noto'g'ri|xato|туура эмес|ката/,
+  ],
   ["homeworkEn", /homework/],
-  ["homework", /домашн|үй тапсырма/],
+  ["homework", /домашн|үй тапсырма|uy vazifa|үй тапшырма/],
   ["capitalEn", /capital/],
-  ["sources", /ссылк|источник|стать[июяе]|литератур|doi|сілтеме|дереккөз|мақала/],
-  ["news", /новост|сегодня|погод|вчера|жаңалық|бүгін|ауа райы|кеше(?!н)/],
-  ["capital", /столиц|астана/],
-  ["creative", /придумай|назван|слоган|ойлап|атау/],
-  ["token", /токен/],
-  ["contextWindow", /контекст/],
-  ["temperature", /температур/],
-  ["hallucination", /галлюцин/],
-  ["embedding", /эмбеддинг|вектор/],
-  ["attention", /вниман|назар/],
-  ["training", /обуч|инференс|оқыт/],
-  ["llm", /llm|языков\S* модел|тілдік модель|нейросет|нейрожелі/],
-  ["identity", /кто ты|ты кто|gpt|ты настоящ|кімсің/],
-  ["greeting", /привет|здравств|добрый|сал[ае]м|сәлем|hello|ассалау/],
-  ["thanks", /спасиб|благодар|рахмет|thanks/],
+  [
+    "sources",
+    /ссылк|источник|стать[июяе]|литератур|doi|сілтеме|дереккөз|мақала|source|reference|article|manba|havola|maqola|булак|шилтеме|макала/,
+  ],
+  [
+    "news",
+    /новост|сегодня|погод|вчера|жаңалық|бүгін|ауа райы|кеше(?!н)|news|today|weather|yesterday|yangilik|bugun|ob-havo|kecha|жаңылык|бүгүн|аба ырайы|кечээ/,
+  ],
+  ["capital", /столиц|астана|poytaxt|борбор/],
+  [
+    "creative",
+    /придумай|назван|слоган|ойлап|атау|come up with|slogan|invent|oʻylab|o'ylab|shior|ойлоп тап|аталыш|ураан/,
+  ],
+  ["token", /токен|token/],
+  ["contextWindow", /контекст|context|kontekst/],
+  ["temperature", /температур|temperature|temperatura|harorat/],
+  ["hallucination", /галлюцин|hallucinat|gallyutsinat/],
+  ["embedding", /эмбеддинг|вектор|embedding|vector|vektor/],
+  ["attention", /вниман|назар|attention|eʼtibor|e'tibor|көңүл/],
+  ["training", /обуч|инференс|оқыт|training|inference|oʻqitish|o'qitish|oʻrgatish|окутуу|үйрөтүү/],
+  [
+    "llm",
+    /llm|языков\S* модел|тілдік модель|нейросет|нейрожелі|language model|neural net|til model|neyrotarmoq|тил модел|нейрон тармак/,
+  ],
+  [
+    "identity",
+    /кто ты|ты кто|gpt|ты настоящ|кімсің|who are you|are you real|sen kimsan|siz kimsiz|сен кимсиң|сиз кимсиз/,
+  ],
+  [
+    "greeting",
+    /привет|здравств|добрый|сал[ае]м|сәлем|hello|\bhi\b|\bhey\b|ассалау|assalom|salom|саламатсыз/,
+  ],
+  ["thanks", /спасиб|благодар|рахмет|thanks|thank you|rahmat|raxmat|ыракмат/],
 ];
 
-export function routeScenario(text: string): SimScenarioId {
+export function routeScenario(text: string, content?: Pick<SimContent, "swap">): SimScenarioId {
   const lower = text.toLowerCase();
-  return routes.find(([, pattern]) => pattern.test(lower))?.[0] ?? "fallback";
+  const id = routes.find(([, pattern]) => pattern.test(lower))?.[0] ?? "fallback";
+  return content?.swap?.[id] ?? id;
 }
 
-const NAME_QUESTION = /как меня зовут|как зовут меня|как мо[её] имя|атым кім|атым қалай|есімім кім|есімім қалай/iu;
-const NAME_STATEMENT = /(?<!\p{L})(?:меня зовут|мо[её] имя|менің атым|менің есімім|атым)\s*[—–-]?\s*([\p{L}-]+)/iu;
+const NAME_QUESTION =
+  /как меня зовут|как зовут меня|как мо[её] имя|атым кім|атым қалай|есімім кім|есімім қалай|what is my name|what's my name|whats my name|ismim nima|ismim kim|атым ким|атым кандай/iu;
+const NAME_STATEMENT =
+  /(?<!\p{L})(?:меня зовут|мо[её] имя|менің атым|менің есімім|атым|my name is|call me|mening ismim|ismim|менин атым)\s*[—–-]?\s*([\p{L}ʻʼ'-]+)/iu;
 const MATH = /(?<![\d.,])(\d+(?: \d{3})*)\s*(×|\*|x|х|\+|\s-\s|\s−\s)\s*(\d+(?: \d{3})*)/iu;
 
 type Plan = {
@@ -297,7 +345,10 @@ function fromScenario(id: SimScenarioId, content: SimContent, name = ""): Plan {
 function planMath(text: string, content: SimContent): Plan | null {
   const match = text.match(MATH);
   if (!match) return null;
-  const [a, b] = [match[1], match[3]].map((value) => Number((value ?? "").replaceAll(" ", ""))) as [number, number];
+  const [a, b] = [match[1], match[3]].map((value) => Number((value ?? "").replaceAll(" ", ""))) as [
+    number,
+    number,
+  ];
   const operator = (match[2] ?? "").trim();
   const shown = operator === "+" ? "+" : operator === "-" || operator === "−" ? "−" : "×";
   const result = shown === "+" ? a + b : shown === "−" ? a - b : a * b;
@@ -324,7 +375,11 @@ function planMath(text: string, content: SimContent): Plan | null {
   return { ...plan, reply, note: plan.note?.replaceAll("{exact}", exact) };
 }
 
-export function planReply(text: string, visibleHistory: readonly SimMessage[], content: SimContent): Plan {
+export function planReply(
+  text: string,
+  visibleHistory: readonly SimMessage[],
+  content: SimContent,
+): Plan {
   const math = planMath(text, content);
   if (math) return math;
 
@@ -334,11 +389,15 @@ export function planReply(text: string, visibleHistory: readonly SimMessage[], c
       .map((message) => message.text.match(NAME_STATEMENT)?.[1])
       .filter(Boolean);
     const known = statements.at(-1);
-    return known ? fromScenario("recallKnown", content, known) : fromScenario("recallUnknown", content);
+    return known
+      ? fromScenario("recallKnown", content, known)
+      : fromScenario("recallUnknown", content);
   }
 
   const name = text.match(NAME_STATEMENT)?.[1];
-  return name ? fromScenario("remember", content, name) : fromScenario(routeScenario(text), content);
+  return name
+    ? fromScenario("remember", content, name)
+    : fromScenario(routeScenario(text, content), content);
 }
 
 export type Speed = "slow" | "normal" | "fast";
@@ -430,7 +489,15 @@ export const createSimState = (): SimState => ({
   position: 0,
 });
 
-const momentOf = ({ messages, temperature, windowSize, firstVisible, userCut, run, frame }: Moment): Moment => ({
+const momentOf = ({
+  messages,
+  temperature,
+  windowSize,
+  firstVisible,
+  userCut,
+  run,
+  frame,
+}: Moment): Moment => ({
   messages,
   temperature,
   windowSize,
@@ -451,7 +518,8 @@ function goTo(state: SimState, position: number): SimState {
   return moment ? { ...state, ...moment, position } : state;
 }
 
-export const hasNextMoment = (state: SimState) => state.position < state.timeline.length - 1 || Boolean(state.run);
+export const hasNextMoment = (state: SimState) =>
+  state.position < state.timeline.length - 1 || Boolean(state.run);
 
 // Rewinding a finished reply does not bring it back to life: its last recorded moment has no run.
 export const isGenerating = (state: SimState) => Boolean(state.timeline.at(-1)?.run);
@@ -488,7 +556,11 @@ function fitWindow(messages: readonly SimMessage[], systemSize: number, windowSi
   return { firstVisible, userCut };
 }
 
-function fitIdleWindow(messages: readonly SimMessage[], systemSize: number, windowSize: WindowSize) {
+function fitIdleWindow(
+  messages: readonly SimMessage[],
+  systemSize: number,
+  windowSize: WindowSize,
+) {
   let room = windowSize - systemSize;
   let firstVisible = messages.length;
   for (let i = messages.length - 1; i >= 0; i--) {
@@ -500,12 +572,22 @@ function fitIdleWindow(messages: readonly SimMessage[], systemSize: number, wind
   return { firstVisible, userCut: 0 };
 }
 
-export function usedTokens(state: Pick<SimState, "messages" | "firstVisible" | "userCut">, systemSize: number) {
+export function usedTokens(
+  state: Pick<SimState, "messages" | "firstVisible" | "userCut">,
+  systemSize: number,
+) {
   const visible = state.messages.slice(state.firstVisible);
-  return systemSize + visible.reduce((sum, message) => sum + messageSize(message), 0) - state.userCut;
+  return (
+    systemSize + visible.reduce((sum, message) => sum + messageSize(message), 0) - state.userCut
+  );
 }
 
-function startReply(state: SimState, content: SimContent, messages: SimMessage[], variants: string[]): SimState {
+function startReply(
+  state: SimState,
+  content: SimContent,
+  messages: SimMessage[],
+  variants: string[],
+): SimState {
   const systemSize = systemTokens(content).length;
   const fit = fitWindow(messages, systemSize, state.windowSize);
   const visible = messages.slice(fit.firstVisible);
@@ -629,7 +711,14 @@ function advancePhase(state: SimState, content: SimContent, r: number): SimState
       const pick = pickIndex(frozen, r);
       return {
         ...state,
-        frame: { ...frame, phase: "sampling", frozen, pick, r, token: drawnToken(candidates[pick], r, content) },
+        frame: {
+          ...frame,
+          phase: "sampling",
+          frozen,
+          pick,
+          r,
+          token: drawnToken(candidates[pick], r, content),
+        },
       };
     }
     case "sampling":
@@ -651,7 +740,8 @@ function stepForward(state: SimState, content: SimContent, r: number): SimState 
 export const createSimReducer =
   (content: SimContent) =>
   (current: SimState, action: SimAction): SimState => {
-    const state = action.type === "send" || action.type === "again" ? leaveRewind(current) : current;
+    const state =
+      action.type === "send" || action.type === "again" ? leaveRewind(current) : current;
     switch (action.type) {
       case "send": {
         if (state.run) return current;
@@ -667,7 +757,12 @@ export const createSimReducer =
           temperature: state.temperature,
           input: 0,
         };
-        return startReply({ ...state, nextId: state.nextId + 1 }, content, [...state.messages, message], []);
+        return startReply(
+          { ...state, nextId: state.nextId + 1 },
+          content,
+          [...state.messages, message],
+          [],
+        );
       }
       case "again":
         return repeatReply(state, content);
@@ -684,7 +779,8 @@ export const createSimReducer =
         const last = state.timeline.at(-1);
         if (!last) return state;
         // The recording shows the old settings, so new ones need a new reply.
-        const changed = last.temperature !== state.temperature || last.windowSize !== state.windowSize;
+        const changed =
+          last.temperature !== state.temperature || last.windowSize !== state.windowSize;
         return { ...(changed ? repeatReply(state, content) : goTo(state, 0)), paused: false };
       }
       case "pause":
@@ -726,21 +822,43 @@ export const createSimReducer =
       case "stop":
         return isGenerating(state) ? record(finish(state, "stopped")) : state;
       case "reset":
-        return { ...createSimState(), temperature: state.temperature, windowSize: state.windowSize, speed: state.speed, nextId: state.nextId };
+        return {
+          ...createSimState(),
+          temperature: state.temperature,
+          windowSize: state.windowSize,
+          speed: state.speed,
+          nextId: state.nextId,
+        };
       case "temperature": {
         const { run, frame } = state;
         const next = { ...state, temperature: action.value };
         if (!run) {
-          return frame?.candidates ? { ...next, frame: { ...frame, frozen: null, pick: null, r: null, token: null, forced: false } } : next;
+          return frame?.candidates
+            ? {
+                ...next,
+                frame: { ...frame, frozen: null, pick: null, r: null, token: null, forced: false },
+              }
+            : next;
         }
         let updated: SimState = next;
         if (frame?.candidates && frame.phase === "sampling" && !frame.forced && frame.r !== null) {
           const frozen = distribution(frame.candidates, action.value);
           const pick = pickIndex(frozen, frame.r);
-          updated = { ...next, frame: { ...frame, frozen, pick, token: drawnToken(frame.candidates[pick], frame.r, content) } };
+          updated = {
+            ...next,
+            frame: {
+              ...frame,
+              frozen,
+              pick,
+              token: drawnToken(frame.candidates[pick], frame.r, content),
+            },
+          };
         }
         // A new setting means a new future: whatever was recorded after this moment no longer applies.
-        return { ...updated, timeline: [...state.timeline.slice(0, state.position), momentOf(updated)] };
+        return {
+          ...updated,
+          timeline: [...state.timeline.slice(0, state.position), momentOf(updated)],
+        };
       }
       case "windowSize":
         if (state.run) return state;
@@ -758,7 +876,10 @@ export type TokenSource = "system" | "history" | "user" | "reply";
 export type ContextToken = { key: string; text: string; source: TokenSource; inWindow: boolean };
 
 // Everything the chat has produced, as the model would receive it, with the window applied.
-export function contextView(state: Pick<SimState, "messages" | "firstVisible" | "userCut">, content: SimContent) {
+export function contextView(
+  state: Pick<SimState, "messages" | "firstVisible" | "userCut">,
+  content: SimContent,
+) {
   const tokens: ContextToken[] = systemTokens(content).map((text, i) => ({
     key: `s${i}`,
     text,
@@ -770,16 +891,19 @@ export function contextView(state: Pick<SimState, "messages" | "firstVisible" | 
 
   state.messages.forEach((message, index) => {
     if (index === lastUser) exchangeStart = tokens.length;
-    const source: TokenSource = index < lastUser ? "history" : index === lastUser ? "user" : "reply";
+    const source: TokenSource =
+      index < lastUser ? "history" : index === lastUser ? "user" : "reply";
     const cut = index === lastUser ? state.userCut : 0;
-    [message.role === "user" ? USER_TOKEN : ASSISTANT_TOKEN, ...message.tokens].forEach((text, i) => {
-      tokens.push({
-        key: `${message.id}:${i}`,
-        text,
-        source,
-        inWindow: index >= state.firstVisible && (i === 0 || i > cut),
-      });
-    });
+    [message.role === "user" ? USER_TOKEN : ASSISTANT_TOKEN, ...message.tokens].forEach(
+      (text, i) => {
+        tokens.push({
+          key: `${message.id}:${i}`,
+          text,
+          source,
+          inWindow: index >= state.firstVisible && (i === 0 || i > cut),
+        });
+      },
+    );
   });
 
   const visible = tokens.filter((token) => token.inWindow);
@@ -791,8 +915,16 @@ export function contextView(state: Pick<SimState, "messages" | "firstVisible" | 
     tokens,
     visible,
     exchange: tokens.slice(exchangeStart),
-    focus: [focusStart < 0 ? visible.length : focusStart, focusEnd < 0 ? visible.length : focusEnd] as [number, number],
-    counts: { system: count("system"), history: count("history"), user: count("user"), reply: count("reply") },
+    focus: [
+      focusStart < 0 ? visible.length : focusStart,
+      focusEnd < 0 ? visible.length : focusEnd,
+    ] as [number, number],
+    counts: {
+      system: count("system"),
+      history: count("history"),
+      user: count("user"),
+      reply: count("reply"),
+    },
     outside: tokens.length - visible.length,
   };
 }

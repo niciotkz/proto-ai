@@ -6,6 +6,7 @@ import { hashPassword, newId, randomCode, randomToken, sha256, verifyPassword } 
 import { audit, fail, none, publicProcedure, userProcedure, type Ctx } from "../core";
 import { envValue } from "../db";
 import { verifyGoogleToken, type KeySource } from "../google";
+import { locales } from "@/lib/locale";
 
 export const SESSION_DAYS = 30;
 
@@ -230,7 +231,7 @@ export const authApi = {
       password,
       code: z.string().trim().max(40).optional(),
       role: z.enum(["student", "faculty", "admin"]).optional(),
-      locale: z.enum(["ru", "kk"]),
+      locale: z.enum(locales),
     }),
     async (ctx, input) => {
       const taken = await ctx.db.first("SELECT id FROM users WHERE email = ?", input.email);
@@ -257,7 +258,7 @@ export const authApi = {
       credential: z.string().min(20).max(4096),
       code: z.string().trim().max(40).optional(),
       role: z.enum(["student", "faculty", "admin"]).optional(),
-      locale: z.enum(["ru", "kk"]),
+      locale: z.enum(locales),
     }),
     async (ctx, input) => {
       const clientId = googleClientId();
@@ -370,7 +371,7 @@ export const authApi = {
     z.object({
       name,
       title: z.string().trim().max(120),
-      locale: z.enum(["ru", "kk"]),
+      locale: z.enum(locales),
       trackId: z.string().refine(isTrackId),
       hue: z.number().int().min(0).max(359),
     }),

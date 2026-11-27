@@ -6,7 +6,7 @@ import { z } from "zod";
 import { z as z4 } from "zod/v4";
 
 import { getContent } from "@/content";
-import type { Locale } from "@/lib/locale";
+import { locales, type Locale } from "@/lib/locale";
 
 import { letterScale, type AiLevel, type Rubric } from "../../campus";
 import { keySentences, tokenize } from "../../integrity";
@@ -23,9 +23,12 @@ import {
 } from "../campus-core";
 import { projectText, saveDocument, type ProjectRow } from "./library";
 import { itemData, type WorkRow } from "./work";
+import { titleWord } from "@/lms/strings/titles";
+
+import { assistantText } from "../assistant-text";
 
 const id = z.string().max(40);
-const locale = z.enum(["ru", "kk"]);
+const locale = z.enum(locales);
 
 const levelText: Record<AiLevel, string> = {
   1: "Уровень 1 — без ИИ: работа выполняется без генеративного ИИ.",
@@ -36,17 +39,28 @@ const levelText: Record<AiLevel, string> = {
 };
 
 const STOP = new Set(
-  "это как что для при или его она они был была было быть если чтобы также такой такие который которые этот эта эти очень можно нужно через после перед между только уже ещё еще".split(" "),
+  "это как что для при или его она они был была было быть если чтобы также такой такие который которые этот эта эти очень можно нужно через после перед между только уже ещё еще".split(
+    " ",
+  ),
 );
 
 function terms(text: string) {
-  return new Set(tokenize(text).map((token) => token.word).filter((word) => word.length > 3 && !STOP.has(word)));
+  return new Set(
+    tokenize(text)
+      .map((token) => token.word)
+      .filter((word) => word.length > 3 && !STOP.has(word)),
+  );
 }
 
 type Passage = { title: string; text: string; score: number };
 
 // The material a tutor answer rests on: the course's own lessons, best matches first.
-async function coursePassages(ctx: AuthedCtx, course: CourseRow | null, question: string, lang: Locale) {
+async function coursePassages(
+  ctx: AuthedCtx,
+  course: CourseRow | null,
+  question: string,
+  lang: Locale,
+) {
   const query = terms(question);
   const sources: { title: string; text: string }[] = [];
   if (course && course.kind === "native") {
@@ -56,7 +70,8 @@ async function coursePassages(ctx: AuthedCtx, course: CourseRow | null, question
     );
     sources.push(...items.map((item) => ({ title: item.title, text: item.body })));
   } else {
-    for (const lesson of getContent(lang).allLessons) sources.push({ title: lesson.title, text: lessonText(lesson) });
+    for (const lesson of getContent(lang).allLessons)
+      sources.push({ title: lesson.title, text: lessonText(lesson) });
   }
   const passages: Passage[] = [];
   for (const source of sources) {
@@ -72,53 +87,164 @@ async function coursePassages(ctx: AuthedCtx, course: CourseRow | null, question
   return passages.sort((a, b) => b.score - a.score).slice(0, 5);
 }
 
+// A request to do the work instead of the student, in any site language.
 const asksForTheWork = (text: string) =>
-  /(напиши|сделай|реши|выполни|составь|сгенерируй)\s+(за меня|мне|мою|мое|моё|работу|эссе|реферат|задание|ответ)|жазып бер|орындап бер|шешіп бер/i.test(text);
+  /(напиши|сделай|реши|выполни|составь|сгенерируй)\s+(за меня|мне|мою|мое|моё|работу|эссе|реферат|задание|ответ)|жазып бер|орындап бер|шешіп бер|\b(write|do|solve|complete|finish|generate)\s+(it\s+)?(for me|my|the (essay|assignment|work|answer|homework))|(yozib|bajarib|yechib|tayyorlab)\s*ber|(жазып|аткарып|чыгарып|даярдап)\s*бер/iu.test(
+    text,
+  );
 
 function offlineTutor(passages: Passage[], level: AiLevel, question: string, lang: Locale) {
-  const kk = lang === "kk";
-  if (level <= 2 && asksForTheWork(question)) {
-    return kk
-      ? "Бұл тапсырмада ЖИ жұмыстың мәтінін жаза алмайды (саясат деңгейі " + level + "). Бірақ көмектесе аламын: тақырыпты түсіндіремін, жоспар құруға сұрақтар қоямын. Неден бастаймыз?"
-      : `В этом задании ИИ не пишет текст работы за вас (уровень политики ${level}). Но я могу помочь иначе: объяснить понятия, задать наводящие вопросы и помочь с планом. С чего начнём?`;
-  }
-  if (passages.length === 0) {
-    return kk
-      ? "Курс материалдарынан бұл сұраққа сәйкес бөлім таппадым. Сұрақты нақтылаңыз немесе оқытушыға жазыңыз."
-      : "В материалах курса не нашлось подходящего фрагмента. Уточните вопрос или напишите преподавателю.";
-  }
-  const head = kk ? "Курс материалдарында бұл туралы:" : "Вот что говорят материалы курса:";
+  const t = assistantText[lang].tutor;
+  if (level <= 2 && asksForTheWork(question)) return t.refuse(level);
+  if (passages.length === 0) return t.notFound;
   const body = passages
     .slice(0, 3)
-    .map((passage) => `**${passage.title}**\n> ${passage.text.length > 600 ? `${passage.text.slice(0, 600)}…` : passage.text}`)
+    .map(
+      (passage) =>
+        `**${passage.title}**\n> ${passage.text.length > 600 ? `${passage.text.slice(0, 600)}…` : passage.text}`,
+    )
     .join("\n\n");
-  const tail = kk
-    ? "_ЖИ кілтсіз режим: жауап материалдардан алынған үзінділерден құралды._"
-    : "_Режим без ИИ: ответ собран из фрагментов материалов курса._";
-  return `${head}\n\n${body}\n\n${tail}`;
+  return `${t.head}\n\n${body}\n\n${t.tail}`;
 }
 
 const numberWords: Record<string, number> = {
-  ноль: 0, один: 1, одна: 1, два: 2, две: 2, три: 3, четыре: 4, пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10,
-  одиннадцать: 11, двенадцать: 12, тринадцать: 13, четырнадцать: 14, пятнадцать: 15, шестнадцать: 16, семнадцать: 17,
-  восемнадцать: 18, девятнадцать: 19, двадцать: 20, тридцать: 30, сорок: 40, пятьдесят: 50, шестьдесят: 60, семьдесят: 70,
-  восемьдесят: 80, девяносто: 90, сто: 100,
-  нөл: 0, бір: 1, екі: 2, үш: 3, төрт: 4, бес: 5, алты: 6, жеті: 7, сегіз: 8, тоғыз: 9, он: 10, жиырма: 20, отыз: 30, қырық: 40,
-  елу: 50, алпыс: 60, жетпіс: 70, сексен: 80, тоқсан: 90, жүз: 100,
+  ноль: 0,
+  один: 1,
+  одна: 1,
+  два: 2,
+  две: 2,
+  три: 3,
+  четыре: 4,
+  пять: 5,
+  шесть: 6,
+  семь: 7,
+  восемь: 8,
+  девять: 9,
+  десять: 10,
+  одиннадцать: 11,
+  двенадцать: 12,
+  тринадцать: 13,
+  четырнадцать: 14,
+  пятнадцать: 15,
+  шестнадцать: 16,
+  семнадцать: 17,
+  восемнадцать: 18,
+  девятнадцать: 19,
+  двадцать: 20,
+  тридцать: 30,
+  сорок: 40,
+  пятьдесят: 50,
+  шестьдесят: 60,
+  семьдесят: 70,
+  восемьдесят: 80,
+  девяносто: 90,
+  сто: 100,
+  нөл: 0,
+  бір: 1,
+  екі: 2,
+  үш: 3,
+  төрт: 4,
+  бес: 5,
+  алты: 6,
+  жеті: 7,
+  сегіз: 8,
+  тоғыз: 9,
+  он: 10,
+  жиырма: 20,
+  отыз: 30,
+  қырық: 40,
+  елу: 50,
+  алпыс: 60,
+  жетпіс: 70,
+  сексен: 80,
+  тоқсан: 90,
+  жүз: 100,
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+  hundred: 100,
+  nol: 0,
+  bir: 1,
+  ikki: 2,
+  uch: 3,
+  toʻrt: 4,
+  besh: 5,
+  olti: 6,
+  yetti: 7,
+  sakkiz: 8,
+  toʻqqiz: 9,
+  oʻn: 10,
+  yigirma: 20,
+  oʻttiz: 30,
+  qirq: 40,
+  ellik: 50,
+  oltmish: 60,
+  yetmish: 70,
+  sakson: 80,
+  toʻqson: 90,
+  yuz: 100,
+  бир: 1,
+  эки: 2,
+  үч: 3,
+  беш: 5,
+  жети: 7,
+  сегиз: 8,
+  тогуз: 9,
+  жыйырма: 20,
+  отуз: 30,
+  кырк: 40,
+  элүү: 50,
+  алтымыш: 60,
+  жетимиш: 70,
+  токсон: 90,
 };
+
+// Uzbek is typed with any of several apostrophes; the number words above use ʻ.
+const uzApostrophes = /[ʼ‘’`']/g;
 
 // "восемьдесят пять из ста, хорошая структура" → 85 and the rest as feedback.
 export function parseSpokenGrade(transcript: string) {
   const text = transcript.trim();
   const digits = text.match(
-    /(\d+(?:[.,]\d+)?)\s*(?:(?:из|\/|ішінен)\s*\d+)?\s*(?:баллов|балла|балл|ұпай)?/i,
+    /(\d+(?:[.,]\d+)?)\s*(?:(?:из|\/|ішінен|ичинен|out of)\s*\d+)?\s*(?:баллов|балла|балл|ұпай|points|point|pts|ball)?/i,
   );
   if (digits?.[1]) {
     const score = Number(digits[1].replace(",", "."));
-    const feedback = text.replace(digits[0], "").replace(/^[\s,.:;—-]+/, "").trim();
+    const feedback = text
+      .replace(digits[0], "")
+      .replace(/^[\s,.:;—-]+/, "")
+      .trim();
     return { score, feedback };
   }
-  const words = text.toLowerCase().split(/[\s,.;:—-]+/);
+  const words = text
+    .toLowerCase()
+    .replace(uzApostrophes, "ʻ")
+    .split(/[\s,.;:—-]+/);
   let score: number | null = null;
   let used = 0;
   for (let i = 0; i < words.length; i++) {
@@ -127,30 +253,60 @@ export function parseSpokenGrade(transcript: string) {
       if (score !== null) break;
       continue;
     }
-    score = (score ?? 0) + value;
+    // "one hundred" multiplies; elsewhere number words add up.
+    score = value === 100 && score !== null && score < 10 ? score * 100 : (score ?? 0) + value;
     used = i + 1;
   }
   if (score === null) return { score: null, feedback: text };
   // Skip "из двадцати пяти" and "баллов" after the score, so the rest is the feedback alone.
   const tokens = text.split(/\s+/);
-  const bare = (index: number) => (tokens[index] ?? "").toLowerCase().replace(/[,.;:!?—]/g, "");
+  const bare = (index: number) =>
+    (tokens[index] ?? "")
+      .toLowerCase()
+      .replace(uzApostrophes, "ʻ")
+      .replace(/[,.;:!?—]/g, "");
   let index = used;
-  if (bare(index) === "из" || bare(index) === "ішінен") {
+  if (bare(index) === "out" && bare(index + 1) === "of") index++;
+  if (
+    bare(index) === "из" ||
+    bare(index) === "ішінен" ||
+    bare(index) === "ичинен" ||
+    bare(index) === "of"
+  ) {
     index++;
-    while (index < tokens.length && (numberWords[bare(index)] !== undefined || ofNumbers.has(bare(index)))) index++;
+    while (
+      index < tokens.length &&
+      (numberWords[bare(index)] !== undefined || ofNumbers.has(bare(index)))
+    )
+      index++;
   }
-  if (/^(баллов|балла|балл|ұпай)$/.test(bare(index))) index++;
-  return { score, feedback: tokens.slice(index).join(" ").replace(/^[\s,.:;—-]+/, "").trim() };
+  if (/^(баллов|балла|балл|ұпай|points|point|ball)$/.test(bare(index))) index++;
+  return {
+    score,
+    feedback: tokens
+      .slice(index)
+      .join(" ")
+      .replace(/^[\s,.:;—-]+/, "")
+      .trim(),
+  };
 }
 
 // Number words after "из" come in the genitive: "из двадцати пяти".
 const ofNumbers = new Set(
-  "одного двух трёх трех четырёх четырех пяти шести семи восьми девяти десяти одиннадцати двенадцати пятнадцати двадцати тридцати сорока пятидесяти шестидесяти семидесяти восьмидесяти девяноста ста".split(" "),
+  "одного двух трёх трех четырёх четырех пяти шести семи восьми девяти десяти одиннадцати двенадцати пятнадцати двадцати тридцати сорока пятидесяти шестидесяти семидесяти восьмидесяти девяноста ста".split(
+    " ",
+  ),
 );
 
 const gradeSchema = z4.object({
   criteria: z4.array(
-    z4.object({ criterion: z4.string(), score: z4.number(), max: z4.number(), evidence: z4.string(), comment: z4.string() }),
+    z4.object({
+      criterion: z4.string(),
+      score: z4.number(),
+      max: z4.number(),
+      evidence: z4.string(),
+      comment: z4.string(),
+    }),
   ),
   feedback: z4.string(),
   confidence: z4.enum(["low", "medium", "high"]),
@@ -159,8 +315,12 @@ const gradeSchema = z4.object({
 
 export type GradeDraft = z4.infer<typeof gradeSchema> & { mode: AiMode; at: string };
 
-function rubricOf(rubric: Rubric, points: number): Rubric {
-  return rubric.length ? rubric : [{ criterion: "Общее качество работы", points }];
+function rubricOf(
+  rubric: Rubric,
+  points: number,
+  criterion = assistantText.ru.grade.criterion,
+): Rubric {
+  return rubric.length ? rubric : [{ criterion, points }];
 }
 
 // The sentence of the work that shares the most words with a criterion: the evidence to quote.
@@ -175,7 +335,13 @@ function bestSentence(body: string, wanted: Set<string>) {
   return best?.sentence ?? null;
 }
 
-function offlineGrade(rubric: Rubric, body: string, deliverable: string): z4.infer<typeof gradeSchema> {
+function offlineGrade(
+  rubric: Rubric,
+  body: string,
+  deliverable: string,
+  lang: Locale = "ru",
+): z4.infer<typeof gradeSchema> {
+  const t = assistantText[lang].grade;
   const words = tokenize(body).length;
   const vocabulary = terms(body);
   const criteria = rubric.map((row) => {
@@ -190,17 +356,14 @@ function offlineGrade(rubric: Rubric, body: string, deliverable: string): z4.inf
       score: Math.round(row.points * share),
       max: row.points,
       evidence: bestSentence(body, wanted) ?? keySentences(body, 1)[0] ?? "",
-      comment: coverage < 0.4 ? "Слабо раскрыто: в тексте мало ключевых понятий критерия." : "Критерий в целом раскрыт.",
+      comment: coverage < 0.4 ? t.weak : t.covered,
     };
   });
   return {
     criteria,
-    feedback:
-      words < 120
-        ? "Работа короткая: раскройте ключевые пункты задания подробнее и приведите примеры."
-        : "Работа покрывает основные пункты задания. Усильте аргументацию по критериям, отмеченным как слабые.",
+    feedback: words < 120 ? t.short : t.fine,
     confidence: "low",
-    concerns: ["Черновик без ИИ: баллы оценены по ключевым словам и объёму, проверьте каждый критерий сами."],
+    concerns: [t.concern],
   };
 }
 
@@ -211,94 +374,95 @@ function syllabusDraft(
     teacher: { name: string; title: string; email: string };
     unit: string | null;
     outcomes: string[];
-    modules: { title: string; summary: string; weekFrom: number | null; weekTo: number | null; items: { kind: string; title: string; points: number | null; period: string | null }[] }[];
+    modules: {
+      title: string;
+      summary: string;
+      weekFrom: number | null;
+      weekTo: number | null;
+      items: { kind: string; title: string; points: number | null; period: string | null }[];
+    }[];
     columns: { title: string; period: string; weight: number; max: number }[];
     admissionWeight: number;
     admissionMin: number;
     institution: string;
   },
 ) {
-  const kk = lang === "kk";
-  const h = kk
-    ? {
-        title: "СИЛЛАБУС",
-        info: "1. Пән туралы мәліметтер",
-        teacher: "2. Оқытушы",
-        goal: "3. Пәннің мақсаты",
-        outcomes: "4. Оқыту нәтижелері",
-        prereq: "5. Пререквизиттер және постреквизиттер",
-        plan: "6. Тақырыптық жоспар",
-        assessment: "7. Бағалау саясаты",
-        scale: "8. Бағалау шкаласы",
-        policy: "9. Пән саясаты және академиялық адалдық",
-        literature: "10. Әдебиеттер",
-      }
-    : {
-        title: "СИЛЛАБУС",
-        info: "1. Сведения о дисциплине",
-        teacher: "2. Преподаватель",
-        goal: "3. Цель дисциплины",
-        outcomes: "4. Результаты обучения",
-        prereq: "5. Пререквизиты и постреквизиты",
-        plan: "6. Тематический план",
-        assessment: "7. Политика оценивания",
-        scale: "8. Шкала оценивания",
-        policy: "9. Политика дисциплины и академическая честность",
-        literature: "10. Литература",
-      };
+  const t = assistantText[lang].syllabus;
   const lines: string[] = [];
-  lines.push(`# ${h.title}: ${course.code} ${course.title}`, "", `_${data.institution}_`, "");
-  lines.push(`## ${h.info}`, "");
-  lines.push(`| ${kk ? "Код" : "Код"} | ${course.code} |`, "|---|---|");
-  lines.push(`| ${kk ? "Кредиттер (ECTS)" : "Кредиты (ECTS)"} | ${course.credits} |`);
-  lines.push(`| ${kk ? "Кафедра / бағдарлама" : "Кафедра / программа"} | ${data.unit ?? "—"} |`);
-  lines.push(`| ${kk ? "Семестр" : "Семестр"} | ${course.term || "—"} |`);
-  lines.push(`| ${kk ? "Оқыту тілі" : "Язык обучения"} | ${course.language} |`, "");
-  lines.push(`## ${h.teacher}`, "", `${data.teacher.name}, ${data.teacher.title}. ${data.teacher.email}`, "");
-  lines.push(`## ${h.goal}`, "", course.summary || (kk ? "_Толтыру керек._" : "_Заполнить._"), "");
-  lines.push(`## ${h.outcomes}`, "");
-  if (data.outcomes.length) data.outcomes.forEach((outcome, index) => lines.push(`${index + 1}. ${outcome}`));
-  else lines.push(kk ? "_Оқыту нәтижелерін Блум етістіктерімен жазыңыз._" : "_Сформулируйте результаты глаголами таксономии Блума._");
-  lines.push("", `## ${h.prereq}`, "", kk ? "_Кафедра нақтылайды._" : "_Уточняет кафедра._", "");
-  lines.push(`## ${h.plan}`, "", `| ${kk ? "Апта" : "Неделя"} | ${kk ? "Тақырып" : "Тема"} | ${kk ? "Тапсырмалар" : "Задания"} |`, "|---|---|---|");
-  for (const module of data.modules) {
-    const weeks = module.weekFrom ? (module.weekTo && module.weekTo !== module.weekFrom ? `${module.weekFrom}–${module.weekTo}` : `${module.weekFrom}`) : "—";
-    const tasks = module.items.filter((item) => item.kind === "assignment").map((item) => `${item.title} (${item.points ?? 0})`).join("; ");
-    lines.push(`| ${weeks} | **${module.title}**. ${module.items.filter((item) => item.kind === "lesson").map((item) => item.title).join("; ")} | ${tasks || "—"} |`);
-  }
-  lines.push("", `## ${h.assessment}`, "");
+  lines.push(`# ${t.title}: ${course.code} ${course.title}`, "", `_${data.institution}_`, "");
+  lines.push(`## ${t.info}`, "");
+  lines.push(`| ${t.code} | ${course.code} |`, "|---|---|");
+  lines.push(`| ${t.credits} | ${course.credits} |`);
+  lines.push(`| ${t.unit} | ${data.unit ?? "—"} |`);
+  lines.push(`| ${t.term} | ${course.term || "—"} |`);
+  lines.push(`| ${t.language} | ${course.language} |`, "");
   lines.push(
-    kk
-      ? `Қорытынды баға = рейтинг × ${data.admissionWeight} + емтихан × ${Math.round((1 - data.admissionWeight) * 100) / 100}. Рейтинг — АБ1 мен АБ2 орташасы. Емтиханға жіберу — рейтинг кемінде ${data.admissionMin}.`
-      : `Итоговая оценка = рейтинг допуска × ${data.admissionWeight} + экзамен × ${Math.round((1 - data.admissionWeight) * 100) / 100}. Рейтинг допуска — среднее РК1 и РК2. Допуск к экзамену — рейтинг не ниже ${data.admissionMin}.`,
+    `## ${t.teacher}`,
+    "",
+    `${data.teacher.name}, ${data.teacher.title}. ${data.teacher.email}`,
     "",
   );
-  lines.push(`| ${kk ? "Элемент" : "Элемент"} | ${kk ? "Кезең" : "Период"} | ${kk ? "Салмақ" : "Вес"} | ${kk ? "Балл" : "Балл"} |`, "|---|---|---|---|");
-  for (const column of data.columns) lines.push(`| ${column.title} | ${column.period.toUpperCase()} | ${column.weight} | ${column.max} |`);
-  lines.push("", `## ${h.scale}`, "", "| % | Буква | GPA |", "|---|---|---|");
+  lines.push(`## ${t.goal}`, "", course.summary || t.fill, "");
+  lines.push(`## ${t.outcomes}`, "");
+  if (data.outcomes.length)
+    data.outcomes.forEach((outcome, index) => lines.push(`${index + 1}. ${outcome}`));
+  else lines.push(t.outcomesHint);
+  lines.push("", `## ${t.prereq}`, "", t.prereqHint, "");
+  lines.push(`## ${t.plan}`, "", `| ${t.week} | ${t.topic} | ${t.tasks} |`, "|---|---|---|");
+  for (const module of data.modules) {
+    const weeks = module.weekFrom
+      ? module.weekTo && module.weekTo !== module.weekFrom
+        ? `${module.weekFrom}–${module.weekTo}`
+        : `${module.weekFrom}`
+      : "—";
+    const tasks = module.items
+      .filter((item) => item.kind === "assignment")
+      .map((item) => `${item.title} (${item.points ?? 0})`)
+      .join("; ");
+    lines.push(
+      `| ${weeks} | **${module.title}**. ${module.items
+        .filter((item) => item.kind === "lesson")
+        .map((item) => item.title)
+        .join("; ")} | ${tasks || "—"} |`,
+    );
+  }
+  lines.push("", `## ${t.assessment}`, "");
+  lines.push(
+    t.assessmentText(
+      data.admissionWeight,
+      Math.round((1 - data.admissionWeight) * 100) / 100,
+      data.admissionMin,
+    ),
+    "",
+  );
+  lines.push(`| ${t.element} | ${t.period} | ${t.weight} | ${t.points} |`, "|---|---|---|---|");
+  for (const column of data.columns)
+    lines.push(
+      `| ${column.title} | ${column.period.toUpperCase()} | ${column.weight} | ${column.max} |`,
+    );
+  lines.push("", `## ${t.scale}`, "", `| % | ${t.letter} | GPA |`, "|---|---|---|");
   letterScale.forEach((step, index) => {
     const upper = index === 0 ? 100 : (letterScale[index - 1]?.min ?? 101) - 1;
     lines.push(`| ${step.min}–${upper} | ${step.letter} | ${step.gpa} |`);
   });
-  lines.push("", `## ${h.policy}`, "", levelText[course.ai_level as AiLevel] ?? levelText[2], "");
-  lines.push(
-    kk
-      ? "Жұмыстар платформада жазылады: жазу тарихы, кірістірулер және ЖИ журналы оқытушыға көрінеді. Ұқсастық тексерісі — әңгімеге сигнал, үкім емес."
-      : "Работы пишутся на платформе: история написания, вставки и журнал ИИ видны преподавателю. Отчёт о сходстве — сигнал для разговора, а не приговор. Использование ИИ раскрывается в заявлении к каждой работе.",
-    "",
-  );
-  lines.push(`## ${h.literature}`, "", kk ? "_Негізгі және қосымша әдебиеттерді қосыңыз._" : "_Добавьте основную и дополнительную литературу._");
+  const levels = assistantText[lang].levels;
+  lines.push("", `## ${t.policy}`, "", levels[course.ai_level as AiLevel] ?? levels[2], "");
+  lines.push(t.policyText, "");
+  lines.push(`## ${t.literature}`, "", t.literatureHint);
   return lines.join("\n");
 }
 
-// Which sections a fact belongs in, by words in the section title (Russian and Kazakh).
+// Which sections a fact belongs in, by words in the section title (every site language).
 const factHomes: Record<string, RegExp> = {
-  problem: /проблем|мәселе|актуальн|өзектіл|введени|кіріспе/i,
-  solution: /решени|шешім|новизн|жаңалығ|отлича|айырмашы|метод|әдіс/i,
-  results: /результат|нәтиже|трекшн|сделано|істеліп/i,
-  team: /команд/i,
-  field: /обзор|шолу|ключев|түйін/i,
-  journal: /литератур|әдебиет/i,
+  problem:
+    /проблем|мәселе|актуальн|өзектіл|введени|кіріспе|problem|relevance|introduction|muammo|dolzarb|kirish|көйгөй|актуалдуу|киришүү/i,
+  solution:
+    /решени|шешім|новизн|жаңалығ|отлича|айырмашы|метод|әдіс|solution|novelty|differ|method|yechim|yangilig|farq|metod|чечим|жаңылыг|айырмач|ыкма/i,
+  results:
+    /результат|нәтиже|трекшн|сделано|істеліп|result|traction|done|natija|trekshn|qilingan|натыйжа|жасалып/i,
+  team: /команд|team|jamoa/i,
+  field: /обзор|шолу|ключев|түйін|review|keyword|sharh|kalit|сереп|негизги/i,
+  journal: /литератур|әдебиет|reference|adabiyot|адабият/i,
 };
 
 function documentDraft(
@@ -307,7 +471,7 @@ function documentDraft(
   facts: readonly { key: string; label: string; value: string }[],
   title: string,
 ) {
-  const kk = lang === "kk";
+  const t = assistantText[lang].document;
   const lines = [`# ${title}`, ""];
   const placed = new Set<string>();
   for (const section of sections) {
@@ -315,18 +479,17 @@ function documentDraft(
     const here = facts.filter((fact) => fact.value.trim() && factHomes[fact.key]?.test(section));
     for (const fact of here) placed.add(fact.key);
     lines.push(
-      here.length ? here.map((fact) => `- **${fact.label}:** ${fact.value}`).join("\n") : kk ? "_Осы бөлімді толтырыңыз._" : "_Заполните этот раздел._",
+      here.length ? here.map((fact) => `- **${fact.label}:** ${fact.value}`).join("\n") : t.fill,
       "",
     );
   }
   // Facts that found no section of their own go into the first one.
-  const rest = facts.filter((fact) => fact.value.trim() && !placed.has(fact.key) && fact.key !== "title");
-  if (rest.length && lines.length > 3) lines.splice(4, 0, ...rest.map((fact) => `- **${fact.label}:** ${fact.value}`), "");
-  lines.push(
-    kk
-      ? "> ЖИ кілтсіз режимде құрылған үлгі. Конкурс талаптарын ресми сайттан тексеріңіз."
-      : "> Шаблон собран без ИИ. Проверьте требования конкурса на официальном сайте.",
+  const rest = facts.filter(
+    (fact) => fact.value.trim() && !placed.has(fact.key) && fact.key !== "title",
   );
+  if (rest.length && lines.length > 3)
+    lines.splice(4, 0, ...rest.map((fact) => `- **${fact.label}:** ${fact.value}`), "");
+  lines.push(t.offline);
   return lines.join("\n");
 }
 
@@ -340,23 +503,44 @@ async function workForStaff(ctx: AuthedCtx, workId: string) {
     "SELECT title, body, data FROM course_items WHERE id = ?",
     found.item_id,
   );
-  return { work: found, course: access.course, item: { title: item?.title ?? "", body: item?.body ?? "", data: itemData(item?.data) } };
+  return {
+    work: found,
+    course: access.course,
+    item: { title: item?.title ?? "", body: item?.body ?? "", data: itemData(item?.data) },
+  };
 }
 
-const turnSchema = z.object({ role: z.enum(["user", "assistant"]), text: z.string().trim().min(1).max(6000) });
+const turnSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  text: z.string().trim().min(1).max(6000),
+});
 
 export const assistantApi = {
   status: userProcedure(none, async () => ({ ai: aiEnabled(), model: AI_MODEL })),
 
   myLog: userProcedure(none, async (ctx) =>
-    ctx.db.all<{ id: string; tool: string; input: string; output: string; mode: AiMode; at: string; course_id: string | null; item_id: string | null }>(
+    ctx.db.all<{
+      id: string;
+      tool: string;
+      input: string;
+      output: string;
+      mode: AiMode;
+      at: string;
+      course_id: string | null;
+      item_id: string | null;
+    }>(
       "SELECT id, tool, input, output, mode, at, course_id, item_id FROM ai_logs WHERE user_id = ? ORDER BY at DESC LIMIT 100",
       ctx.user.id,
     ),
   ),
 
   chat: userProcedure(
-    z.object({ courseId: id.nullable(), itemId: id.nullable(), turns: z.array(turnSchema).min(1).max(16), locale }),
+    z.object({
+      courseId: id.nullable(),
+      itemId: id.nullable(),
+      turns: z.array(turnSchema).min(1).max(16),
+      locale,
+    }),
     async (ctx, input) => {
       const last = input.turns[input.turns.length - 1];
       if (!last || last.role !== "user") fail("invalid");
@@ -382,11 +566,13 @@ export const assistantApi = {
       const institution = await getInstitution(ctx.db);
       const system = [
         `Ты — ассистент-тьютор платформы «${institution.name}».`,
-        course ? `Курс: ${course.code} «${course.title}».` : "Курс: Proto AI — «Проект с ИИ-агентом».",
+        course
+          ? `Курс: ${course.code} «${course.title}».`
+          : "Курс: Proto AI — «Проект с ИИ-агентом».",
         itemTitle ? `Студент сейчас работает над заданием «${itemTitle}».` : "",
         `Политика ИИ: ${levelText[level]}`,
         "Правила:",
-        "- Отвечай на языке последнего сообщения студента (русский или казахский), коротко и по делу, в Markdown.",
+        "- Отвечай на языке последнего сообщения студента (русский, казахский, английский, узбекский или кыргызский), коротко и по делу, в Markdown.",
         "- Опирайся на фрагменты материалов курса ниже и называй, на какой материал опираешься. Если в материалах нет ответа, скажи об этом.",
         level <= 2
           ? "- Не пиши текст работы, решения и ответы на задание за студента. Объясняй понятия, задавай наводящие вопросы, помогай с планом."
@@ -416,60 +602,104 @@ export const assistantApi = {
     },
   ),
 
-  gradeDraft: teacherProcedure(z.object({ workId: id }), async (ctx, input) => {
-    const { work, item } = await workForStaff(ctx, input.workId);
-    const rubric = rubricOf(item.data.rubric, item.data.points);
-    const system =
-      "Ты помогаешь преподавателю вуза проверить студенческую работу по рубрике. Ты не выставляешь итоговую оценку: ты предлагаешь балл по каждому критерию с короткой дословной цитатой из работы как доказательством и черновик отзыва студенту на языке работы. Будь строгим и справедливым, не завышай баллы за объём. Если работа не по теме или критерий не выполнен, ставь низкий балл и объясни. В concerns перечисли, что преподавателю стоит проверить лично (например, фактические утверждения или подозрения на чужой текст).";
-    const prompt = [
-      `Задание: ${item.title}`,
-      item.body ? `Описание задания:\n${item.body}` : "",
-      item.data.deliverable ? `Что сдать: ${item.data.deliverable}` : "",
-      `Рубрика (критерий — максимум баллов):\n${rubric.map((row) => `- ${row.criterion} — ${row.points}${row.hint ? ` (${row.hint})` : ""}`).join("\n")}`,
-      `Работа студента:\n"""\n${work.body}\n"""`,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-    const result = await askJson({ system, prompt, schema: gradeSchema, effort: "high" });
-    const mode: AiMode = result ? "ai" : "offline";
-    const base = result ?? offlineGrade(rubric, work.body, item.data.deliverable);
-    // The model's numbers are kept inside the rubric's bounds whatever it returned.
-    const draft: GradeDraft = {
-      ...base,
-      criteria: rubric.map((row, index) => {
-        const proposed = base.criteria[index];
-        return {
-          criterion: row.criterion,
-          max: row.points,
-          score: Math.max(0, Math.min(row.points, Math.round(proposed?.score ?? 0))),
-          evidence: proposed?.evidence ?? "",
-          comment: proposed?.comment ?? "",
-        };
-      }),
-      mode,
-      at: ctx.iso,
-    };
-    await ctx.db.run("UPDATE works SET ai_draft = ? WHERE id = ?", JSON.stringify(draft), work.id);
-    await logAi(ctx, { userId: ctx.user.id, tool: "grade", input: work.id, output: draft.feedback, mode, courseId: work.course_id, itemId: work.item_id });
-    return draft;
-  }),
+  gradeDraft: teacherProcedure(
+    z.object({ workId: id, locale: locale.optional() }),
+    async (ctx, input) => {
+      const lang = input.locale ?? "ru";
+      const { work, item } = await workForStaff(ctx, input.workId);
+      const rubric = rubricOf(
+        item.data.rubric,
+        item.data.points,
+        assistantText[lang].grade.criterion,
+      );
+      const system =
+        "Ты помогаешь преподавателю вуза проверить студенческую работу по рубрике. Ты не выставляешь итоговую оценку: ты предлагаешь балл по каждому критерию с короткой дословной цитатой из работы как доказательством и черновик отзыва студенту на языке работы. Будь строгим и справедливым, не завышай баллы за объём. Если работа не по теме или критерий не выполнен, ставь низкий балл и объясни. В concerns перечисли, что преподавателю стоит проверить лично (например, фактические утверждения или подозрения на чужой текст).";
+      const prompt = [
+        `Задание: ${item.title}`,
+        item.body ? `Описание задания:\n${item.body}` : "",
+        item.data.deliverable ? `Что сдать: ${item.data.deliverable}` : "",
+        `Рубрика (критерий — максимум баллов):\n${rubric.map((row) => `- ${row.criterion} — ${row.points}${row.hint ? ` (${row.hint})` : ""}`).join("\n")}`,
+        `Работа студента:\n"""\n${work.body}\n"""`,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      const result = await askJson({ system, prompt, schema: gradeSchema, effort: "high" });
+      const mode: AiMode = result ? "ai" : "offline";
+      const base = result ?? offlineGrade(rubric, work.body, item.data.deliverable, lang);
+      // The model's numbers are kept inside the rubric's bounds whatever it returned.
+      const draft: GradeDraft = {
+        ...base,
+        criteria: rubric.map((row, index) => {
+          const proposed = base.criteria[index];
+          return {
+            criterion: row.criterion,
+            max: row.points,
+            score: Math.max(0, Math.min(row.points, Math.round(proposed?.score ?? 0))),
+            evidence: proposed?.evidence ?? "",
+            comment: proposed?.comment ?? "",
+          };
+        }),
+        mode,
+        at: ctx.iso,
+      };
+      await ctx.db.run(
+        "UPDATE works SET ai_draft = ? WHERE id = ?",
+        JSON.stringify(draft),
+        work.id,
+      );
+      await logAi(ctx, {
+        userId: ctx.user.id,
+        tool: "grade",
+        input: work.id,
+        output: draft.feedback,
+        mode,
+        courseId: work.course_id,
+        itemId: work.item_id,
+      });
+      return draft;
+    },
+  ),
 
-  voiceGrade: teacherProcedure(z.object({ workId: id, transcript: z.string().trim().min(1).max(4000) }), async (ctx, input) => {
-    const { work, item } = await workForStaff(ctx, input.workId);
-    const rubric = rubricOf(item.data.rubric, item.data.points);
-    const result = await askJson({
-      system:
-        "Преподаватель надиктовал оценку работы голосом. Извлеки итоговый балл (число или null, если его нет), баллы по критериям рубрики в том же порядке (null, если о критерии не сказано) и отзыв студенту: очищенный от слов-паразитов, вежливый, на языке диктовки. Не добавляй ничего от себя.",
-      prompt: `Максимум: ${item.data.points}. Рубрика: ${rubric.map((row) => `${row.criterion} (${row.points})`).join("; ")}.\n\nДиктовка: «${input.transcript}»`,
-      schema: z4.object({ score: z4.number().nullable(), criteria: z4.array(z4.number().nullable()), feedback: z4.string() }),
-      effort: "low",
-    });
-    const mode: AiMode = result ? "ai" : "offline";
-    const parsed = result ?? { ...parseSpokenGrade(input.transcript), criteria: [] as (number | null)[] };
-    const score = parsed.score === null ? null : Math.max(0, Math.min(item.data.points, parsed.score));
-    await logAi(ctx, { userId: ctx.user.id, tool: "voice_grade", input: input.transcript, output: parsed.feedback, mode, courseId: work.course_id, itemId: work.item_id });
-    return { score, criteria: parsed.criteria.slice(0, rubric.length), feedback: parsed.feedback, mode };
-  }),
+  voiceGrade: teacherProcedure(
+    z.object({ workId: id, transcript: z.string().trim().min(1).max(4000) }),
+    async (ctx, input) => {
+      const { work, item } = await workForStaff(ctx, input.workId);
+      const rubric = rubricOf(item.data.rubric, item.data.points);
+      const result = await askJson({
+        system:
+          "Преподаватель надиктовал оценку работы голосом. Извлеки итоговый балл (число или null, если его нет), баллы по критериям рубрики в том же порядке (null, если о критерии не сказано) и отзыв студенту: очищенный от слов-паразитов, вежливый, на языке диктовки. Не добавляй ничего от себя.",
+        prompt: `Максимум: ${item.data.points}. Рубрика: ${rubric.map((row) => `${row.criterion} (${row.points})`).join("; ")}.\n\nДиктовка: «${input.transcript}»`,
+        schema: z4.object({
+          score: z4.number().nullable(),
+          criteria: z4.array(z4.number().nullable()),
+          feedback: z4.string(),
+        }),
+        effort: "low",
+      });
+      const mode: AiMode = result ? "ai" : "offline";
+      const parsed = result ?? {
+        ...parseSpokenGrade(input.transcript),
+        criteria: [] as (number | null)[],
+      };
+      const score =
+        parsed.score === null ? null : Math.max(0, Math.min(item.data.points, parsed.score));
+      await logAi(ctx, {
+        userId: ctx.user.id,
+        tool: "voice_grade",
+        input: input.transcript,
+        output: parsed.feedback,
+        mode,
+        courseId: work.course_id,
+        itemId: work.item_id,
+      });
+      return {
+        score,
+        criteria: parsed.criteria.slice(0, rubric.length),
+        feedback: parsed.feedback,
+        mode,
+      };
+    },
+  ),
 
   viva: teacherProcedure(z.object({ workId: id, locale }), async (ctx, input) => {
     const { work, item } = await workForStaff(ctx, input.workId);
@@ -477,23 +707,27 @@ export const assistantApi = {
       system:
         "Составь вопросы для короткой устной защиты (5–7 минут), которые проверяют, что студент понимает собственную работу: попроси объяснить ключевые решения своими словами, обосновать цифры и выводы, рассказать, что он сделал бы иначе. Вопросы опираются на конкретные места работы. Пиши на языке работы.",
       prompt: `Задание: ${item.title}\n\nРабота:\n"""\n${work.body}\n"""\n\nДай 4 вопроса.`,
-      schema: z4.object({ questions: z4.array(z4.object({ question: z4.string(), focus: z4.string() })) }),
+      schema: z4.object({
+        questions: z4.array(z4.object({ question: z4.string(), focus: z4.string() })),
+      }),
       effort: "medium",
     });
     const mode: AiMode = result ? "ai" : "offline";
-    const kk = input.locale === "kk";
+    const t = assistantText[input.locale].viva;
     const questions =
       result?.questions ??
       keySentences(work.body, 3)
-        .map((sentence) => ({
-          question: kk ? `Өз сөзіңізбен түсіндіріңіз: «${sentence}»` : `Объясните своими словами: «${sentence}»`,
-          focus: kk ? "түсіну" : "понимание",
-        }))
-        .concat({
-          question: kk ? "Жұмысты қайта жасасаңыз, нені басқаша істер едіңіз және неге?" : "Что бы вы сделали иначе, если бы начали заново, и почему?",
-          focus: kk ? "рефлексия" : "рефлексия",
-        });
-    await logAi(ctx, { userId: ctx.user.id, tool: "viva", input: work.id, output: questions.map((q) => q.question).join("\n"), mode, courseId: work.course_id, itemId: work.item_id });
+        .map((sentence) => ({ question: t.explain(sentence), focus: t.understanding }))
+        .concat({ question: t.redo, focus: t.reflection });
+    await logAi(ctx, {
+      userId: ctx.user.id,
+      tool: "viva",
+      input: work.id,
+      output: questions.map((q) => q.question).join("\n"),
+      mode,
+      courseId: work.course_id,
+      itemId: work.item_id,
+    });
     return { questions, mode };
   }),
 
@@ -504,16 +738,37 @@ export const assistantApi = {
       "SELECT name, title, email FROM users WHERE id = ?",
       course.owner_id,
     );
-    const unit = course.unit_id ? await ctx.db.first<{ name: string }>("SELECT name FROM org_units WHERE id = ?", course.unit_id) : null;
-    const modules = await ctx.db.all<{ id: string; title: string; summary: string; week_from: number | null; week_to: number | null }>(
+    const unit = course.unit_id
+      ? await ctx.db.first<{ name: string }>(
+          "SELECT name FROM org_units WHERE id = ?",
+          course.unit_id,
+        )
+      : null;
+    const modules = await ctx.db.all<{
+      id: string;
+      title: string;
+      summary: string;
+      week_from: number | null;
+      week_to: number | null;
+    }>(
       "SELECT id, title, summary, week_from, week_to FROM course_modules WHERE course_id = ? ORDER BY position",
       course.id,
     );
-    const items = await ctx.db.all<{ module_id: string; kind: string; title: string; data: string }>(
+    const items = await ctx.db.all<{
+      module_id: string;
+      kind: string;
+      title: string;
+      data: string;
+    }>(
       "SELECT module_id, kind, title, data FROM course_items WHERE course_id = ? ORDER BY position",
       course.id,
     );
-    const columns = await ctx.db.all<{ title: string; period: string; weight: number; max: number }>(
+    const columns = await ctx.db.all<{
+      title: string;
+      period: string;
+      weight: number;
+      max: number;
+    }>(
       "SELECT title, period, weight, max FROM grade_columns WHERE course_id = ? ORDER BY period, position",
       course.id,
     );
@@ -530,7 +785,12 @@ export const assistantApi = {
           .filter((item) => item.module_id === module.id)
           .map((item) => {
             const data = item.kind === "assignment" ? itemData(item.data) : null;
-            return { kind: item.kind, title: item.title, points: data?.points ?? null, period: data?.period ?? null };
+            return {
+              kind: item.kind,
+              title: item.title,
+              points: data?.points ?? null,
+              period: data?.period ?? null,
+            };
           }),
       })),
       columns,
@@ -549,12 +809,19 @@ export const assistantApi = {
     const docId = await saveDocument(ctx, {
       ownerId: ctx.user.id,
       kind: "syllabus",
-      title: `${input.locale === "kk" ? "Силлабус" : "Силлабус"}: ${course.code} ${course.title}`,
+      title: `${titleWord(input.locale, "syllabus")}: ${course.code} ${course.title}`,
       body,
       courseId: course.id,
       meta: { mode },
     });
-    await logAi(ctx, { userId: ctx.user.id, tool: "syllabus", input: course.id, output: body.slice(0, 2000), mode, courseId: course.id });
+    await logAi(ctx, {
+      userId: ctx.user.id,
+      tool: "syllabus",
+      input: course.id,
+      output: body.slice(0, 2000),
+      mode,
+      courseId: course.id,
+    });
     return { id: docId, mode };
   }),
 
@@ -576,10 +843,7 @@ export const assistantApi = {
       if (!opportunity) fail("not_found");
       const program = opportunity!;
       const sections = program.sections[input.locale];
-      const kk = input.locale === "kk";
-      const labels = kk
-        ? { title: "Атауы", problem: "Мәселе", solution: "Шешім", results: "Нәтижелер", team: "Команда" }
-        : { title: "Название", problem: "Проблема", solution: "Решение", results: "Результаты", team: "Команда" };
+      const labels = assistantText[input.locale].application;
       const facts = (Object.keys(labels) as (keyof typeof labels)[]).map((key) => ({
         key,
         label: labels[key],
@@ -587,7 +851,7 @@ export const assistantApi = {
       }));
       const title = `${program.title[input.locale]}: ${input.fields.title}`;
       const answer = await askText({
-        system: `Ты помогаешь подготовить заявку на программу «${program.title.ru}» (${program.org}). Пиши честно и конкретно, только на основе фактов пользователя: ничего не выдумывай — где данных не хватает, вставь пометку [уточнить: …]. Структура заявки задана разделами. Пиши на языке ${kk ? "казахском" : "русском"}, в Markdown. В конце добавь чек-лист из 5–7 пунктов, что проверить перед подачей, и напомни сверить требования и сроки на официальном сайте ${program.url}.`,
+        system: `Ты помогаешь подготовить заявку на программу «${program.title.ru}» (${program.org}). Пиши честно и конкретно, только на основе фактов пользователя: ничего не выдумывай — где данных не хватает, вставь пометку [уточнить: …]. Структура заявки задана разделами. Пиши на ${assistantText[input.locale].answerIn} языке, в Markdown. В конце добавь чек-лист из 5–7 пунктов, что проверить перед подачей, и напомни сверить требования и сроки на официальном сайте ${program.url}.`,
         turns: [
           {
             role: "user",
@@ -607,7 +871,13 @@ export const assistantApi = {
         body,
         meta: { mode, opportunityId: program.id, url: program.url },
       });
-      await logAi(ctx, { userId: ctx.user.id, tool: "application", input: `${program.id}: ${input.fields.title}`, output: body.slice(0, 2000), mode });
+      await logAi(ctx, {
+        userId: ctx.user.id,
+        tool: "application",
+        input: `${program.id}: ${input.fields.title}`,
+        output: body.slice(0, 2000),
+        mode,
+      });
       return { id: docId, mode };
     },
   ),
@@ -623,12 +893,10 @@ export const assistantApi = {
       style: z.enum(["gost", "apa"]),
     }),
     async (ctx, input) => {
-      const kk = input.locale === "kk";
-      const sections = kk
-        ? ["Аңдатпа", "Түйін сөздер", "Кіріспе", "Әдебиетке шолу", "Әдістер мен материалдар", "Нәтижелер", "Талқылау", "Қорытынды", "Әдебиеттер тізімі"]
-        : ["Аннотация", "Ключевые слова", "Введение", "Обзор литературы", "Материалы и методы", "Результаты", "Обсуждение", "Заключение", "Список литературы"];
+      const t = assistantText[input.locale].article;
+      const sections = t.sections;
       const answer = await askText({
-        system: `Ты научный редактор. Помогаешь студенту собрать структуру статьи по схеме IMRaD из его собственных результатов: даёшь план каждого раздела с тезисами из его данных, черновик аннотации до 200 слов, 5–7 ключевых слов и требования к списку литературы по стилю ${input.style === "gost" ? "ГОСТ 7.1" : "APA 7"}. Ты не пишешь статью целиком и не придумываешь результаты, источники и цифры: где нужно, ставишь [уточнить: …]. Отдельно перечисли, как выбрать журнал (рекомендованные КОКСНВО, Scopus/Web of Science) и проверить его на хищничество. Пиши на ${kk ? "казахском" : "русском"} языке, в Markdown.`,
+        system: `Ты научный редактор. Помогаешь студенту собрать структуру статьи по схеме IMRaD из его собственных результатов: даёшь план каждого раздела с тезисами из его данных, черновик аннотации до 200 слов, 5–7 ключевых слов и требования к списку литературы по стилю ${input.style === "gost" ? "ГОСТ 7.1" : "APA 7"}. Ты не пишешь статью целиком и не придумываешь результаты, источники и цифры: где нужно, ставишь [уточнить: …]. Отдельно перечисли, как выбрать журнал (рекомендованные КОКСНВО, Scopus/Web of Science) и проверить его на хищничество. Пиши на ${assistantText[input.locale].answerIn} языке, в Markdown.`,
         turns: [
           {
             role: "user",
@@ -644,28 +912,37 @@ export const assistantApi = {
           input.locale,
           sections,
           [
-            { key: "problem", label: kk ? "Тақырып" : "Тема", value: input.topic },
-            { key: "field", label: kk ? "Сала" : "Область", value: input.field },
-            { key: "results", label: kk ? "Нәтижелер" : "Результаты", value: input.findings },
+            { key: "problem", label: t.topic, value: input.topic },
+            { key: "field", label: t.field, value: input.field },
+            { key: "results", label: t.results, value: input.findings },
             { key: "journal", label: "Журнал", value: input.journal },
           ],
-          `${kk ? "Мақала" : "Статья"}: ${input.topic}`,
+          `${t.doc}: ${input.topic}`,
         );
       const docId = await saveDocument(ctx, {
         ownerId: ctx.user.id,
         kind: "article",
-        title: `${kk ? "Мақала" : "Статья"}: ${input.topic}`,
+        title: `${t.doc}: ${input.topic}`,
         body,
         meta: { mode, style: input.style },
       });
-      await logAi(ctx, { userId: ctx.user.id, tool: "article", input: input.topic, output: body.slice(0, 2000), mode });
+      await logAi(ctx, {
+        userId: ctx.user.id,
+        tool: "article",
+        input: input.topic,
+        output: body.slice(0, 2000),
+        mode,
+      });
       return { id: docId, mode };
     },
   ),
 
   // How new a project idea is against everything already in the registry, plus a critique.
   novelty: userProcedure(z.object({ projectId: id, locale }), async (ctx, input) => {
-    const project = await ctx.db.first<ProjectRow>("SELECT * FROM projects WHERE id = ?", input.projectId);
+    const project = await ctx.db.first<ProjectRow>(
+      "SELECT * FROM projects WHERE id = ?",
+      input.projectId,
+    );
     if (!project || project.owner_id !== ctx.user.id) fail("not_found");
     const found = project as ProjectRow;
     const text = projectText(found);
@@ -680,29 +957,21 @@ export const assistantApi = {
       system:
         "Ты эксперт по инновациям и экспертизе проектов. Оцени новизну идеи студента от 0 до 100: насколько она отличается от уже известных решений и от похожих проектов из реестра платформы (список ниже с долей совпадения текста). Будь честным: распространённая идея без отличий — низкий балл. Дай вердикт в 2–3 предложениях, перечисли пересечения и 3–5 конкретных способов усилить новизну. Пиши на языке проекта.",
       prompt: `Проект:\n${text}\n\nПохожие проекты платформы:\n${report.matches.map((match) => `- ${match.title} (${match.owner ?? ""}): совпадение ${Math.round(match.share * 100)}%`).join("\n") || "нет"}`,
-      schema: z4.object({ score: z4.number(), verdict: z4.string(), overlaps: z4.array(z4.string()), suggestions: z4.array(z4.string()) }),
+      schema: z4.object({
+        score: z4.number(),
+        verdict: z4.string(),
+        overlaps: z4.array(z4.string()),
+        suggestions: z4.array(z4.string()),
+      }),
       effort: "medium",
     });
     const mode: AiMode = result ? "ai" : "offline";
-    const kk = input.locale === "kk";
+    const t = assistantText[input.locale].novelty;
     const verdict = result ?? {
       score: Math.round((1 - Math.min(1, closest * 2)) * 100),
-      verdict:
-        closest >= 0.25
-          ? kk
-            ? "Реестрде мәтіні ұқсас жоба бар. Айырмашылықты нақты көрсетіңіз."
-            : "В реестре есть проект с заметно похожим описанием. Чётко покажите, чем ваша идея отличается."
-          : closest >= 0.05
-            ? kk
-              ? "Тізілімде сипаттамасы ішінара ұқсас жобалар бар. Идеяңыздың айырмашылығын көрсетіп, нарықтағы аналогтарды тексеріңіз."
-              : "В реестре есть проекты с частично похожим описанием. Покажите, чем ваша идея отличается, и проверьте аналоги на рынке."
-            : kk
-              ? "Платформа реестрінде ұқсас сипаттама табылмады. Бұл нарықтағы жаңалықты білдірмейді: аналогтарды тексеріңіз."
-              : "Похожих описаний в реестре платформы не нашлось. Это не значит, что идея нова для рынка: проверьте аналоги.",
+      verdict: closest >= 0.25 ? t.close : closest >= 0.05 ? t.partial : t.none,
       overlaps: report.matches.map((match) => match.title),
-      suggestions: kk
-        ? ["Мақсатты пайдаланушыны тарылтыңыз", "Өлшенетін әсерді көрсетіңіз", "Аналогтармен салыстыру кестесін қосыңыз"]
-        : ["Сузьте целевого пользователя", "Покажите измеримый эффект", "Добавьте таблицу сравнения с аналогами"],
+      suggestions: t.suggestions,
     };
     const score = Math.max(0, Math.min(100, Math.round(verdict.score)));
     const stored = { ...verdict, score, mode, matches: report.matches, at: ctx.iso };
@@ -712,7 +981,14 @@ export const assistantApi = {
       JSON.stringify(stored),
       found.id,
     );
-    await logAi(ctx, { userId: ctx.user.id, tool: "novelty", input: found.title, output: verdict.verdict, mode, courseId: found.course_id });
+    await logAi(ctx, {
+      userId: ctx.user.id,
+      tool: "novelty",
+      input: found.title,
+      output: verdict.verdict,
+      mode,
+      courseId: found.course_id,
+    });
     return stored;
   }),
 };

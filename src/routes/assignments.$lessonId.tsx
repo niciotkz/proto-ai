@@ -25,6 +25,7 @@ import { downloadSubmissionFile, readFileBase64 } from "@/lms/files";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/assignments/$lessonId")({
   beforeLoad: ({ context, location, params }) => {
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/assignments/$lessonId")({
   head: ({ match }) => {
     const { locale } = match.context;
     const lesson = getContent(locale).allLessons.find((item) => item.id === match.params.lessonId);
-    const name = locale === "kk" ? "Тапсырма" : "Задание";
+    const name = titleWord(locale, "assignment");
     return {
       meta: [
         {

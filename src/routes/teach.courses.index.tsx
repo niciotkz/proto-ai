@@ -10,6 +10,8 @@ import { courseLevels, type CourseLevel } from "@/lms/campus";
 import { useAction } from "@/lms/client";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { localeTitles, locales, parseLocale } from "@/lib/locale";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/teach/courses/")({
   beforeLoad: ({ context, location }) => {
@@ -20,7 +22,7 @@ export const Route = createFileRoute("/teach/courses/")({
     return { courses: mine.teaching, units };
   },
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "ПОҚ курстары" : "Курсы ППС"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "teachCourses")} | Proto AI` }],
   }),
   component: TeachCoursesPage,
 });
@@ -41,8 +43,8 @@ function TeachCoursesPage() {
     summary: "",
     unitId: "",
     credits: 5,
-    term: locale === "kk" ? "Күз 2026" : "Осень 2026",
-    language: locale as "ru" | "kk" | "en",
+    term: titleWord(locale, "defaultTerm"),
+    language: locale,
     level: "bachelor" as CourseLevel,
   });
   const departments = units.filter((unit) => unit.kind === "department");
@@ -68,26 +70,55 @@ function TeachCoursesPage() {
             onSubmit={async (event) => {
               event.preventDefault();
               const created = await run(() =>
-                rpc("campus.create", { ...form, unitId: form.unitId || null, credits: Number(form.credits) }),
+                rpc("campus.create", {
+                  ...form,
+                  unitId: form.unitId || null,
+                  credits: Number(form.credits),
+                }),
               );
-              if (created) await navigate({ to: "/teach/courses/$courseId", params: { courseId: created.id } });
+              if (created)
+                await navigate({
+                  to: "/teach/courses/$courseId",
+                  params: { courseId: created.id },
+                });
             }}
           >
             <label className="text-sm">
               {t.code}
-              <input required value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} placeholder="CS-101" className={`mt-1 ${inputClass} font-mono uppercase`} />
+              <input
+                required
+                value={form.code}
+                onChange={(event) => setForm({ ...form, code: event.target.value })}
+                placeholder="CS-101"
+                className={`mt-1 ${inputClass} font-mono uppercase`}
+              />
             </label>
             <label className="text-sm">
               {t.titleField}
-              <input required minLength={3} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className={`mt-1 ${inputClass}`} />
+              <input
+                required
+                minLength={3}
+                value={form.title}
+                onChange={(event) => setForm({ ...form, title: event.target.value })}
+                className={`mt-1 ${inputClass}`}
+              />
             </label>
             <label className="text-sm md:col-span-2">
               {t.summary}
-              <textarea value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} rows={3} className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+              <textarea
+                value={form.summary}
+                onChange={(event) => setForm({ ...form, summary: event.target.value })}
+                rows={3}
+                className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm"
+              />
             </label>
             <label className="text-sm">
               {t.unit}
-              <select value={form.unitId} onChange={(event) => setForm({ ...form, unitId: event.target.value })} className={`mt-1 ${inputClass}`}>
+              <select
+                value={form.unitId}
+                onChange={(event) => setForm({ ...form, unitId: event.target.value })}
+                className={`mt-1 ${inputClass}`}
+              >
                 <option value="">{t.noUnit}</option>
                 {departments.map((unit) => (
                   <option key={unit.id} value={unit.id}>
@@ -99,26 +130,47 @@ function TeachCoursesPage() {
             <div className="grid grid-cols-2 gap-3">
               <label className="text-sm">
                 {t.credits}
-                <input type="number" min={1} max={30} value={form.credits} onChange={(event) => setForm({ ...form, credits: Number(event.target.value) })} className={`mt-1 ${inputClass}`} />
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={form.credits}
+                  onChange={(event) => setForm({ ...form, credits: Number(event.target.value) })}
+                  className={`mt-1 ${inputClass}`}
+                />
               </label>
               <label className="text-sm">
                 {t.term}
-                <input value={form.term} onChange={(event) => setForm({ ...form, term: event.target.value })} className={`mt-1 ${inputClass}`} />
+                <input
+                  value={form.term}
+                  onChange={(event) => setForm({ ...form, term: event.target.value })}
+                  className={`mt-1 ${inputClass}`}
+                />
               </label>
             </div>
             <label className="text-sm">
               {t.language}
-              <select value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value as "ru" | "kk" | "en" })} className={`mt-1 ${inputClass}`}>
-                {(["ru", "kk", "en"] as const).map((value) => (
+              <select
+                value={form.language}
+                onChange={(event) =>
+                  setForm({ ...form, language: parseLocale(event.target.value) })
+                }
+                className={`mt-1 ${inputClass}`}
+              >
+                {locales.map((value) => (
                   <option key={value} value={value}>
-                    {c.langs[value]}
+                    {localeTitles[value]}
                   </option>
                 ))}
               </select>
             </label>
             <label className="text-sm">
               {t.level}
-              <select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value as CourseLevel })} className={`mt-1 ${inputClass}`}>
+              <select
+                value={form.level}
+                onChange={(event) => setForm({ ...form, level: event.target.value as CourseLevel })}
+                className={`mt-1 ${inputClass}`}
+              >
                 {courseLevels.map((value) => (
                   <option key={value} value={value}>
                     {c.levels[value]}

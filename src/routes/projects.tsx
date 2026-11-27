@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useAction } from "@/lms/client";
 import { requireUser } from "@/lms/guards";
 import { rpc, type RpcOutput } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/projects")({
   beforeLoad: ({ context, location }) => {
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/projects")({
   },
   loader: () => rpc("library.projects"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Жобалар тізілімі" : "Реестр проектов"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "projects")} | Proto AI` }],
   }),
   component: ProjectsPage,
 });
@@ -56,7 +57,9 @@ function ProjectsPage() {
           </Button>
         }
       />
-      {editing && <ProjectForm key={editing.id ?? "new"} project={editing} onDone={() => setEditing(null)} />}
+      {editing && (
+        <ProjectForm key={editing.id ?? "new"} project={editing} onDone={() => setEditing(null)} />
+      )}
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold text-foreground">{p.mine}</h2>
         {mine.length === 0 ? (
@@ -102,7 +105,9 @@ function ProjectCard({ project, onEdit }: { project: Project; onEdit?: () => voi
           </p>
         </div>
         <div className="text-right">
-          <p className={cn("font-display text-2xl font-bold", noveltyTone(project.novelty))}>{project.novelty ?? "—"}</p>
+          <p className={cn("font-display text-2xl font-bold", noveltyTone(project.novelty))}>
+            {project.novelty ?? "—"}
+          </p>
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{p.novelty}</p>
         </div>
       </div>
@@ -159,7 +164,8 @@ function ProjectCard({ project, onEdit }: { project: Project; onEdit?: () => voi
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              if (await run(() => rpc("assistant.novelty", { projectId: project.id, locale }))) await router.invalidate();
+              if (await run(() => rpc("assistant.novelty", { projectId: project.id, locale })))
+                await router.invalidate();
               setBusy(false);
             }}
           >
@@ -177,7 +183,8 @@ function ProjectCard({ project, onEdit }: { project: Project; onEdit?: () => voi
             variant="ghost"
             onClick={async () => {
               if (!window.confirm(lms.campus.teachCourse.removeConfirm)) return;
-              if (await run(() => rpc("library.removeProject", { id: project.id }))) await router.invalidate();
+              if (await run(() => rpc("library.removeProject", { id: project.id })))
+                await router.invalidate();
             }}
           >
             <Trash2 />
@@ -208,7 +215,11 @@ function ProjectForm({ project, onDone }: { project: Partial<Project>; onDone: (
         className="grid grid-cols-1 gap-3 md:grid-cols-2"
         onSubmit={async (event) => {
           event.preventDefault();
-          if (await run(() => rpc("library.saveProject", { ...(project.id ? { id: project.id } : {}), ...form }))) {
+          if (
+            await run(() =>
+              rpc("library.saveProject", { ...(project.id ? { id: project.id } : {}), ...form }),
+            )
+          ) {
             onDone();
             await router.invalidate();
           }
@@ -216,11 +227,21 @@ function ProjectForm({ project, onDone }: { project: Partial<Project>; onDone: (
       >
         <label className="text-sm">
           {p.fields.title}
-          <input required minLength={3} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className={`mt-1 ${field}`} />
+          <input
+            required
+            minLength={3}
+            value={form.title}
+            onChange={(event) => setForm({ ...form, title: event.target.value })}
+            className={`mt-1 ${field}`}
+          />
         </label>
         <label className="text-sm">
           {p.fields.stage}
-          <select value={form.stage} onChange={(event) => setForm({ ...form, stage: event.target.value as Stage })} className={`mt-1 ${field}`}>
+          <select
+            value={form.stage}
+            onChange={(event) => setForm({ ...form, stage: event.target.value as Stage })}
+            className={`mt-1 ${field}`}
+          >
             {(["idea", "prototype", "pilot", "launched"] as const).map((stage) => (
               <option key={stage} value={stage}>
                 {p.stages[stage]}
@@ -230,15 +251,31 @@ function ProjectForm({ project, onDone }: { project: Partial<Project>; onDone: (
         </label>
         <label className="text-sm md:col-span-2">
           {p.fields.problem}
-          <textarea required minLength={10} value={form.problem} onChange={(event) => setForm({ ...form, problem: event.target.value })} rows={3} className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+          <textarea
+            required
+            minLength={10}
+            value={form.problem}
+            onChange={(event) => setForm({ ...form, problem: event.target.value })}
+            rows={3}
+            className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm"
+          />
         </label>
         <label className="text-sm md:col-span-2">
           {p.fields.solution}
-          <textarea value={form.solution} onChange={(event) => setForm({ ...form, solution: event.target.value })} rows={3} className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+          <textarea
+            value={form.solution}
+            onChange={(event) => setForm({ ...form, solution: event.target.value })}
+            rows={3}
+            className="mt-1 w-full rounded-xl border border-input bg-background p-3 text-sm"
+          />
         </label>
         <label className="text-sm md:col-span-2">
           {p.fields.audience}
-          <input value={form.audience} onChange={(event) => setForm({ ...form, audience: event.target.value })} className={`mt-1 ${field}`} />
+          <input
+            value={form.audience}
+            onChange={(event) => setForm({ ...form, audience: event.target.value })}
+            className={`mt-1 ${field}`}
+          />
         </label>
         <label className="text-sm md:col-span-2">
           {p.fields.repo}

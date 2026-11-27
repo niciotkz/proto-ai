@@ -12,14 +12,31 @@ export function courseGradient(hue: number) {
   return `linear-gradient(135deg, oklch(0.55 0.19 ${hue}) 0%, oklch(0.42 0.17 ${(hue + 40) % 360}) 100%)`;
 }
 
-export function AiLevelBadge({ level, className }: { level: AiLevel | number; className?: string }) {
+export function AiLevelBadge({
+  level,
+  className,
+}: {
+  level: AiLevel | number;
+  className?: string;
+}) {
   const { lms } = useI18n();
   const info = lms.campus.ai.levels[level];
-  const tones = ["", "bg-slate-500/15 text-slate-700 dark:text-slate-200", "bg-sky-500/15 text-sky-700 dark:text-sky-200", "bg-violet-500/15 text-violet-700 dark:text-violet-200", "bg-amber-500/20 text-amber-800 dark:text-amber-200", "bg-emerald-500/15 text-emerald-700 dark:text-emerald-200"];
+  const tones = [
+    "",
+    "bg-slate-500/15 text-slate-700 dark:text-slate-200",
+    "bg-sky-500/15 text-sky-700 dark:text-sky-200",
+    "bg-violet-500/15 text-violet-700 dark:text-violet-200",
+    "bg-amber-500/20 text-amber-800 dark:text-amber-200",
+    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-200",
+  ];
   return (
     <span
       title={info?.text}
-      className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", tones[level] ?? tones[2], className)}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+        tones[level] ?? tones[2],
+        className,
+      )}
     >
       <Cpu className="size-3" />
       {level} · {info?.short}
@@ -37,7 +54,12 @@ export function WorkStatusBadge({ status }: { status: string | null }) {
   };
   if (!status) return null;
   return (
-    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", tones[status] ?? tones["draft"])}>
+    <span
+      className={cn(
+        "rounded-full px-2 py-0.5 text-[11px] font-medium",
+        tones[status] ?? tones["draft"],
+      )}
+    >
       {lms.campus.work.status[status] ?? status}
     </span>
   );
@@ -52,7 +74,17 @@ export function LetterBadge({ letter, className }: { letter: string | null; clas
       : letter.startsWith("C") || letter.startsWith("D")
         ? "bg-chart-4/20 text-foreground"
         : "bg-destructive/15 text-destructive";
-  return <span className={cn("inline-flex min-w-9 justify-center rounded-md px-1.5 py-0.5 font-mono text-xs font-bold", tone, className)}>{letter}</span>;
+  return (
+    <span
+      className={cn(
+        "inline-flex min-w-9 justify-center rounded-md px-1.5 py-0.5 font-mono text-xs font-bold",
+        tone,
+        className,
+      )}
+    >
+      {letter}
+    </span>
+  );
 }
 
 export function ModeBadge({ mode }: { mode: "ai" | "offline" }) {
@@ -62,7 +94,9 @@ export function ModeBadge({ mode }: { mode: "ai" | "offline" }) {
       title={mode === "offline" ? lms.campus.ai.offlineHint : undefined}
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
-        mode === "ai" ? "bg-gradient-to-r from-primary/15 to-chart-5/15 text-primary" : "bg-muted text-muted-foreground",
+        mode === "ai"
+          ? "bg-gradient-to-r from-primary/15 to-chart-5/15 text-primary"
+          : "bg-muted text-muted-foreground",
       )}
     >
       {mode === "ai" ? <Sparkles className="size-3" /> : <Bot className="size-3" />}
@@ -90,13 +124,31 @@ export type CourseCardData = {
   aiLevel: number;
 };
 
-export function CourseCard({ course, footer, href }: { course: CourseCardData; footer?: ReactNode; href?: "teach" | "learn" }) {
+export function CourseCard({
+  course,
+  footer,
+  href,
+}: {
+  course: CourseCardData;
+  footer?: ReactNode;
+  href?: "teach" | "learn";
+}) {
   const { lms } = useI18n();
   const c = lms.campus;
-  const to = course.kind === "proto" ? "/course" : href === "teach" ? "/teach/courses/$courseId" : "/c/$courseId";
+  const to =
+    course.kind === "proto"
+      ? "/course"
+      : href === "teach"
+        ? "/teach/courses/$courseId"
+        : "/c/$courseId";
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg">
-      <Link to={to} params={{ courseId: course.id }} className="relative block h-28 overflow-hidden" style={{ background: courseGradient(course.hue) }}>
+      <Link
+        to={to}
+        params={{ courseId: course.id }}
+        className="relative block h-28 overflow-hidden"
+        style={{ background: courseGradient(course.hue) }}
+      >
         <div className="bg-grid absolute inset-0 opacity-30" />
         <div className="relative flex h-full flex-col justify-between p-4 text-white">
           <span className="flex items-center gap-2 text-xs font-semibold tracking-wide text-white/85">
@@ -107,9 +159,13 @@ export function CourseCard({ course, footer, href }: { course: CourseCardData; f
                 {c.courses.flagship}
               </span>
             )}
-            {course.status === "draft" && <span className="rounded-md bg-black/25 px-1.5 py-0.5">{c.courses.draft}</span>}
+            {course.status === "draft" && (
+              <span className="rounded-md bg-black/25 px-1.5 py-0.5">{c.courses.draft}</span>
+            )}
           </span>
-          <span className="line-clamp-2 font-display text-lg font-bold leading-tight">{course.title}</span>
+          <span className="line-clamp-2 font-display text-lg font-bold leading-tight">
+            {course.title}
+          </span>
         </div>
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -133,8 +189,12 @@ export function CourseCard({ course, footer, href }: { course: CourseCardData; f
         <div className="mt-auto flex items-center gap-2">
           <Avatar name={course.ownerName} hue={course.ownerHue} size={26} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-medium text-foreground">{course.ownerName}</span>
-            <span className="block truncate text-[11px] text-muted-foreground">{course.unitName ?? ""}</span>
+            <span className="block truncate text-xs font-medium text-foreground">
+              {course.ownerName}
+            </span>
+            <span className="block truncate text-[11px] text-muted-foreground">
+              {course.unitName ?? ""}
+            </span>
           </span>
           <AiLevelBadge level={course.aiLevel} />
         </div>

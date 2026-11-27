@@ -30,6 +30,7 @@ import { useI18n } from "@/lib/i18n";
 import { forgetLmsStatus, useAction } from "@/lms/client";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/admin/")({
   beforeLoad: ({ context, location }) => {
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/admin/")({
   head: ({ match }) => ({
     meta: [
       {
-        title: `${match.context.locale === "kk" ? "Әкімші панелі" : "Администрирование"} | Proto AI`,
+        title: `${titleWord(match.context.locale, "admin")} | Proto AI`,
       },
     ],
   }),

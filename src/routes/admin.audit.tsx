@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { formatDateTime } from "@/lms/format";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/admin/audit")({
   beforeLoad: ({ context, location }) => {
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/admin/audit")({
   head: ({ match }) => ({
     meta: [
       {
-        title: `${match.context.locale === "kk" ? "Әрекеттер журналы" : "Журнал действий"} | Proto AI`,
+        title: `${titleWord(match.context.locale, "auditLog")} | Proto AI`,
       },
     ],
   }),

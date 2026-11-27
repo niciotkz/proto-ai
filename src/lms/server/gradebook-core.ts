@@ -54,9 +54,9 @@ export async function computeGradebook(
     position: row.position,
   }));
   const roster = rosterQuery(courseId);
-  const people = (await db.all<{ id: string; name: string; hue: number }>(roster.sql, ...roster.params)).filter(
-    (person) => !onlyUserId || person.id === onlyUserId,
-  );
+  const people = (
+    await db.all<{ id: string; name: string; hue: number }>(roster.sql, ...roster.params)
+  ).filter((person) => !onlyUserId || person.id === onlyUserId);
   const cells = await db.all<{ column_id: string; user_id: string; value: number | null }>(
     `SELECT grade_cells.column_id, grade_cells.user_id, grade_cells.value FROM grade_cells
      JOIN grade_columns ON grade_columns.id = grade_cells.column_id WHERE grade_columns.course_id = ?`,
@@ -91,7 +91,14 @@ export async function computeGradebook(
 // Keeps the gradebook column of an assignment in step with the assignment itself.
 export async function syncItemColumn(
   db: Db,
-  item: { id: string; courseId: string; title: string; period: GradeColumn["period"]; weight: number; points: number },
+  item: {
+    id: string;
+    courseId: string;
+    title: string;
+    period: GradeColumn["period"];
+    weight: number;
+    points: number;
+  },
   newId: () => string,
 ) {
   const existing = await db.first<{ id: string }>(

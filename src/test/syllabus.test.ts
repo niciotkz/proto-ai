@@ -4,7 +4,12 @@ import { getContent } from "@/content";
 import type { Syllabus, SyllabusTable } from "@/content/types";
 
 const ru = getContent("ru").syllabus;
-const kk = getContent("kk").syllabus;
+const translations = [
+  ["Kazakh", getContent("kk").syllabus],
+  ["English", getContent("en").syllabus],
+  ["Uzbek", getContent("uz").syllabus],
+  ["Kyrgyz", getContent("ky").syllabus],
+] as const;
 const weeksOf = (syllabus: Syllabus) => syllabus.plan.blocks.flatMap((block) => block.weeks);
 const tablesOf = (syllabus: Syllabus): SyllabusTable[] => [
   syllabus.general,
@@ -13,12 +18,11 @@ const tablesOf = (syllabus: Syllabus): SyllabusTable[] => [
   syllabus.grading.criteria,
 ];
 
-describe.each([
-  ["Russian", ru],
-  ["Kazakh", kk],
-])("%s syllabus", (_, syllabus) => {
+describe.each([["Russian", ru] as const, ...translations])("%s syllabus", (_, syllabus) => {
   it("runs through weeks 1 to 16 in order", () => {
-    expect(weeksOf(syllabus).map((week) => week.week)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+    expect(weeksOf(syllabus).map((week) => week.week)).toEqual(
+      Array.from({ length: 16 }, (_, i) => i + 1),
+    );
   });
 
   it("grades out of 100 points", () => {
@@ -27,7 +31,8 @@ describe.each([
 
   it("plans only competencies from its own list", () => {
     const names = syllabus.competencies.rows.map((row) => row[0]);
-    for (const week of weeksOf(syllabus)) expect(names, String(week.week)).toContain(week.competency);
+    for (const week of weeksOf(syllabus))
+      expect(names, String(week.week)).toContain(week.competency);
   });
 
   it("keeps every table rectangular", () => {
@@ -62,7 +67,11 @@ describe("Syllabus translation", () => {
     paragraphs: syllabus.organization.paragraphs.length,
   });
 
-  it("has the same structure and numbers as the Russian text", () => {
-    expect(shape(kk)).toEqual(shape(ru));
-  });
+  it.each(translations)(
+    "keeps the structure and numbers of the Russian text in %s",
+    (_, syllabus) => {
+      expect(shape(syllabus)).toEqual(shape(ru));
+      expect(syllabus).not.toBe(ru);
+    },
+  );
 });

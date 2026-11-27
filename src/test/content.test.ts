@@ -87,9 +87,13 @@ describe("Lessons", () => {
   });
 });
 
-describe("Kazakh translation", () => {
+// Every translation keeps the structure of the Russian course. A part a language has not
+// translated yet would be the Russian one itself; the last check below makes sure none is left.
+const translations = ["kk", "en", "uz", "ky"] as const;
+
+describe.each(translations)("%s translation", (locale) => {
   const ru = getContent("ru");
-  const kk = getContent("kk");
+  const tr = getContent(locale);
 
   // A figure's kind and numbers; only its wording may differ.
   const figureShape = (figure: NonNullable<Lesson["theory"][number]["figure"]>) =>
@@ -115,7 +119,7 @@ describe("Kazakh translation", () => {
     terms: lesson.terms.length,
     templates: lesson.templates?.length,
     minutes: lesson.practice.minutes,
-    steps: lesson.practice.steps.map((step) => step.match(/\((\d+) мин\)$/)?.[1]),
+    steps: lesson.practice.steps.map((step) => step.match(/\((\d+) (?:мин|мүн|min|daq)\)$/)?.[1]),
     homework: lesson.homework?.length,
     checklist: lesson.checklist?.length,
     mistakes: lesson.mistakes?.length,
@@ -123,26 +127,27 @@ describe("Kazakh translation", () => {
   });
 
   it("has the same modules as the Russian course", () => {
+    // English and Uzbek write the module code with a Latin M.
     const shape = (mod: (typeof ru.modules)[number]) => [
       mod.id,
-      mod.code,
+      mod.code.replace("М", "M"),
       mod.hours,
       mod.intro?.length,
     ];
-    expect(kk.modules.map(shape)).toEqual(ru.modules.map(shape));
-    expect(kk.totalHours).toBe(ru.totalHours);
+    expect(tr.modules.map(shape)).toEqual(ru.modules.map(shape));
+    expect(tr.totalHours).toBe(ru.totalHours);
   });
 
   it("keeps every lesson's structure, timing and quiz answers", () => {
-    expect(kk.allLessons.map(lessonShape)).toEqual(ru.allLessons.map(lessonShape));
+    expect(tr.allLessons.map(lessonShape)).toEqual(ru.allLessons.map(lessonShape));
   });
 
   it("awards the same points at the same lessons", () => {
     const row = (lesson: string) => lesson.match(/\d+/)?.[0];
-    expect(kk.grading.map(([, points, lesson]) => [points, row(lesson)])).toEqual(
+    expect(tr.grading.map(([, points, lesson]) => [points, row(lesson)])).toEqual(
       ru.grading.map(([, points, lesson]) => [points, row(lesson)]),
     );
-    expect(kk.safetyRules).toHaveLength(ru.safetyRules.length);
+    expect(tr.safetyRules).toHaveLength(ru.safetyRules.length);
   });
 
   it("keeps module presentations in step: a cover, every lesson and the graded total", () => {
@@ -153,14 +158,15 @@ describe("Kazakh translation", () => {
         ...(slide.kind === "cover" && { route: slide.route.length }),
         ...(slide.kind === "theory" && {
           lessonId: slide.lessonId,
-          hook: slide.hook.value,
+          // The number of a hook stays; its unit is written the language's way (млн, mln, M).
+          hook: slide.hook.value.replace(/[^\d%]/g, ""),
           ideas: slide.ideas.length,
         }),
         ...(slide.kind === "practice" && { lessonId: slide.lessonId, steps: slide.steps.length }),
         ...(slide.kind === "final" && { parts: slide.parts.map((part) => part.points) }),
       }));
-    expect(kk.modules.map(deckShape)).toEqual(ru.modules.map(deckShape));
-    for (const mod of ru.modules) {
+    expect(tr.modules.map(deckShape)).toEqual(ru.modules.map(deckShape));
+    for (const mod of tr.modules) {
       if (!mod.deck) continue;
       // Every lesson gets its theory first and its practice right after.
       const lessons = mod.deck.flatMap((slide) =>
@@ -175,19 +181,35 @@ describe("Kazakh translation", () => {
       const cover = mod.deck[0];
       expect(cover?.kind === "cover" && cover.route.length, mod.id).toBe(chapters.size - 1);
     }
-    const final = m1.deck?.at(-1);
+    const final = tr.modules[0]?.deck?.at(-1);
     const points =
       final?.kind === "final" ? final.parts.reduce((sum, part) => sum + part.points, 0) : 0;
     expect(points).toBe(grading[0]?.[1]);
   });
 
-  it("actually translates the lesson text", () => {
-    kk.allLessons.forEach((lesson, i) => {
-      const source = ru.allLessons[i];
-      // Whole sentences: short headings can be loanwords spelled the same in both languages.
-      expect(lesson.goal, lesson.id).not.toBe(source?.goal);
-      expect(lesson.outcome, lesson.id).not.toBe(source?.outcome);
-      expect(lesson.quiz[0]?.q, lesson.id).not.toBe(source?.quiz[0]?.q);
+  it("actually translates the text of every module it has translated", () => {
+    tr.modules.forEach((mod, m) => {
+      const source = ru.modules[m];
+      if (mod === source || !source) return;
+      expect(mod.intro?.[0], mod.id).not.toBe(source.intro?.[0]);
+      mod.lessons.forEach((lesson, i) => {
+        const original = source.lessons[i];
+        // Whole sentences: short headings can be loanwords spelled the same in both languages.
+        expect(lesson.goal, lesson.id).not.toBe(original?.goal);
+        expect(lesson.outcome, lesson.id).not.toBe(original?.outcome);
+        expect(lesson.quiz[0]?.q, lesson.id).not.toBe(original?.quiz[0]?.q);
+      });
     });
+  });
+
+  it("has its own text everywhere, with nothing left in Russian", () => {
+    tr.modules.forEach((mod, m) => expect(mod, mod.id).not.toBe(ru.modules[m]));
+    for (const id of Object.keys(ru.studio))
+      expect(tr.studio[id], `studio ${id}`).not.toBe(ru.studio[id]);
+    for (const id of Object.keys(ru.checks))
+      expect(tr.checks[id], `checks ${id}`).not.toBe(ru.checks[id]);
+    for (const part of ["syllabus", "llmSim", "tracks", "safetyRules", "grading"] as const) {
+      expect(tr[part], part).not.toBe(ru[part]);
+    }
   });
 });

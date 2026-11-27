@@ -59,7 +59,12 @@ export const gradebookApi = {
       }
       const columnId = newId();
       const position =
-        (await ctx.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM grade_columns WHERE course_id = ?", input.courseId))?.n ?? 0;
+        (
+          await ctx.db.first<{ n: number }>(
+            "SELECT COUNT(*) AS n FROM grade_columns WHERE course_id = ?",
+            input.courseId,
+          )
+        )?.n ?? 0;
       await ctx.db.run(
         "INSERT INTO grade_columns (id, course_id, title, period, weight, max, position) VALUES (?, ?, ?, ?, ?, ?, ?)",
         columnId,

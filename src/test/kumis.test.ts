@@ -5,15 +5,18 @@ import { checkMessage } from "@/lib/kumis-check";
 import { lmsStrings } from "@/lms/strings";
 
 const ru = getKumis("ru");
-const kk = getKumis("kk");
+const translations = (["kk", "en", "uz", "ky"] as const).map(
+  (locale) => [locale, getKumis(locale)] as const,
+);
 
 describe("Күміс университет guide", () => {
-  it("keeps the Kazakh guide in step with the Russian one", () => {
+  it.each(translations)("keeps the %s guide in step with the Russian one", (_locale, kk) => {
     expect(kk.scams.map((scam) => scam.id)).toEqual(ru.scams.map((scam) => scam.id));
     kk.scams.forEach((scam, index) => {
       const source = ru.scams[index]!;
       expect(scam.audience).toEqual(source.audience);
-      expect(scam.author).toBe(source.author);
+      // Names are written in each script: Сауле, Saule.
+      expect(Boolean(scam.author)).toBe(Boolean(source.author));
       expect(scam.image).toBe(source.image);
       for (const part of ["phrases", "signs", "protect", "ifHappened"] as const) {
         expect(scam[part].length, `${scam.id}.${part}`).toBe(source[part].length);
@@ -28,12 +31,12 @@ describe("Күміс университет guide", () => {
   });
 
   it("is written for Kazakhstan", () => {
-    const text = JSON.stringify([ru, kk]);
+    const text = JSON.stringify([ru, ...translations.map(([, content]) => content)]);
     expect(text).not.toMatch(/(?<!\p{L})сом(?!\p{L})|милици|Түндүк|Кыргызстан/u);
   });
 
   it("flags the guide's own scam messages", () => {
-    for (const locale of ["ru", "kk"] as const) {
+    for (const locale of ["ru", "kk", "en", "uz", "ky"] as const) {
       const sample = lmsStrings[locale].kumis.check.sample;
       const { verdict, flags } = checkMessage(sample);
       expect(verdict, locale).toBe("likely");
@@ -69,7 +72,7 @@ describe("Күміс университет guide", () => {
     expect(text).toContain("15 000 тенге");
     expect(
       lmsStrings.kk.kumis.help.statement({
-        category: kk.incidents.card,
+        category: getKumis("kk").incidents.card,
         date: "",
         amount: "",
         details: "",

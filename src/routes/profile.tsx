@@ -9,6 +9,8 @@ import { saveLocale } from "@/lib/locale";
 import { useAction, useLms } from "@/lms/client";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
+import { localeTitles, locales, parseLocale } from "@/lib/locale";
+import { titleWord } from "@/lms/strings/titles";
 
 export const Route = createFileRoute("/profile")({
   beforeLoad: ({ context, location }) => {
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/profile")({
   },
   loader: () => rpc("groups.mine"),
   head: ({ match }) => ({
-    meta: [{ title: `${match.context.locale === "kk" ? "Профиль" : "Профиль"} | Proto AI` }],
+    meta: [{ title: `${titleWord(match.context.locale, "profile")} | Proto AI` }],
   }),
   component: ProfilePage,
 });
@@ -34,7 +36,7 @@ function ProfilePage() {
     name: user?.name ?? "",
     title: user?.title ?? "",
     hue: user?.hue ?? 220,
-    locale: (user?.locale === "kk" ? "kk" : "ru") as "ru" | "kk",
+    locale: parseLocale(user?.locale),
   });
   const [passwords, setPasswords] = useState({ current: "", next: "" });
   const [code, setCode] = useState("");
@@ -111,13 +113,16 @@ function ProfilePage() {
                 onChange={(event) =>
                   setForm((prev) => ({
                     ...prev,
-                    locale: event.target.value === "kk" ? "kk" : "ru",
+                    locale: parseLocale(event.target.value),
                   }))
                 }
                 className="mt-1 h-10 rounded-xl border border-input bg-background px-3"
               >
-                <option value="ru">Русский</option>
-                <option value="kk">Қазақша</option>
+                {locales.map((value) => (
+                  <option key={value} value={value} lang={value}>
+                    {localeTitles[value]}
+                  </option>
+                ))}
               </select>
             </label>
             <Button type="submit">

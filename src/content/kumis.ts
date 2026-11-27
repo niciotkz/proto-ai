@@ -3,7 +3,10 @@
 // (src/test/kumis.test.ts). Adapted for Kazakhstan: tenge, police 102, eGov.
 import type { Locale } from "@/lib/locale";
 
+import { kumisEn } from "./en/kumis";
 import { kumisKk } from "./kk/kumis";
+import { kumisKy } from "./ky/kumis";
+import { kumisUz } from "./uz/kumis";
 import { kazpostImages } from "./kumis-images";
 
 export const audiences = ["seniors", "homemakers", "everyone"] as const;
@@ -512,7 +515,7 @@ const ru: KumisContent = {
 };
 
 export function getKumis(locale: Locale): KumisContent {
-  return locale === "kk" ? kumisKk : ru;
+  return { ru, kk: kumisKk, en: kumisEn, uz: kumisUz, ky: kumisKy }[locale];
 }
 
 export const kumisRu = ru;

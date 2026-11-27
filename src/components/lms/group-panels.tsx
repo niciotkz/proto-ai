@@ -79,7 +79,10 @@ export function AttendancePanel({ journal }: { journal: RpcOutput<"classes.journ
                   key={session.id}
                   className="min-w-10 text-center text-[11px] font-medium text-muted-foreground"
                 >
-                  <span className="block max-w-16 truncate font-semibold text-foreground" title={session.topic || undefined}>
+                  <span
+                    className="block max-w-16 truncate font-semibold text-foreground"
+                    title={session.topic || undefined}
+                  >
                     {session.topic || lessonNum(session.lessonId)}
                   </span>
                   {formatDay(session.startsAt, locale)}

@@ -35,6 +35,7 @@ import {
 } from "@/components/kumis/kumis-chrome";
 import { getKumis } from "@/content/kumis";
 import { useI18n } from "@/lib/i18n";
+import { localeTags } from "@/lib/locale";
 import { checkMessage, highlight, type CheckResult, type Flag } from "@/lib/kumis-check";
 import type { FileError, Progress } from "@/lib/kumis-files";
 import { cn } from "@/lib/utils";
@@ -198,7 +199,7 @@ export function MessageChecker() {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(summary());
-    utterance.lang = locale === "kk" ? "kk-KZ" : "ru-RU";
+    utterance.lang = localeTags[locale];
     const voice = synth.getVoices().find((item) => item.lang.toLowerCase().startsWith(locale));
     if (voice) utterance.voice = voice;
     utterance.rate = 0.9;
