@@ -6,15 +6,18 @@ import { campus as enCampus } from "./en/campus";
 import { common as enCommon } from "./en/common";
 import { handin as enHandin } from "./en/handin";
 import { kumis as enKumis } from "./en/kumis";
+import { events as enEvents } from "./en/events";
 import { landing as enLanding } from "./en/landing";
 import { learn as enLearn } from "./en/learn";
 import { teach as enTeach } from "./en/teach";
+import { events } from "./events";
 import { handin } from "./handin";
 import { kumis } from "./kumis";
 import { campus as kyCampus } from "./ky/campus";
 import { common as kyCommon } from "./ky/common";
 import { handin as kyHandin } from "./ky/handin";
 import { kumis as kyKumis } from "./ky/kumis";
+import { events as kyEvents } from "./ky/events";
 import { landing as kyLanding } from "./ky/landing";
 import { learn as kyLearn } from "./ky/learn";
 import { teach as kyTeach } from "./ky/teach";
@@ -25,6 +28,7 @@ import { campus as uzCampus } from "./uz/campus";
 import { common as uzCommon } from "./uz/common";
 import { handin as uzHandin } from "./uz/handin";
 import { kumis as uzKumis } from "./uz/kumis";
+import { events as uzEvents } from "./uz/events";
 import { landing as uzLanding } from "./uz/landing";
 import { learn as uzLearn } from "./uz/learn";
 import { teach as uzTeach } from "./uz/teach";
@@ -40,6 +44,7 @@ const strings = {
     campus: campus.ru,
     handin: handin.ru,
     kumis: kumis.ru,
+    events: events.ru,
   },
   kk: {
     ...common.kk,
@@ -49,6 +54,7 @@ const strings = {
     campus: campus.kk,
     handin: handin.kk,
     kumis: kumis.kk,
+    events: events.kk,
   },
   en: {
     ...enCommon,
@@ -58,6 +64,7 @@ const strings = {
     campus: enCampus,
     handin: enHandin,
     kumis: enKumis,
+    events: enEvents,
   },
   uz: {
     ...uzCommon,
@@ -67,6 +74,7 @@ const strings = {
     campus: uzCampus,
     handin: uzHandin,
     kumis: uzKumis,
+    events: uzEvents,
   },
   ky: {
     ...kyCommon,
@@ -76,6 +84,7 @@ const strings = {
     campus: kyCampus,
     handin: kyHandin,
     kumis: kyKumis,
+    events: kyEvents,
   },
 };
 

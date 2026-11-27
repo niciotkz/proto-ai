@@ -101,6 +101,54 @@ export type SubmissionView = {
   events: { kind: string; note: string; at: string; actorName: string }[];
 };
 
+export type EventKind =
+  | "hackathon"
+  | "conference"
+  | "seminar"
+  | "workshop"
+  | "competition"
+  | "school"
+  | "lecture"
+  | "other";
+export type EventFormat = "offline" | "online" | "hybrid";
+export type EventAudience = "student" | "faculty" | "staff";
+export type EventStatus = "pending" | "published" | "rejected" | "cancelled";
+
+// A hackathon, conference, seminar and the like (docs/research/2026-11-events.md).
+export type EventItem = {
+  id: string;
+  kind: EventKind;
+  title: string;
+  summary: string;
+  startsAt: string;
+  endsAt: string | null;
+  applyBy: string | null;
+  format: EventFormat;
+  place: string;
+  organizer: string;
+  audience: EventAudience[];
+  url: string;
+  status: EventStatus;
+  // How many people marked "I'm going", and whether the viewer did.
+  going: number;
+  mine: boolean;
+  own: boolean;
+};
+
+export type EventDetail = EventItem & {
+  body: string;
+  authorName: string | null;
+  reviewNote: string;
+  createdAt: string;
+  updatedAt: string;
+  canEdit: boolean;
+  canReview: boolean;
+  canCancel: boolean;
+  canRemove: boolean;
+  // Only the author and admins see who is going.
+  attendees: { id: string; name: string; hue: number; role: Role }[] | null;
+};
+
 export type NotificationItem = {
   id: string;
   kind: string;

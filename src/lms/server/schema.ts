@@ -429,4 +429,38 @@ export const migrations: readonly (readonly string[])[] = [
     `ALTER TABLE handins ADD COLUMN video_file TEXT NOT NULL DEFAULT ''`,
     `ALTER TABLE handins ADD COLUMN report_file TEXT NOT NULL DEFAULT ''`,
   ],
+  // Events: hackathons, conferences, seminars and the like for students, faculty and staff
+  // (docs/research/2026-11-events.md). Students suggest, faculty and admins publish.
+  [
+    `CREATE TABLE IF NOT EXISTS events (
+      id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      summary TEXT NOT NULL DEFAULT '',
+      body TEXT NOT NULL DEFAULT '',
+      starts_at TEXT NOT NULL,
+      ends_at TEXT,
+      apply_by TEXT,
+      format TEXT NOT NULL,
+      place TEXT NOT NULL DEFAULT '',
+      organizer TEXT NOT NULL DEFAULT '',
+      audience TEXT NOT NULL DEFAULT '[]',
+      url TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL CHECK (status IN ('pending', 'published', 'rejected', 'cancelled')),
+      author_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      reviewer_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      review_note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS events_status_start ON events(status, starts_at)`,
+    `CREATE INDEX IF NOT EXISTS events_author ON events(author_id)`,
+    `CREATE TABLE IF NOT EXISTS event_marks (
+      event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (event_id, user_id)
+    )`,
+    `CREATE INDEX IF NOT EXISTS event_marks_user ON event_marks(user_id)`,
+  ],
 ];

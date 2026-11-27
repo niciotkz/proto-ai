@@ -7,6 +7,7 @@ import { libraryApi } from "./library";
 import { workApi } from "./work";
 import { authApi } from "./auth";
 import { classesApi } from "./classes";
+import { eventsApi } from "./events";
 import { groupsApi } from "./groups";
 import { learnApi } from "./learn";
 import { socialApi } from "./social";
@@ -27,6 +28,7 @@ export const api = {
   gradebook: gradebookApi,
   assistant: assistantApi,
   library: libraryApi,
+  events: eventsApi,
 };
 
 export type Api = typeof api;

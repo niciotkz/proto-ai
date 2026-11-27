@@ -282,6 +282,16 @@ const ru = {
         `${String(p["name"] ?? "")} записался(-ась) на курс «${String(p["title"] ?? "")}»`,
       item_published: (p: Record<string, string | number>) =>
         `Новый материал: ${String(p["title"] ?? "")}`,
+      event_new: (p: Record<string, string | number>) =>
+        `Новое событие: ${String(p["title"] ?? "")}`,
+      event_suggested: (p: Record<string, string | number>) =>
+        `Предложено событие на проверку: «${String(p["title"] ?? "")}»`,
+      event_approved: (p: Record<string, string | number>) =>
+        `Ваше событие «${String(p["title"] ?? "")}» опубликовано`,
+      event_rejected: (p: Record<string, string | number>) =>
+        `Событие «${String(p["title"] ?? "")}» отклонено: ${String(p["note"] ?? "")}`,
+      event_cancelled: (p: Record<string, string | number>) =>
+        `Событие «${String(p["title"] ?? "")}» отменено`,
     } as Record<string, (params: Record<string, string | number>) => string>,
   },
   profile: {
@@ -571,6 +581,12 @@ const kk: LearnStrings = {
       course_joined: (p) =>
         `${String(p["name"] ?? "")} «${String(p["title"] ?? "")}» курсына жазылды`,
       item_published: (p) => `Жаңа материал: ${String(p["title"] ?? "")}`,
+      event_new: (p) => `Жаңа іс-шара: ${String(p["title"] ?? "")}`,
+      event_suggested: (p) => `Тексеруге іс-шара ұсынылды: «${String(p["title"] ?? "")}»`,
+      event_approved: (p) => `Сіздің «${String(p["title"] ?? "")}» іс-шараңыз жарияланды`,
+      event_rejected: (p) =>
+        `«${String(p["title"] ?? "")}» іс-шарасы қабылданбады: ${String(p["note"] ?? "")}`,
+      event_cancelled: (p) => `«${String(p["title"] ?? "")}» іс-шарасы болдырылмады`,
     },
   },
   profile: {

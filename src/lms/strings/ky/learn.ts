@@ -276,6 +276,11 @@ export const learn: LearnStrings = {
       work_returned: (p) => `«${value(p, "title")}» иши кайра иштеп чыгууга кайтарылды`,
       course_joined: (p) => `${value(p, "name")} «${value(p, "title")}» курсуна жазылды`,
       item_published: (p) => `Жаңы материал: ${value(p, "title")}`,
+      event_new: (p) => `Жаңы иш-чара: ${value(p, "title")}`,
+      event_suggested: (p) => `Текшерүүгө иш-чара сунушталды: «${value(p, "title")}»`,
+      event_approved: (p) => `Сиздин «${value(p, "title")}» иш-чараңыз жарыяланды`,
+      event_rejected: (p) => `«${value(p, "title")}» иш-чарасы четке кагылды: ${value(p, "note")}`,
+      event_cancelled: (p) => `«${value(p, "title")}» иш-чарасы жокко чыгарылды`,
     },
   },
   profile: {

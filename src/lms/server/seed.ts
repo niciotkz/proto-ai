@@ -7,6 +7,7 @@ import { hashPassword, randomToken } from "./crypto";
 import { settleAwards, type Ctx } from "./core";
 import type { Db, SqlValue, Statement } from "./db";
 import { seedCampus } from "./seed-campus";
+import { seedEvents } from "./seed-events";
 
 export const DEMO_PASSWORD = "proto-demo-2026";
 
@@ -418,10 +419,13 @@ export async function seedDemo(db: Db, now: Date) {
     await settleAwards(ctx, student.id, xp.get(student.id) ?? 0);
   }
   await seedCampus(db, now, hash, rand);
+  await seedEvents(db, now);
 }
 
 // Every table, children before parents, so the demo can be wiped without tripping foreign keys.
 export const DEMO_TABLES = [
+  "event_marks",
+  "events",
   "oauth_accounts",
   "lesson_steps",
   "lesson_answers",

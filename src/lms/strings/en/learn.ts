@@ -279,6 +279,11 @@ export const learn: LearnStrings = {
       work_returned: (p) => `“${value(p, "title")}” has been returned for revision`,
       course_joined: (p) => `${value(p, "name")} enrolled in the course “${value(p, "title")}”`,
       item_published: (p) => `New material: ${value(p, "title")}`,
+      event_new: (p) => `New event: ${value(p, "title")}`,
+      event_suggested: (p) => `An event was suggested for review: “${value(p, "title")}”`,
+      event_approved: (p) => `Your event “${value(p, "title")}” has been published`,
+      event_rejected: (p) => `The event “${value(p, "title")}” was declined: ${value(p, "note")}`,
+      event_cancelled: (p) => `The event “${value(p, "title")}” has been cancelled`,
     },
   },
   profile: {

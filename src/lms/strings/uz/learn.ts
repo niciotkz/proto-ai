@@ -277,6 +277,11 @@ export const learn: LearnStrings = {
       work_returned: (p) => `«${value(p, "title")}» ishi qayta ishlashga qaytarildi`,
       course_joined: (p) => `${value(p, "name")} «${value(p, "title")}» kursiga yozildi`,
       item_published: (p) => `Yangi material: ${value(p, "title")}`,
+      event_new: (p) => `Yangi tadbir: ${value(p, "title")}`,
+      event_suggested: (p) => `Tekshiruvga tadbir taklif qilindi: «${value(p, "title")}»`,
+      event_approved: (p) => `Sizning «${value(p, "title")}» tadbiringiz eʼlon qilindi`,
+      event_rejected: (p) => `«${value(p, "title")}» tadbiri rad etildi: ${value(p, "note")}`,
+      event_cancelled: (p) => `«${value(p, "title")}» tadbiri bekor qilindi`,
     },
   },
   profile: {

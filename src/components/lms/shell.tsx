@@ -7,6 +7,7 @@ import {
   BookText,
   Building2,
   CalendarDays,
+  CalendarHeart,
   ChevronDown,
   ClipboardCheck,
   ClipboardList,
@@ -181,6 +182,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
   const tools: Item[] = [
     { to: "/assistant", label: cn2.assistant, icon: Sparkles },
     { to: "/documents", label: cn2.documents, icon: Files },
+    { to: "/events", label: lms.events.nav, icon: CalendarHeart },
     { to: "/opportunities", label: cn2.opportunities, icon: Rocket },
     { to: "/projects", label: cn2.projects, icon: Lightbulb },
     { to: "/integrity", label: cn2.integrity, icon: Scale },
