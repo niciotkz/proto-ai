@@ -50,9 +50,50 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-function gatePage(next: string, wrong: boolean, status: number): Response {
+// The page speaks the visitor's site language when the course-locale cookie or the browser names
+// English, Uzbek or Kyrgyz; otherwise it greets in Russian and Kazakh, as before a language is chosen.
+const gateText = {
+  ru: {
+    lang: "ru",
+    prompt: "Введите пароль · Құпиясөзді енгізіңіз",
+    wrong: "Неверный пароль · Құпиясөз қате",
+    enter: "Войти · Кіру",
+    label: "Пароль",
+  },
+  en: {
+    lang: "en",
+    prompt: "Enter the password",
+    wrong: "Wrong password",
+    enter: "Sign in",
+    label: "Password",
+  },
+  uz: {
+    lang: "uz",
+    prompt: "Parolni kiriting",
+    wrong: "Parol notoʻgʻri",
+    enter: "Kirish",
+    label: "Parol",
+  },
+  ky: {
+    lang: "ky",
+    prompt: "Сырсөздү киргизиңиз",
+    wrong: "Сырсөз туура эмес",
+    enter: "Кирүү",
+    label: "Сырсөз",
+  },
+};
+
+function gateLanguage(request: Request): keyof typeof gateText {
+  const chosen = readCookie(request, "course-locale");
+  if (chosen) return chosen === "en" || chosen === "uz" || chosen === "ky" ? chosen : "ru";
+  const browser = (request.headers.get("accept-language") ?? "").slice(0, 2).toLowerCase();
+  return browser === "en" || browser === "uz" || browser === "ky" ? browser : "ru";
+}
+
+function gatePage(request: Request, next: string, wrong: boolean, status: number): Response {
+  const text = gateText[gateLanguage(request)];
   const html = `<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${text.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Proto AI</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;
@@ -69,11 +110,11 @@ p{color:#9aa6c4}input{background:#0b1226;color:#e6ecff;border-color:#2d3a66}}
 </style></head><body>
 <form method="post" action="${GATE_PATH}">
 <h1>Proto AI</h1>
-<p>Введите пароль · Құпиясөзді енгізіңіз</p>
+<p>${text.prompt}</p>
 <input type="hidden" name="next" value="${escapeHtml(next)}">
-<input type="password" name="password" autocomplete="current-password" autofocus required aria-label="Пароль">
-${wrong ? '<p class="err">Неверный пароль · Құпиясөз қате</p>' : ""}
-<button type="submit">Войти · Кіру</button>
+<input type="password" name="password" autocomplete="current-password" autofocus required aria-label="${text.label}">
+${wrong ? `<p class="err">${text.wrong}</p>` : ""}
+<button type="submit">${text.enter}</button>
 </form></body></html>`;
   return new Response(html, {
     status,
@@ -115,11 +156,11 @@ export async function siteGate(request: Request, env: unknown): Promise<Response
     }
     // A small pause makes guessing slower.
     await new Promise((resolve) => setTimeout(resolve, 800));
-    return gatePage(next, true, 401);
+    return gatePage(request, next, true, 401);
   }
 
   if (url.pathname === GATE_PATH) {
-    return gatePage(safeNext(url.searchParams.get("next")), false, 200);
+    return gatePage(request, safeNext(url.searchParams.get("next")), false, 200);
   }
 
   const cookie = readCookie(request, COOKIE);
@@ -129,7 +170,7 @@ export async function siteGate(request: Request, env: unknown): Promise<Response
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Password required", { status: 401 });
   }
-  return gatePage(safeNext(url.pathname + url.search), false, 401);
+  return gatePage(request, safeNext(url.pathname + url.search), false, 401);
 }
 
 // Runs first in every page's <head>: a tab without the flag goes to the gate before anything shows.

@@ -45,5 +45,18 @@ describe("site gate", () => {
     expect(await (await lockTab(open, {})).text()).not.toContain("<script>");
     const gate = await siteGate(new Request("https://x.dev/__gate?next=/teach"), env);
     expect(await gate?.text()).toContain('value="/teach"');
+
+    const english = await siteGate(
+      new Request("https://x.dev/teach", { headers: { cookie: "course-locale=en" } }),
+      env,
+    );
+    expect(await english?.text()).toContain("Enter the password");
+    const kyrgyz = await siteGate(
+      new Request("https://x.dev/teach", { headers: { "accept-language": "ky-KG,ky;q=0.9" } }),
+      env,
+    );
+    expect(await kyrgyz?.text()).toContain('lang="ky"');
+    const first = await siteGate(new Request("https://x.dev/teach"), env);
+    expect(await first?.text()).toContain("Введите пароль · Құпиясөзді енгізіңіз");
   });
 });
