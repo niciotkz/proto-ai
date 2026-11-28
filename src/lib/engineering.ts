@@ -1,5 +1,6 @@
 // Proto AI Engineering in the browser: the text in the reader's language and the progress
 // computed from the marks (see engineering-marks.ts for where they are kept).
+import { engLessonPlans } from "@/content/eng-lessons";
 import { engineering as ru, type EngineeringText } from "@/content/engineering";
 import { engineering as en } from "@/content/en/engineering";
 import {
@@ -28,6 +29,8 @@ import {
   facetOf,
   gateMark,
   LAYER_MARK,
+  lessonMark,
+  minorMark,
   trackMark,
 } from "./engineering-marks";
 
@@ -41,7 +44,13 @@ export const engineeringTexts: Readonly<Record<ContentLocale, EngineeringText>> 
 
 type Steps = Readonly<Record<string, readonly string[]>>;
 
-export type EngProfile = { track: EngTrack | null; domain: EngDomain | null };
+// The main direction (track), an optional second one (minor, ГОСО п. 12: Major and Minor) and
+// the industry.
+export type EngProfile = {
+  track: EngTrack | null;
+  minor?: EngTrack | null;
+  domain: EngDomain | null;
+};
 
 // The latest mark wins: an account's marks come back in the order they were set.
 export function profileOf(steps: Steps): EngProfile {
@@ -51,14 +60,29 @@ export function profileOf(steps: Steps): EngProfile {
       .reverse()
       .map((m) => ids.find((id) => mark(id) === m))
       .find(Boolean) ?? null;
-  return { track: last(engTracks, trackMark), domain: last(engDomains, domainMark) };
+  const track = last(engTracks, trackMark);
+  const minor = last(engTracks, minorMark);
+  return {
+    track,
+    minor: minor && minor !== track ? minor : null,
+    domain: last(engDomains, domainMark),
+  };
 }
+
+// The directions of a profile, the main one first.
+export const profileTracks = (profile: EngProfile): EngTrack[] =>
+  [profile.track, profile.minor].filter((track): track is EngTrack => Boolean(track));
+
+// Elective blocks I and III follow the main direction; block II follows the second one if chosen.
+export const electiveTrack = (elective: 1 | 2 | 3, profile: EngProfile): EngTrack | null =>
+  elective === 2 && profile.minor ? profile.minor : profile.track;
 
 export type ProjectItem = {
   mark: string;
   kind: "track" | "domain" | "elective";
   text: string;
   facet?: DomainFacet;
+  track?: EngTrack;
 };
 
 // What a student learns in a discipline beyond the core, given their project.
@@ -69,9 +93,11 @@ export function projectItems(
 ): ProjectItem[] {
   const items: ProjectItem[] = [];
   const own = text.disciplines[plan.id];
-  const { track, domain } = profile;
-  if (plan.byTrack && track && own?.tracks) {
-    items.push({ mark: trackMark(track), kind: "track", text: own.tracks[track] });
+  const { domain } = profile;
+  if (plan.byTrack && own?.tracks) {
+    for (const track of profileTracks(profile)) {
+      items.push({ mark: trackMark(track), kind: "track", text: own.tracks[track], track });
+    }
   }
   const facet = facetOf(plan.id);
   if (facet && domain) {
@@ -82,9 +108,10 @@ export function projectItems(
       facet,
     });
   }
+  const track = plan.elective ? electiveTrack(plan.elective, profile) : null;
   if (plan.elective && track) {
     text.tracks[track].electives[plan.elective - 1]?.topics.forEach((topic, i) =>
-      items.push({ mark: electiveMark(track, i), kind: "elective", text: topic }),
+      items.push({ mark: electiveMark(track, i), kind: "elective", text: topic, track }),
     );
   }
   return items;
@@ -108,9 +135,21 @@ export function disciplineProgress(
 ): DisciplineProgress {
   const marks = new Set(steps[engLessonId(plan.id)] ?? []);
   const core = text.disciplines[plan.id]?.core ?? [];
-  const coreDone = core.filter((_, i) => marks.has(coreMark(i))).length;
+  // In a discipline that is a course, a topic or a direction's topic also counts as done when all
+  // its lessons are.
+  const lessons = engLessonPlans[plan.id] ?? [];
+  const allDone = (list: typeof lessons) =>
+    list.length > 0 && list.every((lesson) => marks.has(lessonMark(lesson.id)));
+  const coreDone = core.filter(
+    (_, i) =>
+      marks.has(coreMark(i)) || allDone(lessons.filter((l) => l.kind === "core" && l.topic === i)),
+  ).length;
   const items = projectItems(plan, text, profile);
-  const projectDone = items.filter((item) => marks.has(item.mark)).length;
+  const projectDone = items.filter(
+    (item) =>
+      marks.has(item.mark) ||
+      (item.kind === "track" && allDone(lessons.filter((l) => l.track === item.track))),
+  ).length;
   const layer = marks.has(LAYER_MARK);
   return {
     core: coreDone,

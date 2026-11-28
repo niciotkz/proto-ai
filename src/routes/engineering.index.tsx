@@ -6,6 +6,7 @@ import {
   DoorOpen,
   Layers3,
   Map as MapIcon,
+  Route as RouteIcon,
   Sparkles,
   Target,
 } from "lucide-react";
@@ -61,21 +62,33 @@ function EngineeringPage() {
             {text.lead}
           </p>
         </div>
-        <Link
-          to="/engineering/project"
-          className="press inline-flex max-w-full items-center gap-2 rounded-xl bg-secondary px-4 py-2.5 text-sm font-semibold text-secondary-foreground hover:bg-accent"
-        >
-          <Target className="size-4 shrink-0" />
-          {track || domain ? (
-            <span className="truncate">
-              <span className="font-normal opacity-70">{e.project.button}:</span>{" "}
-              {[track, domain].filter(Boolean).join(" · ")}
-            </span>
-          ) : (
-            e.project.choose
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/engineering/project"
+            className="press inline-flex max-w-full items-center gap-2 rounded-xl bg-secondary px-4 py-2.5 text-sm font-semibold text-secondary-foreground hover:bg-accent"
+          >
+            <Target className="size-4 shrink-0" />
+            {track || domain ? (
+              <span className="truncate">
+                <span className="font-normal opacity-70">{e.project.button}:</span>{" "}
+                {[track, domain].filter(Boolean).join(" · ")}
+              </span>
+            ) : (
+              e.project.choose
+            )}
+            <ArrowRight className="size-4 shrink-0" />
+          </Link>
+          {track && (
+            <Link
+              to="/engineering/roadmap"
+              className="press inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <RouteIcon className="size-4 shrink-0" />
+              {e.nav.route}
+              <ArrowRight className="size-4 shrink-0" />
+            </Link>
           )}
-          <ArrowRight className="size-4 shrink-0" />
-        </Link>
+        </div>
       </header>
 
       <Hero />

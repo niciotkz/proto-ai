@@ -599,7 +599,7 @@ export const engineering: EngineeringText = {
         "Python tilida dasturlarni yozadi, oʻqiydi va testlaydi, agent yozgan kodni tekshiradi.",
       core: [
         "Maʼlumot turlari, shartlar, sikllar, funksiyalar",
-        "Toʻplamlar va matn bilan ishlash",
+        "Toʻplamlar, matn va maʼlumot klasslari",
         "Modullar, paketlar va virtual muhit",
         "Fayllar, JSON va HTTP soʻrovlari",
         "Istisnolar va pytest testlari",

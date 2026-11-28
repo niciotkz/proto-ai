@@ -45,6 +45,7 @@ import {
   Compass,
   Cpu,
   Network,
+  Route as RouteIcon,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -186,6 +187,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
   const engineering: Item[] = [
     { to: "/engineering", label: lms.engineering.nav.program, icon: Cpu, exact: true },
     { to: "/engineering/project", label: lms.engineering.nav.project, icon: Compass },
+    { to: "/engineering/roadmap", label: lms.engineering.nav.route, icon: RouteIcon },
     { to: "/engineering/map", label: lms.engineering.nav.map, icon: Network },
   ];
   const tools: Item[] = [

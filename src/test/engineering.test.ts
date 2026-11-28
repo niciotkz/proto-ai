@@ -16,6 +16,7 @@ import {
 } from "@/content/engineering-plan";
 import {
   disciplineProgress,
+  electiveTrack,
   engineeringTexts,
   levelReached,
   profileOf,
@@ -160,8 +161,16 @@ describe("Proto AI Engineering marks and progress", () => {
   it("builds each student's project theory from the product type and the industry", () => {
     expect(profileOf({ "eng.profile": ["track:web", "domain:edu", "track:ai"] })).toEqual({
       track: "ai",
+      minor: null,
       domain: "edu",
     });
+    // A second direction is kept beside the main one, never equal to it.
+    expect(profileOf({ "eng.profile": ["track:web", "minor:ml", "domain:edu"] })).toEqual({
+      track: "web",
+      minor: "ml",
+      domain: "edu",
+    });
+    expect(profileOf({ "eng.profile": ["track:ml", "minor:ml"] }).minor).toBeNull();
     const profile = { track: "ai", domain: "edu" } as const;
     const db = planById.get("db")!;
     expect(projectItems(db, ru, profile).map((item) => item.text)).toEqual([
@@ -176,6 +185,15 @@ describe("Proto AI Engineering marks and progress", () => {
     expect(projectItems(elective, ru, { track: null, domain: null })).toHaveLength(0);
     // 17 track topics, 6 industry facets and 3 electives of 5 topics.
     expect(projectTheoryCount(ru, profile)).toBe(17 + 6 + 15);
+
+    // With a second direction each track topic comes twice, and elective II follows the minor.
+    const both = { track: "web", minor: "ml", domain: "edu" } as const;
+    expect(projectItems(db, ru, both).map((item) => item.track)).toEqual(["web", "ml"]);
+    expect(electiveTrack(1, both)).toBe("web");
+    expect(electiveTrack(2, both)).toBe("ml");
+    expect(electiveTrack(3, both)).toBe("web");
+    expect(electiveTrack(2, profile)).toBe("ai");
+    expect(projectTheoryCount(ru, both)).toBe(17 * 2 + 6 + 15);
 
     const steps = { "eng.db": ["core:1", "core:2", "track:ai", "layer"] };
     expect(disciplineProgress(db, ru, profile, steps)).toMatchObject({

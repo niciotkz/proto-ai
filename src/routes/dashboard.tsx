@@ -20,6 +20,7 @@ import {
   ProgressBar,
   WorkStatusBadge,
 } from "@/components/lms/campus-ui";
+import { EngineeringContinue } from "@/components/lms/eng-course";
 import { Heatmap } from "@/components/lms/heatmap";
 import { Empty, Panel, Ring, Stat, StatusBadge } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
@@ -194,6 +195,8 @@ function DashboardPage() {
           icon={<Medal className="size-4" />}
         />
       </div>
+
+      <EngineeringContinue />
 
       <MyCourses courses={campus.learning} />
 

@@ -351,12 +351,43 @@ describe("LMS server", () => {
     });
     expect(state.steps["eng.profile"]?.slice().sort()).toEqual(["domain:edu", "track:ai"]);
 
+    // The second direction (major and minor) sits beside the main one and is replaced the same way.
+    await call(student, api.learn.step, {
+      lessonId: "eng.profile",
+      stepId: "minor:web",
+      done: true,
+    });
+    state = await call(student, api.learn.step, {
+      lessonId: "eng.profile",
+      stepId: "minor:ml",
+      done: true,
+    });
+    expect(state.steps["eng.profile"]?.slice().sort()).toEqual([
+      "domain:edu",
+      "minor:ml",
+      "track:ai",
+    ]);
+
+    // A discipline that is a course keeps its lessons, quizzes and practice tasks.
+    for (const stepId of ["l:values", "q:values", "t:values:2"]) {
+      state = await call(student, api.learn.step, { lessonId: "eng.python", stepId, done: true });
+    }
+    expect(state.steps["eng.python"]?.slice().sort()).toEqual([
+      "l:values",
+      "q:values",
+      "t:values:2",
+    ]);
+
     for (const [lessonId, stepId] of [
       ["eng.db", "core:6"],
       ["eng.db", "domain:edu"],
       ["eng.law", "track:ai"],
       ["eng.y1", "gate:6"],
       ["eng.profile", "track:space"],
+      ["eng.profile", "minor:space"],
+      ["eng.python", "l:nope"],
+      ["eng.python", "t:values:3"],
+      ["eng.db", "l:values"],
     ]) {
       await failsWith(call(student, api.learn.step, { lessonId, stepId, done: true }), "invalid");
     }

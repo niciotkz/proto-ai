@@ -14,7 +14,7 @@ import {
   profileOf,
   type EngProfile,
 } from "@/lib/engineering";
-import { domainMark, ENG_PROFILE, trackMark } from "@/lib/engineering-marks";
+import { domainMark, ENG_PROFILE, minorMark, trackMark } from "@/lib/engineering-marks";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useLms } from "@/lms/client";
@@ -47,14 +47,25 @@ export function useEngineering() {
 
   // One product type and one industry at a time. An account's server drops the previous choice
   // itself; a guest's browser does it here.
-  const choose = async (kind: "track" | "domain", id: string) => {
-    const mark = kind === "track" ? trackMark : domainMark;
-    const current = kind === "track" ? profile.track : profile.domain;
+  const choose = async (kind: "track" | "minor" | "domain", id: string | null) => {
+    const mark = kind === "track" ? trackMark : kind === "minor" ? minorMark : domainMark;
+    const current =
+      kind === "track"
+        ? profile.track
+        : kind === "minor"
+          ? (profile.minor ?? null)
+          : profile.domain;
     if (current === id) return;
-    if (current && !signedIn) {
+    // The second direction is never the main one.
+    if (kind === "minor" && id && id === profile.track) return;
+    if (kind === "track" && id && profile.minor === id) {
+      await setStep(ENG_PROFILE, minorMark(id as never), false);
+    }
+    // An account's server drops the previous choice itself; clearing and guests do it here.
+    if (current && (!signedIn || !id)) {
       await setStep(ENG_PROFILE, mark(current as never), false);
     }
-    await setStep(ENG_PROFILE, mark(id as never), true);
+    if (id) await setStep(ENG_PROFILE, mark(id as never), true);
   };
 
   return {

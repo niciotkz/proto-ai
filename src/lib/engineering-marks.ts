@@ -2,6 +2,7 @@
 // lesson stages (localStorage for guests, table lesson_steps for accounts), under ids that no
 // course lesson uses: "eng.<discipline>", "eng.y1".."eng.y4" for the gates of the years and
 // "eng.profile" for the chosen project. The server checks every mark against this list.
+import { engLessonPlans } from "@/content/eng-lessons";
 import { engineering } from "@/content/engineering";
 import {
   engDomains,
@@ -23,6 +24,12 @@ export const trackMark = (track: EngTrack) => `track:${track}`;
 export const domainMark = (domain: EngDomain) => `domain:${domain}`;
 export const electiveMark = (track: EngTrack, index: number) => `el:${track}:${index + 1}`;
 export const gateMark = (index: number) => `gate:${index + 1}`;
+// The second direction (Minor, ГОСО п. 12) next to the main one, which is track:<id>.
+export const minorMark = (track: EngTrack) => `minor:${track}`;
+// Lessons of a discipline that is a course: done, quiz passed (70% or more), a practice task solved.
+export const lessonMark = (lessonId: string) => `l:${lessonId}`;
+export const quizMark = (lessonId: string) => `q:${lessonId}`;
+export const taskMark = (lessonId: string, index: number) => `t:${lessonId}:${index + 1}`;
 
 // The discipline that teaches each industry facet, looked up the other way round.
 export const facetOf = (disciplineId: string) =>
@@ -45,6 +52,11 @@ for (const plan of engPlan) {
       );
     }
   }
+  for (const lesson of engLessonPlans[plan.id] ?? []) {
+    marks.add(lessonMark(lesson.id));
+    marks.add(quizMark(lesson.id));
+    lesson.practice.forEach((_, i) => marks.add(taskMark(lesson.id, i)));
+  }
   allowed.set(engLessonId(plan.id), marks);
 }
 
@@ -52,7 +64,14 @@ engineering.years.forEach((year, i) => {
   allowed.set(engYearId(i + 1), new Set(year.criteria.map((_, n) => gateMark(n))));
 });
 
-allowed.set(ENG_PROFILE, new Set([...engTracks.map(trackMark), ...engDomains.map(domainMark)]));
+allowed.set(
+  ENG_PROFILE,
+  new Set([
+    ...engTracks.map(trackMark),
+    ...engTracks.map(minorMark),
+    ...engDomains.map(domainMark),
+  ]),
+);
 
 export const isEngineeringId = (lessonId: string) => allowed.has(lessonId);
 

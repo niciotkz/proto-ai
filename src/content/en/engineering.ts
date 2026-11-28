@@ -595,7 +595,7 @@ export const engineering: EngineeringText = {
       outcome: "Writes, reads and tests Python programs and checks the code an agent wrote.",
       core: [
         "Data types, conditions, loops, functions",
-        "Collections and working with text",
+        "Collections, text and data classes",
         "Modules, packages and virtual environments",
         "Files, JSON and HTTP requests",
         "Exceptions and pytest tests",

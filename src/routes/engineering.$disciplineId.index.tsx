@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { AiLevelBadge } from "@/components/lms/campus-ui";
+import { CourseLessons } from "@/components/lms/eng-course";
 import {
   CheckRow,
   KindBadge,
@@ -30,10 +31,11 @@ import {
   yearOf,
 } from "@/lib/engineering";
 import { coreMark, engLessonId, facetOf, LAYER_MARK } from "@/lib/engineering-marks";
+import { hasLessons } from "@/lib/eng-lessons";
 import { cn } from "@/lib/utils";
 import { lmsStrings } from "@/lms/strings";
 
-export const Route = createFileRoute("/engineering/$disciplineId")({
+export const Route = createFileRoute("/engineering/$disciplineId/")({
   loader: ({ params }) => {
     const plan = planById.get(params.disciplineId);
     if (!plan) throw notFound();
@@ -120,6 +122,8 @@ function DisciplinePage() {
         </div>
       </header>
 
+      {hasLessons(id) && <CourseLessons disciplineId={id} />}
+
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-8">
           <section className="rounded-3xl border border-primary/25 bg-card p-6 shadow-[var(--shadow-card)] sm:p-7">
@@ -159,6 +163,11 @@ function DisciplinePage() {
               </span>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{e.discipline.coreNote}</p>
+            {!hasLessons(id) && (
+              <p className="mt-2 rounded-xl bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">
+                {e.course.planOnly}
+              </p>
+            )}
             <ol className="-mx-3 mt-3">
               {d.core.map((topic, i) => (
                 <li key={topic}>

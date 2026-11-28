@@ -1,7 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Compass, Factory, Sparkles, Target } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Compass,
+  Factory,
+  Layers,
+  Route as RouteIcon,
+  Sparkles,
+  Target,
+} from "lucide-react";
 import { useState } from "react";
 
+import { RouteView } from "@/components/lms/eng-course";
 import { StrandDot, sectionClass, useEngineering } from "@/components/lms/engineering-ui";
 import { engDomains, engPlan, engTracks, engYears } from "@/content/engineering-plan";
 import { projectItems, projectTheoryCount, yearOf } from "@/lib/engineering";
@@ -42,6 +52,7 @@ function ProjectPage() {
           <Compass className="size-5 shrink-0 text-primary" />
           {e.project.track}
         </h2>
+        <p className="mt-1 text-sm text-muted-foreground">{e.project.trackNote}</p>
         <div role="radiogroup" className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {engTracks.map((track) => {
             const t = text.tracks[track];
@@ -52,7 +63,7 @@ function ProjectPage() {
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => choose("track", track)}
+                onClick={() => void choose("track", track)}
                 className={cn(
                   "press relative rounded-2xl p-5 text-left transition-colors duration-150",
                   active
@@ -84,6 +95,38 @@ function ProjectPage() {
         </div>
       </section>
 
+      <section aria-labelledby="eng-minor">
+        <h2 id="eng-minor" className={sectionClass()}>
+          <Layers className="size-5 shrink-0 text-primary" />
+          {e.project.minor}
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">{e.project.minorNote}</p>
+        <div role="radiogroup" className="mt-4 flex flex-wrap gap-2">
+          {[null, ...engTracks.filter((track) => track !== profile.track)].map((track) => {
+            const active = hydrated && (profile.minor ?? null) === track;
+            return (
+              <button
+                key={track ?? "none"}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                disabled={!profile.track}
+                onClick={() => void choose("minor", track)}
+                className={cn(
+                  "press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:opacity-50",
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-foreground shadow-[var(--shadow-card)] hover:bg-secondary/60",
+                )}
+              >
+                {active && <Check className="size-4" strokeWidth={3} />}
+                {track ? text.tracks[track].name : e.project.noMinor}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <section aria-labelledby="eng-domain">
         <h2 id="eng-domain" className={sectionClass()}>
           <Factory className="size-5 shrink-0 text-primary" />
@@ -99,7 +142,7 @@ function ProjectPage() {
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => choose("domain", domain)}
+                onClick={() => void choose("domain", domain)}
                 className={cn(
                   "press relative rounded-2xl p-5 text-left transition-colors duration-150",
                   active
@@ -137,6 +180,31 @@ function ProjectPage() {
         <p className="mt-2 text-xs text-muted-foreground">
           {signedIn ? e.project.savedAccount : e.project.savedLocal}
         </p>
+      </section>
+
+      <section aria-labelledby="eng-route" className="border-t border-border pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="eng-route" className={sectionClass()}>
+            <RouteIcon className="size-5 shrink-0 text-primary" />
+            {e.project.routeTitle}
+          </h2>
+          {hydrated && profile.track && (
+            <Link
+              to="/engineering/roadmap"
+              className="press inline-flex items-center gap-2 rounded-xl bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground hover:bg-accent"
+            >
+              {e.project.openRoute}
+              <ArrowRight className="size-4" />
+            </Link>
+          )}
+        </div>
+        {hydrated && profile.track ? (
+          <div className="mt-5 animate-in fade-in duration-150">
+            <RouteView />
+          </div>
+        ) : (
+          <p className="mt-3 text-muted-foreground">{e.project.pickMajor}</p>
+        )}
       </section>
 
       <section aria-labelledby="eng-theory" className="border-t border-border pt-10">
