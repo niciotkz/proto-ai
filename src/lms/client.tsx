@@ -83,7 +83,7 @@ type LmsContextValue = {
   hydrated: boolean;
   toggleCompleted: (lessonId: string) => void;
   recordQuiz: (lessonId: string, correct: number, total: number) => void;
-  setStep: (lessonId: string, stepId: string, done: boolean) => void;
+  setStep: (lessonId: string, stepId: string, done: boolean) => Promise<void>;
   resetLocal: () => void;
   refresh: () => Promise<void>;
 };
@@ -190,11 +190,12 @@ export function LmsProvider({ children }: { children: ReactNode }) {
           saveProgress(next);
           return { ...prev, ...next };
         });
-        return;
+        return Promise.resolve();
       }
-      // The mark shows at once; the server's answer then replaces the whole state.
+      // The mark shows at once; the server's answer then replaces the whole state. The promise
+      // lets a caller wait for it before the next mark, so the answers cannot cross.
       setProgress((prev) => ({ ...prev, ...withStep(prev, lessonId, stepId, done) }));
-      void rpc("learn.step", { lessonId, stepId, done })
+      return rpc("learn.step", { lessonId, stepId, done })
         .then(setProgress)
         .catch(() => {});
     },

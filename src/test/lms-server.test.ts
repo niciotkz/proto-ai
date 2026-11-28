@@ -314,6 +314,57 @@ describe("LMS server", () => {
     ).toBe(2);
   });
 
+  it("keeps Proto AI Engineering marks and one project at a time", async () => {
+    const db = await memoryDb();
+    const student = client(db, "d-eng");
+    await call(student, api.auth.register, {
+      name: "Инженер",
+      email: "eng@test.kz",
+      password: "secret-123",
+      locale: "ru",
+    });
+
+    await call(student, api.learn.step, { lessonId: "eng.db", stepId: "core:1", done: true });
+    await call(student, api.learn.step, { lessonId: "eng.db", stepId: "track:ai", done: true });
+    let state = await call(student, api.learn.step, {
+      lessonId: "eng.db",
+      stepId: "layer",
+      done: true,
+    });
+    expect(state.steps["eng.db"]?.slice().sort()).toEqual(["core:1", "layer", "track:ai"]);
+
+    // One product type and one industry at a time: a new choice replaces the old one.
+    await call(student, api.learn.step, {
+      lessonId: "eng.profile",
+      stepId: "track:web",
+      done: true,
+    });
+    await call(student, api.learn.step, {
+      lessonId: "eng.profile",
+      stepId: "domain:edu",
+      done: true,
+    });
+    state = await call(student, api.learn.step, {
+      lessonId: "eng.profile",
+      stepId: "track:ai",
+      done: true,
+    });
+    expect(state.steps["eng.profile"]?.slice().sort()).toEqual(["domain:edu", "track:ai"]);
+
+    for (const [lessonId, stepId] of [
+      ["eng.db", "core:6"],
+      ["eng.db", "domain:edu"],
+      ["eng.law", "track:ai"],
+      ["eng.y1", "gate:6"],
+      ["eng.profile", "track:space"],
+    ]) {
+      await failsWith(call(student, api.learn.step, { lessonId, stepId, done: true }), "invalid");
+    }
+    await expect(
+      call(student, api.learn.step, { lessonId: "eng.nope", stepId: "layer", done: true }),
+    ).rejects.toThrow();
+  });
+
   it("keeps the stages of a lesson per student and accepts only real ones", async () => {
     const db = await memoryDb();
     const student = client(db, "d-stages");

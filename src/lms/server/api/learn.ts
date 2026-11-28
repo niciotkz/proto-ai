@@ -8,6 +8,7 @@ import {
   maxCourseScore,
   trackLessons,
 } from "../../course";
+import { ENG_PROFILE, isEngineeringId, isEngineeringMark } from "../../../lib/engineering-marks";
 import { XP, localDay, streakFrom } from "../../gamification";
 import type { AttendanceStatus, LearnState, SubmissionStatus } from "../../types";
 import { newId } from "../crypto";
@@ -23,6 +24,9 @@ import {
 } from "../core";
 
 const lessonId = z.string().refine((value) => lessonIds.has(value));
+// Stages of a course lesson, or the marks of Proto AI Engineering (lib/engineering-marks.ts).
+const markedId = z.string().refine((value) => lessonIds.has(value) || isEngineeringId(value));
+const isMark = (id: string, mark: string) => isLessonMark(id, mark) || isEngineeringMark(id, mark);
 
 export async function learnState(db: Db, userId: string): Promise<LearnState> {
   const [completed, quiz, steps, submissions, attendance] = await Promise.all([
@@ -173,9 +177,18 @@ export const learnApi = {
 
   // A stage of a lesson closed, or a line of its self-check ticked.
   step: userProcedure(
-    z.object({ lessonId, stepId: z.string().max(40), done: z.boolean() }),
+    z.object({ lessonId: markedId, stepId: z.string().max(40), done: z.boolean() }),
     async (ctx, input) => {
-      if (!isLessonMark(input.lessonId, input.stepId)) fail("invalid");
+      if (!isMark(input.lessonId, input.stepId)) fail("invalid");
+      // The project of Proto AI Engineering has one product type and one industry at a time.
+      if (input.done && input.lessonId === ENG_PROFILE) {
+        await ctx.db.run(
+          "DELETE FROM lesson_steps WHERE user_id = ? AND lesson_id = ? AND step_id LIKE ?",
+          ctx.user.id,
+          input.lessonId,
+          `${input.stepId.split(":")[0]}:%`,
+        );
+      }
       if (input.done) {
         await ctx.db.run(
           "INSERT OR IGNORE INTO lesson_steps (user_id, lesson_id, step_id, done_at) VALUES (?, ?, ?, ?)",
@@ -209,7 +222,7 @@ export const learnApi = {
       const statements = [
         ...Object.entries(input.steps).flatMap(([id, marks]) =>
           marks
-            .filter((mark) => isLessonMark(id, mark))
+            .filter((mark) => isMark(id, mark))
             .map((mark) => ({
               sql: "INSERT OR IGNORE INTO lesson_steps (user_id, lesson_id, step_id, done_at) VALUES (?, ?, ?, ?)",
               params: [ctx.user.id, id, mark, ctx.iso],

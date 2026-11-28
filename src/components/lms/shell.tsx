@@ -42,6 +42,9 @@ import {
   UserRound,
   Users,
   type LucideIcon,
+  Compass,
+  Cpu,
+  Network,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -75,7 +78,7 @@ function NavLink({ item, onNavigate }: { item: Item; onNavigate?: (() => void) |
     <Link
       to={item.to}
       onClick={onNavigate}
-      activeOptions={{ exact: item.exact ?? false }}
+      activeOptions={{ exact: item.exact ?? false, includeSearch: false }}
       className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/75 transition-colors hover:bg-white/5 hover:text-sidebar-foreground [&.active]:bg-gradient-to-r [&.active]:from-primary/90 [&.active]:to-primary/60 [&.active]:font-medium [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-primary/25"
       activeProps={{ className: "active" }}
     >
@@ -179,6 +182,12 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
     { to: "/glossary", label: nav.glossary, icon: BookText },
     { to: "/templates", label: nav.templates, icon: FileText },
   ];
+  // Proto AI Engineering: the four-year programme, open to everyone like the course.
+  const engineering: Item[] = [
+    { to: "/engineering", label: lms.engineering.nav.program, icon: Cpu, exact: true },
+    { to: "/engineering/project", label: lms.engineering.nav.project, icon: Compass },
+    { to: "/engineering/map", label: lms.engineering.nav.map, icon: Network },
+  ];
   const tools: Item[] = [
     { to: "/assistant", label: cn2.assistant, icon: Sparkles },
     { to: "/documents", label: cn2.documents, icon: Files },
@@ -222,6 +231,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
         {study.length > 0 && section(cn2.learning, study)}
         {section(cn2.protoAi, proto)}
         <CourseTree onNavigate={onNavigate} />
+        {section(lms.engineering.nav.section, engineering)}
         {user && section(cn2.tools, tools)}
         {(user?.role === "faculty" || user?.role === "admin") && section(nav.teaching, teaching)}
         {user?.role === "admin" && section(nav.admin, admin)}

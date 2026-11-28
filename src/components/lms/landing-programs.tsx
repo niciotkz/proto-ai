@@ -46,13 +46,13 @@ export function Programs({ frame }: { frame: string }) {
           className="surface bg-card"
           track={lms.landing.path.years.map((year) => year.level)}
           action={
-            <a
-              href="#path"
+            <Link
+              to="/engineering"
               className={cn(cta, "bg-secondary text-secondary-foreground hover:bg-accent")}
             >
               {engineering.cta}
               <ArrowRight size={16} strokeWidth={2} />
-            </a>
+            </Link>
           }
         />
       </div>

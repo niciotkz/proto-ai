@@ -2,8 +2,10 @@ import type { Locale } from "@/lib/locale";
 
 import { campus } from "./campus";
 import { common } from "./common";
+import { engineering } from "./engineering";
 import { campus as enCampus } from "./en/campus";
 import { common as enCommon } from "./en/common";
+import { engineering as enEngineering } from "./en/engineering";
 import { handin as enHandin } from "./en/handin";
 import { kumis as enKumis } from "./en/kumis";
 import { events as enEvents } from "./en/events";
@@ -15,6 +17,7 @@ import { handin } from "./handin";
 import { kumis } from "./kumis";
 import { campus as kyCampus } from "./ky/campus";
 import { common as kyCommon } from "./ky/common";
+import { engineering as kyEngineering } from "./ky/engineering";
 import { handin as kyHandin } from "./ky/handin";
 import { kumis as kyKumis } from "./ky/kumis";
 import { events as kyEvents } from "./ky/events";
@@ -26,6 +29,7 @@ import { learn } from "./learn";
 import { teach } from "./teach";
 import { campus as uzCampus } from "./uz/campus";
 import { common as uzCommon } from "./uz/common";
+import { engineering as uzEngineering } from "./uz/engineering";
 import { handin as uzHandin } from "./uz/handin";
 import { kumis as uzKumis } from "./uz/kumis";
 import { events as uzEvents } from "./uz/events";
@@ -45,6 +49,7 @@ const strings = {
     handin: handin.ru,
     kumis: kumis.ru,
     events: events.ru,
+    engineering: engineering.ru,
   },
   kk: {
     ...common.kk,
@@ -55,6 +60,7 @@ const strings = {
     handin: handin.kk,
     kumis: kumis.kk,
     events: events.kk,
+    engineering: engineering.kk,
   },
   en: {
     ...enCommon,
@@ -65,6 +71,7 @@ const strings = {
     handin: enHandin,
     kumis: enKumis,
     events: enEvents,
+    engineering: enEngineering,
   },
   uz: {
     ...uzCommon,
@@ -75,6 +82,7 @@ const strings = {
     handin: uzHandin,
     kumis: uzKumis,
     events: uzEvents,
+    engineering: uzEngineering,
   },
   ky: {
     ...kyCommon,
@@ -85,6 +93,7 @@ const strings = {
     handin: kyHandin,
     kumis: kyKumis,
     events: kyEvents,
+    engineering: kyEngineering,
   },
 };
 

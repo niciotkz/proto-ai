@@ -109,7 +109,7 @@ export const landing: LandingStrings = {
           "Diplom loyihasi — ishlab chiqarishdagi mahsulot",
         ],
         result: "Bitiruvga qadar ishlab chiqarishdagi mahsulot",
-        cta: "4 yillik yoʻnalish",
+        cta: "4 yillik dastur",
       },
     ],
   },
@@ -117,7 +117,7 @@ export const landing: LandingStrings = {
     nav: "4 yil",
     eyebrow: "Texnik yoʻnalishlar · Proto AI Engineering · 4 yil",
     title: "Butun oʻqish uchun bitta mahsulot",
-    lead: "Birinchi kursda talaba prototip yaratadi. Keyingi uch yil davomida har bir texnik fan unga yangi qatlam qoʻshadi: maʼlumotlar bazasi, arxitektura, testlar, xavfsizlik, ekspluatatsiya. Bitiruvga kelib bu odamlar foydalanadigan, ishlab chiqarishdagi mahsulotga aylanadi.",
+    lead: "Birinchi kursda talaba prototip yaratadi. Keyingi uch yil davomida har bir fan — algoritmlar va maʼlumotlar bazalaridan marketing va huquqqacha — unga yangi qatlam qoʻshadi. Bitiruvga kelib bu odamlar foydalanadigan, ishlab chiqarishdagi mahsulotga aylanadi.",
     principles: [
       "Tarqoq laboratoriya ishlari oʻrniga bitta mahsulot",
       "Har bir fan mahsulotga oʻz qatlamini qoʻshadi",
@@ -138,7 +138,7 @@ export const landing: LandingStrings = {
         title: "Prototipdan ishlab chiqarishgacha",
         text: "Algoritmlar, maʼlumotlar bazalari, arxitektura, testlash, xavfsizlik va DevOps alohida laboratoriya ishlari sifatida emas, balki aynan shu mahsulotni rivojlantiradi: har bir fan unga oʻz qatlamini qoʻshadi.",
         result: "Ishlab chiqarishdagi mahsulot va diplom loyihasi himoyasi",
-        link: "",
+        link: "4 yillik dastur",
       },
     ],
     layers: "Qatlamlar",
@@ -150,8 +150,8 @@ export const landing: LandingStrings = {
         level: "Prototip",
         layers: [
           "Proto AI: muammodan prototipga",
-          "Python tilida dasturlash",
-          "Git va SI dasturlash agenti",
+          "Python va AKT: Git, Linux, SI-agent",
+          "Matematika, tillar va sotsiologiya",
         ],
         artifact:
           "Muammo pasporti va birinchi foydalanuvchilarda sinalgan, repozitoriydagi prototip",
@@ -161,9 +161,10 @@ export const landing: LandingStrings = {
         year: "2-kurs",
         level: "MVP",
         layers: [
-          "Algoritmlar va maʼlumotlar tuzilmalari",
-          "Maʼlumotlar bazalari va SQL",
-          "Veb-dasturlash va API",
+          "Algoritmlar va maʼlumotlar bazalari",
+          "Veb: interfeyslar va API",
+          "UX-dizayn va dasturiy injiniring",
+          "Huquq va iqtisodiyot asoslari",
         ],
         artifact:
           "Maʼlumotlar bazasi, API va avtotestlarga ega MVP, stagingdagi birinchi foydalanuvchilar",
@@ -173,10 +174,10 @@ export const landing: LandingStrings = {
         year: "3-kurs",
         level: "Beta",
         layers: [
-          "Dasturiy taʼminot arxitekturasi va bulut",
-          "Testlash va sifat",
+          "Mashinali oʻqitish va LLM",
+          "Arxitektura, DevOps va testlash",
           "Axborot xavfsizligi",
-          "Mashinali oʻqitish va modellarni baholash",
+          "Mahsulot va marketing",
         ],
         artifact: "CI/CD, monitoring, xavfsizlik auditi va model sifati metrikalariga ega beta",
         gate: "Yuklama testi va xavfsizlik auditi",
@@ -185,8 +186,9 @@ export const landing: LandingStrings = {
         year: "4-kurs",
         level: "Ishlab chiqarish",
         layers: [
-          "DevOps va ekspluatatsiya",
-          "Shaxsiy maʼlumotlar va Qozogʻistondagi server",
+          "SRE va MLOps",
+          "Huquq: shaxsiy maʼlumotlar va SI",
+          "Moliya va tijoratlashtirish",
           "Diplomoldi amaliyot",
         ],
         artifact:

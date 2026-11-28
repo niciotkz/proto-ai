@@ -59,9 +59,10 @@ export function ProjectPath({ frame }: { frame: string }) {
           </span>
         </Link>
 
-        <div
+        <Link
+          to="/engineering"
           className={cn(
-            "order-3 surface flex flex-col rounded-[14px] bg-card p-6 lg:order-none lg:col-span-3",
+            "order-3 surface group press flex flex-col rounded-[14px] bg-card p-6 lg:order-none lg:col-span-3",
           )}
         >
           <StageHead mark={second.mark} years={second.years} />
@@ -83,7 +84,15 @@ export function ProjectPath({ frame }: { frame: string }) {
               </span>
             ))}
           </p>
-        </div>
+          <span className="flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+            {second.link}
+            <ArrowRight
+              size={16}
+              strokeWidth={2}
+              className="transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+            />
+          </span>
+        </Link>
 
         {p.years.map((year, i) => {
           const start = before;

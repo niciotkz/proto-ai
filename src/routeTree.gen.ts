@@ -44,6 +44,10 @@ import { Route as AssignmentsIndexRouteImport } from './routes/assignments.index
 import { Route as AssignmentsLessonIdRouteImport } from './routes/assignments.$lessonId'
 import { Route as DocumentsIndexRouteImport } from './routes/documents.index'
 import { Route as DocumentsDocIdRouteImport } from './routes/documents.$docId'
+import { Route as EngineeringIndexRouteImport } from './routes/engineering.index'
+import { Route as EngineeringDisciplineIdRouteImport } from './routes/engineering.$disciplineId'
+import { Route as EngineeringMapRouteImport } from './routes/engineering.map'
+import { Route as EngineeringProjectRouteImport } from './routes/engineering.project'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as EventsNewRouteImport } from './routes/events.new'
@@ -241,6 +245,26 @@ const DocumentsDocIdRoute = DocumentsDocIdRouteImport.update({
   path: '/documents/$docId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EngineeringIndexRoute = EngineeringIndexRouteImport.update({
+  id: '/engineering/',
+  path: '/engineering/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EngineeringDisciplineIdRoute = EngineeringDisciplineIdRouteImport.update({
+  id: '/engineering/$disciplineId',
+  path: '/engineering/$disciplineId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EngineeringMapRoute = EngineeringMapRouteImport.update({
+  id: '/engineering/map',
+  path: '/engineering/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EngineeringProjectRoute = EngineeringProjectRouteImport.update({
+  id: '/engineering/project',
+  path: '/engineering/project',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -380,6 +404,9 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
+  '/engineering/$disciplineId': typeof EngineeringDisciplineIdRoute
+  '/engineering/map': typeof EngineeringMapRoute
+  '/engineering/project': typeof EngineeringProjectRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/events/new': typeof EventsNewRoute
   '/kumis/help': typeof KumisHelpRoute
@@ -390,6 +417,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/assignments/': typeof AssignmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
+  '/engineering/': typeof EngineeringIndexRoute
   '/events/': typeof EventsIndexRoute
   '/kumis/': typeof KumisIndexRoute
   '/teach/': typeof TeachIndexRoute
@@ -438,6 +466,9 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
+  '/engineering/$disciplineId': typeof EngineeringDisciplineIdRoute
+  '/engineering/map': typeof EngineeringMapRoute
+  '/engineering/project': typeof EngineeringProjectRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/events/new': typeof EventsNewRoute
   '/kumis/help': typeof KumisHelpRoute
@@ -448,6 +479,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/assignments': typeof AssignmentsIndexRoute
   '/documents': typeof DocumentsIndexRoute
+  '/engineering': typeof EngineeringIndexRoute
   '/events': typeof EventsIndexRoute
   '/kumis': typeof KumisIndexRoute
   '/teach': typeof TeachIndexRoute
@@ -497,6 +529,9 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
+  '/engineering/$disciplineId': typeof EngineeringDisciplineIdRoute
+  '/engineering/map': typeof EngineeringMapRoute
+  '/engineering/project': typeof EngineeringProjectRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/events/new': typeof EventsNewRoute
   '/kumis/help': typeof KumisHelpRoute
@@ -507,6 +542,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/assignments/': typeof AssignmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
+  '/engineering/': typeof EngineeringIndexRoute
   '/events/': typeof EventsIndexRoute
   '/kumis/': typeof KumisIndexRoute
   '/teach/': typeof TeachIndexRoute
@@ -557,6 +593,9 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/assignments/$lessonId'
     | '/documents/$docId'
+    | '/engineering/$disciplineId'
+    | '/engineering/map'
+    | '/engineering/project'
     | '/events/$eventId'
     | '/events/new'
     | '/kumis/help'
@@ -567,6 +606,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/assignments/'
     | '/documents/'
+    | '/engineering/'
     | '/events/'
     | '/kumis/'
     | '/teach/'
@@ -615,6 +655,9 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/assignments/$lessonId'
     | '/documents/$docId'
+    | '/engineering/$disciplineId'
+    | '/engineering/map'
+    | '/engineering/project'
     | '/events/$eventId'
     | '/events/new'
     | '/kumis/help'
@@ -625,6 +668,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/assignments'
     | '/documents'
+    | '/engineering'
     | '/events'
     | '/kumis'
     | '/teach'
@@ -673,6 +717,9 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/assignments/$lessonId'
     | '/documents/$docId'
+    | '/engineering/$disciplineId'
+    | '/engineering/map'
+    | '/engineering/project'
     | '/events/$eventId'
     | '/events/new'
     | '/kumis/help'
@@ -683,6 +730,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/assignments/'
     | '/documents/'
+    | '/engineering/'
     | '/events/'
     | '/kumis/'
     | '/teach/'
@@ -732,6 +780,9 @@ export interface RootRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
   AssignmentsLessonIdRoute: typeof AssignmentsLessonIdRoute
   DocumentsDocIdRoute: typeof DocumentsDocIdRoute
+  EngineeringDisciplineIdRoute: typeof EngineeringDisciplineIdRoute
+  EngineeringMapRoute: typeof EngineeringMapRoute
+  EngineeringProjectRoute: typeof EngineeringProjectRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   EventsNewRoute: typeof EventsNewRoute
   KumisHelpRoute: typeof KumisHelpRoute
@@ -742,6 +793,7 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AssignmentsIndexRoute: typeof AssignmentsIndexRoute
   DocumentsIndexRoute: typeof DocumentsIndexRoute
+  EngineeringIndexRoute: typeof EngineeringIndexRoute
   EventsIndexRoute: typeof EventsIndexRoute
   KumisIndexRoute: typeof KumisIndexRoute
   TeachIndexRoute: typeof TeachIndexRoute
@@ -1005,6 +1057,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocumentsDocIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/engineering/': {
+      id: '/engineering/'
+      path: '/engineering'
+      fullPath: '/engineering/'
+      preLoaderRoute: typeof EngineeringIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/engineering/$disciplineId': {
+      id: '/engineering/$disciplineId'
+      path: '/engineering/$disciplineId'
+      fullPath: '/engineering/$disciplineId'
+      preLoaderRoute: typeof EngineeringDisciplineIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/engineering/map': {
+      id: '/engineering/map'
+      path: '/engineering/map'
+      fullPath: '/engineering/map'
+      preLoaderRoute: typeof EngineeringMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/engineering/project': {
+      id: '/engineering/project'
+      path: '/engineering/project'
+      fullPath: '/engineering/project'
+      preLoaderRoute: typeof EngineeringProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/': {
       id: '/events/'
       path: '/events'
@@ -1188,6 +1268,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
   AssignmentsLessonIdRoute: AssignmentsLessonIdRoute,
   DocumentsDocIdRoute: DocumentsDocIdRoute,
+  EngineeringDisciplineIdRoute: EngineeringDisciplineIdRoute,
+  EngineeringMapRoute: EngineeringMapRoute,
+  EngineeringProjectRoute: EngineeringProjectRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   EventsNewRoute: EventsNewRoute,
   KumisHelpRoute: KumisHelpRoute,
@@ -1198,6 +1281,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AssignmentsIndexRoute: AssignmentsIndexRoute,
   DocumentsIndexRoute: DocumentsIndexRoute,
+  EngineeringIndexRoute: EngineeringIndexRoute,
   EventsIndexRoute: EventsIndexRoute,
   KumisIndexRoute: KumisIndexRoute,
   TeachIndexRoute: TeachIndexRoute,
