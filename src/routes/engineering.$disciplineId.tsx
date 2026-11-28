@@ -122,30 +122,29 @@ function DisciplinePage() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-8">
-          <section className="relative overflow-hidden rounded-3xl bg-mesh p-6 text-white shadow-lg sm:p-7">
-            <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden />
+          <section className="rounded-3xl border border-primary/25 bg-card p-6 shadow-[var(--shadow-card)] sm:p-7">
             <div className="relative">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/65">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Layers3 className="size-4" />
                 {e.discipline.layer}
               </p>
-              <p className="mt-2 text-pretty font-display text-xl font-bold leading-snug sm:text-2xl">
+              <p className="mt-2 text-pretty font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
                 {d.layer}
               </p>
-              <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-white/65">
+              <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {e.discipline.artifact}
               </p>
-              <p className="mt-1 text-pretty text-white/90">{d.artifact}</p>
-              <label className="press mt-5 inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold">
+              <p className="mt-1 text-pretty text-foreground">{d.artifact}</p>
+              <label className="press mt-5 inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-secondary/60 px-4 py-2.5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-secondary">
                 <input
                   type="checkbox"
-                  className="size-4 accent-white"
+                  className="size-4 accent-primary"
                   checked={marks.has(LAYER_MARK)}
                   onChange={(event) => setStep(lessonId, LAYER_MARK, event.target.checked)}
                 />
                 {e.discipline.layerDone}
               </label>
-              <p className="mt-2 text-xs text-white/60">{e.discipline.layerHint}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{e.discipline.layerHint}</p>
             </div>
           </section>
 

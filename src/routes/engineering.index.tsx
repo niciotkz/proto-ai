@@ -99,26 +99,25 @@ function Hero() {
   ];
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-mesh p-6 text-white shadow-lg sm:p-8">
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden />
+    <section className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
             {e.hero.level}
           </p>
           <div className={cn("mt-4", reveal)}>
-            <MaturityLine level={hydrated ? level : 0} inverted />
+            <MaturityLine level={hydrated ? level : 0} />
           </div>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-5">
             {stats.map(([value, label]) => (
               <div key={label}>
                 <dt className="sr-only">{label}</dt>
                 <dd className="font-display text-2xl font-bold tabular-nums">{value}</dd>
-                <dd className="text-xs text-white/65">{label}</dd>
+                <dd className="text-xs text-muted-foreground">{label}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-6 text-xs text-white/55">{text.degree}</p>
+          <p className="mt-6 text-xs text-muted-foreground">{text.degree}</p>
         </div>
         <Ring
           value={hydrated ? progress.layers / progress.layersTotal : 0}
@@ -127,11 +126,11 @@ function Hero() {
           tone="var(--primary)"
           className={cn("shrink-0 self-center justify-self-center", reveal)}
         >
-          <span className="font-display text-3xl font-bold text-white">
+          <span className="font-display text-3xl font-bold text-foreground">
             {progress.layers}
-            <span className="text-lg text-white/60">/{progress.layersTotal}</span>
+            <span className="text-lg text-muted-foreground">/{progress.layersTotal}</span>
           </span>
-          <span className="text-[11px] uppercase tracking-wider text-white/60">
+          <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
             {e.hero.layers}
           </span>
         </Ring>

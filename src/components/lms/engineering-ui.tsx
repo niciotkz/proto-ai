@@ -139,7 +139,7 @@ export function CheckRow({
 }
 
 // Prototype → MVP → Beta → Production, with the reader's position after the gates passed.
-export function MaturityLine({ level, inverted }: { level: number; inverted?: boolean }) {
+export function MaturityLine({ level }: { level: number }) {
   const { e, text } = useEngineering();
   return (
     <ol className="grid grid-cols-4 gap-2">
@@ -152,27 +152,12 @@ export function MaturityLine({ level, inverted }: { level: number; inverted?: bo
               <span
                 className={cn(
                   "h-1.5 flex-1 rounded-full",
-                  passed
-                    ? "bg-success"
-                    : current
-                      ? inverted
-                        ? "bg-white/70"
-                        : "bg-primary"
-                      : inverted
-                        ? "bg-white/20"
-                        : "bg-primary/15",
+                  passed ? "bg-success" : current ? "bg-primary" : "bg-primary/15",
                 )}
               />
             </div>
-            <p
-              className={cn(
-                "mt-2 truncate text-sm font-semibold",
-                inverted ? "text-white" : "text-foreground",
-              )}
-            >
-              {year.level}
-            </p>
-            <p className={cn("text-xs", inverted ? "text-white/60" : "text-muted-foreground")}>
+            <p className="mt-2 truncate text-sm font-semibold text-foreground">{year.level}</p>
+            <p className="text-xs text-muted-foreground">
               {e.years.trl(engYears[i]?.trl ?? "")}
               {current && <span className="ml-1.5 font-semibold">· {e.hero.here}</span>}
             </p>

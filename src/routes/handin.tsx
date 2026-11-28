@@ -141,18 +141,17 @@ function HandinPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-mesh p-6 text-white shadow-lg sm:p-8">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden />
+      <section className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] sm:p-8">
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
               {h.eyebrow}
             </p>
-            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              <span className="text-gradient">{h.title}</span>
+            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {h.title}
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-white/75">{h.subtitle}</p>
-            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white">
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">{h.subtitle}</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
               {lms.campus.periods.rk2} · {h.deadline}
             </span>
           </div>
@@ -163,11 +162,13 @@ function HandinPage() {
             tone={ready ? "var(--success)" : "var(--primary)"}
             className="shrink-0 self-center"
           >
-            <span className="font-display text-3xl font-bold text-white">
+            <span className="font-display text-3xl font-bold text-foreground">
               {done}
-              <span className="text-lg text-white/60">/{total}</span>
+              <span className="text-lg text-muted-foreground">/{total}</span>
             </span>
-            <span className="text-[11px] uppercase tracking-wider text-white/60">{h.progress}</span>
+            <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {h.progress}
+            </span>
           </Ring>
         </div>
         <div className="relative mt-6 flex gap-1.5" aria-hidden>
@@ -176,7 +177,7 @@ function HandinPage() {
               key={step.id}
               className={cn(
                 "h-1.5 flex-1 rounded-full transition-colors duration-300",
-                stepDone(handin, step) ? (ready ? "bg-success" : "bg-primary") : "bg-white/15",
+                stepDone(handin, step) ? (ready ? "bg-success" : "bg-primary") : "bg-muted",
               )}
             />
           ))}
