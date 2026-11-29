@@ -5,6 +5,7 @@ import { planById } from "@/content/engineering-plan";
 import type { ContentLocale } from "@/lib/locale";
 
 import { findLesson, hasLessons, loadLessonTexts, reviewSources, titlesOf } from "./eng-lessons";
+import { loadCourseTexts } from "./eng-syllabus";
 import { engineeringTexts } from "./engineering";
 
 export async function coursePage(locale: ContentLocale, disciplineId: string) {
@@ -12,12 +13,17 @@ export async function coursePage(locale: ContentLocale, disciplineId: string) {
   if (!plan) return null;
   const text = engineeringTexts[locale];
   const discipline = text.disciplines[plan.id];
-  const lessons = hasLessons(plan.id) ? (await loadLessonTexts(locale))[plan.id] : undefined;
+  const [lessons, courses] = await Promise.all([
+    hasLessons(plan.id) ? loadLessonTexts(locale).then((all) => all[plan.id]) : undefined,
+    loadCourseTexts(locale),
+  ]);
   return {
     id: plan.id,
     title: discipline ? `${discipline.title} — ${text.name}` : null,
     description: discipline?.layer ?? null,
     titles: titlesOf(lessons),
+    // Weeks, self-study and project topics of this discipline only, in the reader's language.
+    syllabus: courses[plan.id] ?? null,
   };
 }
 

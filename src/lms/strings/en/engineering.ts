@@ -148,7 +148,6 @@ export const engineering: (typeof source)["ru"] = {
     empty: "Choose a direction first, and the route will be built for it.",
     choose: "Choose a direction",
     lessons: (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`,
-    soon: "lessons in preparation",
     next: "Next lesson",
     start: "Start",
     continue: "Continue",
@@ -237,6 +236,63 @@ export const engineering: (typeof source)["ru"] = {
     continue: "Continue",
     start: "Start the first lesson",
     route: "My route",
+  },
+  syllabus: {
+    tabs: {
+      lessons: "Lessons",
+      plan: "Course plan",
+      materials: "Materials",
+      projects: "Projects",
+    },
+    planTitle: "Week-by-week course plan",
+    planLead:
+      "Five modules on the core topics: lectures, practical classes and self-study. Tick a module once you have learnt its topic.",
+    studioLead:
+      "Five stages on the core topics: the work of each week and what is handed in. Tick a stage once it is closed.",
+    module: (n: number) => `Module ${n}`,
+    stage: (n: number) => `Stage ${n}`,
+    week: (from: number, to: number) => (from === to ? `Week ${from}` : `Weeks ${from}–${to}`),
+    weeksTotal: (n: number) => `${n} weeks`,
+    lecture: "Lecture",
+    practice: "Practical",
+    work: "Work",
+    result: "Hand in",
+    sro: "Self-study",
+    rk: (n: number) => `Midterm ${n}`,
+    exam: "Exam",
+    semester: (n: number) => `semester ${n}`,
+    grading: (admission: number, exam: number) =>
+      `Final grade = ${admission}% admission rating + ${exam}% exam`,
+    gradingNote: (admissionMin: number, examMin: number) =>
+      `The admission rating is the average of MT1 and MT2. Students sit the exam from ${admissionMin} points and pass it from ${examMin} points.`,
+    gradingPractice: "Graded on the report, the practice diary and the defence.",
+    gradingStudio:
+      "Graded on the demo, the code review and the defence at the end of the semester.",
+    gradingDiploma: "Graded at the defence before the attestation board.",
+    moduleDone: "Module learnt",
+    stageDone: "Stage closed",
+    materialsTitle: "Course materials",
+    materialsLead:
+      "Books, online courses, documentation and legal acts. Links go to official pages.",
+    books: "Books",
+    online: "Online courses, documentation and articles",
+    laws: "Legal acts",
+    trackMaterials: "For your direction",
+    pages: {
+      course: "The Proto AI course on the platform",
+      templates: "Proto AI course templates",
+      opportunities: "Grants and accelerators on the platform",
+    },
+    projectsTitle: "Project topics",
+    projectsByTrack:
+      "The project topic depends on the product type. Your direction's topic comes first.",
+    projectsByDomain:
+      "The project topic depends on the industry. Your industry's topic comes first.",
+    yours: "Your direction",
+    minor: "Second direction",
+    yourDomain: "Your industry",
+    pickProject: "Choose a direction and an industry, and your topic will come first.",
+    badge: "Syllabus",
   },
   map: {
     title: "Map of layers",

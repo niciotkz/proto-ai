@@ -23,6 +23,7 @@ import {
   nextLessonInProgram,
   otherTrackLessons,
 } from "@/lib/eng-lessons";
+import { SEMESTER_WEEKS } from "@/lib/eng-syllabus";
 import { electiveTrack, profileTracks, projectItems } from "@/lib/engineering";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -287,7 +288,9 @@ function RouteCard({ plan }: { plan: EngDisciplinePlan }) {
                 {e.route.lessons(lessons.total)}
               </span>
             ) : (
-              <span className="opacity-70">{e.route.soon}</span>
+              <span className="rounded-full border border-border px-2 py-0.5">
+                {e.syllabus.badge} · {e.syllabus.weeksTotal(SEMESTER_WEEKS)}
+              </span>
             )}
             {personal > 0 && <span className="text-primary">+{personal}</span>}
           </span>
