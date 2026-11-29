@@ -181,6 +181,8 @@ export const engineering: (typeof source)["ru"] = {
     localOnly:
       "Bu misolni oʻzingizda ishga tushiring: brauzerda tarmoq, server va loyiha fayllari yoʻq.",
     failsOnPurpose: "Bu misol ataylab xato bilan toʻxtaydi — xatoning oxirgi qatorini oʻqing.",
+    postgresOnly:
+      "Bu PostgreSQL: brauzerda SQLite ishlaydi, shuning uchun misolni oʻz PostgreSQL bazangizda ishga tushiring.",
     reset: "Tiklash",
     copy: "Nusxa olish",
     copied: "Nusxa olindi",
@@ -286,6 +288,7 @@ export const engineering: (typeof source)["ru"] = {
     yourDomain: "Sohangiz",
     pickProject: "Yoʻnalish va sohani tanlang — mavzuingiz birinchi boʻladi.",
     badge: "Sillabus",
+    openLesson: "Darsni ochish",
   },
   map: {
     title: "Qatlamlar xaritasi",

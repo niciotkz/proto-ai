@@ -14,7 +14,7 @@ export async function coursePage(locale: ContentLocale, disciplineId: string) {
   const text = engineeringTexts[locale];
   const discipline = text.disciplines[plan.id];
   const [lessons, courses] = await Promise.all([
-    hasLessons(plan.id) ? loadLessonTexts(locale).then((all) => all[plan.id]) : undefined,
+    hasLessons(plan.id) ? loadLessonTexts(locale, plan.id) : undefined,
     loadCourseTexts(locale),
   ]);
   return {
@@ -31,7 +31,7 @@ export async function lessonPage(locale: ContentLocale, disciplineId: string, le
   const plan = planById.get(disciplineId);
   const lesson = plan ? findLesson(plan.id, lessonId) : undefined;
   if (!plan || !lesson) return null;
-  const texts = (await loadLessonTexts(locale))[plan.id];
+  const texts = await loadLessonTexts(locale, plan.id);
   const text = texts?.[lesson.id];
   if (!texts || !text) return null;
   const discipline = engineeringTexts[locale].disciplines[plan.id];

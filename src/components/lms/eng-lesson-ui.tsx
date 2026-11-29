@@ -17,6 +17,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import type { EngCode } from "@/content/eng-lessons";
 import { runPython, sameOutput, usePythonStatus, type RunResult } from "@/lib/python-runner";
+import { sqlProgram } from "@/lib/sql-runner";
 import { cn } from "@/lib/utils";
 
 import { useEngineering } from "./engineering-ui";
@@ -35,21 +36,39 @@ const BUILTINS = new Set(
 );
 const TOKEN =
   /(#.*$)|([rRbBfF]{0,2}"(?:\\.|[^"\\\n])*"|[rRbBfF]{0,2}'(?:\\.|[^'\\\n])*')|(\b\d[\d_]*(?:\.\d+)?\b)|(@?\b[A-Za-z_]\w*\b)/gm;
+// SQL: `--` comments, '...' strings ('' inside), case-insensitive keywords.
+const SQL_TOKEN = /(--.*$)|('(?:''|[^'\n])*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/gm;
+const SQL_KEYWORDS = new Set(
+  "select from where and or not in is null as join left inner cross on using group by having order asc desc limit offset distinct insert into values update set delete create table index unique primary key foreign references check default drop alter add column rename to begin commit rollback savepoint release transaction explain query plan with recursive union all case when then else end exists between like if pragma returning conflict do nothing ignore replace analyze vacuum view trigger before after for each row raise over partition integer text real blob"
+    .split(" ")
+    .filter(Boolean),
+);
+const SQL_FUNCTIONS = new Set(
+  "count sum avg min max round coalesce ifnull nullif length lower upper substr strftime date datetime julianday changes total abs printf row_number rank dense_rank lag lead json_extract".split(
+    " ",
+  ),
+);
 
 function highlight(code: string, lang: EngCode["lang"] = "python"): ReactNode[] {
   if (lang === "text") return [code];
+  const sql = lang === "sql";
   const nodes: ReactNode[] = [];
   let last = 0;
   let key = 0;
-  for (const match of code.matchAll(TOKEN)) {
+  for (const match of code.matchAll(sql ? SQL_TOKEN : TOKEN)) {
     const start = match.index ?? 0;
     if (start > last) nodes.push(code.slice(last, start));
     const [token, comment, string, number, word] = match;
+    const lower = word?.toLowerCase() ?? "";
     let className = "";
     if (comment) className = "italic text-muted-foreground";
     else if (lang === "bash") className = "";
     else if (string) className = "text-emerald-700 dark:text-emerald-300";
     else if (number) className = "text-amber-700 dark:text-amber-300";
+    else if (sql && word && SQL_KEYWORDS.has(lower)) className = "font-semibold text-primary";
+    else if (sql && word && SQL_FUNCTIONS.has(lower))
+      className = "text-violet-700 dark:text-violet-300";
+    else if (sql) className = "";
     else if (word && KEYWORDS.has(word)) className = "font-semibold text-primary";
     else if (word && (BUILTINS.has(word) || word.startsWith("@")))
       className = "text-violet-700 dark:text-violet-300";
@@ -198,28 +217,39 @@ function CopyButton({ text }: { text: string }) {
 
 const LANG_LABEL: Record<NonNullable<EngCode["lang"]>, string> = {
   python: "Python",
+  sql: "SQL",
   bash: "Terminal",
   text: "",
 };
 
-export function CodeExample({ example }: { example: EngCode }) {
+// What actually runs: Python as written, SQL inside the SQLite harness of sql-runner.ts.
+const program = (code: string, setup: string | undefined, header = true) =>
+  setup === undefined ? code : sqlProgram(code, setup, { header });
+
+export function CodeExample({ example, setup }: { example: EngCode; setup?: string | undefined }) {
   const { e } = useEngineering();
   const { result, busy, run } = useRun();
   const lang = example.lang ?? "python";
-  const runnable = example.run !== false && lang === "python";
+  const runnable = example.run !== false && (lang === "python" || lang === "sql");
+  const code = lang === "sql" ? program(example.code, example.setup ?? setup ?? "") : example.code;
   return (
     <figure className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
         <span className="px-1 text-xs font-semibold text-muted-foreground">{LANG_LABEL[lang]}</span>
         <span className="flex items-center gap-1">
           <CopyButton text={example.code} />
-          {runnable && <RunButton busy={busy} onClick={() => void run(example.code)} />}
+          {runnable && <RunButton busy={busy} onClick={() => void run(code)} />}
         </span>
       </div>
       <CodeBlock code={example.code} lang={lang} />
       {lang === "python" && !runnable && (
         <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
           {e.lesson.localOnly}
+        </figcaption>
+      )}
+      {lang === "sql" && !runnable && (
+        <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+          {e.lesson.postgresOnly}
         </figcaption>
       )}
       {example.fails && (
@@ -235,16 +265,19 @@ export function CodeExample({ example }: { example: EngCode }) {
 
 // ── Predict the output (PRIMM) ──────────────────────────────────────────────────────────────
 
+// `setup` (an SQL lesson's database) makes `code` SQL; without it the code is Python.
 export function PredictBlock({
   code,
   output,
   question,
   explain,
+  setup,
 }: {
   code: string;
   output: string;
   question: string;
   explain: string;
+  setup?: string | undefined;
 }) {
   const { e } = useEngineering();
   const [guess, setGuess] = useState("");
@@ -257,7 +290,7 @@ export function PredictBlock({
         <InlineCode text={question} />
       </p>
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        <CodeBlock code={code} />
+        <CodeBlock code={code} lang={setup === undefined ? "python" : "sql"} />
         <div className="border-t border-border p-3">
           <label className="text-xs font-semibold text-muted-foreground" htmlFor="eng-predict">
             {e.lesson.yourGuess}
@@ -271,7 +304,11 @@ export function PredictBlock({
             className="mt-1 w-full resize-y rounded-lg border border-input bg-background px-3 py-2 font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <RunButton busy={busy} onClick={() => void run(code)} label={e.lesson.compare} />
+            <RunButton
+              busy={busy}
+              onClick={() => void run(program(code, setup, false))}
+              label={e.lesson.compare}
+            />
             {result?.status === "done" && guess.trim() !== "" && (
               <span
                 className={cn(
@@ -326,10 +363,12 @@ export function ParsonsBlock({
   lines,
   task,
   seed,
+  setup,
 }: {
   lines: readonly string[];
   task: string;
   seed: string;
+  setup?: string | undefined;
 }) {
   const { e } = useEngineering();
   const [order, setOrder] = useState(() => seededOrder(lines.length, seed));
@@ -348,8 +387,8 @@ export function ParsonsBlock({
     // Another order may also be right (independent lines): compare what both programs print.
     setBusy(true);
     try {
-      const mine = await runPython(order.map((i) => lines[i]).join("\n"));
-      const theirs = await runPython(lines.join("\n"));
+      const mine = await runPython(program(order.map((i) => lines[i]).join("\n"), setup));
+      const theirs = await runPython(program(lines.join("\n"), setup));
       setVerdict(
         mine.status === "done" && !mine.error && sameOutput(mine.output, theirs.output)
           ? "right"
@@ -394,7 +433,7 @@ export function ParsonsBlock({
               </button>
             </span>
             <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[0.82rem] text-foreground">
-              {highlight(lines[lineIndex] ?? "")}
+              {highlight(lines[lineIndex] ?? "", setup === undefined ? "python" : "sql")}
             </code>
           </li>
         ))}
@@ -433,6 +472,7 @@ export function PracticeTask({
   starter,
   solution,
   check,
+  setup,
   solved,
   onSolved,
 }: {
@@ -442,6 +482,8 @@ export function PracticeTask({
   starter: string;
   solution: string;
   check: string;
+  // An SQL task: the student's statements run on this database (sql-runner.ts).
+  setup?: string | undefined;
   solved: boolean;
   onSolved: () => void;
 }) {
@@ -455,7 +497,7 @@ export function PracticeTask({
     result?.status === "done" && !result.error && (result.results ?? []).every(Boolean);
 
   const submit = async () => {
-    const next = await run(code, checks);
+    const next = await run(program(code, setup), checks);
     if (next.status === "done" && !next.error && (next.results ?? []).every(Boolean)) onSolved();
   };
 
@@ -545,7 +587,7 @@ export function PracticeTask({
       )}
       {showSolution && (
         <div className="mx-4 mb-3 overflow-hidden rounded-xl border border-border">
-          <CodeBlock code={solution} />
+          <CodeBlock code={solution} lang={setup === undefined ? "python" : "sql"} />
         </div>
       )}
       <LoadingNote busy={busy} />

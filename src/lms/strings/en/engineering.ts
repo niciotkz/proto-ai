@@ -186,6 +186,8 @@ export const engineering: (typeof source)["ru"] = {
     localOnly:
       "Run this example on your computer: the browser has no network, server or project files.",
     failsOnPurpose: "This example stops with an error on purpose: read the last line of the error.",
+    postgresOnly:
+      "This is PostgreSQL: the browser runs SQLite, so run the example in your own PostgreSQL database.",
     reset: "Reset",
     copy: "Copy",
     copied: "Copied",
@@ -293,6 +295,7 @@ export const engineering: (typeof source)["ru"] = {
     yourDomain: "Your industry",
     pickProject: "Choose a direction and an industry, and your topic will come first.",
     badge: "Syllabus",
+    openLesson: "Open the lesson",
   },
   map: {
     title: "Map of layers",

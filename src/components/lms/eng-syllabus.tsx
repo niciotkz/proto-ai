@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BookOpen,
   CalendarRange,
+  Check,
   ExternalLink,
   FileText,
   Flag,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 
 import type { EngCourseText } from "@/content/eng-courses";
+import { engLessonPlans, type EngLessonPlan } from "@/content/eng-lessons";
 import {
   engMaterials,
   engProjectBasis,
@@ -34,6 +36,7 @@ import {
   engTracks,
   type EngDisciplinePlan,
 } from "@/content/engineering-plan";
+import { lessonState } from "@/lib/eng-lessons";
 import { checkpointsAfter, isLectureCourse, topicWeeks, totalWeeks } from "@/lib/eng-syllabus";
 import { electiveTrack } from "@/lib/engineering";
 import { coreMark, engLessonId } from "@/lib/engineering-marks";
@@ -51,12 +54,17 @@ export function SyllabusPlan({
   plan: EngDisciplinePlan;
   syllabus: EngCourseText;
 }) {
-  const { e, text, steps, setStep } = useEngineering();
+  const { e, text, steps, setStep, hydrated } = useEngineering();
   const s = e.syllabus;
   const core = text.disciplines[plan.id]?.core ?? [];
   const lessonId = engLessonId(plan.id);
   const marks = new Set(steps[lessonId] ?? []);
   const lectures = isLectureCourse(plan);
+  // A course whose lessons follow the plan opens the lesson of each week from here.
+  const byWeek = new Map<number, EngLessonPlan>();
+  for (const lesson of engLessonPlans[plan.id] ?? []) {
+    if (lesson.week) byWeek.set(lesson.week, lesson);
+  }
   const labels = lectures
     ? { lecture: s.lecture, practice: s.practice }
     : { lecture: s.work, practice: s.result };
@@ -101,6 +109,10 @@ export function SyllabusPlan({
                 {module.weeks.map((week, w) => {
                   const index = m * module.weeks.length + w;
                   const { from, to } = topicWeeks(plan, index);
+                  const lesson = byWeek.get(index + 1);
+                  const done = Boolean(
+                    lesson && hydrated && lessonState(steps, plan.id, lesson).done,
+                  );
                   return (
                     <li key={w}>
                       <div className="grid gap-1.5 px-4 py-3 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
@@ -109,11 +121,40 @@ export function SyllabusPlan({
                         </span>
                         <div className="min-w-0 space-y-1.5">
                           <Line icon={Presentation} label={labels.lecture}>
-                            <span className="font-medium text-foreground">{week.lecture}</span>
+                            {lesson ? (
+                              <Link
+                                to="/engineering/$disciplineId/$lessonId"
+                                params={{ disciplineId: plan.id, lessonId: lesson.id }}
+                                className="font-medium text-foreground underline decoration-primary/30 underline-offset-4 transition-colors duration-150 hover:text-primary hover:decoration-primary"
+                              >
+                                {week.lecture}
+                              </Link>
+                            ) : (
+                              <span className="font-medium text-foreground">{week.lecture}</span>
+                            )}
                           </Line>
                           <Line icon={Hammer} srLabel={labels.practice}>
                             <span className="text-muted-foreground">{week.practice}</span>
                           </Line>
+                          {lesson && (
+                            <Link
+                              to="/engineering/$disciplineId/$lessonId"
+                              params={{ disciplineId: plan.id, lessonId: lesson.id }}
+                              className={cn(
+                                "press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors duration-150",
+                                done
+                                  ? "bg-success/15 text-success hover:bg-success/25"
+                                  : "bg-primary/10 text-primary hover:bg-primary/15",
+                              )}
+                            >
+                              {done ? (
+                                <Check className="size-3.5" strokeWidth={3} />
+                              ) : (
+                                <ArrowRight className="size-3.5" />
+                              )}
+                              {s.openLesson} · {e.course.minutes(lesson.minutes)}
+                            </Link>
+                          )}
                         </div>
                       </div>
                       {checkpointsAfter(plan, index).map((point) => (

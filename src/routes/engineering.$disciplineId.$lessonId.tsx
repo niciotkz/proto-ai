@@ -207,7 +207,7 @@ function LessonPage() {
                   {block.title}
                 </h3>
                 <Markdown text={block.text} className="text-pretty leading-relaxed" />
-                {example && <CodeExample example={example} />}
+                {example && <CodeExample example={example} setup={lesson.sql} />}
               </div>
             );
           })}
@@ -225,6 +225,7 @@ function LessonPage() {
               output={lesson.predict.output}
               question={t.predict.question}
               explain={t.predict.explain}
+              setup={lesson.sql}
             />
           </section>
         )}
@@ -240,6 +241,7 @@ function LessonPage() {
               lines={lesson.parsons}
               task={t.parsons}
               seed={`${disciplineId}.${lessonId}`}
+              setup={lesson.sql}
             />
           </section>
         )}
@@ -258,6 +260,7 @@ function LessonPage() {
               starter={task.starter}
               solution={task.solution}
               check={task.check}
+              setup={lesson.sql === undefined ? undefined : (task.setup ?? lesson.sql)}
               solved={hydrated && Boolean(state.tasks[i])}
               onSolved={() => setStep(key, taskMark(lessonId, i), true)}
             />

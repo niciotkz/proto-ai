@@ -10,3 +10,6 @@ export function dedent(text: string) {
 
 export const py = (strings: TemplateStringsArray, ...values: unknown[]) =>
   dedent(String.raw(strings, ...values));
+
+// The same for SQL: the tag only tells the reader which language the text is.
+export const sql = py;

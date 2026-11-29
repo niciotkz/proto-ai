@@ -1,6 +1,6 @@
 // Lessons of Proto AI Engineering disciplines: which lessons a student takes and how far they
-// are (marks in engineering-marks.ts). The lesson text comes in one chunk per language, loaded
-// by the page that shows it (loadLessonTexts), so no page carries five languages of lessons.
+// are (marks in engineering-marks.ts). The lesson text comes in one chunk per course and language,
+// loaded by the page that shows it (loadLessonTexts), so no page carries other courses or languages.
 import { engLessonPlans, type EngLessonPlan, type EngLessonTexts } from "@/content/eng-lessons";
 import { engPlan } from "@/content/engineering-plan";
 import type { ContentLocale } from "@/lib/locale";
@@ -10,26 +10,41 @@ import { engLessonId, lessonMark, quizMark, taskMark } from "./engineering-marks
 
 type Steps = Readonly<Record<string, readonly string[]>>;
 
-/** The lesson text of every discipline that has lessons, in one language. */
-export type LessonTexts = Readonly<Record<string, EngLessonTexts>>;
+type TextModules = Readonly<Record<ContentLocale, () => Promise<EngLessonTexts>>>;
 
-const textModules: Readonly<Record<ContentLocale, () => Promise<LessonTexts>>> = {
-  ru: () => import("@/content/eng-python").then((module) => ({ python: module.pythonText })),
-  kk: () => import("@/content/kk/eng-python").then((module) => ({ python: module.pythonText })),
-  en: () => import("@/content/en/eng-python").then((module) => ({ python: module.pythonText })),
-  uz: () => import("@/content/uz/eng-python").then((module) => ({ python: module.pythonText })),
-  ky: () => import("@/content/ky/eng-python").then((module) => ({ python: module.pythonText })),
+const textModules: Readonly<Record<string, TextModules>> = {
+  python: {
+    ru: () => import("@/content/eng-python").then((module) => module.pythonText),
+    kk: () => import("@/content/kk/eng-python").then((module) => module.pythonText),
+    en: () => import("@/content/en/eng-python").then((module) => module.pythonText),
+    uz: () => import("@/content/uz/eng-python").then((module) => module.pythonText),
+    ky: () => import("@/content/ky/eng-python").then((module) => module.pythonText),
+  },
+  db: {
+    ru: () => import("@/content/eng-db").then((module) => module.dbText),
+    kk: () => import("@/content/kk/eng-db").then((module) => module.dbText),
+    en: () => import("@/content/en/eng-db").then((module) => module.dbText),
+    uz: () => import("@/content/uz/eng-db").then((module) => module.dbText),
+    ky: () => import("@/content/ky/eng-db").then((module) => module.dbText),
+  },
 };
 
-const loaded = new Map<ContentLocale, Promise<LessonTexts>>();
+const loaded = new Map<string, Promise<EngLessonTexts | undefined>>();
 
-export function loadLessonTexts(locale: ContentLocale): Promise<LessonTexts> {
-  let texts = loaded.get(locale);
+/** The lesson text of one course in one language; undefined for a discipline without lessons. */
+export function loadLessonTexts(
+  locale: ContentLocale,
+  disciplineId: string,
+): Promise<EngLessonTexts | undefined> {
+  const modules = textModules[disciplineId];
+  if (!modules) return Promise.resolve(undefined);
+  const key = `${disciplineId}/${locale}`;
+  let texts = loaded.get(key);
   if (!texts) {
-    texts = textModules[locale]();
+    texts = modules[locale]();
     // A download that failed (offline) is tried again the next time.
-    texts.catch(() => loaded.delete(locale));
-    loaded.set(locale, texts);
+    texts.catch(() => loaded.delete(key));
+    loaded.set(key, texts);
   }
   return texts;
 }

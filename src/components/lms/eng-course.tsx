@@ -40,9 +40,9 @@ function useLessonTitle(disciplineId: string | undefined, lessonId: string | und
   useEffect(() => {
     if (!key || !disciplineId || !lessonId) return;
     let live = true;
-    loadLessonTexts(contentLocale).then(
+    loadLessonTexts(contentLocale, disciplineId).then(
       (texts) => {
-        const value = texts[disciplineId]?.[lessonId]?.title;
+        const value = texts?.[lessonId]?.title;
         if (live && value) setTitle({ key, value });
       },
       () => {},

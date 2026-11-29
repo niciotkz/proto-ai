@@ -182,6 +182,8 @@ export const engineering: (typeof source)["ru"] = {
     localOnly:
       "Бул мисалды өзүңүздө иштетиңиз: браузерде тармак, сервер жана долбоордун файлдары жок.",
     failsOnPurpose: "Бул мисал атайын ката менен токтойт — катанын акыркы сабын окуңуз.",
+    postgresOnly:
+      "Бул PostgreSQL: браузерде SQLite иштейт, ошондуктан мисалды өзүңүздүн PostgreSQL базаңызда иштетиңиз.",
     reset: "Баштапкыга кайтаруу",
     copy: "Көчүрүү",
     copied: "Көчүрүлдү",
@@ -287,6 +289,7 @@ export const engineering: (typeof source)["ru"] = {
     yourDomain: "Сиздин тармагыңыз",
     pickProject: "Багытты жана тармакты тандаңыз — сиздин темаңыз биринчи болот.",
     badge: "Силлабус",
+    openLesson: "Сабакты ачуу",
   },
   map: {
     title: "Катмарлар картасы",
