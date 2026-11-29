@@ -1,12 +1,8 @@
-// Lessons of Proto AI Engineering disciplines in the browser: the text in the reader's language,
-// which lessons a student takes and how far they are (marks in engineering-marks.ts).
+// Lessons of Proto AI Engineering disciplines: which lessons a student takes and how far they
+// are (marks in engineering-marks.ts). The lesson text comes in one chunk per language, loaded
+// by the page that shows it (loadLessonTexts), so no page carries five languages of lessons.
 import { engLessonPlans, type EngLessonPlan, type EngLessonTexts } from "@/content/eng-lessons";
-import { pythonText as en } from "@/content/en/eng-python";
-import { pythonText as ru } from "@/content/eng-python";
 import { engPlan } from "@/content/engineering-plan";
-import { pythonText as kk } from "@/content/kk/eng-python";
-import { pythonText as ky } from "@/content/ky/eng-python";
-import { pythonText as uz } from "@/content/uz/eng-python";
 import type { ContentLocale } from "@/lib/locale";
 
 import { profileTracks, type EngProfile } from "./engineering";
@@ -14,15 +10,32 @@ import { engLessonId, lessonMark, quizMark, taskMark } from "./engineering-marks
 
 type Steps = Readonly<Record<string, readonly string[]>>;
 
-export const lessonTexts: Readonly<
-  Record<ContentLocale, Readonly<Record<string, EngLessonTexts>>>
-> = {
-  ru: { python: ru },
-  kk: { python: kk },
-  en: { python: en },
-  uz: { python: uz },
-  ky: { python: ky },
+/** The lesson text of every discipline that has lessons, in one language. */
+export type LessonTexts = Readonly<Record<string, EngLessonTexts>>;
+
+const textModules: Readonly<Record<ContentLocale, () => Promise<LessonTexts>>> = {
+  ru: () => import("@/content/eng-python").then((module) => ({ python: module.pythonText })),
+  kk: () => import("@/content/kk/eng-python").then((module) => ({ python: module.pythonText })),
+  en: () => import("@/content/en/eng-python").then((module) => ({ python: module.pythonText })),
+  uz: () => import("@/content/uz/eng-python").then((module) => ({ python: module.pythonText })),
+  ky: () => import("@/content/ky/eng-python").then((module) => ({ python: module.pythonText })),
 };
+
+const loaded = new Map<ContentLocale, Promise<LessonTexts>>();
+
+export function loadLessonTexts(locale: ContentLocale): Promise<LessonTexts> {
+  let texts = loaded.get(locale);
+  if (!texts) {
+    texts = textModules[locale]();
+    // A download that failed (offline) is tried again the next time.
+    texts.catch(() => loaded.delete(locale));
+    loaded.set(locale, texts);
+  }
+  return texts;
+}
+
+export const titlesOf = (texts: EngLessonTexts | undefined): Record<string, string> =>
+  Object.fromEntries(Object.entries(texts ?? {}).map(([id, text]) => [id, text.title]));
 
 export const hasLessons = (disciplineId: string) => (engLessonPlans[disciplineId]?.length ?? 0) > 0;
 

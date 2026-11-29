@@ -26,42 +26,33 @@ import {
 } from "@/components/lms/eng-lesson-ui";
 import { sectionClass, useEngineering } from "@/components/lms/engineering-ui";
 import { Markdown } from "@/components/lms/markdown";
-import { planById } from "@/content/engineering-plan";
 import {
   courseProgress,
   findLesson,
   lessonState,
   lessonsFor,
-  lessonTexts,
   reviewSources,
 } from "@/lib/eng-lessons";
-import { engineeringTexts } from "@/lib/engineering";
 import { engLessonId, lessonMark, quizMark, taskMark } from "@/lib/engineering-marks";
-import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { lmsStrings } from "@/lms/strings";
 
 export const Route = createFileRoute("/engineering/$disciplineId/$lessonId")({
-  loader: ({ params }) => {
-    const plan = planById.get(params.disciplineId);
-    const lesson = plan ? findLesson(plan.id, params.lessonId) : undefined;
-    if (!plan || !lesson) throw notFound();
-    return { disciplineId: plan.id, lessonId: lesson.id };
+  // The lesson text comes in the reader's language only; a language switch reloads it. The
+  // import is dynamic so that the route tree every page loads carries none of it.
+  loader: async ({ params, context }) => {
+    const { lessonPage } = await import("@/lib/eng-pages");
+    const page = await lessonPage(context.locale, params.disciplineId, params.lessonId);
+    if (!page) throw notFound();
+    return page;
   },
   head: ({ loaderData, match }) => {
-    const locale = match.context.locale;
-    const e = lmsStrings[locale].engineering;
-    const lesson = loaderData
-      ? lessonTexts[locale][loaderData.disciplineId]?.[loaderData.lessonId]
-      : undefined;
-    const discipline = loaderData
-      ? engineeringTexts[locale].disciplines[loaderData.disciplineId]
-      : undefined;
-    const title = lesson && discipline ? `${lesson.title} — ${discipline.title}` : e.meta.title;
+    const e = lmsStrings[match.context.locale].engineering;
+    const title = loaderData?.title ?? e.meta.title;
     return {
       meta: [
         { title },
-        { name: "description", content: lesson?.goal ?? e.meta.description },
+        { name: "description", content: loaderData?.text.goal ?? e.meta.description },
         { property: "og:title", content: title },
       ],
     };
@@ -70,13 +61,10 @@ export const Route = createFileRoute("/engineering/$disciplineId/$lessonId")({
 });
 
 function LessonPage() {
-  const { disciplineId, lessonId } = Route.useLoaderData();
-  const { contentLocale } = useI18n();
+  const { disciplineId, lessonId, text: t, titles, review } = Route.useLoaderData();
   const { e, text, steps, profile, setStep, hydrated } = useEngineering();
   const lesson = findLesson(disciplineId, lessonId);
-  const texts = lessonTexts[contentLocale][disciplineId];
-  const t = texts?.[lessonId];
-  if (!lesson || !t || !texts) return null;
+  if (!lesson) return null;
 
   const d = text.disciplines[disciplineId];
   const list = lessonsFor(disciplineId, profile);
@@ -98,10 +86,10 @@ function LessonPage() {
   const questions: QuizQuestion[] = [
     ...t.quiz.map((question, i) => ({ ...question, correct: lesson.quiz[i] ?? 0 })),
     ...reviewSources(disciplineId, lessonId, profile).flatMap((source, k) => {
-      const sourceText = texts[source.id];
-      if (!sourceText || sourceText.quiz.length === 0) return [];
-      const qi = (Math.max(index, 0) + k) % sourceText.quiz.length;
-      const question = sourceText.quiz[qi];
+      const quiz = review[source.id] ?? [];
+      if (quiz.length === 0) return [];
+      const qi = (Math.max(index, 0) + k) % quiz.length;
+      const question = quiz[qi];
       return question ? [{ ...question, correct: source.quiz[qi] ?? 0, review: true }] : [];
     }),
   ];
@@ -144,7 +132,7 @@ function LessonPage() {
                     >
                       {hydrated && done ? <Check className="size-2.5" strokeWidth={4} /> : i + 1}
                     </span>
-                    <span className="min-w-0 flex-1 leading-snug">{texts[item.id]?.title}</span>
+                    <span className="min-w-0 flex-1 leading-snug">{titles[item.id]}</span>
                   </Link>
                 </li>
               );
@@ -338,7 +326,7 @@ function LessonPage() {
               }}
               className="press inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
             >
-              {e.lesson.next}: {texts[next.id]?.title}
+              {e.lesson.next}: {titles[next.id]}
               <ArrowRight className="size-4" />
             </Link>
           ) : (

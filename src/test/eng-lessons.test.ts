@@ -3,26 +3,40 @@
 // the examples and the practice checks is run in a real interpreter when it is written, not here.
 import { describe, expect, it } from "vitest";
 
+import { pythonText as enPython } from "@/content/en/eng-python";
 import { engLessonPlans, type EngLessonText } from "@/content/eng-lessons";
+import { pythonText as ruPython } from "@/content/eng-python";
 import { engPlan, engTracks, planById } from "@/content/engineering-plan";
+import { pythonText as kkPython } from "@/content/kk/eng-python";
+import { pythonText as kyPython } from "@/content/ky/eng-python";
+import { pythonText as uzPython } from "@/content/uz/eng-python";
 import {
   courseProgress,
   findLesson,
   hasLessons,
   lessonState,
-  lessonTexts,
   lessonsFor,
+  loadLessonTexts,
   nextLessonInProgram,
   otherTrackLessons,
   reviewSources,
 } from "@/lib/eng-lessons";
+import { coursePage, lessonPage } from "@/lib/eng-pages";
 import { disciplineProgress, engineeringTexts, type EngProfile } from "@/lib/engineering";
 import { isEngineeringMark } from "@/lib/engineering-marks";
 
 const locales = ["kk", "en", "uz", "ky"] as const;
 const cyrillic = /[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/;
 const python = engLessonPlans["python"]!;
-const ru = lessonTexts.ru["python"]!;
+// The site loads one language at a time (loadLessonTexts); the tests compare all five.
+const lessonTexts = {
+  ru: { python: ruPython },
+  kk: { python: kkPython },
+  en: { python: enPython },
+  uz: { python: uzPython },
+  ky: { python: kyPython },
+} as const;
+const ru = ruPython;
 
 // Every string of a lesson text with its path, to compare languages leaf by leaf.
 function leaves(value: unknown, path = ""): [string, string][] {
@@ -236,5 +250,36 @@ describe("Proto AI Engineering lessons: route and marks", () => {
     const first = engPlan.find((plan) => hasLessons(plan.id));
     expect(first?.id).toBe("python");
     expect(first?.semesters[0]).toBe(1);
+  });
+});
+
+describe("Proto AI Engineering lessons: loading by language", () => {
+  it("loads the lesson text of one language at a time and keeps it", async () => {
+    for (const locale of ["ru", ...locales] as const) {
+      const texts = await loadLessonTexts(locale);
+      expect(texts["python"], locale).toBe(lessonTexts[locale].python);
+    }
+    expect(loadLessonTexts("kk")).toBe(loadLessonTexts("kk"));
+  });
+
+  it("gives a lesson page its text, the titles and the questions for review", async () => {
+    const page = await lessonPage("kk", "python", "dicts");
+    const discipline = engineeringTexts.kk.disciplines["python"]!;
+    expect(page?.title).toBe(`${kkPython["dicts"]!.title} — ${discipline.title}`);
+    expect(page?.text).toBe(kkPython["dicts"]);
+    expect(page?.titles["web"]).toBe(kkPython["web"]!.title);
+    expect(Object.keys(page?.review ?? {})).toEqual(["functions", "values"]);
+    expect(page?.review["values"]).toBe(kkPython["values"]!.quiz);
+    expect(await lessonPage("ru", "python", "nope")).toBeNull();
+    expect(await lessonPage("ru", "db", "values")).toBeNull();
+  });
+
+  it("gives a course page its title and the lesson titles", async () => {
+    const page = await coursePage("en", "python");
+    expect(page?.titles["values"]).toBe(enPython["values"]!.title);
+    expect(Object.keys(page?.titles ?? {})).toHaveLength(python.length);
+    expect(page?.title).toContain(engineeringTexts.en.disciplines["python"]!.title);
+    expect((await coursePage("en", "db"))?.titles).toEqual({});
+    expect(await coursePage("en", "nope")).toBeNull();
   });
 });

@@ -23,33 +23,28 @@ import {
 } from "@/components/lms/engineering-ui";
 import { ProgressBar } from "@/components/lms/campus-ui";
 import { CREDIT_HOURS, engDomains, engTracks, planById } from "@/content/engineering-plan";
-import {
-  dependentsOf,
-  engineeringTexts,
-  neighbours,
-  projectItems,
-  yearOf,
-} from "@/lib/engineering";
+import { dependentsOf, neighbours, projectItems, yearOf } from "@/lib/engineering";
 import { coreMark, engLessonId, facetOf, LAYER_MARK } from "@/lib/engineering-marks";
 import { hasLessons } from "@/lib/eng-lessons";
 import { cn } from "@/lib/utils";
 import { lmsStrings } from "@/lms/strings";
 
 export const Route = createFileRoute("/engineering/$disciplineId/")({
-  loader: ({ params }) => {
-    const plan = planById.get(params.disciplineId);
-    if (!plan) throw notFound();
-    return { id: plan.id };
+  // Dynamic import: the programme text and the lesson titles (in the reader's language) load
+  // with this page, not with the route tree that every page of the site carries.
+  loader: async ({ params, context }) => {
+    const { coursePage } = await import("@/lib/eng-pages");
+    const page = await coursePage(context.locale, params.disciplineId);
+    if (!page) throw notFound();
+    return page;
   },
   head: ({ loaderData, match }) => {
-    const text = engineeringTexts[match.context.locale];
     const e = lmsStrings[match.context.locale].engineering;
-    const d = loaderData ? text.disciplines[loaderData.id] : undefined;
-    const title = d ? `${d.title} — ${text.name}` : e.meta.title;
+    const title = loaderData?.title ?? e.meta.title;
     return {
       meta: [
         { title },
-        { name: "description", content: d?.layer ?? e.meta.description },
+        { name: "description", content: loaderData?.description ?? e.meta.description },
         { property: "og:title", content: title },
       ],
     };
@@ -58,7 +53,7 @@ export const Route = createFileRoute("/engineering/$disciplineId/")({
 });
 
 function DisciplinePage() {
-  const { id } = Route.useLoaderData();
+  const { id, titles } = Route.useLoaderData();
   const plan = planById.get(id);
   const { e, text, steps, profile, setStep, progressOf, hydrated } = useEngineering();
   const d = text.disciplines[id];
@@ -122,7 +117,7 @@ function DisciplinePage() {
         </div>
       </header>
 
-      {hasLessons(id) && <CourseLessons disciplineId={id} />}
+      {hasLessons(id) && <CourseLessons disciplineId={id} titles={titles} />}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-8">

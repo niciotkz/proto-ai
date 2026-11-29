@@ -12,7 +12,7 @@ import {
   Target,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import {
   courseGradient,
@@ -20,17 +20,35 @@ import {
   ProgressBar,
   WorkStatusBadge,
 } from "@/components/lms/campus-ui";
-import { EngineeringContinue } from "@/components/lms/eng-course";
 import { Heatmap } from "@/components/lms/heatmap";
 import { Empty, Panel, Ring, Stat, StatusBadge } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { useAction } from "@/lms/client";
+import { useAction, useLms } from "@/lms/client";
 import { formatDateTime, formatRelative } from "@/lms/format";
 import { achievementIcons, levelOf, type AchievementKey } from "@/lms/gamification";
 import { requireUser } from "@/lms/guards";
 import { rpc, type RpcOutput } from "@/lms/rpc";
 import { titleWord } from "@/lms/strings/titles";
+
+// The Proto AI Engineering card comes with the programme, so it loads only for a student who has
+// chosen a direction. The ids are ENG_PROFILE and trackMark of lib/engineering-marks.ts, written
+// out here so that the dashboard does not import the programme to find out.
+const EngineeringContinue = lazy(() =>
+  import("@/components/lms/eng-course").then((module) => ({ default: module.EngineeringContinue })),
+);
+
+function EngineeringCard() {
+  const { progress, hydrated } = useLms();
+  const chosen =
+    hydrated && (progress.steps["eng.profile"] ?? []).some((mark) => mark.startsWith("track:"));
+  if (!chosen) return null;
+  return (
+    <Suspense fallback={null}>
+      <EngineeringContinue />
+    </Suspense>
+  );
+}
 
 export const Route = createFileRoute("/dashboard")({
   beforeLoad: ({ context, location }) => {
@@ -196,7 +214,7 @@ function DashboardPage() {
         />
       </div>
 
-      <EngineeringContinue />
+      <EngineeringCard />
 
       <MyCourses courses={campus.learning} />
 

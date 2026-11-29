@@ -9,6 +9,7 @@ import {
   GraduationCap,
   Route as RouteIcon,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { ProgressBar } from "@/components/lms/campus-ui";
 import type { EngLessonPlan } from "@/content/eng-lessons";
@@ -18,7 +19,7 @@ import {
   hasLessons,
   lessonState,
   lessonsFor,
-  lessonTexts,
+  loadLessonTexts,
   nextLessonInProgram,
   otherTrackLessons,
 } from "@/lib/eng-lessons";
@@ -28,20 +29,44 @@ import { cn } from "@/lib/utils";
 
 import { StrandDot, sectionClass, useEngineering } from "./engineering-ui";
 
+// The title of the next lesson for the route and the dashboard card. Which lesson is next is
+// known only in the browser (a guest's progress lives there), so the text of the reader's
+// language is loaded after the page shows.
+function useLessonTitle(disciplineId: string | undefined, lessonId: string | undefined) {
+  const { contentLocale } = useI18n();
+  const key = disciplineId && lessonId ? `${contentLocale}/${disciplineId}/${lessonId}` : null;
+  const [title, setTitle] = useState<{ key: string; value: string } | null>(null);
+  useEffect(() => {
+    if (!key || !disciplineId || !lessonId) return;
+    let live = true;
+    loadLessonTexts(contentLocale).then(
+      (texts) => {
+        const value = texts[disciplineId]?.[lessonId]?.title;
+        if (live && value) setTitle({ key, value });
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [contentLocale, disciplineId, lessonId, key]);
+  return title && title.key === key ? title.value : null;
+}
+
 // ── The lessons of one discipline ───────────────────────────────────────────────────────────
 
 function LessonRow({
   disciplineId,
   lesson,
+  title,
   number,
 }: {
   disciplineId: string;
   lesson: EngLessonPlan;
+  title: string;
   number?: number;
 }) {
-  const { contentLocale } = useI18n();
   const { e, steps, hydrated } = useEngineering();
-  const title = lessonTexts[contentLocale][disciplineId]?.[lesson.id]?.title ?? lesson.id;
   const state = lessonState(steps, disciplineId, lesson);
   return (
     <li>
@@ -81,8 +106,16 @@ function LessonRow({
   );
 }
 
-export function CourseLessons({ disciplineId }: { disciplineId: string }) {
+// The course page passes the titles in the reader's language from its route loader.
+export function CourseLessons({
+  disciplineId,
+  titles,
+}: {
+  disciplineId: string;
+  titles: Readonly<Record<string, string>>;
+}) {
   const { e, text, steps, profile, hydrated } = useEngineering();
+  const titleOf = (lesson: EngLessonPlan) => titles[lesson.id] ?? lesson.id;
   const list = lessonsFor(disciplineId, profile);
   const progress = courseProgress(disciplineId, profile, steps);
   const d = text.disciplines[disciplineId];
@@ -145,6 +178,7 @@ export function CourseLessons({ disciplineId }: { disciplineId: string }) {
                     key={lesson.id}
                     disciplineId={disciplineId}
                     lesson={lesson}
+                    title={titleOf(lesson)}
                     number={numberOf(lesson)}
                   />
                 ))}
@@ -163,6 +197,7 @@ export function CourseLessons({ disciplineId }: { disciplineId: string }) {
                   key={lesson.id}
                   disciplineId={disciplineId}
                   lesson={lesson}
+                  title={titleOf(lesson)}
                   number={numberOf(lesson)}
                 />
               ))}
@@ -180,6 +215,7 @@ export function CourseLessons({ disciplineId }: { disciplineId: string }) {
                   key={lesson.id}
                   disciplineId={disciplineId}
                   lesson={lesson}
+                  title={titleOf(lesson)}
                   number={numberOf(lesson)}
                 />
               ))}
@@ -197,7 +233,11 @@ export function CourseLessons({ disciplineId }: { disciplineId: string }) {
                 <li key={lesson.id} className="px-3 pt-1 text-xs text-muted-foreground">
                   {lesson.track ? text.tracks[lesson.track].name : ""}
                   <ol>
-                    <LessonRow disciplineId={disciplineId} lesson={lesson} />
+                    <LessonRow
+                      disciplineId={disciplineId}
+                      lesson={lesson}
+                      title={titleOf(lesson)}
+                    />
                   </ol>
                 </li>
               ))}
@@ -267,9 +307,9 @@ function RouteCard({ plan }: { plan: EngDisciplinePlan }) {
 }
 
 export function RouteView() {
-  const { contentLocale } = useI18n();
   const { e, text, steps, profile, hydrated } = useEngineering();
   const next = hydrated ? nextLessonInProgram(profile, steps) : null;
+  const nextTitle = useLessonTitle(next?.disciplineId, next?.lesson.id);
   const directions = profileTracks(profile).map((track) => text.tracks[track].name);
 
   return (
@@ -289,15 +329,14 @@ export function RouteView() {
             )}
           </p>
         </div>
-        {next && (
+        {next && nextTitle && (
           <Link
             to="/engineering/$disciplineId/$lessonId"
             params={{ disciplineId: next.disciplineId, lessonId: next.lesson.id }}
             className="press inline-flex max-w-full items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
           >
             <span className="truncate">
-              {e.route.next}: {text.disciplines[next.disciplineId]?.short} ·{" "}
-              {lessonTexts[contentLocale][next.disciplineId]?.[next.lesson.id]?.title}
+              {e.route.next}: {text.disciplines[next.disciplineId]?.short} · {nextTitle}
             </span>
             <ArrowRight className="size-4 shrink-0" />
           </Link>
@@ -349,10 +388,10 @@ export function RouteView() {
 // ── The dashboard card ──────────────────────────────────────────────────────────────────────
 
 export function EngineeringContinue() {
-  const { contentLocale } = useI18n();
   const { e, text, steps, profile, hydrated } = useEngineering();
+  const next = hydrated && profile.track ? nextLessonInProgram(profile, steps) : null;
+  const nextTitle = useLessonTitle(next?.disciplineId, next?.lesson.id);
   if (!hydrated || !profile.track) return null;
-  const next = nextLessonInProgram(profile, steps);
   const directions = profileTracks(profile).map((track) => text.tracks[track].name);
   return (
     <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-primary/25 bg-card p-5 shadow-[var(--shadow-card)]">
@@ -366,8 +405,8 @@ export function EngineeringContinue() {
         <p className="mt-0.5 truncate font-semibold text-foreground">{directions.join(" + ")}</p>
         {next && (
           <p className="truncate text-sm text-muted-foreground">
-            {text.disciplines[next.disciplineId]?.short} ·{" "}
-            {lessonTexts[contentLocale][next.disciplineId]?.[next.lesson.id]?.title}
+            {text.disciplines[next.disciplineId]?.short}
+            {nextTitle && ` · ${nextTitle}`}
           </p>
         )}
       </div>
