@@ -27,6 +27,13 @@ const textModules: Readonly<Record<string, TextModules>> = {
     uz: () => import("@/content/uz/eng-db").then((module) => module.dbText),
     ky: () => import("@/content/ky/eng-db").then((module) => module.dbText),
   },
+  english: {
+    ru: () => import("@/content/eng-english").then((module) => module.englishText),
+    kk: () => import("@/content/kk/eng-english").then((module) => module.englishText),
+    en: () => import("@/content/en/eng-english").then((module) => module.englishText),
+    uz: () => import("@/content/uz/eng-english").then((module) => module.englishText),
+    ky: () => import("@/content/ky/eng-english").then((module) => module.englishText),
+  },
 };
 
 const loaded = new Map<string, Promise<EngLessonTexts | undefined>>();
@@ -98,14 +105,21 @@ export function courseProgress(disciplineId: string, profile: EngProfile, steps:
   };
 }
 
-// The next lesson in programme order: the first discipline with lessons that is not finished.
+// The lesson to continue with: the next lesson of the first course in programme order that the
+// student has started and not finished; when none is started, the first lesson of the first
+// unfinished course. Two courses of one semester (English and Python) do not pull the student
+// away from the one they are taking.
 export function nextLessonInProgram(profile: EngProfile, steps: Steps) {
+  let first = null;
   for (const plan of engPlan) {
     if (!hasLessons(plan.id)) continue;
     const progress = courseProgress(plan.id, profile, steps);
-    if (progress.next) return { disciplineId: plan.id, lesson: progress.next, progress };
+    if (!progress.next) continue;
+    const item = { disciplineId: plan.id, lesson: progress.next, progress };
+    if (progress.started) return item;
+    first ??= item;
   }
-  return null;
+  return first;
 }
 
 // Earlier lessons whose quiz questions come back for spaced review.

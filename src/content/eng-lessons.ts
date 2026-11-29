@@ -1,9 +1,11 @@
 // Lessons of Proto AI Engineering disciplines. A discipline with lessons is a course: core lessons
 // follow its five core topics, a project lesson builds its product layer, and track lessons teach
-// the project topic of each direction. The structure and the code are shared by all languages
-// (eng-python-code.ts, eng-db-code.ts); the text is eng-python.ts and eng-db.ts with their
-// translations in kk/, en/, uz/ and ky/. Research and decisions: docs/research/2026-11-engineering-lms.md.
+// the project topic of each direction. The structure, the code and the English material are
+// shared by all languages (eng-python-code.ts, eng-db-code.ts, eng-english-code.ts); the text is
+// eng-python.ts, eng-db.ts and eng-english.ts with their translations in kk/, en/, uz/ and ky/.
+// Research and decisions: docs/research/2026-11-engineering-lms.md.
 import { dbLessons } from "./eng-db-code";
+import { englishLessons } from "./eng-english-code";
 import { pythonLessons } from "./eng-python-code";
 import type { EngTrack } from "./engineering-plan";
 
@@ -11,16 +13,16 @@ import type { EngTrack } from "./engineering-plan";
 // internet or PostgreSQL, which the browser does not have. `fails: true` marks an example that is
 // meant to stop with an error (reading the error is the point). SQL runs in SQLite on a fresh
 // database prepared by `setup` (or the lesson's own `sql` script). Shell commands and file trees
-// are `lang: "bash"` or `"text"`.
+// are `lang: "bash"` or `"text"`; a text in English to read and listen to is `lang: "en"`.
 export type EngCode = {
   code: string;
-  lang?: "python" | "sql" | "bash" | "text";
+  lang?: "python" | "sql" | "bash" | "text" | "en";
   run?: false;
   fails?: true;
   setup?: string;
 };
 
-export type EngPractice = {
+export type EngCodeTask = {
   starter: string;
   solution: string;
   // Boolean expressions, one per line, run after the student's code (python-runner.ts and, for
@@ -29,6 +31,26 @@ export type EngPractice = {
   // A task of an SQL lesson may start from its own database.
   setup?: string;
 };
+
+// A rule a written answer must meet, checked in the browser by src/lib/text-check.ts: every
+// phrase is in the answer, at least one of them is, none of these words is, the first word is
+// one of these, the length in words is within the range.
+export type EngTextCheck =
+  | { all: readonly string[] }
+  | { any: readonly string[] }
+  | { none: readonly string[] }
+  | { starts: readonly string[] }
+  | { words: readonly [number, number] };
+
+// A writing task of a language course: the student edits the starter text until it meets the
+// rules; the solution is a model answer that meets them too.
+export type EngWritingTask = {
+  starter: string;
+  solution: string;
+  rules: readonly EngTextCheck[];
+};
+
+export type EngPractice = EngCodeTask | EngWritingTask;
 
 export type EngLessonPlan = {
   id: string;
@@ -44,13 +66,17 @@ export type EngLessonPlan = {
   // An SQL lesson: its prediction, Parsons problem and tasks are SQL, run after this setup script
   // (an empty string starts from an empty database).
   sql?: string;
+  // A lesson of a language course: its examples are texts in this language, its Parsons problem
+  // orders lines of text and its tasks are writing checked by rules (EngWritingTask), no code.
+  language?: "en";
   // One per theory block; null when a block has no code.
   examples: readonly (EngCode | null)[];
   // Read the code, predict what it prints, then run it (PRIMM).
   predict?: { code: string; output: string };
   // A Parsons problem: these lines in the right order.
   parsons?: readonly string[];
-  // Tasks checked in the browser: the student's code runs, then `check` runs after it.
+  // Tasks checked in the browser: the student's code runs, then `check` runs after it; in a
+  // language lesson the student's text is checked against the task's rules.
   practice: readonly EngPractice[];
   // The right option of each quiz question.
   quiz: readonly number[];
@@ -75,4 +101,5 @@ export type EngLessonTexts = Readonly<Record<string, EngLessonText>>;
 export const engLessonPlans: Readonly<Record<string, readonly EngLessonPlan[]>> = {
   python: pythonLessons,
   db: dbLessons,
+  english: englishLessons,
 };

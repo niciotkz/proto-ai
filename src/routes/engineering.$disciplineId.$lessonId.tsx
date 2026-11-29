@@ -9,6 +9,7 @@ import {
   Code2,
   Layers3,
   ListChecks,
+  PenLine,
   Puzzle,
   Sparkles,
   Target,
@@ -23,6 +24,7 @@ import {
   PracticeTask,
   PredictBlock,
   type QuizQuestion,
+  WritingTask,
 } from "@/components/lms/eng-lesson-ui";
 import { sectionClass, useEngineering } from "@/components/lms/engineering-ui";
 import { Markdown } from "@/components/lms/markdown";
@@ -234,7 +236,7 @@ function LessonPage() {
           <section aria-labelledby="lesson-parsons" className="space-y-3">
             <h2 id="lesson-parsons" className={sectionClass()}>
               <Puzzle className="size-5 shrink-0 text-primary" />
-              {e.lesson.parsons}
+              {lesson.language ? e.lesson.parsonsText : e.lesson.parsons}
             </h2>
             <p className="text-sm text-muted-foreground">{e.lesson.parsonsLead}</p>
             <ParsonsBlock
@@ -242,29 +244,48 @@ function LessonPage() {
               task={t.parsons}
               seed={`${disciplineId}.${lessonId}`}
               setup={lesson.sql}
+              text={lesson.language !== undefined}
             />
           </section>
         )}
 
         <section aria-labelledby="lesson-practice" className="space-y-4">
           <h2 id="lesson-practice" className={sectionClass()}>
-            <Code2 className="size-5 shrink-0 text-primary" />
+            {lesson.language ? (
+              <PenLine className="size-5 shrink-0 text-primary" />
+            ) : (
+              <Code2 className="size-5 shrink-0 text-primary" />
+            )}
             {e.lesson.practice}
           </h2>
-          {lesson.practice.map((task, i) => (
-            <PracticeTask
-              key={`${lessonId}-${i}`}
-              number={i + 1}
-              task={t.practice[i]?.task ?? ""}
-              hint={t.practice[i]?.hint ?? ""}
-              starter={task.starter}
-              solution={task.solution}
-              check={task.check}
-              setup={lesson.sql === undefined ? undefined : (task.setup ?? lesson.sql)}
-              solved={hydrated && Boolean(state.tasks[i])}
-              onSolved={() => setStep(key, taskMark(lessonId, i), true)}
-            />
-          ))}
+          {lesson.practice.map((task, i) =>
+            "rules" in task ? (
+              <WritingTask
+                key={`${lessonId}-${i}`}
+                number={i + 1}
+                task={t.practice[i]?.task ?? ""}
+                hint={t.practice[i]?.hint ?? ""}
+                starter={task.starter}
+                solution={task.solution}
+                rules={task.rules}
+                solved={hydrated && Boolean(state.tasks[i])}
+                onSolved={() => setStep(key, taskMark(lessonId, i), true)}
+              />
+            ) : (
+              <PracticeTask
+                key={`${lessonId}-${i}`}
+                number={i + 1}
+                task={t.practice[i]?.task ?? ""}
+                hint={t.practice[i]?.hint ?? ""}
+                starter={task.starter}
+                solution={task.solution}
+                check={task.check}
+                setup={lesson.sql === undefined ? undefined : (task.setup ?? lesson.sql)}
+                solved={hydrated && Boolean(state.tasks[i])}
+                onSolved={() => setStep(key, taskMark(lessonId, i), true)}
+              />
+            ),
+          )}
         </section>
 
         <section aria-labelledby="lesson-mistakes" className="space-y-3">

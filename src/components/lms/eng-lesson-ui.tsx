@@ -1,5 +1,6 @@
 // The parts of an engineering lesson: code with a Run button, "predict the output", a Parsons
-// problem, practice tasks checked in the browser and the quiz with spaced review.
+// problem, practice tasks checked in the browser and the quiz with spaced review. A language lesson
+// shows texts to read and listen to, orders lines of text and checks writing tasks by rules.
 import {
   ArrowDown,
   ArrowUp,
@@ -11,13 +12,16 @@ import {
   Loader2,
   Play,
   RotateCcw,
+  Square,
+  Volume2,
   X,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import type { EngCode } from "@/content/eng-lessons";
+import type { EngCode, EngTextCheck } from "@/content/eng-lessons";
 import { runPython, sameOutput, usePythonStatus, type RunResult } from "@/lib/python-runner";
 import { sqlProgram } from "@/lib/sql-runner";
+import { checkText, type TextFailure } from "@/lib/text-check";
 import { cn } from "@/lib/utils";
 
 import { useEngineering } from "./engineering-ui";
@@ -220,7 +224,67 @@ const LANG_LABEL: Record<NonNullable<EngCode["lang"]>, string> = {
   sql: "SQL",
   bash: "Terminal",
   text: "",
+  en: "English",
 };
+
+// Reads an English text aloud with the browser's own voices (nothing is sent anywhere). Markdown
+// marks are dropped so that the voice does not spell them out.
+function ListenButton({ text }: { text: string }) {
+  const { e } = useEngineering();
+  const [available, setAvailable] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const mine = useRef<SpeechSynthesisUtterance | null>(null);
+
+  useEffect(() => {
+    setAvailable("speechSynthesis" in window);
+    return () => {
+      if (mine.current && window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  if (!available) return null;
+  const toggle = () => {
+    const voice = window.speechSynthesis;
+    voice.cancel();
+    if (speaking) {
+      setSpeaking(false);
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text.replace(/[#*_|>[\]]/g, " "));
+    utterance.lang = "en-US";
+    utterance.rate = 0.9;
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    mine.current = utterance;
+    voice.speak(utterance);
+    setSpeaking(true);
+  };
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      className="press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+    >
+      {speaking ? <Square className="size-3.5" /> : <Volume2 className="size-3.5" />}
+      {speaking ? e.lesson.stopListening : e.lesson.listen}
+    </button>
+  );
+}
+
+// A text in English: set in the reading font, with line breaks and indents kept.
+function EnglishText({ text, className }: { text: string; className?: string }) {
+  return (
+    <div
+      lang="en"
+      className={cn(
+        "overflow-x-auto whitespace-pre-wrap px-4 py-3 text-[0.95rem] leading-relaxed text-foreground",
+        className,
+      )}
+    >
+      {text}
+    </div>
+  );
+}
 
 // What actually runs: Python as written, SQL inside the SQLite harness of sql-runner.ts.
 const program = (code: string, setup: string | undefined, header = true) =>
@@ -237,11 +301,16 @@ export function CodeExample({ example, setup }: { example: EngCode; setup?: stri
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
         <span className="px-1 text-xs font-semibold text-muted-foreground">{LANG_LABEL[lang]}</span>
         <span className="flex items-center gap-1">
+          {lang === "en" && <ListenButton text={example.code} />}
           <CopyButton text={example.code} />
           {runnable && <RunButton busy={busy} onClick={() => void run(code)} />}
         </span>
       </div>
-      <CodeBlock code={example.code} lang={lang} />
+      {lang === "en" ? (
+        <EnglishText text={example.code} />
+      ) : (
+        <CodeBlock code={example.code} lang={lang} />
+      )}
       {lang === "python" && !runnable && (
         <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
           {e.lesson.localOnly}
@@ -364,11 +433,14 @@ export function ParsonsBlock({
   task,
   seed,
   setup,
+  text = false,
 }: {
   lines: readonly string[];
   task: string;
   seed: string;
   setup?: string | undefined;
+  // Lines of an English text: only the written order is right, nothing runs.
+  text?: boolean;
 }) {
   const { e } = useEngineering();
   const [order, setOrder] = useState(() => seededOrder(lines.length, seed));
@@ -384,6 +456,7 @@ export function ParsonsBlock({
   };
   const check = async () => {
     if (order.every((value, i) => value === i)) return setVerdict("right");
+    if (text) return setVerdict("wrong");
     // Another order may also be right (independent lines): compare what both programs print.
     setBusy(true);
     try {
@@ -432,9 +505,15 @@ export function ParsonsBlock({
                 <ArrowDown className="size-3.5" />
               </button>
             </span>
-            <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[0.82rem] text-foreground">
-              {highlight(lines[lineIndex] ?? "", setup === undefined ? "python" : "sql")}
-            </code>
+            {text ? (
+              <span lang="en" className="min-w-0 flex-1 text-[0.92rem] text-foreground">
+                {lines[lineIndex]}
+              </span>
+            ) : (
+              <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[0.82rem] text-foreground">
+                {highlight(lines[lineIndex] ?? "", setup === undefined ? "python" : "sql")}
+              </code>
+            )}
           </li>
         ))}
       </ol>
@@ -455,7 +534,13 @@ export function ParsonsBlock({
               verdict === "right" ? "text-success" : "text-destructive",
             )}
           >
-            {verdict === "right" ? e.lesson.orderRight : e.lesson.orderWrong}
+            {verdict === "right"
+              ? text
+                ? e.lesson.orderRightText
+                : e.lesson.orderRight
+              : text
+                ? e.lesson.orderWrongText
+                : e.lesson.orderWrong}
           </span>
         )}
       </div>
@@ -625,6 +710,193 @@ export function PracticeTask({
       )}
       {result && (result.status !== "done" || result.error || result.output.trim()) && (
         <RunOutput result={result} />
+      )}
+    </article>
+  );
+}
+
+// ── Writing task of a language lesson ───────────────────────────────────────────────────────
+
+function RuleItems({ items }: { items: readonly string[] }) {
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      {items.map((item) => (
+        <code
+          key={item}
+          lang="en"
+          className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[0.8rem] text-foreground"
+        >
+          {item}
+        </code>
+      ))}
+    </span>
+  );
+}
+
+export function WritingTask({
+  number,
+  task,
+  hint,
+  starter,
+  solution,
+  rules,
+  solved,
+  onSolved,
+}: {
+  number: number;
+  task: string;
+  hint: string;
+  starter: string;
+  solution: string;
+  rules: readonly EngTextCheck[];
+  solved: boolean;
+  onSolved: () => void;
+}) {
+  const { e } = useEngineering();
+  const [answer, setAnswer] = useState(starter);
+  const [failures, setFailures] = useState<TextFailure[] | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [showSample, setShowSample] = useState(false);
+
+  const submit = () => {
+    const next = checkText(answer, rules);
+    setFailures(next);
+    if (next.length === 0) onSolved();
+  };
+
+  const message = (failure: TextFailure) => {
+    switch (failure.kind) {
+      case "all":
+        return [e.lesson.ruleAll, failure.items] as const;
+      case "any":
+        return [e.lesson.ruleAny, failure.items] as const;
+      case "none":
+        return [e.lesson.ruleNone, failure.items] as const;
+      case "starts":
+        return [e.lesson.ruleStarts, failure.items] as const;
+      default:
+        return [e.lesson.ruleWords(failure.count, failure.min, failure.max), []] as const;
+    }
+  };
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-border bg-card">
+      <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-2 pt-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            {e.lesson.task(number)}
+          </p>
+          <p className="mt-1 text-pretty text-foreground">
+            <InlineCode text={task} />
+          </p>
+        </div>
+        {solved && (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/15 px-2.5 py-1 text-xs font-semibold text-success">
+            <Check className="size-3.5" />
+            {e.lesson.solved}
+          </span>
+        )}
+      </header>
+      <div className="px-4">
+        <textarea
+          value={answer}
+          onChange={(event) => {
+            setAnswer(event.target.value);
+            setFailures(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              submit();
+            }
+          }}
+          rows={Math.max(5, answer.split("\n").length + 2)}
+          lang="en"
+          spellCheck={false}
+          aria-label={e.lesson.task(number)}
+          className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-[0.95rem] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <p className="mt-1 text-[11px] text-muted-foreground">{e.lesson.writingHint}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+        <button
+          type="button"
+          onClick={submit}
+          className="press inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+        >
+          <Check className="size-3.5" />
+          {e.lesson.check}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setAnswer(starter);
+            setFailures(null);
+          }}
+          className="press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+        >
+          <RotateCcw className="size-3.5" />
+          {e.lesson.reset}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowHint((value) => !value)}
+          className="press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+        >
+          <Lightbulb className="size-3.5" />
+          {e.lesson.hint}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowSample((value) => !value)}
+          className="press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+        >
+          {showSample ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+          {showSample ? e.lesson.hideSample : e.lesson.sample}
+        </button>
+      </div>
+      {showHint && (
+        <p className="mx-4 mb-3 rounded-xl bg-primary/[0.05] px-3 py-2 text-pretty text-sm text-foreground">
+          <InlineCode text={hint} />
+        </p>
+      )}
+      {showSample && (
+        <div className="mx-4 mb-3 overflow-hidden rounded-xl border border-border">
+          <EnglishText text={solution} />
+        </div>
+      )}
+      {failures && (
+        <div
+          className={cn(
+            "border-t px-4 py-3 text-sm",
+            failures.length === 0 ? "border-success/30 bg-success/10" : "border-border",
+          )}
+        >
+          {failures.length === 0 ? (
+            <p className="flex items-center gap-1.5 font-semibold text-success">
+              <Check className="size-4" />
+              {e.lesson.passed}
+            </p>
+          ) : (
+            <>
+              <p className="font-semibold text-destructive">{e.lesson.failed}</p>
+              <ul className="mt-1 space-y-1">
+                {failures.map((failure, i) => {
+                  const [label, items] = message(failure);
+                  return (
+                    <li key={i} className="flex items-start gap-1.5 text-foreground">
+                      <X className="size-3.5 shrink-0 translate-y-1 text-destructive" />
+                      <span className="flex flex-wrap items-baseline gap-1.5">
+                        {label}
+                        {items.length > 0 && <RuleItems items={items} />}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </div>
       )}
     </article>
   );
