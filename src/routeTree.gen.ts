@@ -40,6 +40,8 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminStructureRouteImport } from './routes/admin.structure'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AiStudioIndexRouteImport } from './routes/ai-studio.index'
+import { Route as AiStudioLessonIdRouteImport } from './routes/ai-studio.$lessonId'
 import { Route as AssignmentsIndexRouteImport } from './routes/assignments.index'
 import { Route as AssignmentsLessonIdRouteImport } from './routes/assignments.$lessonId'
 import { Route as DocumentsIndexRouteImport } from './routes/documents.index'
@@ -225,6 +227,16 @@ const AdminStructureRoute = AdminStructureRouteImport.update({
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiStudioIndexRoute = AiStudioIndexRouteImport.update({
+  id: '/ai-studio/',
+  path: '/ai-studio/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiStudioLessonIdRoute = AiStudioLessonIdRouteImport.update({
+  id: '/ai-studio/$lessonId',
+  path: '/ai-studio/$lessonId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssignmentsIndexRoute = AssignmentsIndexRouteImport.update({
@@ -416,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/admin/audit': typeof AdminAuditRoute
   '/admin/structure': typeof AdminStructureRoute
   '/admin/users': typeof AdminUsersRoute
+  '/ai-studio/$lessonId': typeof AiStudioLessonIdRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
   '/engineering/map': typeof EngineeringMapRoute
@@ -429,6 +442,7 @@ export interface FileRoutesByFullPath {
   '/teach/works': typeof TeachWorksRoute
   '/verify/$id': typeof VerifyIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/ai-studio/': typeof AiStudioIndexRoute
   '/assignments/': typeof AssignmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
   '/engineering/': typeof EngineeringIndexRoute
@@ -480,6 +494,7 @@ export interface FileRoutesByTo {
   '/admin/audit': typeof AdminAuditRoute
   '/admin/structure': typeof AdminStructureRoute
   '/admin/users': typeof AdminUsersRoute
+  '/ai-studio/$lessonId': typeof AiStudioLessonIdRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
   '/engineering/map': typeof EngineeringMapRoute
@@ -493,6 +508,7 @@ export interface FileRoutesByTo {
   '/teach/works': typeof TeachWorksRoute
   '/verify/$id': typeof VerifyIdRoute
   '/admin': typeof AdminIndexRoute
+  '/ai-studio': typeof AiStudioIndexRoute
   '/assignments': typeof AssignmentsIndexRoute
   '/documents': typeof DocumentsIndexRoute
   '/engineering': typeof EngineeringIndexRoute
@@ -545,6 +561,7 @@ export interface FileRoutesById {
   '/admin/audit': typeof AdminAuditRoute
   '/admin/structure': typeof AdminStructureRoute
   '/admin/users': typeof AdminUsersRoute
+  '/ai-studio/$lessonId': typeof AiStudioLessonIdRoute
   '/assignments/$lessonId': typeof AssignmentsLessonIdRoute
   '/documents/$docId': typeof DocumentsDocIdRoute
   '/engineering/map': typeof EngineeringMapRoute
@@ -558,6 +575,7 @@ export interface FileRoutesById {
   '/teach/works': typeof TeachWorksRoute
   '/verify/$id': typeof VerifyIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/ai-studio/': typeof AiStudioIndexRoute
   '/assignments/': typeof AssignmentsIndexRoute
   '/documents/': typeof DocumentsIndexRoute
   '/engineering/': typeof EngineeringIndexRoute
@@ -611,6 +629,7 @@ export interface FileRouteTypes {
     | '/admin/audit'
     | '/admin/structure'
     | '/admin/users'
+    | '/ai-studio/$lessonId'
     | '/assignments/$lessonId'
     | '/documents/$docId'
     | '/engineering/map'
@@ -624,6 +643,7 @@ export interface FileRouteTypes {
     | '/teach/works'
     | '/verify/$id'
     | '/admin/'
+    | '/ai-studio/'
     | '/assignments/'
     | '/documents/'
     | '/engineering/'
@@ -675,6 +695,7 @@ export interface FileRouteTypes {
     | '/admin/audit'
     | '/admin/structure'
     | '/admin/users'
+    | '/ai-studio/$lessonId'
     | '/assignments/$lessonId'
     | '/documents/$docId'
     | '/engineering/map'
@@ -688,6 +709,7 @@ export interface FileRouteTypes {
     | '/teach/works'
     | '/verify/$id'
     | '/admin'
+    | '/ai-studio'
     | '/assignments'
     | '/documents'
     | '/engineering'
@@ -739,6 +761,7 @@ export interface FileRouteTypes {
     | '/admin/audit'
     | '/admin/structure'
     | '/admin/users'
+    | '/ai-studio/$lessonId'
     | '/assignments/$lessonId'
     | '/documents/$docId'
     | '/engineering/map'
@@ -752,6 +775,7 @@ export interface FileRouteTypes {
     | '/teach/works'
     | '/verify/$id'
     | '/admin/'
+    | '/ai-studio/'
     | '/assignments/'
     | '/documents/'
     | '/engineering/'
@@ -804,6 +828,7 @@ export interface RootRouteChildren {
   AdminAuditRoute: typeof AdminAuditRoute
   AdminStructureRoute: typeof AdminStructureRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AiStudioLessonIdRoute: typeof AiStudioLessonIdRoute
   AssignmentsLessonIdRoute: typeof AssignmentsLessonIdRoute
   DocumentsDocIdRoute: typeof DocumentsDocIdRoute
   EngineeringMapRoute: typeof EngineeringMapRoute
@@ -817,6 +842,7 @@ export interface RootRouteChildren {
   TeachWorksRoute: typeof TeachWorksRoute
   VerifyIdRoute: typeof VerifyIdRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AiStudioIndexRoute: typeof AiStudioIndexRoute
   AssignmentsIndexRoute: typeof AssignmentsIndexRoute
   DocumentsIndexRoute: typeof DocumentsIndexRoute
   EngineeringIndexRoute: typeof EngineeringIndexRoute
@@ -1055,6 +1081,20 @@ declare module '@tanstack/react-router' {
       path: '/admin/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-studio/': {
+      id: '/ai-studio/'
+      path: '/ai-studio'
+      fullPath: '/ai-studio/'
+      preLoaderRoute: typeof AiStudioIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-studio/$lessonId': {
+      id: '/ai-studio/$lessonId'
+      path: '/ai-studio/$lessonId'
+      fullPath: '/ai-studio/$lessonId'
+      preLoaderRoute: typeof AiStudioLessonIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assignments/': {
@@ -1308,6 +1348,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAuditRoute: AdminAuditRoute,
   AdminStructureRoute: AdminStructureRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AiStudioLessonIdRoute: AiStudioLessonIdRoute,
   AssignmentsLessonIdRoute: AssignmentsLessonIdRoute,
   DocumentsDocIdRoute: DocumentsDocIdRoute,
   EngineeringMapRoute: EngineeringMapRoute,
@@ -1321,6 +1362,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeachWorksRoute: TeachWorksRoute,
   VerifyIdRoute: VerifyIdRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AiStudioIndexRoute: AiStudioIndexRoute,
   AssignmentsIndexRoute: AssignmentsIndexRoute,
   DocumentsIndexRoute: DocumentsIndexRoute,
   EngineeringIndexRoute: EngineeringIndexRoute,

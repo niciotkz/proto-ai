@@ -15,10 +15,11 @@ import type { EngTrack } from "./engineering-plan";
 // internet or PostgreSQL, which the browser does not have. `fails: true` marks an example that is
 // meant to stop with an error (reading the error is the point). SQL runs in SQLite on a fresh
 // database prepared by `setup` (or the lesson's own `sql` script). Shell commands and file trees
-// are `lang: "bash"` or `"text"`; a text in English to read and listen to is `lang: "en"`.
+// are `lang: "bash"` or `"text"`; a text in English to read and listen to is `lang: "en"`. A prompt
+// (its tags and {{placeholders}} stand out) is `"prompt"`, a request or a schema is `"json"`.
 export type EngCode = {
   code: string;
-  lang?: "python" | "sql" | "bash" | "text" | "en";
+  lang?: "python" | "sql" | "bash" | "text" | "en" | "prompt" | "json";
   run?: false;
   fails?: true;
   setup?: string;
@@ -36,13 +37,14 @@ export type EngCodeTask = {
 
 // A rule a written answer must meet, checked in the browser by src/lib/text-check.ts: every
 // phrase is in the answer, at least one of them is, none of these words is, the first word is
-// one of these, the length in words is within the range.
+// one of these, the length in words is within the range, a phrase occurs at least so many times.
 export type EngTextCheck =
   | { all: readonly string[] }
   | { any: readonly string[] }
   | { none: readonly string[] }
   | { starts: readonly string[] }
-  | { words: readonly [number, number] };
+  | { words: readonly [number, number] }
+  | { count: readonly [string, number] };
 
 // A writing task of a language course: the student edits the starter text until it meets the
 // rules; the solution is a model answer that meets them too.

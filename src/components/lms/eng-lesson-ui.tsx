@@ -21,10 +21,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { EngCode, EngTextCheck } from "@/content/eng-lessons";
 import { runPython, sameOutput, usePythonStatus, type RunResult } from "@/lib/python-runner";
 import { sqlProgram } from "@/lib/sql-runner";
+import { useI18n } from "@/lib/i18n";
 import { checkText, type TextFailure } from "@/lib/text-check";
 import { cn } from "@/lib/utils";
 
-import { useEngineering } from "./engineering-ui";
+// The lesson parts need only the interface copy, not the Engineering programme: the course
+// «Google AI Studio» uses them too and must not download it.
+const useEngineering = () => ({ e: useI18n().lms.engineering });
 
 // ── Highlighting ────────────────────────────────────────────────────────────────────────────
 
@@ -53,8 +56,22 @@ const SQL_FUNCTIONS = new Set(
   ),
 );
 
+// A prompt: its tags and {{placeholders}} stand out, the words stay plain.
+const PROMPT_TOKEN = /(<\/?[A-Za-z_][\w-]*>|\{\{\s*\w+\s*\}\})/g;
+
 function highlight(code: string, lang: EngCode["lang"] = "python"): ReactNode[] {
   if (lang === "text") return [code];
+  if (lang === "prompt") {
+    return code.split(PROMPT_TOKEN).map((part, i) =>
+      i % 2 === 1 ? (
+        <span key={i} className="font-semibold text-primary">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
+  }
   const sql = lang === "sql";
   const nodes: ReactNode[] = [];
   let last = 0;
@@ -225,6 +242,8 @@ const LANG_LABEL: Record<NonNullable<EngCode["lang"]>, string> = {
   bash: "Terminal",
   text: "",
   en: "English",
+  prompt: "Prompt",
+  json: "JSON",
 };
 
 // Reads an English text aloud with the browser's own voices (nothing is sent anywhere). Markdown
@@ -774,6 +793,8 @@ export function WritingTask({
         return [e.lesson.ruleNone, failure.items] as const;
       case "starts":
         return [e.lesson.ruleStarts, failure.items] as const;
+      case "count":
+        return [e.lesson.ruleCount(failure.found, failure.min), [failure.item]] as const;
       default:
         return [e.lesson.ruleWords(failure.count, failure.min, failure.max), []] as const;
     }

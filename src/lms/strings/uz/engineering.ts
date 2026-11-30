@@ -228,6 +228,7 @@ export const engineering: (typeof source)["ru"] = {
     ruleStarts: "Quyidagi soʻzlardan biri bilan boshlang:",
     ruleWords: (count: number, min: number, max: number) =>
       `Soʻzlar: ${count} ta, ${min}–${max} ta boʻlishi kerak`,
+    ruleCount: (found: number, min: number) => `${found} marta uchraydi, kamida ${min} marta kerak:`,
     mistakes: "Koʻp uchraydigan xatolar",
     quiz: "Oʻzingizni tekshiring",
     quizLead: "Dars savollari va oʻtgan mavzularni takrorlash. 70% dan boshlab hisoblanadi.",

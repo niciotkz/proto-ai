@@ -229,6 +229,7 @@ export const engineering: (typeof source)["ru"] = {
     ruleStarts: "Ушул сөздөрдүн бири менен баштаңыз:",
     ruleWords: (count: number, min: number, max: number) =>
       `Сөздөр: ${count}, ${min}–${max} болушу керек`,
+    ruleCount: (found: number, min: number) => `${found} жолу кездешет, кеминде ${min} керек:`,
     mistakes: "Көп кездешкен каталар",
     quiz: "Өзүңүздү текшериңиз",
     quizLead: "Сабактын суроолору жана өткөн темаларды кайталоо. 70%дан баштап эсептелет.",

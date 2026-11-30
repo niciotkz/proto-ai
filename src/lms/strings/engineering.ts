@@ -236,6 +236,7 @@ const ru = {
     ruleStarts: "Начните с одного из слов:",
     ruleWords: (count: number, min: number, max: number) =>
       `Слов: ${count}, нужно от ${min} до ${max}`,
+    ruleCount: (found: number, min: number) => `Встречается ${found} раз, нужно не меньше ${min}:`,
     mistakes: "Частые ошибки",
     quiz: "Проверьте себя",
     quizLead: "Вопросы урока и повторение прошлых тем. Засчитывается от 70%.",
@@ -555,6 +556,7 @@ const kk: typeof ru = {
     ruleStarts: "Мына сөздердің бірінен бастаңыз:",
     ruleWords: (count: number, min: number, max: number) =>
       `Сөз саны: ${count}, ${min}–${max} болуы керек`,
+    ruleCount: (found: number, min: number) => `${found} рет кездеседі, кемінде ${min} керек:`,
     mistakes: "Жиі кездесетін қателер",
     quiz: "Өзіңізді тексеріңіз",
     quizLead: "Сабақ сұрақтары және өткен тақырыптарды қайталау. 70%-дан бастап есептеледі.",

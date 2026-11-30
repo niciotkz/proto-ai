@@ -1,7 +1,8 @@
 // Checks a written answer of a language lesson against the rules of its task (EngTextCheck in
 // src/content/eng-lessons.ts). It runs in the browser and in the tests: no Python, no network.
 // Phrases match without regard to case, spacing and the kind of apostrophe; `none` matches whole
-// words only, so forbidding "big" does not forbid "bigger".
+// words only, so forbidding "big" does not forbid "bigger". Words are counted in any script, so a
+// prompt written in Russian, Kazakh, Uzbek or Kyrgyz is measured the same way as English.
 import type { EngTextCheck } from "@/content/eng-lessons";
 
 export type TextFailure =
@@ -9,7 +10,8 @@ export type TextFailure =
   | { kind: "any"; items: readonly string[] }
   | { kind: "none"; items: readonly string[] }
   | { kind: "starts"; items: readonly string[] }
-  | { kind: "words"; count: number; min: number; max: number };
+  | { kind: "words"; count: number; min: number; max: number }
+  | { kind: "count"; item: string; found: number; min: number };
 
 const normalize = (text: string) =>
   text.toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
@@ -22,13 +24,16 @@ const contains = (answer: string, phrase: string) => answer.includes(normalize(p
 // anywhere, "big" is not found in "bigger".
 const containsWord = (answer: string, phrase: string) => {
   const text = normalize(phrase);
-  const before = /^[a-z0-9]/.test(text) ? "(^|[^a-z0-9])" : "";
-  const after = /[a-z0-9]$/.test(text) ? "($|[^a-z0-9])" : "";
-  return new RegExp(`${before}${escapeRegExp(text)}${after}`).test(answer);
+  const before = /^[\p{L}\p{N}]/u.test(text) ? "(^|[^\\p{L}\\p{N}])" : "";
+  const after = /[\p{L}\p{N}]$/u.test(text) ? "($|[^\\p{L}\\p{N}])" : "";
+  return new RegExp(`${before}${escapeRegExp(text)}${after}`, "u").test(answer);
 };
 
-/** Words of an English text: Markdown marks and list bullets are not words. */
-export const countWords = (text: string) => text.match(/[A-Za-z0-9][\w'’.-]*/g)?.length ?? 0;
+const occurrences = (answer: string, phrase: string) => answer.split(normalize(phrase)).length - 1;
+
+/** Words of a text in any script: Markdown marks and list bullets are not words. */
+export const countWords = (text: string) =>
+  text.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}_'’ʻʼ.-]*/gu)?.length ?? 0;
 
 /** The rules the answer breaks, in the order of the rules; an empty list means it passes. */
 export function checkText(answer: string, rules: readonly EngTextCheck[]): TextFailure[] {
@@ -46,10 +51,14 @@ export function checkText(answer: string, rules: readonly EngTextCheck[]): TextF
       const found = rule.none.filter((phrase) => containsWord(text, phrase));
       if (found.length > 0) failures.push({ kind: "none", items: found });
     } else if ("starts" in rule) {
-      const first = text.match(/[a-z0-9][\w'-]*/)?.[0] ?? "";
+      const first = text.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}_'-]*/u)?.[0] ?? "";
       if (!rule.starts.some((word) => normalize(word) === first)) {
         failures.push({ kind: "starts", items: rule.starts });
       }
+    } else if ("count" in rule) {
+      const [item, min] = rule.count;
+      const found = occurrences(text, item);
+      if (found < min) failures.push({ kind: "count", item, found, min });
     } else {
       const count = countWords(answer);
       const [min, max] = rule.words;

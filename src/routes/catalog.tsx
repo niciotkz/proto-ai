@@ -3,6 +3,7 @@ import { Check, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { CourseCard } from "@/components/lms/campus-ui";
+import { StudioCourseCard } from "@/components/lms/studio-card";
 import { Empty, PageHeader } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -50,6 +51,12 @@ function CatalogPage() {
             .includes(q)),
     );
   }, [courses, query, unit, level]);
+  // The platform's own course is not a campus row: it shows unless a filter rules it out.
+  const q = query.trim().toLowerCase();
+  const studio =
+    !unit &&
+    !level &&
+    (!q || `${lms.studio.title} ${lms.studio.description}`.toLowerCase().includes(q));
 
   return (
     <div className="space-y-6">
@@ -93,8 +100,18 @@ function CatalogPage() {
           ))}
         </select>
       </div>
+      {studio && (
+        <section className="space-y-3">
+          <h2 className="font-display text-lg font-semibold text-foreground">
+            {lms.studio.catalog}
+          </h2>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <StudioCourseCard />
+          </div>
+        </section>
+      )}
       {shown.length === 0 ? (
-        <Empty icon="🔎">{c.courses.empty}</Empty>
+        studio ? null : <Empty icon="🔎">{c.courses.empty}</Empty>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((course) => (

@@ -8,6 +8,7 @@ import { common as enCommon } from "./en/common";
 import { engineering as enEngineering } from "./en/engineering";
 import { handin as enHandin } from "./en/handin";
 import { kumis as enKumis } from "./en/kumis";
+import { studio as enStudio } from "./en/studio";
 import { events as enEvents } from "./en/events";
 import { landing as enLanding } from "./en/landing";
 import { learn as enLearn } from "./en/learn";
@@ -20,18 +21,21 @@ import { common as kyCommon } from "./ky/common";
 import { engineering as kyEngineering } from "./ky/engineering";
 import { handin as kyHandin } from "./ky/handin";
 import { kumis as kyKumis } from "./ky/kumis";
+import { studio as kyStudio } from "./ky/studio";
 import { events as kyEvents } from "./ky/events";
 import { landing as kyLanding } from "./ky/landing";
 import { learn as kyLearn } from "./ky/learn";
 import { teach as kyTeach } from "./ky/teach";
 import { landing } from "./landing";
 import { learn } from "./learn";
+import { studio } from "./studio";
 import { teach } from "./teach";
 import { campus as uzCampus } from "./uz/campus";
 import { common as uzCommon } from "./uz/common";
 import { engineering as uzEngineering } from "./uz/engineering";
 import { handin as uzHandin } from "./uz/handin";
 import { kumis as uzKumis } from "./uz/kumis";
+import { studio as uzStudio } from "./uz/studio";
 import { events as uzEvents } from "./uz/events";
 import { landing as uzLanding } from "./uz/landing";
 import { learn as uzLearn } from "./uz/learn";
@@ -50,6 +54,7 @@ const strings = {
     kumis: kumis.ru,
     events: events.ru,
     engineering: engineering.ru,
+    studio: studio.ru,
   },
   kk: {
     ...common.kk,
@@ -61,6 +66,7 @@ const strings = {
     kumis: kumis.kk,
     events: events.kk,
     engineering: engineering.kk,
+    studio: studio.kk,
   },
   en: {
     ...enCommon,
@@ -72,6 +78,7 @@ const strings = {
     kumis: enKumis,
     events: enEvents,
     engineering: enEngineering,
+    studio: enStudio,
   },
   uz: {
     ...uzCommon,
@@ -83,6 +90,7 @@ const strings = {
     kumis: uzKumis,
     events: uzEvents,
     engineering: uzEngineering,
+    studio: uzStudio,
   },
   ky: {
     ...kyCommon,
@@ -94,6 +102,7 @@ const strings = {
     kumis: kyKumis,
     events: kyEvents,
     engineering: kyEngineering,
+    studio: kyStudio,
   },
 };
 

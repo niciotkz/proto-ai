@@ -232,6 +232,7 @@ export const engineering: (typeof source)["ru"] = {
     ruleNone: "Remove:",
     ruleStarts: "Start with one of:",
     ruleWords: (count: number, min: number, max: number) => `${count} words; aim for ${min}–${max}`,
+    ruleCount: (found: number, min: number) => `Found ${found} times, needs at least ${min}:`,
     mistakes: "Common mistakes",
     quiz: "Check yourself",
     quizLead: "Questions on this lesson and a review of earlier topics. It counts from 70%.",
