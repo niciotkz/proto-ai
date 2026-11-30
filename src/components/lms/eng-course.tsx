@@ -140,7 +140,7 @@ export function CourseLessons({
             {e.course.lessons}
           </h2>
           <p className="mt-1 max-w-[60ch] text-pretty text-sm text-muted-foreground">
-            {e.course.lessonsLead}
+            {list[0]?.language ? e.course.lessonsLeadLanguage : e.course.lessonsLead}
           </p>
         </div>
         {next && (

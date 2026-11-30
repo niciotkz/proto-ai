@@ -158,6 +158,8 @@ export const engineering: (typeof source)["ru"] = {
     lessons: "Lessons",
     lessonsLead:
       "Theory with runnable code, tasks with automatic checks and a quiz. Python runs right in the browser.",
+    lessonsLeadLanguage:
+      "Texts to listen to, writing tasks with automatic checks and a quiz, all right in the browser.",
     topic: (n: number) => `Topic ${n}`,
     forDirection: "For your direction",
     otherDirections: "Lessons of other directions",

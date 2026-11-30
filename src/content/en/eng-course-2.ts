@@ -328,6 +328,87 @@ export const year2: EngCoursesText = {
     },
   ),
 
+  "prof-english": course(
+    [
+      [
+        [
+          "Reading strategies: skimming, scanning, close reading",
+          "Practice: finding an answer in the official Python documentation",
+        ],
+        [
+          "Documentation genres: tutorial, how-to, reference, explanation",
+          "Practice: identifying the genre of five documentation pages",
+        ],
+        [
+          "Reading an API reference and code examples",
+          "Practice: retelling a documentation section in English",
+        ],
+        "Notes and a glossary from the documentation of a library the project uses",
+      ],
+      [
+        [
+          "README: purpose, installation, a run example",
+          "Practice: an English README for the project repository",
+        ],
+        [
+          "Issues: steps to reproduce, expected and actual result",
+          "Practice: three issues for bugs found",
+        ],
+        [
+          "Pull requests and code review comments: polite and precise",
+          "Practice: a pull request description and replies to comments",
+        ],
+        "README and CONTRIBUTING for the project repository in English",
+      ],
+      [
+        [
+          "The vocabulary of development: action verbs, modality, precision",
+          "Practice: rewriting vague requirements precisely",
+        ],
+        [
+          "Numbers, units, comparisons and conditions in technical texts",
+          "Practice: describing a chart of project metrics",
+        ],
+        [
+          "False friends and typical mistakes",
+          "Practice: editing a machine translation of a technical text",
+        ],
+        "A bilingual project dictionary: 50 terms with examples from documentation",
+      ],
+      [
+        ["The structure of a technical talk and a demo", "Practice: a 3-minute product demo"],
+        [
+          "Slides: assertion headlines and one idea per slide",
+          "Practice: slides for an English demo",
+        ],
+        [
+          "Questions and answers: clarify, answer, check understanding",
+          "Practice: a Q&A session in pairs",
+        ],
+        "A recording of the product demo in English with subtitles",
+      ],
+      [
+        [
+          "Business correspondence: request, reply, reminder",
+          "Practice: a letter offering a pilot to a partner abroad",
+        ],
+        ["Calls: stand-up, agenda, agreements", "Practice: the team's stand-up in English"],
+        [
+          "Intercultural communication in a distributed team",
+          "Practice: call notes and a follow-up letter",
+        ],
+        "Correspondence with a user abroad: a letter, a call and a summary",
+      ],
+    ],
+    {
+      web: "English documentation and a landing page for a SaaS product",
+      ai: "An English user guide for the agent: what it can and cannot do",
+      ml: "An English model card: data, metrics, limitations",
+      mobile: "The app's store listing and help pages in English",
+      iot: "An English device manual: connection and safety",
+      fintech: "English documentation of a payment API with request examples",
+    },
+  ),
   "studio-mvp": course(
     [
       [

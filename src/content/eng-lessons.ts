@@ -1,11 +1,13 @@
 // Lessons of Proto AI Engineering disciplines. A discipline with lessons is a course: core lessons
 // follow its five core topics, a project lesson builds its product layer, and track lessons teach
 // the project topic of each direction. The structure, the code and the English material are
-// shared by all languages (eng-python-code.ts, eng-db-code.ts, eng-english-code.ts); the text is
-// eng-python.ts, eng-db.ts and eng-english.ts with their translations in kk/, en/, uz/ and ky/.
+// shared by all languages (eng-python-code.ts, eng-db-code.ts, eng-english-code.ts,
+// eng-prof-english-code.ts); the text is eng-python.ts, eng-db.ts, eng-english.ts and
+// eng-prof-english.ts with their translations in kk/, en/, uz/ and ky/.
 // Research and decisions: docs/research/2026-11-engineering-lms.md.
 import { dbLessons } from "./eng-db-code";
 import { englishLessons } from "./eng-english-code";
+import { profEnglishLessons } from "./eng-prof-english-code";
 import { pythonLessons } from "./eng-python-code";
 import type { EngTrack } from "./engineering-plan";
 
@@ -102,4 +104,5 @@ export const engLessonPlans: Readonly<Record<string, readonly EngLessonPlan[]>> 
   python: pythonLessons,
   db: dbLessons,
   english: englishLessons,
+  "prof-english": profEnglishLessons,
 };

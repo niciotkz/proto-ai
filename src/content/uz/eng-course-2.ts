@@ -376,6 +376,90 @@ export const year2: EngCoursesText = {
     },
   ),
 
+  "prof-english": course(
+    [
+      [
+        [
+          "Oʻqish strategiyalari: koʻz yugurtirish, qidirish, batafsil oʻqish",
+          "Amaliyot: Pythonning rasmiy hujjatlaridan javob topish",
+        ],
+        [
+          "Hujjat janrlari: tutorial, how-to, reference, explanation",
+          "Amaliyot: besh hujjat sahifasining janrini aniqlash",
+        ],
+        [
+          "API maʼlumotnomasi va kod misollarini oʻqish",
+          "Amaliyot: hujjat boʻlimini ingliz tilida qayta hikoya qilish",
+        ],
+        "Loyiha foydalanadigan kutubxona hujjatlari boʻyicha konspekt-glossariy",
+      ],
+      [
+        [
+          "README: maqsadi, oʻrnatish, ishga tushirish misoli",
+          "Amaliyot: loyiha repozitoriyi uchun inglizcha README",
+        ],
+        [
+          "Issue: takrorlash qadamlari, kutilgan va haqiqiy natija",
+          "Amaliyot: topilgan xatolar boʻyicha uchta issue",
+        ],
+        [
+          "Pull request va kod-review izohlari: xushmuomala va aniq",
+          "Amaliyot: pull request tavsifi va izohlarga javoblar",
+        ],
+        "Loyiha repozitoriyi uchun ingliz tilidagi README va CONTRIBUTING",
+      ],
+      [
+        [
+          "Dasturlash leksikasi: harakat feʼllari, modallik, aniqlik",
+          "Amaliyot: noaniq talablarni aniq qilib qayta yozish",
+        ],
+        [
+          "Texnik matnlarda sonlar, birliklar, taqqoslashlar va shartlar",
+          "Amaliyot: loyiha metrikalari grafigini tasvirlash",
+        ],
+        [
+          "Tarjimonning soxta doʻstlari va tipik xatolar",
+          "Amaliyot: texnik matnning mashina tarjimasini tahrirlash",
+        ],
+        "Loyihaning ikki tilli lugʻati: hujjatlardan misollar bilan 50 ta termin",
+      ],
+      [
+        ["Texnik maʼruza va demo tuzilishi", "Amaliyot: 3 daqiqalik mahsulot demosi"],
+        [
+          "Slaydlar: sarlavha-tasdiq va har slaydda bitta fikr",
+          "Amaliyot: inglizcha demo uchun slaydlar",
+        ],
+        [
+          "Savol-javob: aniqlashtirish, javob berish, tushunishni tekshirish",
+          "Amaliyot: juftlikda savol-javob sessiyasi",
+        ],
+        "Mahsulotning subtitrli inglizcha demosi yozuvi",
+      ],
+      [
+        [
+          "Ishbilarmonlik yozishmasi: soʻrov, javob, eslatma",
+          "Amaliyot: xorijiy hamkorga pilot taklifi bilan xat",
+        ],
+        [
+          "Qoʻngʻiroqlar: stendap, kun tartibi, kelishuvlar",
+          "Amaliyot: jamoaning ingliz tilidagi stendapi",
+        ],
+        [
+          "Taqsimlangan jamoada madaniyatlararo kommunikatsiya",
+          "Amaliyot: qoʻngʻiroq bayonnomasi va natijalar haqida xat",
+        ],
+        "Xorijiy foydalanuvchi bilan yozishma: xat, qoʻngʻiroq, yakuniy xulosa",
+      ],
+    ],
+    {
+      web: "SaaS mahsulotining inglizcha hujjatlari va lendingi",
+      ai: "Agentning ingliz tilidagi foydalanuvchi qoʻllanmasi: imkoniyatlar va cheklovlar",
+      ml: "Ingliz tilidagi model kartasi (model card): maʼlumotlar, metrikalar, cheklovlar",
+      mobile: "Doʻkonlar uchun ilova tavsifi va ingliz tilidagi yordam sahifalari",
+      iot: "Qurilmaning ingliz tilidagi yoʻriqnomasi: ulash va xavfsizlik",
+      fintech: "Soʻrov misollari bilan toʻlov API ning inglizcha hujjatlari",
+    },
+  ),
   "studio-mvp": course(
     [
       [

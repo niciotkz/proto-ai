@@ -11,7 +11,7 @@ export type EngProjectBasis = "track" | "domain";
 export const engProjectBasis: Readonly<Record<string, EngProjectBasis>> = {
   hist: "domain",
   lang: "domain",
-  english: "track",
+  english: "domain",
   ict: "track",
   pe: "domain",
   python: "track",
@@ -25,6 +25,7 @@ export const engProjectBasis: Readonly<Record<string, EngProjectBasis>> = {
   db: "track",
   "web-1": "track",
   se: "track",
+  "prof-english": "track",
   "studio-mvp": "track",
   politics: "domain",
   "web-2": "track",
@@ -215,21 +216,24 @@ export const engMaterials: Readonly<Record<string, readonly EngMaterial[]>> = {
   ],
   english: [
     m({
-      kind: "book",
-      title: "Oxford English for Information Technology",
-      by: "Eric H. Glendinning, John McEwan",
-      year: 2006,
-    }),
-    m({
-      kind: "book",
-      title: "English Vocabulary in Use",
-      by: "Michael McCarthy, Felicity O'Dell",
+      kind: "law",
+      title: "Типовая учебная программа общеобразовательной дисциплины «Иностранный язык»",
+      by: "МОН РК",
+      year: 2018,
+      url: "https://adilet.zan.kz/rus/docs/V1800017651",
     }),
     m({
       kind: "docs",
-      title: "Google developer documentation style guide",
-      by: "Google",
-      url: "https://developers.google.com/style",
+      title: "Common European Framework of Reference for Languages: Companion Volume",
+      by: "Council of Europe",
+      year: 2020,
+    }),
+    m({ kind: "book", title: "Essential Grammar in Use", by: "Raymond Murphy" }),
+    m({ kind: "book", title: "English Grammar in Use", by: "Raymond Murphy" }),
+    m({
+      kind: "book",
+      title: "English Vocabulary in Use: Pre-intermediate and Intermediate",
+      by: "Stuart Redman",
     }),
     m({
       kind: "course",
@@ -453,6 +457,30 @@ export const engMaterials: Readonly<Record<string, readonly EngMaterial[]>> = {
       title: "The Pragmatic Programmer",
       by: "David Thomas, Andrew Hunt",
       year: 2019,
+    }),
+  ],
+  "prof-english": [
+    m({
+      kind: "book",
+      title: "Oxford English for Information Technology",
+      by: "Eric H. Glendinning, John McEwan",
+      year: 2006,
+    }),
+    m({
+      kind: "book",
+      title: "Infotech: English for Computer Users",
+      by: "Santiago Remacha Esteras",
+    }),
+    m({
+      kind: "book",
+      title: "English Vocabulary in Use",
+      by: "Michael McCarthy, Felicity O'Dell",
+    }),
+    m({
+      kind: "docs",
+      title: "Google developer documentation style guide",
+      by: "Google",
+      url: "https://developers.google.com/style",
     }),
   ],
   "studio-mvp": [

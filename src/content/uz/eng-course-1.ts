@@ -180,84 +180,87 @@ export const year1: EngCoursesText = {
     [
       [
         [
-          "Oʻqish strategiyalari: koʻz yugurtirish, qidirish, batafsil oʻqish",
-          "Amaliyot: Pythonning rasmiy hujjatlaridan javob topish",
+          "Men va oilam: shaxsiy maʼlumotlar, tashqi koʻrinish, xarakter; to be, Present Simple, have got",
+          "Amaliyot: anketa va oʻzingiz hamda oilangiz haqida hikoya",
         ],
         [
-          "Hujjat janrlari: tutorial, how-to, reference, explanation",
-          "Amaliyot: besh hujjat sahifasining janrini aniqlash",
+          "Uy va kun tartibi, oiladagi avlodlar; there is / there are, Present Continuous",
+          "Amaliyot: doʻstga uyingiz va odatiy kuningiz haqida xat",
         ],
         [
-          "API maʼlumotnomasi va kod misollarini oʻqish",
-          "Amaliyot: hujjat boʻlimini ingliz tilida qayta hikoya qilish",
+          "Salomatlik, sport, ovqatlanish va dam olish; sanaladigan va sanalmaydigan otlar, should va must",
+          "Amaliyot: birinchi kurs talabasiga sogʻlom turmush tarzi haqida maslahatlar",
         ],
-        "Loyiha foydalanadigan kutubxona hujjatlari boʻyicha konspekt-glossariy",
+        "A2 portfoliosi: anketa, oʻzingiz haqida hikoya va doʻstga xat",
       ],
       [
         [
-          "README: maqsadi, oʻrnatish, ishga tushirish misoli",
-          "Amaliyot: loyiha repozitoriyi uchun inglizcha README",
+          "Dunyo xaritasi: Qozogʻiston va ingliz tilida soʻzlashuvchi mamlakatlar; geografik nomlar bilan artikllar, sifat darajalari",
+          "Amaliyot: chet ellik talaba uchun mamlakat haqida maʼlumotnoma",
         ],
         [
-          "Issue: takrorlash qadamlari, kutilgan va haqiqiy natija",
-          "Amaliyot: topilgan xatolar boʻyicha uchta issue",
+          "Shaharlar va diqqatga sazovor joylar: Astana, Almati, London, Vashington; Past Simple, yoʻl koʻrsatish",
+          "Amaliyot: mehmon uchun ona shahringiz boʻylab yoʻnalish",
         ],
         [
-          "Pull request va kod-review izohlari: xushmuomala va aniq",
-          "Amaliyot: pull request tavsifi va izohlarga javoblar",
+          "Urf-odatlar, anʼanalar va bayramlar: Navroʻz, Mustaqillik kuni, Rojdestvo, Minnatdorchilik kuni; Past Continuous",
+          "Amaliyot: tabriknoma va bayram haqida hikoya",
         ],
-        "Loyiha repozitoriyi uchun ingliz tilidagi README va CONTRIBUTING",
+        "Shahringiz boʻyicha ingliz tilidagi kichik yoʻlboshlovchi",
       ],
       [
         [
-          "Dasturlash leksikasi: harakat feʼllari, modallik, aniqlik",
-          "Amaliyot: noaniq talablarni aniq qilib qayta yozish",
+          "Mening universitetim: talabalik hayoti, fanlar, dars jadvali; Present Perfect",
+          "Amaliyot: chet ellik talabaga universitetingiz haqida xat va «My university» onlayn suhbati",
         ],
         [
-          "Texnik matnlarda sonlar, birliklar, taqqoslashlar va shartlar",
-          "Amaliyot: loyiha metrikalari grafigini tasvirlash",
+          "Kelajakdagi kasb: IT kasblari, koʻnikmalar va rejalar; will, going to, rejalar uchun Present Continuous",
+          "Amaliyot: kelajakdagi kasbingiz haqida ikki daqiqalik hikoya",
         ],
         [
-          "Tarjimonning soxta doʻstlari va tipik xatolar",
-          "Amaliyot: texnik matnning mashina tarjimasini tahrirlash",
+          "Taʼlim va akademik mobillik: Qozogʻiston, Buyuk Britaniya va AQSh taʼlim tizimlari, Boloniya jarayoni; shart gaplar",
+          "Amaliyot: almashinuv dasturi uchun motivatsion xat",
         ],
-        "Loyihaning ikki tilli lugʻati: hujjatlardan misollar bilan 50 ta termin",
-      ],
-      [
-        ["Texnik maʼruza va demo tuzilishi", "Amaliyot: 3 daqiqalik mahsulot demosi"],
-        [
-          "Slaydlar: sarlavha-tasdiq va har slaydda bitta fikr",
-          "Amaliyot: inglizcha demo uchun slaydlar",
-        ],
-        [
-          "Savol-javob: aniqlashtirish, javob berish, tushunishni tekshirish",
-          "Amaliyot: juftlikda savol-javob sessiyasi",
-        ],
-        "Mahsulotning subtitrli inglizcha demosi yozuvi",
+        "Motivatsion xat va universitetingiz haqida videohikoya",
       ],
       [
         [
-          "Ishbilarmonlik yozishmasi: soʻrov, javob, eslatma",
-          "Amaliyot: xorijiy hamkorga pilot taklifi bilan xat",
+          "Zamonaviy jamiyatda oila: rollar, oila byudjeti, chet elda uy-joy ijarasi; Present Perfect va Past Simple, modal feʼllar",
+          "Amaliyot: uy egasiga soʻrov xati",
         ],
         [
-          "Qoʻngʻiroqlar: stendap, kun tartibi, kelishuvlar",
-          "Amaliyot: jamoaning ingliz tilidagi stendapi",
+          "Sayohat va turizm: taʼtilni rejalashtirish, bron qilish, safardagi muammolar; kelasi zamonni ifodalash usullari",
+          "Amaliyot: sayyohlar uchun Qozogʻiston haqida buklet",
         ],
         [
-          "Taqsimlangan jamoada madaniyatlararo kommunikatsiya",
-          "Amaliyot: qoʻngʻiroq bayonnomasi va natijalar haqida xat",
+          "Qozogʻiston: tarix, davlat ramzlari, iqtisodiyot va buyuk shaxslar — Abay, Forobiy, Qurmangʻazi; majhul nisbat",
+          "Amaliyot: matn bayoni va buyuk shaxs haqida maʼruza",
         ],
-        "Xorijiy foydalanuvchi bilan yozishma: xat, qoʻngʻiroq, yakuniy xulosa",
+        "Qozogʻiston haqida buklet va uning tarixi yoki madaniyati haqidagi maqola bayoni",
+      ],
+      [
+        [
+          "Fan, texnologiya va ekologiya: innovatsiyalar, yashil energetika, EXPO-2017; nisbiy ergash gaplar, bogʻlovchi soʻzlar",
+          "Amaliyot: ilmiy-ommabop maqolaga annotatsiya",
+        ],
+        [
+          "Yangiliklar, OAV va reklama: faktlar va fikrlar, reklama usullari; oʻzlashtirma gap",
+          "Amaliyot: «tarafdor va qarshi» essesi",
+        ],
+        [
+          "Kasb va mehnat bozori: kompetensiyalar, rezyume, ilova xat, ish suhbati; gerundiy va infinitiv",
+          "Amaliyot: rezyume, ilova xat va sinov suhbati",
+        ],
+        "B1 portfoliosi: esse, rezyume, ilova xat va suhbat yozuvi",
       ],
     ],
     {
-      web: "SaaS mahsulotining inglizcha hujjatlari va lendingi",
-      ai: "Agentning ingliz tilidagi foydalanuvchi qoʻllanmasi: imkoniyatlar va cheklovlar",
-      ml: "Ingliz tilidagi model kartasi (model card): maʼlumotlar, metrikalar, cheklovlar",
-      mobile: "Doʻkonlar uchun ilova tavsifi va ingliz tilidagi yordam sahifalari",
-      iot: "Qurilmaning ingliz tilidagi yoʻriqnomasi: ulash va xavfsizlik",
-      fintech: "Soʻrov misollari bilan toʻlov API ning inglizcha hujjatlari",
+      edu: "Chet ellik talabalar uchun qoʻllanma: universitet, shahar, urf-odatlar",
+      health: "Talabalar uchun sogʻlom turmush tarzi kampaniyasi: plakat va nutq",
+      agro: "Chet ellik mehmonlar uchun mintaqa taomlari va mahsulotlari haqida buklet",
+      fin: "Talaba byudjeti: kursdoshlar soʻrovnomasi va natijalar taqdimoti",
+      gov: "Chet elliklar uchun Qozogʻiston davlat ramzlari va bayramlari boʻyicha qoʻllanma",
+      industry: "Chet ellik hamkorlar uchun mintaqa korxonasiga ekskursiya",
     },
   ),
 

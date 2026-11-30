@@ -27,6 +27,7 @@ import {
   WritingTask,
 } from "@/components/lms/eng-lesson-ui";
 import { sectionClass, useEngineering } from "@/components/lms/engineering-ui";
+import { EngPageSkeleton } from "@/components/lms/eng-skeleton";
 import { Markdown } from "@/components/lms/markdown";
 import {
   courseProgress,
@@ -40,6 +41,10 @@ import { cn } from "@/lib/utils";
 import { lmsStrings } from "@/lms/strings";
 
 export const Route = createFileRoute("/engineering/$disciplineId/$lessonId")({
+  // Rendered in the browser only: the server bundle (a Worker with a 3 MiB limit) carries no
+  // lesson or syllabus text (lib/eng-lessons.ts, lib/eng-syllabus.ts).
+  ssr: false,
+  pendingComponent: EngPageSkeleton,
   // The lesson text comes in the reader's language only; a language switch reloads it. The
   // import is dynamic so that the route tree every page loads carries none of it.
   loader: async ({ params, context }) => {

@@ -154,6 +154,8 @@ export const engineering: (typeof source)["ru"] = {
     lessons: "Darslar",
     lessonsLead:
       "Kodni ishga tushiradigan nazariya, avtomatik tekshiriladigan topshiriqlar va kviz. Python toʻgʻridan-toʻgʻri brauzerda ishlaydi.",
+    lessonsLeadLanguage:
+      "Tinglash mumkin boʻlgan matnlar, avtomatik tekshiriladigan yozma topshiriqlar va kviz — hammasi toʻgʻridan-toʻgʻri brauzerda.",
     topic: (n: number) => `${n}-mavzu`,
     forDirection: "Yoʻnalishingiz uchun",
     otherDirections: "Boshqa yoʻnalishlar darslari",

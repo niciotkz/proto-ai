@@ -12,29 +12,40 @@ type Steps = Readonly<Record<string, readonly string[]>>;
 
 type TextModules = Readonly<Record<ContentLocale, () => Promise<EngLessonTexts>>>;
 
-const textModules: Readonly<Record<string, TextModules>> = {
-  python: {
-    ru: () => import("@/content/eng-python").then((module) => module.pythonText),
-    kk: () => import("@/content/kk/eng-python").then((module) => module.pythonText),
-    en: () => import("@/content/en/eng-python").then((module) => module.pythonText),
-    uz: () => import("@/content/uz/eng-python").then((module) => module.pythonText),
-    ky: () => import("@/content/ky/eng-python").then((module) => module.pythonText),
-  },
-  db: {
-    ru: () => import("@/content/eng-db").then((module) => module.dbText),
-    kk: () => import("@/content/kk/eng-db").then((module) => module.dbText),
-    en: () => import("@/content/en/eng-db").then((module) => module.dbText),
-    uz: () => import("@/content/uz/eng-db").then((module) => module.dbText),
-    ky: () => import("@/content/ky/eng-db").then((module) => module.dbText),
-  },
-  english: {
-    ru: () => import("@/content/eng-english").then((module) => module.englishText),
-    kk: () => import("@/content/kk/eng-english").then((module) => module.englishText),
-    en: () => import("@/content/en/eng-english").then((module) => module.englishText),
-    uz: () => import("@/content/uz/eng-english").then((module) => module.englishText),
-    ky: () => import("@/content/ky/eng-english").then((module) => module.englishText),
-  },
-};
+// The course and lesson pages render in the browser only (ssr: false on their routes), so the
+// server bundle, a Cloudflare Worker with a 3 MiB limit, leaves the lesson text out.
+const textModules: Readonly<Record<string, TextModules>> = import.meta.env.SSR
+  ? {}
+  : {
+      python: {
+        ru: () => import("@/content/eng-python").then((module) => module.pythonText),
+        kk: () => import("@/content/kk/eng-python").then((module) => module.pythonText),
+        en: () => import("@/content/en/eng-python").then((module) => module.pythonText),
+        uz: () => import("@/content/uz/eng-python").then((module) => module.pythonText),
+        ky: () => import("@/content/ky/eng-python").then((module) => module.pythonText),
+      },
+      db: {
+        ru: () => import("@/content/eng-db").then((module) => module.dbText),
+        kk: () => import("@/content/kk/eng-db").then((module) => module.dbText),
+        en: () => import("@/content/en/eng-db").then((module) => module.dbText),
+        uz: () => import("@/content/uz/eng-db").then((module) => module.dbText),
+        ky: () => import("@/content/ky/eng-db").then((module) => module.dbText),
+      },
+      english: {
+        ru: () => import("@/content/eng-english").then((module) => module.englishText),
+        kk: () => import("@/content/kk/eng-english").then((module) => module.englishText),
+        en: () => import("@/content/en/eng-english").then((module) => module.englishText),
+        uz: () => import("@/content/uz/eng-english").then((module) => module.englishText),
+        ky: () => import("@/content/ky/eng-english").then((module) => module.englishText),
+      },
+      "prof-english": {
+        ru: () => import("@/content/eng-prof-english").then((module) => module.profEnglishText),
+        kk: () => import("@/content/kk/eng-prof-english").then((module) => module.profEnglishText),
+        en: () => import("@/content/en/eng-prof-english").then((module) => module.profEnglishText),
+        uz: () => import("@/content/uz/eng-prof-english").then((module) => module.profEnglishText),
+        ky: () => import("@/content/ky/eng-prof-english").then((module) => module.profEnglishText),
+      },
+    };
 
 const loaded = new Map<string, Promise<EngLessonTexts | undefined>>();
 

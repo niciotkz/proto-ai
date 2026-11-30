@@ -180,81 +180,87 @@ export const year1: EngCoursesText = {
     [
       [
         [
-          "Reading strategies: skimming, scanning, close reading",
-          "Practice: finding an answer in the official Python documentation",
+          "Me and my family: personal details, appearance, character; to be, Present Simple, have got",
+          "Practice: a form and a short text about yourself and your family",
         ],
         [
-          "Documentation genres: tutorial, how-to, reference, explanation",
-          "Practice: identifying the genre of five documentation pages",
+          "Home and daily routine, generations in the family; there is / there are, Present Continuous",
+          "Practice: a letter to a friend about your home and a usual day",
         ],
         [
-          "Reading an API reference and code examples",
-          "Practice: retelling a documentation section in English",
+          "Health, sport, food and free time; countable and uncountable nouns, should and must",
+          "Practice: advice on a healthy lifestyle for a first-year student",
         ],
-        "Notes and a glossary from the documentation of a library the project uses",
+        "Portfolio A2: a form, a text about yourself and a letter to a friend",
       ],
       [
         [
-          "README: purpose, installation, a run example",
-          "Practice: an English README for the project repository",
+          "The map of the world: Kazakhstan and English-speaking countries; articles with place names, comparatives and superlatives",
+          "Practice: a country fact file for an international student",
         ],
         [
-          "Issues: steps to reproduce, expected and actual result",
-          "Practice: three issues for bugs found",
+          "Cities and sights: Astana, Almaty, London, Washington; Past Simple, giving directions",
+          "Practice: a route around your home town for a guest",
         ],
         [
-          "Pull requests and code review comments: polite and precise",
-          "Practice: a pull request description and replies to comments",
+          "Customs, traditions and holidays: Nauryz, Independence Day, Christmas, Thanksgiving; Past Continuous",
+          "Practice: a greeting card and a story about a holiday",
         ],
-        "README and CONTRIBUTING for the project repository in English",
+        "A short guide to your city in English",
       ],
       [
         [
-          "The vocabulary of development: action verbs, modality, precision",
-          "Practice: rewriting vague requirements precisely",
+          "My university: student life, subjects, the timetable; Present Perfect",
+          "Practice: a letter to a student abroad about your university and an online talk, “My university”",
         ],
         [
-          "Numbers, units, comparisons and conditions in technical texts",
-          "Practice: describing a chart of project metrics",
+          "The future profession: jobs in IT, skills and plans; will, going to, Present Continuous for plans",
+          "Practice: a two-minute talk about your future profession",
         ],
         [
-          "False friends and typical mistakes",
-          "Practice: editing a machine translation of a technical text",
+          "Education and academic mobility: the education systems of Kazakhstan, the UK and the USA, the Bologna Process; conditionals",
+          "Practice: a motivation letter for an exchange programme",
         ],
-        "A bilingual project dictionary: 50 terms with examples from documentation",
-      ],
-      [
-        ["The structure of a technical talk and a demo", "Practice: a 3-minute product demo"],
-        [
-          "Slides: assertion headlines and one idea per slide",
-          "Practice: slides for an English demo",
-        ],
-        [
-          "Questions and answers: clarify, answer, check understanding",
-          "Practice: a Q&A session in pairs",
-        ],
-        "A recording of the product demo in English with subtitles",
+        "A motivation letter and a video about your university",
       ],
       [
         [
-          "Business correspondence: request, reply, reminder",
-          "Practice: a letter offering a pilot to a partner abroad",
+          "The family in modern society: roles, the family budget, renting a flat abroad; Present Perfect and Past Simple, modal verbs",
+          "Practice: an enquiry letter to a landlord",
         ],
-        ["Calls: stand-up, agenda, agreements", "Practice: the team's stand-up in English"],
         [
-          "Intercultural communication in a distributed team",
-          "Practice: call notes and a follow-up letter",
+          "Travel and tourism: planning a holiday, booking, problems on a trip; ways to talk about the future",
+          "Practice: a brochure about Kazakhstan for tourists",
         ],
-        "Correspondence with a user abroad: a letter, a call and a summary",
+        [
+          "Kazakhstan: history, state symbols, the economy and great people: Abai, al-Farabi, Kurmangazy; the passive voice",
+          "Practice: a summary of a text and a talk about a great person",
+        ],
+        "A brochure about Kazakhstan and a summary of an article on its history or culture",
+      ],
+      [
+        [
+          "Science, technology and the environment: innovation, green energy, EXPO-2017; relative clauses, linking words",
+          "Practice: an abstract of a popular science article",
+        ],
+        [
+          "News, the media and advertising: facts and opinions, advertising techniques; reported speech",
+          "Practice: a for-and-against essay",
+        ],
+        [
+          "The profession and the job market: competences, a CV, a cover letter, a job interview; gerunds and infinitives",
+          "Practice: a CV, a cover letter and a mock interview",
+        ],
+        "Portfolio B1: an essay, a CV, a cover letter and a recorded interview",
       ],
     ],
     {
-      web: "English documentation and a landing page for a SaaS product",
-      ai: "An English user guide for the agent: what it can and cannot do",
-      ml: "An English model card: data, metrics, limitations",
-      mobile: "The app's store listing and help pages in English",
-      iot: "An English device manual: connection and safety",
-      fintech: "English documentation of a payment API with request examples",
+      edu: "A guide for international students: the university, the city, customs",
+      health: "A healthy lifestyle campaign for students: a poster and a talk",
+      agro: "A brochure about the food and produce of the region for guests from abroad",
+      fin: "A student budget: a survey of classmates and a presentation of the results",
+      gov: "A guide to the state symbols and holidays of Kazakhstan for foreigners",
+      industry: "A tour of a local company for partners from abroad",
     },
   ),
 

@@ -1,1385 +1,1429 @@
-// The course "Foreign language (English)" of Proto AI Engineering: the structure of its lessons and
-// the English material, shared by all languages. Core lessons follow the rows of the discipline's
-// plan (eng-course-1.ts); the course runs over two semesters, so each lesson covers two weeks.
-// Examples are English texts about the teacher's agent (lang "en": read them, listen to them),
-// the Parsons problems order the lines of a text, and the tasks are writing checked by rules in the
-// browser (src/lib/text-check.ts). src/test/eng-lessons.test.ts checks that every model answer meets
-// its rules and every starter does not. The material uses US spelling, as most documentation does.
+// The course "Foreign language (English)" of Proto AI Engineering: General English of semesters
+// 1–2 after the standard curriculum of the Ministry of Education (2018): the social and everyday
+// sphere at A2, the sociocultural and academic spheres at B1, and the B2 topics (science and the
+// environment, the media, the job market) at the end. The language of the profession follows in
+// semester 3 (eng-prof-english-code.ts). Core lessons follow the rows of the discipline's plan
+// (eng-course-1.ts); the course runs over two semesters, so each lesson covers two weeks. The
+// structure and the English material are shared by all languages; the material uses British
+// spelling, like the course books of the reading list (the professional course uses US spelling,
+// like documentation). src/test/eng-lessons.test.ts checks that every model answer meets its
+// rules and every starter does not.
 import { en } from "./eng-code-util";
 import type { EngLessonPlan } from "./eng-lessons";
 
-const weekdays = ["by Monday", "by Tuesday", "by Wednesday", "by Thursday", "by Friday"];
+const core = (week: number) => ({
+  kind: "core" as const,
+  topic: Math.floor((week - 1) / 3),
+  week,
+  minutes: 45,
+  ai: 2,
+  language: "en" as const,
+});
 
 export const englishLessons: readonly EngLessonPlan[] = [
-  // ── Topic 1: reading technical documentation ──────────────────────────────────────────────
+  // ── Topic 1: me and my life (A2) ───────────────────────────────────────────────────────────
   {
-    id: "reading",
-    kind: "core",
-    topic: 0,
-    week: 1,
-    minutes: 45,
-    ai: 2,
-    language: "en",
+    id: "family",
+    ...core(1),
     examples: [
       {
         lang: "en",
         code: en`
-          checker.check_steps(steps, *, strict=False)
+          STUDENT FORM
+          First name:    Aigerim
+          Surname:       Sadykova
+          Date of birth: 14/03/2008
+          City:          Pavlodar
+          Programme:     Software Engineering, year 1
+          Email:         aigerim.s@example.com
 
-          Check every step of a solution and return a list of errors.
-
-          Each step is a string such as "3/4 + 1/4 = 1". Steps are checked in order;
-          an error in one step does not stop the check of the next ones.
-
-          Parameters
-            steps (list[str]): the steps of one solution, in order.
-            strict (bool): if True, a step without "=" raises ValueError.
-                           Default: False, such steps are skipped.
-
-          Returns
-            A list of Error objects. An empty list means the solution is correct.
-
-          Note: fractions are compared after reduction, so "2/4" equals "1/2".
+          About me
+          Hi! My name is Aigerim. I'm 18 and I'm from Pavlodar.
+          I'm a first-year student. I study software engineering.
+          I live in a student hostel with two other girls.
+          In my free time I play volleyball and read science fiction.
         `,
       },
       {
         lang: "en",
         code: en`
-          Changed in version 0.4: check_steps() accepts mixed numbers such as "1 1/2".
-
-          Deprecated since version 0.5: check_all() will be removed in 1.0.
-          Use check_set() instead.
-
-          Warning: the checker does not read handwriting. Upload typed steps
-          or a photo that has passed text recognition.
+          My family is not very big. There are five of us.
+          My father, Nurlan, is an engineer. He's tall and quiet, and he has got a grey beard.
+          My mother, Saule, is a maths teacher. She's kind, patient and very organised.
+          My brother Daniyar is 22. He has got short dark hair, and he's really funny.
+          My little sister Ayana is 9. She loves drawing.
+          My grandparents live near us. My grandmother tells the best stories in the family.
         `,
       },
       {
         lang: "en",
         code: en`
-          Question: What happens if a step has no "="?
-          Where:    check_steps(), parameter strict
-          Answer:   By default, the step is skipped. With strict=True,
-                    the function raises ValueError.
-          Source:   docs/reference/check_steps.md
+          to be           I am (I'm) • you / we / they are • he / she / it is
+                          Are you a student? — Yes, I am. / No, I'm not.
+
+          Present Simple  I live in Pavlodar. • She lives in Astana.
+                          Do you play volleyball? • Does he work at a bank?
+                          He doesn't like coffee.
+
+          have got        I have got (I've got) a sister. • She has got (she's got) blue eyes.
+                          Have you got a brother? — Yes, I have. / No, I haven't.
         `,
       },
     ],
     parsons: [
-      "Read the question and choose two key words.",
-      "Skim the page: headings, code and bold text.",
-      "Scan for the key words with Ctrl+F.",
-      "Read the paragraph around them closely.",
-      "Write the answer in one sentence and add the link.",
+      "Hello! My name is Timur.",
+      "I'm 17 and I'm from Shymkent.",
+      "Now I'm a first-year student in Astana.",
+      "There are four people in my family: my parents, my sister and me.",
+      "My sister Dana is 24. She's a doctor.",
+      "And what about you? Tell me about your family!",
     ],
     practice: [
       {
         starter: en`
-          1. What does check_steps() return? It returns ___.
-          2. Which error can strict mode raise? ___
-          3. Since which version is check_all() deprecated? Since version ___.
-          4. What should you use instead of check_all()? ___
+          My name ___ Aigerim. I ___ 18 years old.
+          My father ___ (work) at a power plant.
+          My brother ___ got short dark hair.
+          ___ your sister live in Almaty?
         `,
         solution: en`
-          1. What does check_steps() return? It returns a list of Error objects.
-          2. Which error can strict mode raise? ValueError
-          3. Since which version is check_all() deprecated? Since version 0.5.
-          4. What should you use instead of check_all()? check_set()
+          My name is Aigerim. I am 18 years old.
+          My father works at a power plant.
+          My brother has got short dark hair.
+          Does your sister live in Almaty?
         `,
         rules: [
-          { all: ["a list of error", "ValueError", "version 0.5", "check_set()"] },
-          { none: ["___"] },
-        ],
-      },
-      {
-        starter: "",
-        solution:
-          "check_steps() raises ValueError only in strict mode, when one of the steps has no equals sign. Without strict mode, such a step is simply skipped.",
-        rules: [
-          { all: ["strict", "ValueError"] },
-          { none: ["a step without"] },
-          { words: [12, 45] },
-        ],
-      },
-    ],
-    quiz: [1, 0, 2],
-  },
-  {
-    id: "doc-types",
-    kind: "core",
-    topic: 0,
-    week: 2,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Tutorial
-            In this tutorial, we will check our first set of works.
-            You will need about 15 minutes.
-
-          How-to guide
-            How to export a report to PDF
-            1. Open the report.  2. Click Export.  3. Choose PDF.
-
-          Reference
-            export_report(report, format="html")
-            Return the report as a file in the given format.
-
-          Explanation
-            Why the checker reduces fractions first
-            Students often write 2/4 instead of 1/2, and both answers are correct.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Tutorial:     Now let's run the checker on the folder you created.
-          How-to:       Run the checker on the folder: python -m checker works/
-          Reference:    --out PATH   Folder for the report. Default: ./report
-          Explanation:  The report goes to a separate folder, so a new check
-                        never overwrites the works themselves.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          I want to...                          Open the...
-          learn the tool from zero              tutorial
-          solve one task right now              how-to guide
-          check a parameter or a default        reference
-          understand why it works this way      explanation
-        `,
-      },
-    ],
-    parsons: [
-      "How to check a set of works",
-      "Before you start, install the checker package.",
-      "1. Put all works of the set in one folder.",
-      "2. Run: python -m checker works/",
-      "3. Open report/index.html in a browser.",
-      "If the report is empty, see Troubleshooting.",
-    ],
-    practice: [
-      {
-        starter: en`
-          Name the genre of each page: tutorial, how-to, reference or explanation.
-
-          A. "How to add a new error type"
-          B. "check_set(folder, *, strict=False): Check every work in a folder."
-          C. "In this tutorial, you will build your first report."
-          D. "Why the agent never shows a student's name to the model"
-          E. "How to run the checker every night"
-
-          A: ___
-          B: ___
-          C: ___
-          D: ___
-          E: ___
-        `,
-        solution: en`
-          Name the genre of each page: tutorial, how-to, reference or explanation.
-
-          A. "How to add a new error type"
-          B. "check_set(folder, *, strict=False): Check every work in a folder."
-          C. "In this tutorial, you will build your first report."
-          D. "Why the agent never shows a student's name to the model"
-          E. "How to run the checker every night"
-
-          A: how-to
-          B: reference
-          C: tutorial
-          D: explanation
-          E: how-to
-        `,
-        rules: [
-          { all: ["A: how-to", "B: reference", "C: tutorial", "D: explanation", "E: how-to"] },
-        ],
-      },
-      {
-        starter: "The --out option sets the folder where the report is saved.",
-        solution:
-          "Use --out to choose the folder for the report: python -m checker works/ --out reports/",
-        rules: [
-          { starts: ["Use", "Add", "Set", "Pass", "Run", "Choose"] },
-          { all: ["--out"] },
-          { words: [4, 25] },
-        ],
-      },
-    ],
-    quiz: [2, 0, 1],
-  },
-  {
-    id: "api-reference",
-    kind: "core",
-    topic: 0,
-    week: 3,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          POST /check
-
-          Checks one student's work and returns the errors found.
-
-          Request body (JSON)
-            work_id   integer   required   ID of the work.
-            steps     array     required   The steps as strings, in order.
-            strict    boolean   optional   Fail on a step without "=". Default: false.
-
-          Response 200
-            errors    array     One object per error: step, kind and hint.
-
-          Errors
-            404   No work with this work_id.
-            422   A step cannot be read.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          curl -X POST https://api.example.com/check \
-            -H "Content-Type: application/json" \
-            -d '{"work_id": 7, "steps": ["2/4 + 1/4 = 3/8"]}'
-
           {
-            "errors": [
-              {"step": 1, "kind": "fractions",
-               "hint": "Add the numerators and keep the denominator."}
-            ]
-          }
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          POST /check takes a work ID and the steps of a solution.
-          It returns a list of errors; each error has a step number, a kind and a hint.
-          If a step cannot be read, the endpoint returns status 422.
-        `,
-      },
-    ],
-    parsons: [
-      "POST /check",
-      "Checks one student's work and returns the errors found.",
-      "Request body: work_id, steps and an optional strict flag.",
-      "Response 200: a list of errors with step, kind and hint.",
-      "Errors: 404 for an unknown work, 422 for a step that cannot be read.",
-      "Example: curl -X POST https://api.example.com/check",
-    ],
-    practice: [
-      {
-        starter: en`
-          POST /check takes ___ and ___.
-          It returns ___.
-          If there is no work with this ID, it returns status ___.
-        `,
-        solution: en`
-          POST /check takes a work ID and the steps of a solution.
-          It returns a list of errors.
-          If there is no work with this ID, it returns status 404.
-        `,
-        rules: [
-          { any: ["work ID", "work_id"] },
-          { all: ["steps", "errors", "404"] },
-          { none: ["___"] },
+            all: ["my name is aigerim", "father works", "brother has got", "does your sister live"],
+          },
+          { any: ["i am 18", "i'm 18"] },
+          { none: ["___", "(work)"] },
         ],
       },
-      {
-        starter: en`
-          GET /report/{set_id}
-          Returns the report for a set of works.
-          Path parameters
-            set_id   integer   required   ID of the set.
-          Query parameters
-            format   string    optional   "html" or "json". Default: "html".
-          Errors
-            404   No set with this set_id.
-
-          Summary:
-        `,
-        solution: en`
-          GET /report/{set_id}
-          Returns the report for a set of works.
-          Path parameters
-            set_id   integer   required   ID of the set.
-          Query parameters
-            format   string    optional   "html" or "json". Default: "html".
-          Errors
-            404   No set with this set_id.
-
-          Summary:
-          GET /report takes the ID of a set and an optional format, html or json.
-          It returns the report for that set. If there is no set with this ID,
-          it returns status 404.
-        `,
-        rules: [
-          { all: ["takes"] },
-          { any: ["if there is no", "if no set", "if the set", "if a set"] },
-          { words: [55, 120] },
-        ],
-      },
-    ],
-    quiz: [0, 2, 1],
-  },
-
-  // ── Topic 2: README, issue and pull request ───────────────────────────────────────────────
-  {
-    id: "readme",
-    kind: "core",
-    topic: 1,
-    week: 4,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          # teacher-agent
-
-          Finds errors in students' math solutions step by step and suggests
-          what to practice next.
-
-          ## Why
-
-          Checking a set of 10 works by hand takes a teacher 43 minutes.
-          With the agent, it takes 26 minutes.
-
-          ## Installation
-
-              pip install -r requirements.txt
-
-          ## Usage
-
-              python -m checker works/
-
-          ## License
-
-          MIT
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Before:  We made a program which will check the works of the students.
-          After:   Checks students' works step by step.
-
-          Before:  You need to install the requirements first.
-          After:   Install the requirements: pip install -r requirements.txt
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          ## Usage
-
-          Check a folder of works:
-
-              python -m checker works/
-
-          You should see:
-
-              Checked 10 works: 7 errors in 4 works.
-              Report: report/index.html
-        `,
-      },
-    ],
-    parsons: [
-      "# teacher-agent",
-      "Finds errors in students' math solutions step by step.",
-      "## Why",
-      "## Installation",
-      "## Usage",
-      "## License",
-    ],
-    practice: [
       {
         starter: "",
-        solution: "Finds errors in students' math solutions and suggests the next exercise.",
+        solution:
+          "Hello! My name is Timur and I'm 17. I'm from Shymkent, but now I live in Astana. I'm a first-year student and I study computer science. There are four people in my family: my parents, my sister and me. My father is a driver and my mother is a nurse. My sister Dana is a doctor. She's kind and very clever. In my free time I play football and learn English.",
         rules: [
-          { starts: ["Finds", "Checks", "Helps", "Shows", "Explains"] },
-          { words: [6, 20] },
-          { none: ["I", "we", "very", "program"] },
-        ],
-      },
-      {
-        starter: en`
-          ## Installation
-
-          ## Usage
-        `,
-        solution: en`
-          ## Installation
-
-              pip install -r requirements.txt
-
-          ## Usage
-
-              python -m checker works/
-
-          You should see a report in report/index.html.
-        `,
-        rules: [
-          { all: ["## Installation", "## Usage", "pip install", "python -m checker"] },
-          { any: ["you should see", "you will see", "you get"] },
+          { any: ["my name is", "i'm", "i am"] },
+          { all: ["family"] },
+          {
+            any: ["mother", "father", "parents", "brother", "sister", "grandmother", "grandfather"],
+          },
+          { words: [50, 90] },
         ],
       },
     ],
     quiz: [1, 2, 0],
   },
   {
-    id: "issues",
-    kind: "core",
-    topic: 1,
-    week: 5,
-    minutes: 45,
-    ai: 2,
-    language: "en",
+    id: "home",
+    ...core(2),
     examples: [
       {
         lang: "en",
         code: en`
-          Title: Correct step is marked as an error when the answer is not reduced
-
-          **Steps to reproduce**
-          1. Create a work with the step "1/4 + 1/4 = 2/4".
-          2. Run python -m checker works/.
-          3. Open the report for this work.
-
-          **Expected behavior**
-          The step is marked as correct: 2/4 equals 1/2.
-
-          **Actual behavior**
-          The step is marked as an arithmetic error.
-
-          **Environment**
-          checker 0.4.2, Python 3.12, Windows 11
+          We live in a flat on the fifth floor of a new building in Astana.
+          There are three rooms: a living room and two bedrooms.
+          There is a small kitchen with a big window.
+          There isn't a balcony, but there are a lot of plants.
+          My favourite place is my desk next to the window.
         `,
       },
       {
         lang: "en",
         code: en`
-          Vague:    The export doesn't work.
-          Precise:  Export to PDF stops with "ValueError: unknown font" after step 2.
-
-          Vague:    The report is wrong.
-          Precise:  The report shows 7 errors; the works contain 5.
+          On weekdays I usually get up at 7.
+          I always have breakfast with my grandmother.
+          Classes start at 9 and finish at 3.
+          I often study in the library after classes.
+          I sometimes cook dinner, but I never wash the dishes. My brother does!
+          At the weekend I visit my parents.
         `,
       },
       {
         lang: "en",
         code: en`
-          Title: Add a CSV export of the report
-
-          It would be helpful to export the report as CSV, so that teachers
-          can open it in a spreadsheet. Would a --format csv option work?
-          I'm happy to open a pull request.
+          Three generations live in our home.
+          My grandmother usually cooks lunch, and my grandfather reads the news.
+          My parents work in the city centre.
+          Right now my grandmother is teaching my little sister a Kazakh song,
+          and my parents are watching a film.
+          In many young families today, both parents work, and grandparents help with the children.
         `,
       },
     ],
     parsons: [
-      "Title: Report counts hidden files as works",
-      "**Steps to reproduce**",
-      "1. Run python -m checker works/ on a folder with 10 works.",
-      "**Expected behavior**",
-      'The report says "Checked 10 works".',
-      "**Actual behavior**",
-      'The report says "Checked 11 works".',
+      "Hi Sam,",
+      "Thanks for your email! Let me tell you about my new home.",
+      "I live in a student hostel near the university.",
+      "My room is on the third floor. There are two beds, two desks and a wardrobe.",
+      "The second bed is Madina's. She's my roommate from Taraz.",
+      "Write soon,",
+      "Aliya",
     ],
     practice: [
       {
-        starter: "It doesn't work!!!",
-        solution: "Export to PDF stops with an error when a work has more than 20 steps",
+        starter: en`
+          ___ a big window in my room.
+          ___ two desks and a wardrobe.
+          I ___ (usually / get up) at 7.
+          Right now my sister ___ (do) her homework.
+        `,
+        solution: en`
+          There is a big window in my room.
+          There are two desks and a wardrobe.
+          I usually get up at 7.
+          Right now my sister is doing her homework.
+        `,
         rules: [
-          { none: ["doesn't work", "!"] },
-          { any: ["when", "if", "after", "with"] },
-          { words: [6, 16] },
+          {
+            all: [
+              "there is a big window",
+              "there are two desks",
+              "i usually get up",
+              "is doing her homework",
+            ],
+          },
+          { none: ["___", "(usually", "(do)"] },
         ],
       },
       {
-        starter: en`
-          Title:
-
-          **Steps to reproduce**
-
-          **Expected behavior**
-
-          **Actual behavior**
-        `,
+        starter: "",
         solution: en`
-          Title: Report counts 11 works when the folder has 10
+          Hi Sam,
 
-          **Steps to reproduce**
-          1. Put 10 works in the folder works/.
-          2. Run python -m checker works/.
-          3. Open report/index.html.
+          Thanks for your email! I live in a student hostel near the university. My room is on the third floor. There are two beds, two desks and a big window. I share the room with Madina, a girl from Taraz. On weekdays I usually get up at 7 and have breakfast in the canteen. Classes finish at 3, and then I often study in the library. At the weekend I sometimes visit my grandparents.
 
-          **Expected behavior**
-          The report says "Checked 10 works".
-
-          **Actual behavior**
-          The report says "Checked 11 works". The hidden file .DS_Store is counted as a work.
+          Write soon,
+          Aliya
         `,
         rules: [
-          { all: ["1.", "10 works", "11 works"] },
-          { none: ["doesn't work"] },
-          { words: [30, 140] },
+          { starts: ["hi", "hello", "dear"] },
+          { any: ["there is", "there are", "there's"] },
+          { any: ["usually", "always", "often", "sometimes", "never"] },
+          { any: ["write soon", "best wishes", "love", "see you", "take care"] },
+          { words: [60, 100] },
+        ],
+      },
+    ],
+    quiz: [1, 0, 2],
+  },
+  {
+    id: "health",
+    ...core(3),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          Five habits of healthy students
+          1. Sleep for seven or eight hours. Don't study all night before an exam.
+          2. Move every day: walk to the university, play volleyball or go to the gym.
+          3. Eat a good breakfast: some porridge, an egg or some fruit.
+          4. Drink water, not a lot of sugary drinks.
+          5. Put your phone away for an hour before bed.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Countable (a / some / many)    an apple, some apples, How many apples?
+          Uncountable (some / much)      some water, some bread, How much sugar?
+          Questions and negatives        Is there any milk? — No, there isn't any milk.
+                                         Are there any eggs? — Yes, there are some eggs.
+          a lot of (with both)           a lot of fruit, a lot of vegetables
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Doctor:  What's the matter?
+          Student: I've got a headache and a sore throat.
+          Doctor:  Have you got a temperature?
+          Student: Yes, a little.
+          Doctor:  You should stay in bed and drink a lot of warm tea.
+                   You mustn't go to classes for two days.
+          Student: Should I take any medicine?
+          Doctor:  Yes, take these tablets after meals.
+        `,
+      },
+    ],
+    parsons: [
+      "Doctor: Good morning. What's the matter?",
+      "Student: I've got a bad cough and a temperature.",
+      "Doctor: When did it start?",
+      "Student: On Monday.",
+      "Doctor: You should stay at home and drink a lot of water.",
+      "Student: Thank you, doctor. Goodbye.",
+    ],
+    practice: [
+      {
+        starter: en`
+          How ___ water do you drink a day?
+          How ___ hours do you sleep?
+          Is there ___ milk in the fridge?
+          You look tired. You ___ go to bed early.
+        `,
+        solution: en`
+          How much water do you drink a day?
+          How many hours do you sleep?
+          Is there any milk in the fridge?
+          You look tired. You should go to bed early.
+        `,
+        rules: [
+          { all: ["how much water", "how many hours", "is there any milk", "you should go"] },
+          { none: ["___"] },
+        ],
+      },
+      {
+        starter: "",
+        solution: en`
+          Dear first-year student,
+
+          University life is busy, so you should take care of your health. You should sleep for at least seven hours, especially before exams. You shouldn't drink a lot of energy drinks. Eat some fruit and vegetables every day and have a good breakfast. You should also move more: walk to classes or join a sports club. And you mustn't forget about your friends!
+
+          Good luck,
+          Asel
+        `,
+        rules: [
+          { any: ["you should", "you shouldn't", "you should not"] },
+          {
+            any: ["sleep", "sport", "walk", "gym", "water", "breakfast", "fruit", "vegetables"],
+          },
+          { none: ["should to", "must to"] },
+          { words: [50, 90] },
+        ],
+      },
+    ],
+    quiz: [1, 2, 0],
+  },
+
+  // ── Topic 2: the world around us (A2) ──────────────────────────────────────────────────────
+  {
+    id: "world",
+    ...core(4),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          Country fact file: Kazakhstan
+          Capital:     Astana
+          Population:  about 20 million
+          Area:        2.7 million square kilometres, the ninth largest country in the world
+          Languages:   Kazakh (the state language), Russian
+          Borders:     Russia, China, Kyrgyzstan, Uzbekistan and Turkmenistan
+          Water:       the Caspian Sea, Lake Balkhash, the Irtysh River
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          English is an official language in more than 50 countries.
+          The United Kingdom: England, Scotland, Wales and Northern Ireland. Capital: London.
+          The United States of America: 50 states. Capital: Washington, D.C.
+          Canada: English and French are official languages. Capital: Ottawa.
+          Australia: a country and a continent. Capital: Canberra.
+          New Zealand: two main islands. Capital: Wellington.
+          Ireland: Capital: Dublin.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          No article     Kazakhstan, Canada, London, Lake Balkhash, Mount Everest
+          the            the UK, the USA, the Caspian Sea, the Irtysh, the Alps
+                         (seas, rivers, mountain ranges; names with United, States, Kingdom)
+
+          Comparatives   Canada is bigger than Kazakhstan.
+                         Winters in Astana are colder than in Almaty.
+          Superlatives   Russia is the largest country in the world.
+                         Kazakhstan is the largest country without a sea coast.
+                         Australia is one of the most beautiful countries to visit.
+        `,
+      },
+    ],
+    parsons: [
+      "Let me tell you three things about Kazakhstan.",
+      "First, it is very big: the ninth largest country in the world.",
+      "Second, it has two big cities: Astana, the capital, and Almaty.",
+      "Finally, it has amazing nature, for example the Charyn Canyon.",
+      "Thank you for listening!",
+    ],
+    practice: [
+      {
+        starter: en`
+          ___ Caspian Sea is ___ (large) lake in the world.
+          Canada is ___ (big) than Kazakhstan.
+          London is the capital of ___ UK.
+          Astana is ___ (cold) than Almaty in winter.
+        `,
+        solution: en`
+          The Caspian Sea is the largest lake in the world.
+          Canada is bigger than Kazakhstan.
+          London is the capital of the UK.
+          Astana is colder than Almaty in winter.
+        `,
+        rules: [
+          { all: ["the caspian sea is the largest", "bigger than", "of the uk", "colder than"] },
+          { none: ["___", "(large)", "(big)", "(cold)", "more big", "more cold"] },
+        ],
+      },
+      {
+        starter: "",
+        solution:
+          "Kazakhstan is in Central Asia, between Russia and China. It is the ninth largest country in the world and the largest country without a sea coast. The capital is Astana, but the biggest city is Almaty. The longest river is the Irtysh. Winters in Astana are colder than in Moscow, and summers are hot and dry. People speak Kazakh and Russian, and many young people also speak English.",
+        rules: [
+          { all: ["capital"] },
+          {
+            any: [
+              "than",
+              "the largest",
+              "the biggest",
+              "the most",
+              "the longest",
+              "the highest",
+              "the oldest",
+            ],
+          },
+          { words: [50, 90] },
+        ],
+      },
+    ],
+    quiz: [1, 2, 0],
+  },
+  {
+    id: "cities",
+    ...core(5),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          Astana: a young capital
+          Astana became the capital of Kazakhstan in 1997. The city stands on the Ishim River.
+          Visit Baiterek: its viewing deck is 97 metres high, and from there you can see
+          the whole city. Walk along the embankment in summer or skate in the central park
+          in winter. Don't miss the National Museum of Kazakhstan, one of the largest museums
+          in Central Asia.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Last summer my family visited London.
+          We arrived on Friday and stayed in a small hotel near Hyde Park.
+          On Saturday we went to the British Museum. It was free!
+          We saw the Tower of London and walked across Tower Bridge.
+          I didn't like the weather (it rained every day), but I loved the city.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          A: Excuse me, how can I get to Khan Shatyr?
+          B: Go straight along this street to the traffic lights.
+             Then turn left and walk for five minutes.
+             It's on your right, opposite the park.
+          A: Is it far?
+          B: No, it's about ten minutes on foot.
+          A: Thank you very much!
+        `,
+      },
+    ],
+    parsons: [
+      "Excuse me, is there a pharmacy near here?",
+      "Yes, there is one on Abai Avenue.",
+      "How do I get there?",
+      "Go straight on and take the second street on the left.",
+      "The pharmacy is next to the bank.",
+      "Thanks a lot!",
+    ],
+    practice: [
+      {
+        starter: en`
+          Last year we ___ (go) to Almaty.
+          We ___ (stay) with my aunt.
+          We ___ (see) the Medeu ice rink.
+          I ___ (not / like) the traffic, but the mountains ___ (be) beautiful.
+        `,
+        solution: en`
+          Last year we went to Almaty.
+          We stayed with my aunt.
+          We saw the Medeu ice rink.
+          I didn't like the traffic, but the mountains were beautiful.
+        `,
+        rules: [
+          { all: ["we went", "we stayed", "we saw", "were beautiful"] },
+          { any: ["didn't like", "did not like"] },
+          { none: ["___", "goed", "seed", "(go)", "(stay)", "(see)", "(be)"] },
+        ],
+      },
+      {
+        starter: "",
+        solution:
+          "Welcome to Pavlodar! My favourite place is the Irtysh embankment. From the university, go straight along the main street to the traffic lights. Then turn left and walk for about ten minutes. You will see the river in front of you. Walk along the embankment to the mosque: it is beautiful in the evening. On the way, there is a nice café opposite the bus stop. Last summer I walked there every day with my friends.",
+        rules: [
+          { any: ["turn left", "turn right"] },
+          { any: ["go straight", "walk along", "go along", "cross"] },
+          { none: ["turn to left", "turn to right"] },
+          { words: [50, 90] },
+        ],
+      },
+    ],
+    quiz: [0, 2, 1],
+  },
+  {
+    id: "traditions",
+    ...core(6),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          Nauryz is the spring holiday of Kazakhstan. People celebrate it on 21–23 March,
+          when day and night are equal. Families cook nauryz kozhe, a soup of seven ingredients,
+          and visit their relatives. In the city squares there are concerts, yurts and games.
+          People wish each other a happy and rich new year.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Christmas (25 December) is the most important family holiday in the UK.
+          People decorate a Christmas tree, send cards and give presents.
+          Thanksgiving is on the fourth Thursday of November in the USA.
+          Families get together for a big dinner with turkey and pumpkin pie.
+          In Kazakhstan, Independence Day is on 16 December.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Past Continuous: an action in progress at a moment in the past
+            At 8 o'clock we were cooking nauryz kozhe.
+
+          Past Continuous + Past Simple: a long action and a short one
+            We were having dinner when my uncle arrived.
+            While I was watching the concert, it started to snow.
+        `,
+      },
+    ],
+    parsons: [
+      "Dear Emma,",
+      "Happy Nauryz from Kazakhstan!",
+      "It is our spring holiday, and it celebrates the new year.",
+      "Today my family is cooking nauryz kozhe, and I'm helping my grandmother.",
+      "I wish you a lot of happiness, health and luck in the new year!",
+      "Best wishes,",
+      "Zhanna",
+    ],
+    practice: [
+      {
+        starter: en`
+          We ___ (have) dinner when my uncle ___ (arrive).
+          While I ___ (watch) the concert, it ___ (start) to snow.
+          At 8 o'clock yesterday my parents ___ (decorate) the yurt.
+        `,
+        solution: en`
+          We were having dinner when my uncle arrived.
+          While I was watching the concert, it started to snow.
+          At 8 o'clock yesterday my parents were decorating the yurt.
+        `,
+        rules: [
+          {
+            all: [
+              "were having dinner",
+              "uncle arrived",
+              "was watching",
+              "started to snow",
+              "were decorating",
+            ],
+          },
+          { none: ["___"] },
+        ],
+      },
+      {
+        starter: "",
+        solution:
+          "My favourite holiday is Nauryz. Last year we celebrated it at my grandparents' house in Turkistan. On the morning of 22 March, my mother and grandmother were cooking nauryz kozhe, and my cousins were decorating the yard. While we were having lunch, our neighbours came to congratulate us. In the evening we went to the city square. There were concerts, games and a lot of people in national costumes. It was a happy day, and we wished each other a good year.",
+        rules: [
+          {
+            any: [
+              "nauryz",
+              "new year",
+              "independence day",
+              "christmas",
+              "ait",
+              "birthday",
+              "thanksgiving",
+            ],
+          },
+          { any: ["while", "when"] },
+          { any: ["was", "were"] },
+          { words: [60, 100] },
+        ],
+      },
+    ],
+    quiz: [0, 1, 2],
+  },
+
+  // ── Topic 3: study and work (A2–B1) ────────────────────────────────────────────────────────
+  {
+    id: "university",
+    ...core(7),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          Hi Lucas,
+          I'm happy that you're coming to our university next semester!
+          Our university is in the centre of Astana. It has six faculties and about 12,000 students.
+          I study software engineering. This semester I've got maths, programming, history and English.
+          Classes start at 9 and usually finish at 3. The library is open until 10 in the evening.
+          There is a sports centre and a student club for almost everything: robotics, music, debate.
+          See you soon,
+          Dias
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Experience (ever / never)  Have you ever studied abroad? — No, I've never been abroad.
+          A result now               I've lost my student card. (I haven't got it now.)
+          just / already / yet       I've just finished my first project.
+                                     We've already had two tests this semester.
+                                     Have you chosen your clubs yet? — Not yet.
+
+          Present Perfect or Past Simple?
+            I've been to London.             (some time in my life)
+            I went to London in 2023.        (a finished time)
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Q: What do you study?
+          A: I study software engineering. It's a four-year programme.
+          Q: What's your favourite subject?
+          A: Programming, because I like making things that work.
+          Q: What have you done this semester?
+          A: I've joined the robotics club, and I've made a small game in Python.
+          Q: What do you like about student life?
+          A: I like the people and the freedom, but I miss my mum's cooking!
+        `,
+      },
+    ],
+    parsons: [
+      "Hi Lucas,",
+      "Thanks for your questions about our university.",
+      "It is in the centre of Astana, near the river.",
+      "I've studied here for three months, and I really like it.",
+      "The best thing is the student clubs: I've already joined two.",
+      "See you in February,",
+      "Dias",
+    ],
+    practice: [
+      {
+        starter: en`
+          I ___ (join) the robotics club last week.
+          ___ you ever ___ (be) to London?
+          We ___ already ___ (have) two tests this semester.
+          I ___ (not / choose) my elective yet.
+        `,
+        solution: en`
+          I joined the robotics club last week.
+          Have you ever been to London?
+          We have already had two tests this semester.
+          I haven't chosen my elective yet.
+        `,
+        rules: [
+          {
+            all: [
+              "joined the robotics club",
+              "have you ever been",
+              "already had two tests",
+              "chosen my elective yet",
+            ],
+          },
+          { any: ["haven't chosen", "have not chosen"] },
+          { none: ["___", "have joined the robotics club last week"] },
+        ],
+      },
+      {
+        starter: "",
+        solution: en`
+          Hi Lucas,
+
+          I'm glad you're coming to our university! It is in the centre of Astana, and about 12,000 students study here. I'm a first-year student of software engineering. I've already had my first exams, and I've passed them all! My favourite subject is programming. Classes usually start at 9 and finish at 3. There is a big library, a sports centre and a lot of student clubs. I've joined the robotics club, and we've just built our first robot. You'll love it here.
+
+          See you soon,
+          Dias
+        `,
+        rules: [
+          { starts: ["hi", "hello", "dear"] },
+          { all: ["university"] },
+          {
+            any: [
+              "i've",
+              "we've",
+              "have already",
+              "have just",
+              "have been",
+              "haven't",
+              "has been",
+              "have joined",
+              "have studied",
+            ],
+          },
+          { words: [70, 110] },
+        ],
+      },
+    ],
+    quiz: [1, 2, 0],
+  },
+  {
+    id: "future-job",
+    ...core(8),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          A software developer writes and tests code for apps and websites.
+          A data analyst collects data and finds patterns that help a business decide.
+          A UX designer studies users and designs screens that are easy to use.
+          A QA engineer looks for bugs before the users find them.
+          A DevOps engineer keeps servers and deployments running.
+          Skills that employers want: problem solving, teamwork, communication and English.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          going to: a plan or an intention        I'm going to become a data analyst.
+          will: a decision now or a prediction    I'll help you with the project.
+                                                  AI will change many jobs.
+          Present Continuous: an arrangement      I'm meeting my mentor on Friday.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          In the future I'm going to work as a software developer.
+          I chose this profession because I love solving problems.
+          A developer needs to know programming, maths and English.
+          Right now I'm learning Python, and next year I'm going to study databases.
+          I think AI will not replace developers, but it will change how we work.
+          For example, our team is building an agent that helps a maths teacher check works.
+        `,
+      },
+    ],
+    parsons: [
+      "Today I'd like to talk about my future profession.",
+      "I'm going to be a data analyst.",
+      "Data analysts find patterns in data and help people make decisions.",
+      "To do this job, you need maths, programming and good English.",
+      "After my second year, I'm going to do an internship at a bank.",
+      "Thank you! Do you have any questions?",
+    ],
+    practice: [
+      {
+        starter: en`
+          After university I ___ (be) a data analyst. (a plan)
+          The bag looks heavy. I ___ (help) you! (a decision now)
+          I ___ (meet) my mentor at 3 o'clock on Friday. (an arrangement)
+          In ten years, AI ___ (change) many jobs. (a prediction)
+        `,
+        solution: en`
+          After university I am going to be a data analyst. (a plan)
+          The bag looks heavy. I will help you! (a decision now)
+          I am meeting my mentor at 3 o'clock on Friday. (an arrangement)
+          In ten years, AI will change many jobs. (a prediction)
+        `,
+        rules: [
+          { any: ["i am going to be", "i'm going to be"] },
+          { any: ["i will help", "i'll help"] },
+          { any: ["i am meeting", "i'm meeting"] },
+          { all: ["will change many jobs"] },
+          { none: ["___", "(be)", "(help)", "(meet)", "(change)"] },
+        ],
+      },
+      {
+        starter: "",
+        solution:
+          "Today I'd like to talk about my future profession. I'm going to be a software developer. Developers write and test code for apps and websites. I chose this job because I love solving problems and I like seeing the result of my work. A developer needs programming, maths and good English. Right now I'm learning Python, and next summer I'm going to do an internship. I think AI will not replace developers, but it will change our work. Thank you for listening!",
+        rules: [
+          { any: ["going to"] },
+          { any: ["will", "'ll"] },
+          { any: ["because"] },
+          { words: [70, 120] },
+        ],
+      },
+    ],
+    quiz: [1, 0, 1],
+  },
+  {
+    id: "study-abroad",
+    ...core(9),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          In Kazakhstan, children start school at 6 or 7 and study for 11 years.
+          After the UNT, students enter a university. A bachelor's degree usually takes four years.
+          In the UK, a bachelor's degree takes three years in England and four in Scotland.
+          In the USA, students go to college; the first two years include many general courses.
+          All these countries use credits, so students can move between universities.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Kazakhstan joined the Bologna Process in 2010.
+          Thanks to it, a student from Almaty can study for one semester in Europe,
+          and the credits count at home. This is called academic mobility.
+          To apply for an exchange, you usually need a transcript of your grades,
+          a language certificate and a motivation letter.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          First conditional: a real possibility
+            If I get a grant, I will study in Poland next year.
+
+          Second conditional: an imaginary situation
+            If I studied abroad, I would learn a lot about other cultures.
+            If I were you, I would apply for an exchange.
+        `,
+      },
+    ],
+    parsons: [
+      "Dear Selection Committee,",
+      "I am writing to apply for the exchange programme in Software Engineering.",
+      "I am a first-year student at a university in Astana.",
+      "I would like to study abroad because I want to learn how other universities teach AI.",
+      "If I am selected, I will share my experience with the students of my faculty.",
+      "Thank you for considering my application.",
+      "Yours faithfully,",
+      "Arman Seitkali",
+    ],
+    practice: [
+      {
+        starter: en`
+          If I ___ (get) a grant, I ___ (study) in Poland next year.
+          If I ___ (be) you, I ___ (apply) for an exchange.
+          If she ___ (have) more time, she would learn Korean.
+        `,
+        solution: en`
+          If I get a grant, I will study in Poland next year.
+          If I were you, I would apply for an exchange.
+          If she had more time, she would learn Korean.
+        `,
+        rules: [
+          { all: ["if i get a grant", "if i were you", "if she had more time"] },
+          { any: ["i will study", "i'll study"] },
+          { any: ["i would apply", "i'd apply"] },
+          { none: ["___", "if i will get", "if i would be"] },
+        ],
+      },
+      {
+        starter: "",
+        solution: en`
+          Dear Selection Committee,
+
+          I am writing to apply for the one-semester exchange programme in Computer Science. I am a first-year student of Software Engineering at a university in Astana.
+
+          I would like to study abroad for two reasons. First, I want to learn how European universities teach artificial intelligence. Second, I would like to improve my English and meet students from other countries. In my free time, I work on an AI agent that helps a maths teacher check students' works.
+
+          If I am selected, I will share my experience with the students of my faculty.
+
+          Thank you for considering my application.
+
+          Yours faithfully,
+          Arman Seitkali
+        `,
+        rules: [
+          { starts: ["dear"] },
+          { all: ["i am writing to apply"] },
+          { any: ["yours faithfully", "yours sincerely"] },
+          { none: ["i'm", "don't", "can't", "wanna"] },
+          { words: [90, 140] },
+        ],
+      },
+    ],
+    quiz: [1, 0, 1],
+  },
+
+  // ── Topic 4: society and culture (B1) ──────────────────────────────────────────────────────
+  {
+    id: "money-home",
+    ...core(10),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          In many families today, both parents work and share the housework.
+          Young people often leave home to study and live on a student budget.
+          A simple budget has two parts: income (a grant, a part-time job, help from parents)
+          and expenses (rent, food, transport, the phone).
+          A good rule: plan your spending at the start of the month and save a little.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          TO LET: a one-bedroom flat, 10 minutes from the university.
+          Furnished, washing machine, Wi-Fi. £650 a month, bills included.
+          Deposit: one month's rent. No pets. Available from 1 September.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          have to / don't have to   You have to pay a deposit. You don't have to buy furniture.
+          can / can't (allowed)     Can I keep a bicycle in the flat? — Sorry, you can't.
+          Polite questions          Could you tell me if the bills are included?
+                                    Would it be possible to see the flat on Friday?
+        `,
+      },
+    ],
+    parsons: [
+      "Dear Mr Brown,",
+      "I am writing about the one-bedroom flat in your advertisement.",
+      "I am a student from Kazakhstan, and I am starting my studies in September.",
+      "Could you tell me if the rent includes bills?",
+      "Would it be possible to see the flat online this week?",
+      "I look forward to hearing from you.",
+      "Yours sincerely,",
+      "Aruzhan Bekova",
+    ],
+    practice: [
+      {
+        starter: en`
+          You ___ pay a deposit of one month's rent. (it is necessary)
+          You ___ buy furniture: the flat is furnished. (it is not necessary)
+          ___ you tell me if the bills are included? (a polite question)
+          Sorry, you ___ keep pets in the flat. (it is not allowed)
+        `,
+        solution: en`
+          You have to pay a deposit of one month's rent. (it is necessary)
+          You don't have to buy furniture: the flat is furnished. (it is not necessary)
+          Could you tell me if the bills are included? (a polite question)
+          Sorry, you can't keep pets in the flat. (it is not allowed)
+        `,
+        rules: [
+          { all: ["you have to pay", "tell me if the bills"] },
+          { any: ["don't have to buy", "do not have to buy"] },
+          { any: ["could you tell", "would you tell"] },
+          { any: ["can't keep", "cannot keep", "mustn't keep"] },
+          { none: ["___"] },
+        ],
+      },
+      {
+        starter: "",
+        solution: en`
+          Dear Mr Brown,
+
+          I am writing about the one-bedroom flat in your advertisement on the university website. I am a student from Kazakhstan, and I am starting a one-semester exchange programme in September.
+
+          I have a few questions. Could you tell me if the rent includes bills and Wi-Fi? How long is the minimum contract? I also have a bicycle: would it be possible to keep it in the hall?
+
+          Would it be possible to see the flat online this week?
+
+          I look forward to hearing from you.
+
+          Yours sincerely,
+          Aruzhan Bekova
+        `,
+        rules: [
+          { starts: ["dear"] },
+          { all: ["i am writing", "i look forward to hearing from you"] },
+          { any: ["could you", "would it be possible", "would you"] },
+          { any: ["yours sincerely", "yours faithfully"] },
+          { words: [80, 130] },
+        ],
+      },
+    ],
+    quiz: [1, 0, 2],
+  },
+  {
+    id: "travel",
+    ...core(11),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          A: Where are you going this summer?
+          B: We're going to Lake Kaindy and the Kolsai Lakes.
+          A: How are you getting there?
+          B: We're taking the train to Almaty, and then a minibus.
+             The train leaves at 7.40 on Friday evening.
+          A: Where will you stay?
+          B: In a guest house. We might go horse riding if the weather is good.
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Booking a room   I'd like to book a double room for two nights, from 12 to 14 July.
+                           Is breakfast included?
+          A problem        Excuse me, the air conditioning in my room doesn't work.
+                           I'm afraid my luggage hasn't arrived.
+                           Could you call a taxi for me, please?
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Discover Kazakhstan
+          Ski in the mountains near Almaty in winter and swim in Lake Alakol in summer.
+          See the Charyn Canyon, a red canyon about 200 kilometres from Almaty.
+          Try beshbarmak, the national dish, and drink kymyz with a nomad family.
+          Visit Turkistan and the Mausoleum of Khoja Ahmed Yasawi, a UNESCO World Heritage Site.
+          The best time to visit: May, June and September.
+        `,
+      },
+    ],
+    parsons: [
+      "Hi Tom,",
+      "Great news: I've booked our trip to the Kolsai Lakes!",
+      "The train leaves Astana at 7.40 on Friday evening.",
+      "We're arriving in Almaty on Saturday morning.",
+      "From there, a minibus is taking us to the lakes.",
+      "If it rains, we might visit the Charyn Canyon instead.",
+      "See you at the station,",
+      "Erlan",
+    ],
+    practice: [
+      {
+        starter: en`
+          The train ___ (leave) at 7.40. (a timetable)
+          We ___ (stay) in a guest house: I booked it yesterday. (an arrangement)
+          Take an umbrella: it ___ (rain) in the mountains. (a possibility)
+        `,
+        solution: en`
+          The train leaves at 7.40. (a timetable)
+          We are staying in a guest house: I booked it yesterday. (an arrangement)
+          Take an umbrella: it might rain in the mountains. (a possibility)
+        `,
+        rules: [
+          { all: ["train leaves at"] },
+          { any: ["we are staying", "we're staying"] },
+          { any: ["might rain", "may rain", "could rain"] },
+          { none: ["___", "(leave)", "(stay)", "(rain)"] },
+        ],
+      },
+      {
+        starter: "",
+        solution: en`
+          Discover Kazakhstan!
+
+          Kazakhstan is a great place for people who love nature and history. In winter, ski in the mountains near Almaty. In summer, swim in Lake Alakol or walk around the Kolsai Lakes. Don't miss the Charyn Canyon: it is red, wild and beautiful. Visit Turkistan and see the Mausoleum of Khoja Ahmed Yasawi, a UNESCO World Heritage Site. Try beshbarmak and kymyz with a nomad family. The best time to visit is May, June or September. You will want to come back!
+        `,
+        rules: [
+          { any: ["visit", "see", "try", "discover", "don't miss"] },
+          {
+            any: [
+              "astana",
+              "almaty",
+              "turkistan",
+              "charyn",
+              "kolsai",
+              "kaindy",
+              "burabay",
+              "balkhash",
+              "alakol",
+              "shymkent",
+              "altai",
+            ],
+          },
+          { words: [70, 120] },
         ],
       },
     ],
     quiz: [0, 1, 2],
   },
   {
-    id: "pull-requests",
-    kind: "core",
-    topic: 1,
-    week: 6,
-    minutes: 45,
-    ai: 2,
-    language: "en",
+    id: "kazakhstan",
+    ...core(12),
     examples: [
       {
         lang: "en",
         code: en`
-          Title: Count only .txt files as works
-
-          ## What
-          The checker now counts only .txt files in the folder.
-
-          ## Why
-          Hidden files such as .DS_Store were counted as works (#14).
-
-          ## How to test
-          1. Put 10 works and a hidden file in works/.
-          2. Run python -m checker works/.
-          3. The report says "Checked 10 works".
-
-          Closes #14
+          Kazakhstan became independent on 16 December 1991.
+          The Constitution was adopted in 1995, and the capital was moved to Astana in 1997.
+          The state symbols are the flag, the emblem and the anthem.
+          The blue flag shows a golden sun and a steppe eagle.
+          Kazakhstan is rich in oil, gas, uranium and grain,
+          and it is a bridge between Europe and Asia.
         `,
       },
       {
         lang: "en",
         code: en`
-          Harsh:   This is wrong. Why would anyone use a list here?
-          Better:  Could we use a dict here? Finding a student by ID would be faster.
-
-          Harsh:   Bad name.
-          Better:  nit: maybe count_works instead of cnt? It reads more clearly.
+          Abai Kunanbayev (1845–1904) was a poet, a composer and a thinker.
+          His "Words of Edification" are read in many languages.
+          Al-Farabi was born in Otrar in about 870.
+          He was called "the Second Teacher", after Aristotle.
+          Kurmangazy (1823–1896) was a great composer of kuis:
+          his kui "Adai" is played by orchestras all over the world.
         `,
       },
       {
         lang: "en",
         code: en`
-          Reply:   Good catch, thanks! Fixed in a3f9c21.
-          Reply:   I kept the list because the order of the steps matters here.
-
-          Commit:  Count only .txt files as works
-                   (imperative, no period at the end, up to 50 characters)
+          Active    People celebrate Nauryz in March.
+          Passive   Nauryz is celebrated in March.
+          Past      The Constitution was adopted in 1995.
+                    The new capital was built on the Ishim River.
+          With by   "Words of Edification" were written by Abai.
         `,
       },
     ],
     parsons: [
-      "Title: Count only .txt files as works",
-      "## What",
-      "The checker now counts only .txt files.",
-      "## Why",
-      "Hidden files were counted as works (#14).",
-      "## How to test",
-      "Run python -m checker works/ and check that the report says 10 works.",
-      "Closes #14",
+      "I'd like to tell you about Abai Kunanbayev.",
+      "He was born in 1845 in the Chingiz mountains.",
+      "He was a poet, a composer and a thinker.",
+      "He translated Pushkin and Lermontov into Kazakh.",
+      "Today his books are read all over the world, and many streets are named after him.",
+      "That's why I think he is the most important Kazakh writer.",
     ],
     practice: [
       {
         starter: en`
-          Title:
-
-          ## What
-
-          ## Why
-
-          ## How to test
+          Nauryz ___ (celebrate) on 21–23 March.
+          The Constitution ___ (adopt) in 1995.
+          "Words of Edification" ___ (write) by Abai.
+          Today many streets ___ (name) after him.
         `,
         solution: en`
-          Title: Show the hint next to each error in the report
-
-          ## What
-          The report now shows the hint for each error next to the step.
-
-          ## Why
-          Teachers had to open every work to see the hints (#21).
-
-          ## How to test
-          1. Run python -m checker works/.
-          2. Open report/index.html: each error has a hint.
-
-          Closes #21
+          Nauryz is celebrated on 21–23 March.
+          The Constitution was adopted in 1995.
+          "Words of Edification" were written by Abai.
+          Today many streets are named after him.
         `,
-        rules: [{ all: ["## What", "## Why", "## How to test", "Closes #"] }, { words: [30, 150] }],
-      },
-      {
-        starter: "This is wrong. Use a dict, not a list.",
-        solution:
-          "Could we use a dict here instead of a list? Finding a student by ID would be faster.",
         rules: [
-          { any: ["could we", "what do you think", "how about", "maybe", "would it"] },
-          { none: ["wrong", "bad"] },
-          { all: ["dict"] },
-          { words: [8, 40] },
+          { all: ["is celebrated", "was adopted", "were written by abai", "are named after"] },
+          { none: ["___", "(celebrate)", "(adopt)", "(write)", "(name)"] },
         ],
-      },
-    ],
-    quiz: [2, 1, 0],
-  },
-
-  // ── Topic 3: technical vocabulary and precise wording ─────────────────────────────────────
-  {
-    id: "precision",
-    kind: "core",
-    topic: 2,
-    week: 7,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          add a feature         remove a dependency      rename a function
-          return a value        raise an error           validate the input
-          store the data        fetch a page             render a template
-          run the tests         open an issue            merge a branch
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          The agent MUST NOT send students' names to the model.
-          The agent MUST check every step of a solution.
-          The report SHOULD show a hint for each error.
-          The teacher MAY export the report as PDF.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Vague:    The report should load fast.
-          Precise:  The report must open in under 2 seconds for a set of 30 works.
-
-          Vague:    The agent should handle big classes.
-          Precise:  The agent must check a set of up to 40 works in one run.
-        `,
-      },
-    ],
-    parsons: [
-      "When a teacher uploads a set of works,",
-      "the agent must check every step",
-      "and show the report",
-      "within 30 seconds.",
-    ],
-    practice: [
-      {
-        starter: en`
-          Fill in MUST, MUST NOT, SHOULD or MAY:
-
-          1. The agent ___ store students' full names in the logs. (forbidden)
-          2. The agent ___ check every step of a solution. (required)
-          3. The report ___ show a hint for each error. (recommended)
-          4. The teacher ___ export the report as PDF. (optional)
-        `,
-        solution: en`
-          Fill in MUST, MUST NOT, SHOULD or MAY:
-
-          1. The agent MUST NOT store students' full names in the logs. (forbidden)
-          2. The agent MUST check every step of a solution. (required)
-          3. The report SHOULD show a hint for each error. (recommended)
-          4. The teacher MAY export the report as PDF. (optional)
-        `,
-        rules: [{ all: ["must not store", "must check", "should show", "may export"] }],
-      },
-      {
-        starter: "The checker should be fast and work with big files.",
-        solution: "The checker must check a file of up to 5 MB in under 3 seconds.",
-        rules: [
-          { none: ["fast", "big"] },
-          { any: ["second", "ms", "minute"] },
-          { any: ["MB", "KB", "works", "steps"] },
-          { any: ["must", "should"] },
-          { words: [8, 40] },
-        ],
-      },
-    ],
-    quiz: [1, 0, 2],
-  },
-  {
-    id: "numbers",
-    kind: "core",
-    topic: 2,
-    week: 8,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          1,250 works          one thousand two hundred and fifty works
-          0.6                  zero point six
-          60%                  sixty percent
-          26 min               twenty-six minutes
-          2.5 MB               two point five megabytes
-          25,000 KZT a month   twenty-five thousand tenge a month
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Checking a set of 10 works took 43 minutes by hand.
-          With the agent, it took 26 minutes: 17 minutes less,
-          or about 40% less time.
-          Finding the errors took 28 minutes before; the agent cut this by 60%.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          If a step has no "=", the checker skips it.
-          When a set has more than 40 works, the agent splits it into two runs.
-          Unless strict is True, the checker never raises ValueError.
-          The report stays available as long as the set is not deleted.
-        `,
-      },
-    ],
-    parsons: [
-      "The chart shows the time teachers spent on one set of 10 works.",
-      "Before the pilot, checking took 43 minutes on average.",
-      "With the agent, it fell to 26 minutes.",
-      "That is 17 minutes, or about 40%, less.",
-      "Overall, the agent saved the most time on finding errors.",
-    ],
-    practice: [
-      {
-        starter: en`
-          Use the pilot data: 43 minutes by hand, 26 minutes with the agent.
-
-          Checking time fell ___ minutes.
-          That is ___ minutes less.
-          The new process takes about ___ less time.
-        `,
-        solution: en`
-          Use the pilot data: 43 minutes by hand, 26 minutes with the agent.
-
-          Checking time fell from 43 to 26 minutes.
-          That is 17 minutes less.
-          The new process takes about 40% less time.
-        `,
-        rules: [{ all: ["from 43 to 26", "17 minutes less"] }, { any: ["40%", "40 percent"] }],
       },
       {
         starter: "",
         solution:
-          "The chart shows the average time 12 teachers spent on one set of 10 works. Before the pilot, checking took 43 minutes. With the agent, the time fell to 26 minutes, which is about 40% less. Most of the time was saved on finding errors.",
+          "I'd like to tell you about al-Farabi. He was born in about 870 in Otrar, a city on the Silk Road in the south of Kazakhstan. He studied in Baghdad and wrote more than a hundred works on philosophy, mathematics, music and politics. He was called the Second Teacher, because people believed that only Aristotle knew more. His ideas are still studied at universities. Today the Kazakh National University is named after him. I think his life shows that knowledge can connect cultures.",
         rules: [
-          { any: ["fell", "dropped", "decreased", "went down"] },
-          { all: ["43", "26"] },
-          { any: ["%", "percent"] },
-          { any: ["12 teachers", "twelve teachers"] },
-          { words: [30, 90] },
-        ],
-      },
-    ],
-    quiz: [0, 2, 1],
-  },
-  {
-    id: "false-friends",
-    kind: "core",
-    topic: 2,
-    week: 9,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          We realized the export last week.    →  We implemented the export last week.
-          The actual version is 0.5.           →  The current version is 0.5.
-          Teachers control the reports.        →  Teachers check the reports.
-          The app is ready for exploitation.   →  The app is ready for use.
-          Read the instruction.                →  Read the guide.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          informations       →  information
-          softwares          →  software
-          an advice          →  some advice, a piece of advice
-          depend from        →  depend on
-          discuss about      →  discuss
-          explain me         →  explain to me
-          in the internet    →  on the internet
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Machine:  The teacher can to see the informations about errors in the internet.
-          Edited:   The teacher can see information about the errors online.
-        `,
-      },
-    ],
-    parsons: [
-      "Read the whole translation once without stopping.",
-      "Check every term against the project glossary.",
-      "Fix false friends and verb forms.",
-      "Add or remove articles: a, an, the.",
-      "Read the text aloud and shorten long sentences.",
-    ],
-    practice: [
-      {
-        starter: en`
-          We realized the CSV export last week.
-          The actual version of the checker is 0.5.
-          Teachers control every report before parents see it.
-        `,
-        solution: en`
-          We implemented the CSV export last week.
-          The current version of the checker is 0.5.
-          Teachers check every report before parents see it.
-        `,
-        rules: [
-          { none: ["realized", "actual", "control"] },
-          { all: ["implemented"] },
-          { any: ["current version", "latest version"] },
-          { any: ["check every", "review every"] },
-        ],
-      },
-      {
-        starter:
-          "The informations about errors are saving in the file, and the teacher can to see it in the internet.",
-        solution:
-          "Information about the errors is saved in a file, and the teacher can see it online.",
-        rules: [
-          { none: ["informations", "are saving", "can to", "in the internet"] },
-          { all: ["information"] },
-          { any: ["is saved", "is stored"] },
-          { words: [10, 30] },
-        ],
-      },
-    ],
-    quiz: [2, 0, 1],
-  },
-
-  // ── Topic 4: oral presentation and answering questions ────────────────────────────────────
-  {
-    id: "demo",
-    kind: "core",
-    topic: 3,
-    week: 10,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          0:00  Problem    Checking 10 works takes a teacher 43 minutes.
-          0:30  Solution   Our agent finds the errors and names their causes.
-          1:00  Demo       Let's check a real set of works.
-          2:30  Results    In the pilot, 12 teachers needed 26 minutes.
-          2:50  Ask        We're looking for two schools for the next pilot.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Today I'd like to show you how our agent checks math homework.
-          Let me start with the problem.
-          Now let's see it in action. I'm uploading a set of 10 works.
-          As you can see, the agent has marked step 3 in red.
-          To sum up: 17 minutes saved on every set.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          About 130 words per minute: 3 minutes is about 390 words.
-
-          deVELoper     aNALysis     ALgorithm     reQUIREment
-          efFIcient     TEMplate     DAta          INterface
-        `,
-      },
-    ],
-    parsons: [
-      "Today I'd like to show you how our agent checks math homework.",
-      "Let me start with the problem: one set of 10 works takes 43 minutes.",
-      "Now let's see it in action.",
-      "As you can see, the agent marks the wrong step and explains the cause.",
-      "To sum up, teachers in the pilot saved 17 minutes per set.",
-      "Thank you! I'm happy to take your questions.",
-    ],
-    practice: [
-      {
-        starter: "",
-        solution:
-          "Every week, a math teacher checks sets of 10 works. One set takes 43 minutes by hand, and most of this time goes to finding errors and their causes.",
-        rules: [
-          { all: ["43"] },
-          { any: ["minutes"] },
-          { any: ["teacher", "teachers"] },
-          { words: [15, 60] },
-        ],
-      },
-      {
-        starter: en`
-          Opening:  ___
-          Problem:  ___
-          Demo:     ___
-          Summary:  ___
-        `,
-        solution: en`
-          Opening:  Today I'd like to show you our agent for math teachers.
-          Problem:  Let me start with the problem.
-          Demo:     Now let's see it in action.
-          Summary:  To sum up, the agent saves 17 minutes per set.
-        `,
-        rules: [
-          { any: ["today i'd like", "today i would like", "today i want", "today i'll show"] },
-          { any: ["let me start", "let's start", "first,"] },
-          { any: ["let's see", "let me show", "now let's"] },
-          { any: ["to sum up", "in short", "to summarize"] },
-          { none: ["___"] },
+          { all: ["was born"] },
+          {
+            any: [
+              "is called",
+              "was called",
+              "are read",
+              "is read",
+              "is played",
+              "are played",
+              "was written",
+              "were written",
+              "is named",
+              "are named",
+              "was built",
+              "are studied",
+              "is known",
+            ],
+          },
+          { words: [80, 130] },
         ],
       },
     ],
     quiz: [1, 2, 0],
   },
+
+  // ── Topic 5: the modern world (B1–B2) ──────────────────────────────────────────────────────
   {
-    id: "slides",
-    kind: "core",
-    topic: 3,
-    week: 11,
-    minutes: 45,
-    ai: 2,
-    language: "en",
+    id: "science",
+    ...core(13),
     examples: [
       {
         lang: "en",
         code: en`
-          Topic title:      Results
-          Assertion title:  The agent cuts checking time from 43 to 26 minutes
-
-          Topic title:      Pilot
-          Assertion title:  12 teachers checked their classes' works with the agent
+          Can the steppe power the country?
+          Kazakhstan gets most of its electricity from coal, but this is changing.
+          Today wind farms and solar parks produce a growing share of energy.
+          The idea was shown to the world at EXPO-2017 in Astana, which was called "Future Energy".
+          The steppe is windy and sunny, so the country has a huge potential.
+          However, green energy needs storage, because the wind does not blow all the time.
         `,
       },
       {
         lang: "en",
         code: en`
-          ✓ A full sentence with a verb
-          ✓ Present simple, active voice
-          ✓ A number, when you have one
-          ✓ Two lines at most, about 12 words
-          ✗ "Some results", "Overview", "Misc"
+          Relative clauses
+            A wind farm is a place where many turbines produce electricity.
+            Engineers who design solar parks need maths and physics.
+            The battery, which stores energy, is the most expensive part.
+
+          Linking words
+            in addition, moreover        add an idea
+            however, although            show a contrast
+            therefore, as a result       show a result
         `,
       },
       {
         lang: "en",
         code: en`
-          Before (one slide):
-            - Problem: 43 minutes per set
-            - Agent finds errors
-            - Pilot with 12 teachers
-            - Price: 25,000 tenge a month
-
-          After (four slides):
-            1. Checking one set takes a teacher 43 minutes
-            2. The agent finds each error and its cause
-            3. In the pilot, 12 teachers needed 26 minutes per set
-            4. A school pays 25,000 tenge a month
+          The article "Can the steppe power the country?" discusses green energy in Kazakhstan.
+          The author explains that the country still depends on coal.
+          However, wind and solar energy are growing.
+          The author concludes that energy storage is the main problem.
+          In my opinion, the article is useful, because it explains a complex topic in simple words.
         `,
       },
     ],
     parsons: [
-      "Checking one set of works takes a teacher 43 minutes",
-      "Most of this time goes to finding errors",
-      "The agent finds each error and names its cause",
-      "In the pilot, 12 teachers needed 26 minutes per set",
-      "We need two schools for the next pilot",
-    ],
-    practice: [
-      {
-        starter: "Results",
-        solution: "The agent cut checking time from 43 to 26 minutes",
-        rules: [
-          { words: [5, 14] },
-          { any: ["43", "26", "17", "40%"] },
-          { any: ["cut", "cuts", "saves", "saved", "reduces", "reduced", "fell"] },
-        ],
-      },
-      {
-        starter: en`
-          Slide: Our product
-          - finds errors in steps
-          - explains the cause
-          - pilot: 12 teachers, 26 minutes per set
-        `,
-        solution: en`
-          Slide 1: The agent finds each error and explains its cause
-          Slide 2: In the pilot, 12 teachers needed 26 minutes per set
-        `,
-        rules: [{ all: ["Slide 1:", "Slide 2:", "12 teachers"] }, { none: ["Our product"] }],
-      },
-    ],
-    quiz: [0, 1, 1],
-  },
-  {
-    id: "questions",
-    kind: "core",
-    topic: 3,
-    week: 12,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Q: How long does a check take?
-          A: About 30 seconds for a set of 10 works. The model is called twice
-             per work, so that's 20 calls per set. Does that answer your question?
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Do you mean the price for one teacher or for the whole school?
-          Could you repeat the last part, please?
-          If I understand correctly, you're asking how we protect students' data.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          That's a good question. I don't have the exact numbers with me,
-          but I'll check and email you today.
-
-          That's a bit outside today's topic. Can we talk about it after the session?
-        `,
-      },
-    ],
-    parsons: [
-      "Thank you for the question.",
-      "In short, a school pays 25,000 tenge a month.",
-      "The price includes a fixed number of sets per month.",
-      "Does that answer your question?",
+      'The article "Robots in the classroom" is about AI in schools.',
+      "The author describes how an AI agent helps a maths teacher check works.",
+      "According to the article, the teacher now spends 26 minutes instead of 43.",
+      "However, the author warns that a person must make the final decision.",
+      "In conclusion, the article shows both the benefits and the limits of AI.",
     ],
     practice: [
       {
         starter: en`
-          Question from the audience: What about privacy?
-
-          Your clarifying question:
+          An engineer ___ designs wind farms needs good maths.
+          Astana is the city ___ EXPO-2017 took place.
+          Solar energy is clean. ___, it depends on the weather.
+          The project saved time. ___, the teacher had more time for her students.
         `,
         solution: en`
-          Question from the audience: What about privacy?
-
-          Your clarifying question:
-          Do you mean how we store students' names, or what we send to the model?
+          An engineer who designs wind farms needs good maths.
+          Astana is the city where EXPO-2017 took place.
+          Solar energy is clean. However, it depends on the weather.
+          The project saved time. As a result, the teacher had more time for her students.
         `,
         rules: [
-          {
-            any: [
-              "do you mean",
-              "are you asking",
-              "could you clarify",
-              "if i understand correctly",
-            ],
-          },
-          { words: [12, 40] },
+          { any: ["engineer who designs", "engineer that designs"] },
+          { all: ["city where expo-2017", "however, it depends"] },
+          { any: ["as a result, the teacher", "therefore, the teacher"] },
+          { none: ["___", "engineer which"] },
         ],
       },
       {
         starter: "",
         solution:
-          "Thank you for the question. A school pays 25,000 tenge a month. The agent saves teachers time worth about 65,000 tenge a month. Does that answer your question?",
+          'The article "Can the steppe power the country?" discusses green energy in Kazakhstan. The author explains that most electricity still comes from coal. However, wind farms and solar parks are growing quickly, and the idea was shown at EXPO-2017 in Astana. The author concludes that the main problem is storage, because the wind does not blow all the time. In my opinion, the article is useful, because it explains a complex topic in simple words.',
         rules: [
-          { any: ["25,000", "25 000", "25000"] },
-          { any: ["a month", "per month"] },
-          { any: ["does that answer", "does this answer", "is that clear"] },
-          { words: [15, 70] },
-        ],
-      },
-    ],
-    quiz: [2, 0, 1],
-  },
-
-  // ── Topic 5: business email and calls with the team ───────────────────────────────────────
-  {
-    id: "email",
-    kind: "core",
-    topic: 4,
-    week: 13,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Subject: Pilot of a math homework checker at your school
-
-          Dear Ms. Novak,
-
-          I'm writing to propose a free pilot of our agent,
-          which checks math homework step by step.
-
-          In our first pilot, 12 teachers cut checking time
-          from 43 to 26 minutes per set.
-
-          Could we schedule a 20-minute call next week to discuss it?
-
-          Best regards,
-          Aruzhan Bekova
-          Teacher Agent team
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Direct:   Send me the data by Friday.
-          Polite:   Could you send me the data by Friday?
-          Softer:   Would it be possible to send the data by Friday?
-          Softest:  I was wondering if you could send the data by Friday.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Reply:      Thank you for your quick reply. Tuesday at 15:00 CET works for us.
-          Reminder:   Just a quick reminder about our call tomorrow at 15:00 CET.
-          Follow-up:  I'm following up on my email of March 3 about the pilot.
-        `,
-      },
-    ],
-    parsons: [
-      "Subject: Call about the pilot",
-      "Dear Ms. Novak,",
-      "Thank you for your reply.",
-      "Could we talk on Tuesday at 15:00 CET?",
-      "Best regards,",
-      "Aruzhan Bekova",
-    ],
-    practice: [
-      {
-        starter: "Send me the list of classes till Friday.",
-        solution: "Could you send me the list of classes by Friday?",
-        rules: [
-          { any: ["could you", "would you", "would it be possible", "i was wondering"] },
-          { all: ["Friday"] },
-          { none: ["till"] },
-        ],
-      },
-      {
-        starter: "",
-        solution: en`
-          Subject: A free pilot of a math homework checker
-
-          Dear Mr. Weber,
-
-          I'm writing to propose a pilot of our agent at your school. It checks
-          math homework step by step and shows the teacher the cause of each error.
-          In our first pilot, 12 teachers needed 26 minutes per set instead of 43.
-
-          Would you be interested? Could we have a short call next week?
-
-          Best regards,
-          Aruzhan Bekova
-        `,
-        rules: [
-          { all: ["Subject:", "Dear", "pilot", "Best regards"] },
-          { any: ["could", "would"] },
-          { words: [50, 160] },
-        ],
-      },
-    ],
-    quiz: [1, 0, 2],
-  },
-  {
-    id: "calls",
-    kind: "core",
-    topic: 4,
-    week: 14,
-    minutes: 45,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Yesterday I finished the CSV export.
-          Today I'm going to fix the hint for fractions.
-          Blockers: I need access to the test server.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Let's get started. We have 15 minutes and three items.
-          The first item is the pilot schedule.
-          Let's move on to the next item.
-          This needs more time. Let's take it offline.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          So, to confirm:
-          - Daniyar will send the report template by Wednesday.
-          - Aigerim will book a room for the pilot by Friday.
-          - We'll meet again next Monday at 10:00.
-        `,
-      },
-    ],
-    parsons: [
-      "Good morning, everyone.",
-      "Yesterday I fixed the bug with hidden files.",
-      "Today I'm going to write tests for the report.",
-      "Blockers: none.",
-      "That's all from me.",
-    ],
-    practice: [
-      {
-        starter: "",
-        solution:
-          "Yesterday I added the CSV export. Today I'm going to write tests for it. No blockers.",
-        rules: [
-          { any: ["yesterday"] },
-          { any: ["today"] },
-          { any: ["blocker", "blocked"] },
-          { words: [12, 60] },
-        ],
-      },
-      {
-        starter: "notes: template - Daniyar? room for pilot, Aigerim, sometime next week",
-        solution: en`
-          - Daniyar will send the report template by Wednesday.
-          - Aigerim will book a room for the pilot by Friday.
-        `,
-        rules: [
-          { all: ["Daniyar will", "Aigerim will"] },
-          { any: weekdays },
-          { none: ["sometime"] },
+          { all: ["the article", "the author"] },
+          { any: ["however", "in addition", "therefore", "moreover", "as a result"] },
+          { any: ["in my opinion", "i think", "i believe"] },
+          { words: [60, 100] },
         ],
       },
     ],
     quiz: [0, 2, 1],
   },
   {
-    id: "teams",
-    kind: "core",
-    topic: 4,
-    week: 15,
-    minutes: 45,
-    ai: 2,
-    language: "en",
+    id: "media",
+    ...core(14),
     examples: [
       {
         lang: "en",
         code: en`
-          Unclear:  Let's meet tomorrow at 10.
-          Clear:    Let's meet on Tuesday at 10:00 Astana time (UTC+5), 06:00 CET.
-
-          Unclear:  Pls check asap.
-          Clear:    Could you review pull request #21 by Thursday 18:00 UTC?
+          STUDENTS BUILD AI HELPER FOR TEACHERS
+          Pavlodar, 12 March. A team of first-year students has built an AI agent
+          that checks maths homework. In a pilot with 12 teachers, checking a set of works
+          took 26 minutes instead of 43. "It finds the error and explains it,"
+          said one of the teachers. Critics say that a teacher must still decide on the final grade.
         `,
       },
       {
         lang: "en",
         code: en`
-          Avoid:    touch base, ballpark figure, ASAP, the ball is in your court
-          Use:      talk, rough estimate, by Thursday, it's your decision now
+          Fact      The pilot lasted four weeks.           (you can check it)
+          Opinion   This is the best app for teachers.     (someone's view)
 
-          Feedback: I'd suggest splitting this function: it does three things.
-                    Could you add a test for an empty folder?
+          Advertising techniques
+            "9 out of 10 teachers recommend it"   numbers without a source
+            "Everyone is using it!"               the bandwagon
+            "Only today: 50% off!"                hurry, or the fear of missing out
         `,
       },
       {
         lang: "en",
         code: en`
-          Subject: Summary: call on the pilot, March 12
+          Direct     "It finds the error," the teacher said.
+          Reported   The teacher said that it found the error.
 
-          Hi all,
+          Direct     "We will test it in May," the students said.
+          Reported   The students said that they would test it in May.
 
-          Decisions
-          - We start the pilot on April 1 with two schools.
-
-          Action items
-          - Daniyar: send the report template by March 15.
-          - Aigerim: confirm the schools by March 20.
-
-          Open questions
-          - Do schools need a printed report?
-
-          Best,
-          Aruzhan
+          Question   "Does it work offline?" she asked.
+          Reported   She asked if it worked offline.
         `,
       },
     ],
     parsons: [
-      "Subject: Summary: call on the pilot",
-      "Decisions",
-      "- We start the pilot with two schools.",
-      "Action items",
-      "- Daniyar: send the report template by Friday.",
-      "Open questions",
-      "- Do schools need a printed report?",
+      "Many people say that social media is the best source of news for young people.",
+      "On the one hand, news on social media is fast and free.",
+      "In addition, you can see different opinions and comment on them.",
+      "On the other hand, fake news spreads very quickly online.",
+      "Moreover, algorithms show us only what we already agree with.",
+      "In conclusion, social media is useful, but we should check facts in reliable sources.",
     ],
     practice: [
       {
-        starter: "Let's touch base tmrw at 10, a ballpark figure is ok.",
-        solution: "Let's talk on Wednesday at 10:00 Astana time (UTC+5). A rough estimate is fine.",
+        starter: en`
+          "The app is free," the teacher said.
+          The teacher said that the app ___ free.
+          "We will test it in May," the students said.
+          The students said that they ___ test it in May.
+          "Does it work offline?" she asked.
+          She asked ___ it worked offline.
+        `,
+        solution: en`
+          "The app is free," the teacher said.
+          The teacher said that the app was free.
+          "We will test it in May," the students said.
+          The students said that they would test it in May.
+          "Does it work offline?" she asked.
+          She asked if it worked offline.
+        `,
         rules: [
-          { none: ["touch base", "tmrw", "ballpark"] },
-          { any: ["UTC", "Astana time", "CET"] },
-          { words: [8, 40] },
+          { all: ["the app was free", "they would test it", "worked offline"] },
+          { any: ["asked if it", "asked whether it"] },
+          { none: ["___"] },
         ],
       },
       {
         starter: "",
         solution: en`
-          Subject: Summary: call on the pilot
+          Many young people get their news from social media instead of newspapers or television. Is this a good idea?
 
-          Hi all,
+          On the one hand, social media is fast and free. You can learn about an event a few minutes after it happens. In addition, you can read different opinions and discuss them with other people.
 
-          Decisions
-          - We start the pilot with two schools in April.
+          On the other hand, fake news spreads very quickly online, and it is not always easy to check who wrote a post. Moreover, algorithms often show us only the opinions that we already agree with.
 
-          Action items
-          - Daniyar: send the report template by Friday.
-          - Aigerim: confirm the schools by Monday.
-
-          Open questions
-          - Do the schools need a printed report?
-
-          Best,
-          Aruzhan
+          In conclusion, social media can be a useful source of news, but readers should always check important facts in reliable sources, such as official websites and well-known newspapers.
         `,
-        rules: [{ all: ["Decisions", "Action items"] }, { any: weekdays }, { words: [30, 150] }],
+        rules: [
+          { all: ["on the one hand", "on the other hand", "in conclusion"] },
+          { any: ["in addition", "moreover", "however", "furthermore"] },
+          { none: ["i'm", "don't", "can't", "isn't", "won't", "gonna"] },
+          { words: [100, 160] },
+        ],
       },
     ],
-    quiz: [2, 1, 0],
+    quiz: [1, 0, 2],
+  },
+  {
+    id: "job-market",
+    ...core(15),
+    examples: [
+      {
+        lang: "en",
+        code: en`
+          DIAS ABENOV
+          Junior Python Developer
+          Astana, Kazakhstan | dias.abenov@example.com
+
+          PROFILE
+          First-year software engineering student who enjoys building tools for teachers.
+
+          EXPERIENCE
+          2026  AI agent for maths teachers (student project)
+                • Built a checker that finds errors in students' solutions (Python).
+                • Cut the time to check 10 works from 43 to 26 minutes in a pilot with 12 teachers.
+
+          EDUCATION
+          2026–2030  BSc Software Engineering, a university in Astana
+
+          SKILLS
+          Python, SQL, Git • English B1 • Kazakh and Russian (native)
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Dear Ms Akhmetova,
+          I am writing to apply for the summer internship in data analysis advertised on your website.
+          I am a first-year student of software engineering. I enjoy working with data,
+          and I have already built a small agent that helps a maths teacher check works.
+          I would welcome the chance to learn from your team and to improve my skills in SQL.
+          I look forward to hearing from you.
+          Yours sincerely,
+          Dias Abenov
+        `,
+      },
+      {
+        lang: "en",
+        code: en`
+          Gerund (-ing) after    enjoy, finish, avoid, consider, be good at, be interested in
+                                 I enjoy working with data. I'm good at explaining things.
+          Infinitive (to) after  want, decide, hope, plan, would like
+                                 I want to become a data analyst. I'd like to join your team.
+
+          Interview questions
+            Tell me about yourself.
+            What are your strengths and weaknesses?
+            Why do you want to work for us?
+            Where do you see yourself in five years?
+        `,
+      },
+    ],
+    parsons: [
+      "I'm a first-year student of software engineering in Astana.",
+      "I'm interested in data analysis and AI.",
+      "At university, I've worked on an agent that helps maths teachers check works.",
+      "In that project, I learned to write clean code and to work in a team.",
+      "Now I'd like to get real experience in a company like yours.",
+    ],
+    practice: [
+      {
+        starter: en`
+          I enjoy ___ (work) with data.
+          I want ___ (become) a data analyst.
+          I'm good at ___ (explain) things to people.
+          We decided ___ (test) the agent with 12 teachers.
+        `,
+        solution: en`
+          I enjoy working with data.
+          I want to become a data analyst.
+          I'm good at explaining things to people.
+          We decided to test the agent with 12 teachers.
+        `,
+        rules: [
+          { all: ["enjoy working", "want to become", "good at explaining", "decided to test"] },
+          { none: ["___", "enjoy to work", "good at explain"] },
+        ],
+      },
+      {
+        starter: "",
+        solution: en`
+          Dear Ms Akhmetova,
+
+          I am writing to apply for the summer internship in data analysis advertised on your website.
+
+          I am a first-year student of Software Engineering at a university in Astana. I am interested in data and artificial intelligence. In a student project, I built an agent that helps a maths teacher check students' works. In a pilot with 12 teachers, the time to check 10 works fell from 43 to 26 minutes.
+
+          I enjoy solving problems and working in a team, and I would like to improve my SQL skills in a real company.
+
+          I look forward to hearing from you.
+
+          Yours sincerely,
+          Dias Abenov
+        `,
+        rules: [
+          { starts: ["dear"] },
+          { all: ["i am writing to apply"] },
+          { any: ["i enjoy", "i am interested in", "i am good at"] },
+          { any: ["yours sincerely", "yours faithfully"] },
+          { none: ["i'm", "don't", "can't", "i've"] },
+          { words: [90, 140] },
+        ],
+      },
+    ],
+    quiz: [1, 2, 1],
   },
 
-  // ── The product layer: the English version of the project ─────────────────────────────────
+  // ── The project: an English guide for guests from abroad ────────────────────────────────────
   {
-    id: "project",
+    id: "guide",
     kind: "project",
     minutes: 90,
     ai: 3,
@@ -1388,361 +1432,69 @@ export const englishLessons: readonly EngLessonPlan[] = [
       {
         lang: "en",
         code: en`
-          README.md      what, why, installation, usage, license
-          docs/api.md    POST /check and GET /report with examples
-          pitch.md       a 3-minute script, about 390 words
-          demo.mp4       the recorded demo with English subtitles
+          Welcome to Pavlodar: a guide for international students
+          1. About the city: where it is, how big it is, what it is famous for
+          2. Our university: faculties, student life, clubs
+          3. Getting around: transport and useful routes
+          4. Food and customs: what to try, how to behave as a guest
+          5. Holidays: Nauryz, Independence Day and what happens in the city
+          6. Useful phrases in Kazakh: Sálem! Rahmet!
         `,
       },
       {
         lang: "en",
         code: en`
-          Here is my README. Do not rewrite it. List up to 10 problems
-          with grammar, unclear sentences and wrong terms, and explain each
-          in one line. I will fix them myself.
+          Opening     Good afternoon! Today we'd like to present our guide to Pavlodar.
+          Plan        First, ... Then, ... Finally, ...
+          Signposts   Let's move on to ... As you can see on this slide ... To sum up ...
+          Closing     Thank you for listening. We'd be happy to answer your questions.
+          Questions   That's a good question. / Could you repeat the question, please?
         `,
       },
       {
         lang: "en",
         code: en`
-          [ ] A new user can install and run it from the README alone.
-          [ ] Every endpoint has a request and a response example.
-          [ ] The pitch takes 3 minutes when read aloud.
-          [ ] No false friends: realize, actual, control, exploitation.
+          Before you hand it in
+          [ ] Every section answers a real question of a guest.
+          [ ] Sentences are short, and every section has a heading.
+          [ ] Facts and numbers are checked in official sources.
+          [ ] A classmate has read the text (peer review).
+          [ ] The talk takes 5 minutes, and every speaker has a part.
         `,
       },
     ],
+    parsons: [
+      "Good afternoon! Today we'd like to present our guide to Pavlodar.",
+      "First, we'll tell you about the city and our university.",
+      "Then, we'll explain how to get around and what to try.",
+      "Finally, we'll show you how we celebrate Nauryz.",
+      "To sum up, Pavlodar is a friendly city for international students.",
+      "Thank you for listening. We'd be happy to answer your questions.",
+    ],
     practice: [
       {
-        starter: en`
-          ## Quick start
-        `,
-        solution: en`
-          ## Quick start
-
-          1. Install the requirements:
-
-                 pip install -r requirements.txt
-
-          2. Check the example works:
-
-                 python -m checker examples/
-
-          You should see a report in report/index.html.
-        `,
+        starter: "",
+        solution:
+          "Welcome to Pavlodar! Pavlodar is a green city on the Irtysh River in the north-east of Kazakhstan. More than 300,000 people live here. In summer you can swim and walk along the embankment, and in winter you can skate in the city park. Our university is in the city centre, and you will find clubs for robotics, music and sport there. Don't miss the Mashhur Zhusup Mosque, one of the largest in Kazakhstan. Try baursaks with tea in a local café, and remember: if a family invites you, always bring a small present.",
         rules: [
-          { all: ["## Quick start", "pip install", "python -m checker"] },
-          { any: ["you should see", "you will see"] },
-          { words: [15, 100] },
+          { starts: ["welcome"] },
+          { any: ["you can", "you will"] },
+          { any: ["visit", "try", "don't miss", "walk"] },
+          { words: [80, 130] },
         ],
       },
       {
         starter: "",
-        solution: en`
-          A math teacher spends 43 minutes on one set of homework, and most of it
-          goes to finding errors. Our agent finds each error and names its cause.
-          In our pilot, 12 teachers needed 26 minutes per set.
-
-          ...
-
-          We are looking for two schools for the next pilot. Thank you!
-          I'm happy to take your questions.
-        `,
+        solution:
+          "Good afternoon! Today we'd like to present our guide to Pavlodar for international students. First, we'll tell you about the city: it is green, calm and not very expensive. Then, we'll show you our university and the student clubs, where it is easy to make new friends. After that, let's move on to transport and food: we'll explain how to get around and what to try. Finally, we'll show you how we celebrate Nauryz in the city square. To sum up, Pavlodar is a friendly city for students from abroad. Thank you for listening. We'd be happy to answer your questions.",
         rules: [
-          { all: ["43", "26"] },
-          { any: ["pilot"] },
-          { any: ["thank you"] },
-          { words: [40, 130] },
+          { all: ["first", "finally"] },
+          { any: ["to sum up", "in conclusion"] },
+          { any: ["questions"] },
+          { words: [100, 150] },
         ],
       },
     ],
     quiz: [1, 0, 2],
-  },
-
-  // ── Directions: one genre of English documentation per product type ───────────────────────
-  {
-    id: "web",
-    kind: "track",
-    track: "web",
-    minutes: 30,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Check a set of math homework in 26 minutes, not 43
-          The agent finds every error, names its cause and suggests the next exercise.
-          [Start a free pilot]   [See how it works]
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Feature:  Step-by-step checking with a language model
-          Benefit:  See exactly which step a student got wrong, and why
-
-          Feature:  CSV export
-          Benefit:  Open the results in the spreadsheet you already use
-        `,
-      },
-    ],
-    practice: [
-      {
-        starter: en`
-          Headline:
-          Subheadline:
-          Button:
-        `,
-        solution: en`
-          Headline: Spend 17 fewer minutes on every set of homework
-          Subheadline: The agent checks each step and explains every error to the teacher.
-          Button: Try it with your class
-        `,
-        rules: [
-          { all: ["Headline:", "Subheadline:", "Button:"] },
-          { any: ["26", "43", "17", "40%"] },
-          { words: [12, 45] },
-        ],
-      },
-    ],
-    quiz: [0, 1],
-  },
-  {
-    id: "ai",
-    kind: "track",
-    track: "ai",
-    minutes: 30,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          What the agent can do
-          - Check every step of a typed solution.
-          - Name the type of each error: arithmetic, fractions, sign or transfer.
-          - Suggest the next exercise for the student.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          What the agent cannot do
-          - It does not read handwriting.
-          - It can be wrong: always check its hints before you send them.
-          - It never sees students' names: works are sent without them.
-        `,
-      },
-    ],
-    practice: [
-      {
-        starter: en`
-          ## Limitations
-        `,
-        solution: en`
-          ## Limitations
-
-          - The agent cannot read handwriting: upload typed steps.
-          - It can be wrong, so check every hint before you show it to a student.
-          - It does not grade works: the teacher gives the grade.
-        `,
-        rules: [
-          { all: ["cannot"] },
-          { any: ["can be wrong", "may be wrong", "makes mistakes", "can make mistakes"] },
-          { any: ["check", "review"] },
-          { words: [20, 90] },
-        ],
-      },
-    ],
-    quiz: [1, 0],
-  },
-  {
-    id: "ml",
-    kind: "track",
-    track: "ml",
-    minutes: 30,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Model: error-type classifier v2
-          Intended use: label errors in math solutions of grades 5 to 9.
-          Training data: 4,200 steps labeled by 3 teachers.
-          Metrics: accuracy 0.91 and macro F1 0.86 on 600 test steps.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Limitations: not tested on geometry. Accuracy drops to 0.74
-          on steps longer than 60 characters.
-          Do not use the model to grade students without a teacher's review.
-        `,
-      },
-    ],
-    practice: [
-      {
-        starter: en`
-          Metrics:
-          Limitations:
-        `,
-        solution: en`
-          Metrics: accuracy 0.88 on 500 test steps from grades 7 and 8.
-          Limitations: not tested on word problems. Do not use it without a teacher's review.
-        `,
-        rules: [
-          { all: ["Metrics:", "Limitations:"] },
-          { any: ["accuracy", "F1", "precision", "recall"] },
-          { any: ["not tested", "does not work", "drops", "should not", "do not use"] },
-          { words: [15, 90] },
-        ],
-      },
-    ],
-    quiz: [0, 1],
-  },
-  {
-    id: "mobile",
-    kind: "track",
-    track: "mobile",
-    minutes: 30,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Title (up to 30 characters):  Math Homework Checker
-          Subtitle:                     Find each error and its cause
-          First line of description:    See every error in a student's solution in seconds.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          What's new in 1.3
-          - Export a report as CSV.
-          - Fixed: hidden files are no longer counted as works.
-          - Long solutions are checked faster.
-        `,
-      },
-    ],
-    practice: [
-      {
-        starter: "What's new in 1.4",
-        solution: en`
-          What's new in 1.4
-          - Hints are shown next to each error.
-          - Fixed: the app no longer closes when a photo is too large.
-        `,
-        rules: [{ all: ["What's new", "1.4"] }, { any: ["fixed"] }, { words: [12, 60] }],
-      },
-    ],
-    quiz: [1, 0],
-  },
-  {
-    id: "iot",
-    kind: "track",
-    track: "iot",
-    minutes: 30,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          Connect the classroom climate sensor
-          1. Turn off the power.
-          2. Connect the sensor to port A1.
-          3. Turn on the power. The light blinks green.
-          4. Open the app and tap Add device.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          WARNING: Risk of electric shock. Turn off the power before you open the case.
-          CAUTION: Do not place the sensor near a heater: the readings will be wrong.
-          NOTE: The sensor sends data every 30 minutes.
-        `,
-      },
-    ],
-    practice: [
-      {
-        starter: "Connect the sensor to Wi-Fi",
-        solution: en`
-          Connect the sensor to Wi-Fi
-          1. Press and hold the button for 5 seconds.
-          2. In the app, choose your school network.
-          3. Enter the password and tap Connect.
-          CAUTION: Use the school network, not a guest network.
-        `,
-        rules: [
-          { all: ["1.", "2.", "3."] },
-          { any: ["WARNING:", "CAUTION:"] },
-          { words: [20, 80] },
-        ],
-      },
-    ],
-    quiz: [0, 1],
-  },
-  {
-    id: "fintech",
-    kind: "track",
-    track: "fintech",
-    minutes: 30,
-    ai: 2,
-    language: "en",
-    examples: [
-      {
-        lang: "en",
-        code: en`
-          POST /payments
-          Creates a payment for a school subscription.
-
-          Body
-            amount      integer   required   In tiyn: 2500000 is 25,000 tenge.
-            currency    string    required   "KZT".
-            school_id   integer   required   ID of the school.
-
-          Headers
-            Idempotency-Key   required   A unique key: a repeated request
-                                         with the same key creates no new payment.
-        `,
-      },
-      {
-        lang: "en",
-        code: en`
-          Errors
-            400   amount is not a positive integer.
-            409   A payment with this Idempotency-Key already exists.
-
-          Example
-            curl -X POST https://api.example.com/payments \
-              -H "Idempotency-Key: 7f3c9a" \
-              -d '{"amount": 2500000, "currency": "KZT", "school_id": 12}'
-        `,
-      },
-    ],
-    practice: [
-      {
-        starter: en`
-          POST /refunds
-          Body
-            payment_id   integer   required
-            amount       integer   optional
-        `,
-        solution: en`
-          POST /refunds
-          Body
-            payment_id   integer   required   ID of the payment to refund.
-            amount       integer   optional   In tiyn. Default: the full amount of the payment.
-        `,
-        rules: [{ all: ["ID of the payment"] }, { any: ["tiyn"] }, { any: ["default"] }],
-      },
-    ],
-    quiz: [1, 0],
   },
 ];

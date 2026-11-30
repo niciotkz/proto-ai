@@ -232,7 +232,7 @@ export const engPlan: readonly EngDisciplinePlan[] = [
   d({
     id: "web-1",
     semesters: [3],
-    credits: 5,
+    credits: 4,
     cycle: "bd",
     component: "vk",
     kind: "course",
@@ -244,7 +244,7 @@ export const engPlan: readonly EngDisciplinePlan[] = [
   d({
     id: "se",
     semesters: [3],
-    credits: 4,
+    credits: 3,
     cycle: "bd",
     component: "vk",
     kind: "course",
@@ -252,10 +252,22 @@ export const engPlan: readonly EngDisciplinePlan[] = [
     ai: [2, 4],
     after: ["practice-1"],
   }),
+  // The third semester of English (ПОИЯ): the language of the profession after the general course.
+  d({
+    id: "prof-english",
+    semesters: [3],
+    credits: 3,
+    cycle: "bd",
+    component: "vk",
+    kind: "course",
+    strand: "human",
+    ai: [2, 3],
+    after: ["english"],
+  }),
   d({
     id: "studio-mvp",
     semesters: [3],
-    credits: 4,
+    credits: 3,
     cycle: "pd",
     component: "vk",
     kind: "studio",
@@ -557,7 +569,7 @@ export const engPlan: readonly EngDisciplinePlan[] = [
     kind: "course",
     strand: "human",
     ai: [2, 3],
-    after: ["english"],
+    after: ["prof-english"],
   }),
   d({
     id: "track-3",

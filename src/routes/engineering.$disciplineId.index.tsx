@@ -18,6 +18,7 @@ import { z } from "zod";
 import { AiLevelBadge } from "@/components/lms/campus-ui";
 import { ProgressBar } from "@/components/lms/campus-ui";
 import { CourseLessons } from "@/components/lms/eng-course";
+import { EngPageSkeleton } from "@/components/lms/eng-skeleton";
 import { SyllabusMaterials, SyllabusPlan, SyllabusProjects } from "@/components/lms/eng-syllabus";
 import {
   CheckRow,
@@ -48,6 +49,10 @@ const tabIcon: Readonly<Record<Tab, LucideIcon>> = {
 
 export const Route = createFileRoute("/engineering/$disciplineId/")({
   validateSearch: z.object({ tab: z.enum(tabs).optional() }),
+  // Rendered in the browser only: the server bundle (a Worker with a 3 MiB limit) carries no
+  // lesson or syllabus text (lib/eng-lessons.ts, lib/eng-syllabus.ts).
+  ssr: false,
+  pendingComponent: EngPageSkeleton,
   // Dynamic import: the programme text, the syllabus and the lesson titles (in the reader's
   // language) load with this page, not with the route tree that every page of the site carries.
   loader: async ({ params, context }) => {

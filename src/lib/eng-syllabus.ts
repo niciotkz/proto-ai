@@ -5,20 +5,27 @@ import type { EngCoursesText } from "@/content/eng-courses";
 import type { EngDisciplinePlan } from "@/content/engineering-plan";
 import type { ContentLocale } from "@/lib/locale";
 
-const courseModules: Readonly<Record<ContentLocale, () => Promise<EngCoursesText>>> = {
-  ru: () => import("@/content/eng-courses").then((module) => module.engCourses),
-  kk: () => import("@/content/kk/eng-courses").then((module) => module.engCourses),
-  en: () => import("@/content/en/eng-courses").then((module) => module.engCourses),
-  uz: () => import("@/content/uz/eng-courses").then((module) => module.engCourses),
-  ky: () => import("@/content/ky/eng-courses").then((module) => module.engCourses),
-};
+// Only the course page reads the syllabus, and it renders in the browser (ssr: false on its route),
+// so the server bundle leaves these chunks out.
+const courseModules: Readonly<Partial<Record<ContentLocale, () => Promise<EngCoursesText>>>> =
+  import.meta.env.SSR
+    ? {}
+    : {
+        ru: () => import("@/content/eng-courses").then((module) => module.engCourses),
+        kk: () => import("@/content/kk/eng-courses").then((module) => module.engCourses),
+        en: () => import("@/content/en/eng-courses").then((module) => module.engCourses),
+        uz: () => import("@/content/uz/eng-courses").then((module) => module.engCourses),
+        ky: () => import("@/content/ky/eng-courses").then((module) => module.engCourses),
+      };
 
 const loaded = new Map<ContentLocale, Promise<EngCoursesText>>();
 
 export function loadCourseTexts(locale: ContentLocale): Promise<EngCoursesText> {
+  const load = courseModules[locale];
+  if (!load) return Promise.resolve({});
   let texts = loaded.get(locale);
   if (!texts) {
-    texts = courseModules[locale]();
+    texts = load();
     // A download that failed (offline) is tried again the next time.
     texts.catch(() => loaded.delete(locale));
     loaded.set(locale, texts);

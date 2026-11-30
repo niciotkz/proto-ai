@@ -543,18 +543,20 @@ export const engineering: EngineeringText = {
     english: {
       title: "Chet tili (ingliz tili)",
       short: "Ingliz tili",
-      layer: "Inglizcha versiya: README, hujjatlar va pitch",
-      artifact: "Ingliz tilidagi README va API tavsifi, 3 daqiqalik pitch",
-      outcome: "Texnik hujjatlarni oʻqiydi va ingliz tilida README, issue va pull request yozadi.",
+      layer:
+        "Hayot va oʻqish uchun ingliz tili: namunaviy dastur boʻyicha A2 darajasidan B1 darajasigacha",
+      artifact: "Til portfoliosi: anketa, xatlar, esse, rezyume va nutq yozuvi",
+      outcome:
+        "Maishiy, ijtimoiy-madaniy va oʻquv mavzularida B1 darajasida muloqot qiladi: matn va nutqni tushunadi, xat, esse va rezyume yozadi.",
       core: [
-        "Texnik hujjatlarni oʻqish",
-        "README, issue va pull request: ishlab chiqish janrlari",
-        "Texnik leksika va ifodalar aniqligi",
-        "Ogʻzaki taqdimot va savollarga javob",
-        "Ishbilarmonlik yozishmalari va jamoa bilan qoʻngʻiroqlar",
+        "Men va hayotim: oila, uy, salomatlik (A2)",
+        "Atrofimizdagi dunyo: mamlakatlar, shaharlar, anʼanalar (A2)",
+        "Oʻqish va kasb: universitet, kelajakdagi ish, chet elda oʻqish (A2–B1)",
+        "Jamiyat va madaniyat: oila, sayohat, Qozogʻiston (B1)",
+        "Zamonaviy dunyo: fan, media, mehnat bozori (B1–B2)",
       ],
       example:
-        "Agentning inglizcha READMEsi uni xalqaro xakatonda koʻrsatish va reviewer topish imkonini beradi.",
+        "Portfolioning birinchi yozuvi — chet ellik matematika oʻqituvchisiga xat: kimsiz, qayerda oʻqiysiz va agentni nima uchun yaratyapsiz.",
     },
     ict: {
       title: "AKT: Git, Linux, bulut va SI-agent",
@@ -810,6 +812,22 @@ export const engineering: EngineeringText = {
       ],
       example:
         "Qabul mezonlari bor hikoya: «Oʻqituvchi sifatida keyingi topshiriqni tanlash uchun xato sababini koʻrmoqchiman».",
+    },
+    "prof-english": {
+      title: "Kasbga yoʻnaltirilgan chet tili (ingliz tili)",
+      short: "Kasbiy ingliz tili",
+      layer: "Inglizcha versiya: README, hujjatlar va pitch",
+      artifact: "Ingliz tilidagi README va API tavsifi, 3 daqiqalik pitch",
+      outcome: "Texnik hujjatlarni oʻqiydi va ingliz tilida README, issue va pull request yozadi.",
+      core: [
+        "Texnik hujjatlarni oʻqish",
+        "README, issue va pull request: ishlab chiqish janrlari",
+        "Texnik leksika va ifodalar aniqligi",
+        "Ogʻzaki taqdimot va savollarga javob",
+        "Ishbilarmonlik yozishmalari va jamoa bilan qoʻngʻiroqlar",
+      ],
+      example:
+        "Agentning inglizcha READMEsi uni xalqaro xakatonda koʻrsatish va reviewer topish imkonini beradi.",
     },
     "studio-mvp": {
       title: "Loyiha studiyasi: MVP",

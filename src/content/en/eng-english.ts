@@ -1,1264 +1,982 @@
-// "Foreign language (English)" lessons, English text. Original: ../eng-english.ts; material: ../eng-english-code.ts.
+// "Foreign language (English)" lessons (General English, semesters 1–2), English text. Original:
+// ../eng-english.ts; material: ../eng-english-code.ts.
 import type { EngLessonTexts } from "../eng-lessons";
 
 export const englishText: EngLessonTexts = {
-  reading: {
-    title: "Reading technical documentation: skimming, scanning, close reading",
-    goal: "Find an answer in English documentation quickly: know which way of reading you need, which words to search for and how to write the answer in your own words.",
+  family: {
+    title: "Me and my family: a form, appearance, character",
+    goal: "Fill in a form, talk about yourself and describe the members of your family: their appearance, character and what they do.",
     blocks: [
       {
-        title: "Three ways to read",
-        text: "Nobody reads documentation from the first line to the last. **Skimming** means running your eyes over headings, code and highlighted text to see what the page is about. **Scanning** means looking for a specific word or number, for example with Ctrl+F. **Close reading** means reading a whole paragraph, with its notes and default values.\n\nThe example is the reference for `check_steps()` from the `checker` package of our agent. Skimming tells you that the function returns a list of errors; close reading tells you that a step without `=` is skipped unless `strict` is on.",
+        title: "A form and a text about yourself",
+        text: "In your first days at university you fill in forms and meet new people. The fields of a form: **first name**, **surname**, **date of birth**, **city**, **email**. A text about yourself follows a plan: name and age → where you are from → where you study → family → hobbies.\n\nThe example shows the form and the “About me” text of a student, Aigerim. Press Listen to hear the pronunciation.",
       },
       {
-        title: "Signal words",
-        text: "Documentation has signal words worth looking at first: **Note** is an important detail, **Warning** a risk of errors or data loss, **Deprecated** something outdated that will be removed, **Changed in version** a change in behaviour, **Default** the value used when a parameter is not passed, **Returns** what the function gives back.\n\nThese words are handy for searching: in the example you can see at once that `check_all()` is deprecated and `check_set()` replaces it.",
+        title: "Family: appearance and character",
+        text: "Members of the family: **parents**, **brother**, **sister**, **grandparents**. Appearance is described with **to be** and **have got**: *He's tall. She has got dark hair.* Character is described with adjectives: **kind**, **patient**, **funny**, **hard-working**, **organised**.\n\nWhen there are several adjectives, the order is opinion → size → age → colour: *lovely long dark hair*.",
       },
       {
-        title: "The answer in your own words",
-        text: "Write down what you found briefly: the question, where you found it, the answer in your own words and a link. Retelling tests understanding better than copying: if you cannot say it more simply, you have not understood the paragraph yet.\n\nSimple patterns are enough for a retelling: **It returns…**, **If…, it…**, **By default…**. Add new words to the project glossary with an example from the documentation; by the end of the course it will be your own dictionary.",
+        title: "Grammar: to be, Present Simple, have got",
+        text: "**To be** (am / is / are) says who you are and what you are like: *I'm a student. She is kind.* **Present Simple** is for facts and habits: *I live in Pavlodar, she lives in Astana*. In the third person the verb takes **-s**, and questions and negatives use **does / doesn't**: *Does he work? He doesn't work.*\n\n**Have got** says what someone has: *I've got a sister. She's got blue eyes.*",
       },
     ],
     parsons:
-      "Put together a plan for finding an answer in documentation: from the question to an answer with a link.",
+      "Put Timur's text about himself in order: from the greeting to the question for the listener.",
     practice: [
       {
-        task: "Find the answers in the reference from examples 1 and 2 and fill in the gaps `___`.",
-        hint: "Search for the words `Returns`, `raises` and `Deprecated`.",
+        task: "Fill in the gaps `___` with the right forms of to be, Present Simple and have got.",
+        hint: "In the third person: `works`, `has got`; the question starts with `Does`.",
       },
       {
-        task: "Explain in English, in your own words, when `check_steps()` raises an error. Do not copy the sentence from the documentation.",
-        hint: "Use `only in strict mode` and name the error `ValueError`.",
+        task: "Write 50–90 words about yourself and your family: your name, age, where you are from, where you study and who is in your family.",
+        hint: "Start with `My name is…` and don't forget the word `family`.",
       },
     ],
     mistakes: [
-      "Reading the whole page when you need one parameter: find it with search first.",
-      "Skipping **Note** and **Warning**: they most often hold the answer to “why doesn't it work”.",
-      "Copying a sentence from the documentation instead of retelling it: then nobody can see whether you understood it.",
+      "Dropping the -s of the third person: *He live in Astana* → **He lives in Astana**.",
+      "Putting am before the main verb: *I am live in Pavlodar* → **I live in Pavlodar**.",
+      "Mixing up the forms of have got: *She have got a brother* → **She has got a brother**.",
     ],
     quiz: [
       {
-        q: "You need the default value of the `strict` parameter. Which way of reading fits?",
-        options: [
-          "Read the whole page in order",
-          "Search for the word Default and read the line around it",
-          "Look only at the headings",
-        ],
-        why: "A default value is a specific fact: searching for the signal word finds it faster.",
+        q: "Which is right: “She ___ two brothers”?",
+        options: ["have got", "has got", "is having"],
+        why: "The third person singular takes has got: she has got, he has got.",
       },
       {
-        q: "What does the label **Deprecated** mean in documentation?",
-        options: [
-          "The function is outdated and will be removed, so switch to its replacement",
-          "The function is faster than before",
-          "The function is not ready yet",
-        ],
-        why: "Deprecated warns in advance: the code still works but will break in a future version.",
+        q: "Which question is correct?",
+        options: ["Do he live in Astana?", "Does he lives in Astana?", "Does he live in Astana?"],
+        why: "Does already carries the -s of the third person, so the verb after it is in the base form: live.",
       },
       {
-        q: "Why retell the answer you found in your own words?",
-        options: [
-          "It is shorter",
-          "GitHub requires it",
-          "A retelling shows whether you understood it",
-        ],
-        why: "If you cannot say a paragraph more simply, a word or a condition in it is still unclear.",
+        q: "What do you write in the Surname field?",
+        options: ["Your family name", "Your first name", "Your patronymic"],
+        why: "Surname, or family name, is the name you share with your family; your own name is the first name.",
       },
     ],
     layer:
-      "Start the project glossary `docs/glossary.md`: 10 English terms from the documentation of the libraries your product uses, each with a translation and an example sentence linked to its source.",
+      "Portfolio: a form and an “About me” text of 50–90 words, the first entry of the A2 language portfolio.",
   },
 
-  "doc-types": {
-    title: "Documentation genres: tutorial, how-to, reference, explanation",
-    goal: "Tell the four documentation genres apart by purpose and language, open the right one and write in each genre in its own words.",
+  home: {
+    title: "Home and daily routine: there is / there are, Present Continuous",
+    goal: "Describe your home, talk about a usual day and about what is happening now, and write a letter to a friend about it.",
     blocks: [
       {
-        title: "Four genres, four purposes",
-        text: "Good projects split their documentation into four genres (the Diátaxis approach). A **tutorial** teaches from zero through one worked example. A **how-to guide** solves one task step by step. A **reference** describes parameters, values and errors precisely. An **explanation** answers the question “why is it built this way”.\n\nThe example shows the beginnings of four pages of the `checker` documentation. The first line gives the genre away: “In this tutorial…”, “How to…”, a function signature, “Why…”.",
+        title: "My home",
+        text: "A home is described with **there is / there are**: *There is a small kitchen. There are three rooms.* The negative is **there isn't / there aren't**, the question **Is there…? Are there…?**\n\nUseful words: **flat**, **floor**, **living room**, **bedroom**, **hostel** (a student residence). The example shows a flat in Astana.",
       },
       {
-        title: "Each genre has its own language",
-        text: "A tutorial talks to the reader: **we**, **let's**, **you will**. A how-to is made of imperatives: **Run…**, **Open…**, **Choose…**. A reference is written in the present tense with no extra words: **Returns…**, **Default:**. An explanation reasons: **because**, **so**, **this means**.\n\nThe example states the same fact about the `--out` parameter in all four genres.",
+        title: "Daily routine",
+        text: "Habits are described in the Present Simple with adverbs of frequency: **always** → **usually** → **often** → **sometimes** → **never**. The adverb goes before the main verb but after to be: *I usually get up at 7. I'm never late.*\n\nTimes and days: *at 9*, *on weekdays*, *at the weekend*, which is British English; Americans say *on the weekend*.",
       },
       {
-        title: "Which page to open",
-        text: "The choice depends on the task. Learning a tool: a tutorial. One action to do right now: a how-to. Checking a parameter or a default value: the reference. Understanding why a solution is the way it is: an explanation.\n\nDo not mix the genres in your own product's documentation: an instruction full of explanations gets in the way of someone in a hurry, and a reference without examples gets in the way of someone learning.",
+        title: "Generations: Present Simple and Present Continuous",
+        text: "The Present Simple is for what usually happens: *My grandmother usually cooks lunch.* The Present Continuous (**am / is / are + -ing**) is for what is happening now: *Right now she is teaching my sister a song.*\n\nClue words: **usually, every day** against **now, right now, at the moment**. The example shows three generations of one family: what they usually do and what they are doing right now.",
       },
     ],
     parsons:
-      "Put together a how-to guide: the title, the preparation, three steps and what to do if the report is empty.",
+      "Put Aliya's letter to a friend about her new home in order: from the greeting to the signature.",
     practice: [
       {
-        task: "Name the genre of each of the five pages and write it instead of `___`.",
-        hint: "Look at the first words: `How to`, a function signature, `In this tutorial`, `Why`.",
+        task: "Fill in the gaps: there is / there are, an adverb of frequency in its place and the Present Continuous.",
+        hint: "The adverb goes before the verb: `I usually get up`; now: `is doing`.",
       },
       {
-        task: "Rewrite the reference line as a step of a how-to guide: an imperative sentence with the command.",
-        hint: "Start with a verb such as `Use` and keep `--out`.",
+        task: "Write a letter to a friend about your home and a usual day: 60–100 words, with a greeting and a signature.",
+        hint: "Start with `Hi`, use `there are` and `usually`, and end with `Write soon`.",
       },
     ],
     mistakes: [
-      "Writing a how-to as a story (“first we thought…”) instead of short steps with verbs.",
-      "Looking for a parameter's value in a tutorial: exact data lives in the reference.",
-      "Mixing teaching, instructions and reference on one page.",
+      "*There is two rooms* → **There are two rooms**: the plural takes there are.",
+      "*I am usually get up at 7* → **I usually get up at 7**: the Present Simple needs no am.",
+      "The Present Continuous for habits: *I am getting up at 7 every day* → **I get up at 7 every day**.",
     ],
     quiz: [
       {
-        q: "A page starts with `How to export a report to PDF`. Which genre is it?",
-        options: ["Tutorial", "Reference", "How-to guide"],
-        why: "A how-to solves one specific task step by step, and its title names the task.",
+        q: "How do you say that the room has two desks?",
+        options: [
+          "There is two desks in the room.",
+          "There are two desks in the room.",
+          "It has two desks in the room.",
+        ],
+        why: "The plural takes there are; there is goes with one thing.",
       },
       {
-        q: "In which genre are `Returns…` and `Default:` typical?",
-        options: ["Reference", "Tutorial", "Explanation"],
-        why: "A reference describes briefly and precisely what a function takes and returns.",
+        q: "Where does an adverb of frequency go?",
+        options: [
+          "Before the main verb: I usually get up at 7.",
+          "Only at the end: I get up at 7 usually.",
+          "Before the subject, with am: Usually I am get up at 7.",
+        ],
+        why: "An adverb of frequency goes before the main verb, and after to be: I'm never late.",
       },
       {
-        q: "A student meets a tool for the first time. Which page should they start with?",
-        options: ["The reference", "The tutorial", "The explanation"],
-        why: "A tutorial starts from zero with one example and expects no knowledge of the tool.",
+        q: "Which tense do you need: “Right now my grandmother ___ (cook) lunch”?",
+        options: ["cooks", "cooked", "is cooking"],
+        why: "The action is happening at the moment of speaking, so it is the Present Continuous: is cooking.",
+      },
+    ],
+    layer: "Portfolio: a letter to a friend about your home and daily routine, 60–100 words.",
+  },
+
+  health: {
+    title: "Health, sport and food: much / many, should / must",
+    goal: "Talk about a healthy lifestyle, food and sport, tell a doctor what is wrong and give advice.",
+    blocks: [
+      {
+        title: "A healthy lifestyle",
+        text: "Health is about habits: **sleep**, exercise (**go to the gym**, **play volleyball**), food (**healthy food**, **breakfast**, **sugary drinks**) and rest (**take a break**).\n\nThe example lists five habits of a healthy student. Note the imperatives: *Sleep…, Eat…, Don't study all night.*",
+      },
+      {
+        title: "Countable and uncountable nouns",
+        text: "Countable nouns have a plural (*an apple — apples*) and go with **many**. Uncountable nouns have none: *water, bread, sugar, advice, information*; they go with **much**.\n\n**Some** is for statements, **any** for questions and negatives, and **a lot of** suits both kinds: *a lot of fruit, a lot of vegetables*.",
+      },
+      {
+        title: "At the doctor's: should and must",
+        text: "Advice is **should / shouldn't**: *You should stay in bed.* A strict rule or a ban is **must / mustn't**: *You mustn't go to classes for two days.* And **don't have to** means “it is not necessary”.\n\nSymptoms: *I've got a headache, a sore throat, a temperature, a cough.* The doctor asks: *What's the matter?*",
+      },
+    ],
+    parsons: "Put the dialogue at the doctor's in order: from the doctor's question to goodbye.",
+    practice: [
+      {
+        task: "Fill in much, many, any or should.",
+        hint: "Water and milk are uncountable, hours are countable: `How much`, `How many`.",
+      },
+      {
+        task: "Write advice on a healthy lifestyle for a first-year student: 50–90 words, with at least one piece of advice with should.",
+        hint: "Use `you should` and `you shouldn't`; the verb after them comes without `to`.",
+      },
+    ],
+    mistakes: [
+      "*How many water* → **How much water**: water is uncountable.",
+      "*You should to rest* → **You should rest**: should and must take a verb without to.",
+      "*an information, two advices* → **some information, some advice**: these nouns are uncountable.",
+    ],
+    quiz: [
+      {
+        q: "How do you ask about the amount of sugar?",
+        options: ["How many sugar?", "How much sugar?", "How lot of sugar?"],
+        why: "Sugar is uncountable, so it is how much; how many is for countable nouns: how many apples.",
+      },
+      {
+        q: "Which sentence is correct?",
+        options: [
+          "You should to sleep more.",
+          "You should sleeping more.",
+          "You should sleep more.",
+        ],
+        why: "After should, the verb comes without to and without -ing.",
+      },
+      {
+        q: "What is the difference between mustn't and don't have to?",
+        options: [
+          "mustn't — it is not allowed, don't have to — it is not necessary",
+          "They mean the same",
+          "mustn't — it is not necessary, don't have to — it is not allowed",
+        ],
+        why: "You mustn't smoke here is a ban; you don't have to come means you may stay away.",
+      },
+    ],
+    layer: "Portfolio: a healthy lifestyle guide for first-year students, 50–90 words.",
+  },
+
+  world: {
+    title: "The map of the world: Kazakhstan and English-speaking countries",
+    goal: "Talk about Kazakhstan and the English-speaking countries, use articles with place names correctly and make comparisons.",
+    blocks: [
+      {
+        title: "Kazakhstan on the map of the world",
+        text: "A **fact file** answers these questions: where the country is (**in Central Asia**), its **capital**, its **population**, its **area**, its languages and its neighbours (**borders**).\n\nLarge numbers are read like this: *2.7 million* is two point seven million, *20 million* is twenty million. Note that English separates decimals with a point.",
+      },
+      {
+        title: "English-speaking countries",
+        text: "English is an official language in more than 50 countries. The main ones are **the United Kingdom** (England, Scotland, Wales, Northern Ireland), **the USA**, **Canada**, **Australia**, **New Zealand** and **Ireland**.\n\nA nationality is an adjective with a capital letter: *British, American, Canadian, Australian*; the language is still *English*.",
+      },
+      {
+        title: "Articles and comparisons",
+        text: "Names of countries, cities, lakes and single peaks take no article: *Kazakhstan, London, Lake Balkhash, Mount Everest*. **The** goes with seas, rivers, mountain ranges and names with United, States or Kingdom: *the Caspian Sea, the Irtysh, the Alps, the USA*.\n\nShort adjectives: *big — bigger — the biggest*; long ones: *beautiful — more beautiful — the most beautiful*.",
+      },
+    ],
+    parsons: "Put a short talk about Kazakhstan in order: three facts, one after another.",
+    practice: [
+      {
+        task: "Add the article the where it is needed, and put the adjectives in brackets into the right form.",
+        hint: "`the largest`, `bigger`, `colder`; `UK` needs the article.",
+      },
+      {
+        task: "Write a fact file about Kazakhstan or another country for an international student: 50–90 words, with the word capital and at least one comparison.",
+        hint: "Use `than` or `the largest`.",
+      },
+    ],
+    mistakes: [
+      "*the Kazakhstan, the London* → **Kazakhstan, London**: countries and cities take no article.",
+      "*Caspian Sea, USA* without an article → **the Caspian Sea, the USA**: seas, rivers and “united” names take the.",
+      "*more big, the most large* → **bigger, the largest**: short adjectives take -er and -est.",
+    ],
+    quiz: [
+      {
+        q: "Where do you need the article the?",
+        options: ["the Kazakhstan", "the Caspian Sea", "the Lake Balkhash"],
+        why: "Seas take the; countries and names like Lake… do not.",
+      },
+      {
+        q: "The comparative of big:",
+        options: ["more big", "biggest", "bigger"],
+        why: "Short adjectives take -er, and a consonant after a short vowel doubles: big — bigger.",
+      },
+      {
+        q: "How do you say that Sydney is the largest city of Australia?",
+        options: [
+          "Sydney is the biggest city in Australia.",
+          "Sydney is bigger city of Australia.",
+          "Sydney is the most big city in Australia.",
+        ],
+        why: "The superlative is the + -est: the biggest; it is usually followed by in + a place.",
+      },
+    ],
+    layer: "Portfolio: a fact file about Kazakhstan for an international student.",
+  },
+
+  cities: {
+    title: "Cities and sights: the Past Simple, asking the way",
+    goal: "Talk about cities and trips in the past, and ask for and give directions.",
+    blocks: [
+      {
+        title: "A guidebook",
+        text: "A **guidebook** text briefly explains what to see and why: *Visit…, Walk along…, Don't miss…*\n\nUseful words: **sights**, **museum**, **monument**, **square**, **embankment**, **viewing deck**. The example shows Astana, the capital since 1997.",
+      },
+      {
+        title: "The Past Simple: a story about a trip",
+        text: "Stories about the past are told in the Past Simple. Regular verbs take **-ed** (*visited, stayed, walked*); irregular ones have to be learnt: *go — went, see — saw, be — was / were*.\n\nQuestions and negatives use **did**, and the verb goes back to the base form: *Did you like it? I didn't like the weather.*",
+      },
+      {
+        title: "Asking the way",
+        text: "Ask for directions politely: *Excuse me, how can I get to…? Is it far?* The answer uses imperatives: **go straight**, **turn left / right**, **take the second street on the left**.\n\nPlaces are described with **next to**, **opposite** and **on your right**.",
+      },
+    ],
+    parsons: "Put the dialogue in order: a passer-by explains the way to a pharmacy.",
+    practice: [
+      {
+        task: "Put the verbs in brackets into the Past Simple.",
+        hint: "Irregular verbs: `went`, `saw`, `were`; the negative is `didn't like`.",
+      },
+      {
+        task: "Write a route for a guest from your university to your favourite place in your city: 50–90 words.",
+        hint: "Use `go straight`, `turn left` or `turn right`.",
+      },
+    ],
+    mistakes: [
+      "*goed, seed, buyed* → **went, saw, bought**: irregular verbs have to be learnt.",
+      "*Did you went?* → **Did you go?**: after did the verb is in the base form.",
+      "*Turn to left* → **Turn left**: directions need no preposition here.",
+    ],
+    quiz: [
+      {
+        q: "The Past Simple of go:",
+        options: ["went", "goed", "gone"],
+        why: "Go is irregular: go — went — gone; gone is the third form, used in the Present Perfect.",
+      },
+      {
+        q: "How do you ask the way politely?",
+        options: [
+          "Where is museum?",
+          "Tell me the museum.",
+          "Excuse me, how can I get to the museum?",
+        ],
+        why: "A polite question starts with Excuse me, and how can I get to… is the standard phrase.",
+      },
+      {
+        q: "Which phrase means that the place faces the park across the street?",
+        options: ["next the park", "opposite the park", "in front the park"],
+        why: "Opposite needs nothing more; next to and in front of need their prepositions: next to the park, in front of the park.",
       },
     ],
     layer:
-      "Split your product's future documentation into four sections by genre and write one line for each: what it will contain and who it is for.",
+      "Portfolio: a route around your home town for a guest, the basis of the module's short guide.",
   },
 
-  "api-reference": {
-    title: "Reading an API reference and code examples",
-    goal: "Read an API reference — the request, parameters, response and errors — and retell it in English in three sentences.",
+  traditions: {
+    title: "Customs, traditions and holidays: the Past Continuous",
+    goal: "Talk about the holidays of Kazakhstan and the English-speaking countries, write greetings and describe past events with their background.",
     blocks: [
       {
-        title: "What a reference entry is made of",
-        text: "An entry in an API reference usually has the same parts: the method and path (`POST /check`), one line on its purpose, the request parameters with their types and the label **required** or **optional**, the response and the error codes. Read it like a table: the required parameters first, then the default values, then the errors.\n\nIn the example `POST /check` has two required parameters and one optional one, and the errors 404 and 422 tell “no such work” apart from “a step could not be read”.",
+        title: "Nauryz and the holidays of Kazakhstan",
+        text: "A story about a holiday answers these questions: when (*on 21–23 March*, *on 16 December*), what people **celebrate**, what they do (**cook, visit relatives, give presents**) and what they **wish** each other.\n\nThe example is about Nauryz: the spring equinox, nauryz kozhe made of seven ingredients, yurts and concerts in the squares.",
       },
       {
-        title: "The example before the text",
-        text: "A request example is often clearer than the description: it shows what the data really looks like. Match the example against the reference: which fields it has, which it leaves out and what came back.\n\nThe example sends one step, `2/4 + 1/4 = 3/8`, and the agent returns one error of the kind `fractions` with a hint. The field `strict` is not sent, so its default value applies.",
+        title: "Holidays of the English-speaking countries",
+        text: "**Christmas** is the main family holiday in the UK: a tree, cards and presents. **Thanksgiving** in the USA is on the fourth Thursday of November: a big family dinner with turkey and pumpkin pie.\n\nCompare them with our holidays: what is similar and what is not. This is a common topic in the oral exam.",
       },
       {
-        title: "A retelling in three sentences",
-        text: "A short retelling of an endpoint follows a pattern: what it takes (**takes**), what it returns (**returns**) and what happens on an error (**if…**). Use the present tense and the third person.\n\nSuch a retelling is useful in a README, in a pull request description and at the project defence: in 15 seconds the listener knows what the endpoint does.",
+        title: "The Past Continuous",
+        text: "The Past Continuous (**was / were + -ing**) describes an action in progress at a moment in the past: *At 8 o'clock we were cooking.*\n\nTogether with the Past Simple it shows the background and the event: *We were having dinner* (background) *when my uncle arrived* (event). Clue words: **when** and **while**.",
+      },
+    ],
+    parsons: "Put a Nauryz greeting card in order: from the greeting to the signature.",
+    practice: [
+      {
+        task: "Put the verbs into the Past Continuous or the Past Simple.",
+        hint: "The background is `were having`, the event is `arrived`.",
+      },
+      {
+        task: "Tell the story of a holiday in your family: 60–100 words, in the past, with when or while.",
+        hint: "Name the holiday, for example `Nauryz`, and use `while` or `when`.",
+      },
+    ],
+    mistakes: [
+      "*We were have dinner* → **We were having dinner**: the Past Continuous needs the -ing form.",
+      "The Past Continuous for a short event: *when my uncle was arriving* → **when my uncle arrived**.",
+      "Holidays, days and months start with a capital letter: **Nauryz, Christmas, Monday, March**.",
+    ],
+    quiz: [
+      {
+        q: "When is Nauryz celebrated in Kazakhstan?",
+        options: ["21–23 March", "16 December", "1 January"],
+        why: "Nauryz is celebrated at the spring equinox, on 21–23 March; 16 December is Independence Day.",
+      },
+      {
+        q: "Choose the right sentence: the family was in the middle of dinner, and then the uncle came.",
+        options: [
+          "We had dinner when my uncle was arriving.",
+          "We were having dinner when my uncle arrived.",
+          "We were have dinner when my uncle arrived.",
+        ],
+        why: "The long action is the Past Continuous (were having), the short event is the Past Simple (arrived).",
+      },
+      {
+        q: "How do you usually end a greeting card?",
+        options: ["Yours faithfully", "To whom it may concern", "Best wishes"],
+        why: "Best wishes is a warm ending for cards and letters to friends; Yours faithfully ends a formal letter, and To whom it may concern begins one.",
+      },
+    ],
+    layer: "Portfolio: a greeting card and a story about a holiday, for the module's short guide.",
+  },
+
+  university: {
+    title: "My university: the Present Perfect and an online talk",
+    goal: "Talk about your university and your studies, describe experience and recent events in the Present Perfect and hold an online talk with a student from abroad.",
+    blocks: [
+      {
+        title: "My university",
+        text: "A text about a university says where it is (**in the centre of…**), what **faculties** it has, what you study (**I study…**), your **subjects** and **timetable**, and where to study and relax (**library, sports centre, student clubs**).\n\nThe example is a letter from Dias to an exchange student who will come next semester.",
+      },
+      {
+        title: "The Present Perfect",
+        text: "The Present Perfect (**have / has + the third form**) links the past with the present: experience (*Have you ever…? I've never…*), a result (*I've lost my card*) and recent events with **just, already, yet**.\n\nWhen a finished time is named, such as *in 2023, last week, yesterday*, you need the Past Simple: *I went to London in 2023.*",
+      },
+      {
+        title: "An online talk: “My university”",
+        text: "The standard curriculum suggests talking about your university with a student from abroad online. Prepare your answers as “answer + reason + example”: *Programming, because I like making things that work. I've made a small game in Python.*\n\nAsk questions back as well, such as *What about you?*, so that the talk is a conversation, not an interview.",
       },
     ],
     parsons:
-      "Put together the reference entry for `POST /check`: the path, the purpose, the request body, the response, the errors and an example.",
+      "Put Dias's letter to a student from abroad in order: from the greeting to the signature.",
     practice: [
       {
-        task: "Fill in the gaps `___` in the retelling of `POST /check` using the reference from example 1.",
-        hint: "The required parameters are `work_id` and `steps`; find the code for a missing work under `Errors`.",
+        task: "Choose the Present Perfect or the Past Simple and put the verbs into the right form.",
+        hint: "With `last week` it is the Past Simple; with `ever`, `already`, `yet` it is the Present Perfect.",
       },
       {
-        task: "Retell the reference for `GET /report/{set_id}` in two or three sentences after the line `Summary:`.",
-        hint: "Pattern: `takes`, `returns`, `If there is no`.",
+        task: "Write a letter to a student from abroad about your university: 70–110 words, with the Present Perfect.",
+        hint: "Use `I've already…` or `I've joined…`.",
       },
     ],
     mistakes: [
-      "Missing the label **required**: a request without a required field returns an error.",
-      "Skipping the errors section: it answers the question of what went wrong.",
-      "Retelling a reference at length instead of in three sentences: what it takes, what it returns, what happens on an error.",
+      "The Present Perfect with an exact time: *I have been to London in 2023* → **I went to London in 2023**.",
+      "*I have went* → **I have gone** or **I went**: the Present Perfect needs the third form.",
+      "*I study here since September* → **I've studied here since September**: since and for take the Present Perfect.",
     ],
     quiz: [
       {
-        q: "What does the label **optional** on a parameter mean?",
+        q: "How do you say that you have passed two tests by now?",
         options: [
-          "You may leave it out, and then its default value applies",
-          "It is sent only in a header",
-          "It is outdated",
+          "I am already passed two tests.",
+          "I've already passed two tests.",
+          "I have already pass two tests.",
         ],
-        why: "An optional parameter can be skipped: the server then uses the value labelled Default.",
+        why: "The Present Perfect is have + the third form, with already between them.",
       },
       {
-        q: "`POST /check` returned 422. What does that mean according to the reference in the lesson?",
+        q: "Which sentence is correct?",
         options: [
-          "There is no work with this work_id",
-          "The server is overloaded",
-          "One of the steps could not be read",
+          "I have been to London in 2023.",
+          "I have went to London in 2023.",
+          "I went to London in 2023.",
         ],
-        why: "Under Errors, code 422 is a step that cannot be read and 404 is a missing work.",
+        why: "When a finished time is named (in 2023), you need the Past Simple.",
       },
       {
-        q: "Which verb opens the first sentence of an endpoint retelling?",
-        options: ["Raises", "Takes", "Deprecated"],
-        why: "A retelling starts with what the endpoint takes and then says what it returns.",
+        q: "What is a good question for a student from abroad in a talk about universities?",
+        options: [
+          "What do you study, and what's your favourite subject?",
+          "How much money do your parents earn?",
+          "Why is your university worse than ours?",
+        ],
+        why: "Questions about studies and interests keep a conversation going; money and “who is worse” are awkward topics.",
       },
     ],
     layer:
-      "Describe one endpoint of your product in `docs/api.md` following the lesson's pattern: purpose, parameters labelled required or optional, response, errors and a request example.",
+      "Portfolio: a letter to a student from abroad about your university and a plan for the online talk “My university”.",
   },
 
-  readme: {
-    title: "README: purpose, installation, run example",
-    goal: "Write a README that lets a stranger understand what the project does, install it and see the first result within 5 minutes.",
+  "future-job": {
+    title: "The future profession: will, going to, the Present Continuous",
+    goal: "Describe jobs in IT and the skills they need, talk about plans and predictions and give a talk about your future profession.",
     blocks: [
       {
-        title: "Four questions a README answers",
-        text: "A README answers four questions in order: what it is (one line), why it exists (which problem it solves), how to install it and how to run it. Then come the licence and how to help the project.\n\nThe first line of the description matters most: it shows in repository lists and in search. In the example it starts with a third-person verb — **Finds errors…** — and says straight away what the agent does. The **Why** section gives numbers: 43 and 26 minutes per set.",
+        title: "Jobs in IT",
+        text: "A job is described through what a person does: *A data analyst collects data and finds patterns.* Useful words: **developer**, **data analyst**, **UX designer**, **QA engineer**, **DevOps engineer**.\n\nAbilities are **skills**: *problem solving, teamwork, communication*. English is on that list too.",
       },
       {
-        title: "Present simple and imperative",
-        text: "A README uses two grammars. What the project does is in the **present simple**, third person: **Checks**, **Shows**, **Finds**. What the reader should do is in the imperative: **Install**, **Run**, **Open**. Drop “we”, “I” and the future tense: **We made a program which will check…** becomes **Checks…**.\n\nThe example shows two such edits: the sentences get shorter and more precise.",
+        title: "The future: going to, will, the Present Continuous",
+        text: "**Going to** is a plan made earlier: *I'm going to become a data analyst.* **Will** is a decision made at the moment of speaking, or a prediction: *I'll help you. AI will change many jobs.*\n\nThe **Present Continuous** is an arrangement with a date or a time: *I'm meeting my mentor on Friday.*",
       },
       {
-        title: "Show the result",
-        text: "The **Usage** section does not end with a command: write what the person will see after running it (**You should see:**). Then the reader knows everything works and notices an error if the result is different.\n\nPut commands in separate code blocks, not inside a sentence: people copy them whole.",
-      },
-    ],
-    parsons: "Put the README sections in the usual order: from the name to the licence.",
-    practice: [
-      {
-        task: "Write a one-line description of the agent for the README: start with a third-person verb, without “I” and “we”.",
-        hint: "Start with `Finds` or `Checks`.",
-      },
-      {
-        task: "Fill in the sections `## Installation` and `## Usage`: the commands and what the user will see.",
-        hint: "You need `pip install`, `python -m checker` and the phrase `You should see`.",
-      },
-    ],
-    mistakes: [
-      "Opening a README with the story of how it was made instead of one line on what the project does.",
-      "Giving commands without the expected result: the reader cannot tell whether it worked.",
-      "Writing “we will” or “our program will”: a README uses the present tense.",
-    ],
-    quiz: [
-      {
-        q: "Which opening is better for a README description?",
-        options: [
-          "We made a program which will check works",
-          "Checks students' math works step by step",
-          "This is my project",
-        ],
-        why: "A third-person verb says at once what the project does.",
-      },
-      {
-        q: "What should follow the run command in the Usage section?",
-        options: [
-          "The history of the project",
-          "A list of authors",
-          "What the user will see after running it",
-        ],
-        why: "The expected result shows that the installation went right.",
-      },
-      {
-        q: "Which verb form do installation steps need?",
-        options: [
-          "The imperative: Install, Run",
-          "The future tense: will install",
-          "The past tense: installed",
-        ],
-        why: "Steps are instructions to the reader, so they take the imperative.",
-      },
-    ],
-    layer:
-      "Write the English README of your product's repository: a one-line description, a Why section with the pilot's numbers, installation, running with the expected result, and the licence.",
-  },
-
-  issues: {
-    title: "Issue: steps to reproduce, expected and actual",
-    goal: "Write a bug report that another developer can reproduce without questions, and suggest a new feature politely.",
-    blocks: [
-      {
-        title: "A report anyone can reproduce",
-        text: "A good bug report has a title, steps to reproduce (**Steps to reproduce**), the expected behaviour (**Expected behavior**), the actual behaviour (**Actual behavior**) and the environment: the versions of the program, the language and the system.\n\nThe title says what happens and when: not “error in the report” but **Correct step is marked as an error when the answer is not reduced**. The steps are a numbered list in the imperative, so they can be followed one by one.",
-      },
-      {
-        title: "Precise verbs instead of “doesn't work”",
-        text: "The phrase **doesn't work** tells a developer nothing. Describe what exactly happens: **stops with**, **returns**, **shows**, **is marked as**, and quote the error message in full.\n\nThe expected behaviour is written in the present tense (**The step is marked as correct**), and so is the actual one, with numbers and quotes: **The report shows 7 errors; the works contain 5**.",
-      },
-      {
-        title: "Feature requests and etiquette",
-        text: "A feature request starts with the benefit: **It would be helpful to…, so that…**, and offers a solution as a question: **Would a --format csv option work?** One issue, one problem. Before writing, search for similar issues: a duplicate gets closed.\n\nThe phrase **I'm happy to open a pull request** shows that you are ready to help, not only asking.",
+        title: "A talk about your future profession",
+        text: "A short talk goes like this: who you will be → why → what it takes → your plans → a prediction.\n\nIn the example, the student links the profession with the agent for a maths teacher that their team is building: a real example convinces better than general words.",
       },
     ],
     parsons:
-      "Put together a bug issue: the title, a step to reproduce, the expected and the actual behaviour.",
+      "Put a talk about the future profession in order: from the opening to the listeners' questions.",
     practice: [
       {
-        task: "Rewrite the issue title “It doesn't work!!!” so that it is clear what breaks and when.",
-        hint: "Name the action and the condition: `when`, `if` or `after`.",
+        task: "Put the verb into the right future form: a plan, a decision, an arrangement or a prediction.",
+        hint: "A plan is `going to`, a decision and a prediction are `will`, an arrangement is `I'm meeting`.",
       },
       {
-        task: "Write an issue: the folder has 10 works, but the report says 11 were checked — the hidden file `.DS_Store` is counted as a work.",
-        hint: "Number the steps `1.`, and quote `Checked 10 works` and `Checked 11 works` in the expected and actual behaviour.",
+        task: "Write a talk about your future profession: 70–120 words, with going to, will and because.",
+        hint: "Start with `Today I'd like to talk about…`.",
       },
     ],
     mistakes: [
-      "Writing “doesn't work” without steps: the developer cannot reproduce the error.",
-      "Putting several errors into one issue: one fix cannot close it.",
-      "Leaving out the versions of the program and the system: the error may exist in only one of them.",
+      "*I will to work* → **I will work**: will takes a verb without to.",
+      "*I going to be* → **I'm going to be**: you need am, is or are.",
+      "will for a plan made long ago: *Next year I will study databases* → **Next year I'm going to study databases**.",
     ],
     quiz: [
       {
-        q: "Which section lets a developer reproduce the error on their machine?",
-        options: ["Steps to reproduce", "Environment", "Title"],
-        why: "The steps lead from a clean start to the error.",
+        q: "A decision at the moment of speaking: you offer your help.",
+        options: ["I'm going to help you!", "I'll help you!", "I help you!"],
+        why: "Will is for decisions made right now; going to is for plans thought out earlier.",
       },
       {
-        q: "Which issue title is better?",
-        options: ["Bug!!!", "Export to PDF stops with an error after step 2", "Please fix ASAP"],
-        why: "It names the action, the result and the moment it happens.",
-      },
-      {
-        q: "How do you suggest a new feature politely?",
+        q: "An arrangement with a date: a meeting with your mentor this Friday.",
         options: [
-          "You must add CSV export.",
-          "Add CSV now.",
-          "It would be helpful to export the report as CSV.",
+          "I'm meeting my mentor on Friday.",
+          "I will meeting my mentor on Friday.",
+          "I meet with my mentor Friday will.",
         ],
-        why: "It would be helpful… explains the benefit and makes no demand.",
+        why: "Arrangements with an exact time are expressed with the Present Continuous.",
+      },
+      {
+        q: "What does a QA engineer do?",
+        options: [
+          "Designs screens",
+          "Looks for bugs before the users find them",
+          "Sets up servers",
+        ],
+        why: "QA stands for quality assurance; screens are designed by a UX designer, and servers are set up by a DevOps engineer.",
       },
     ],
     layer:
-      "Add the template `.github/ISSUE_TEMPLATE/bug_report.md` with the sections Steps to reproduce, Expected behavior, Actual behavior and Environment to your product's repository and write two real issues with it.",
+      "Portfolio: the text and a recording of a talk about your future profession, the result of the first semester.",
   },
 
-  "pull-requests": {
-    title: "Pull requests and code review comments: polite and precise",
-    goal: "Describe a pull request so that it is easy to review, comment on someone else's code politely and to the point, and reply to comments on your own.",
+  "study-abroad": {
+    title: "Education and academic mobility: conditionals",
+    goal: "Compare education systems, explain the Bologna Process and academic mobility and write a motivation letter.",
     blocks: [
       {
-        title: "The pull request description",
-        text: "A pull request title is an imperative sentence about what the change does: **Count only .txt files as works**. The description has three sections: **What** (what changed), **Why** (the reason, with a link to the issue) and **How to test** (how to check it, step by step). The line **Closes #14** closes the issue automatically after the merge.\n\nThe reviewer should understand the change from the description without reading all the code.",
+        title: "Education systems",
+        text: "In Kazakhstan, school leavers take the *UNT* and enter a university; **a bachelor's degree** takes four years. In England it takes three years and in Scotland four, while in the USA the first years at **college** include many general courses.\n\nAll of them use **credits**, which let students move from one university to another.",
       },
       {
-        title: "Comments are about the code, not the person",
-        text: "A code comment describes the code and offers a solution as a question: **Could we…?**, **What do you think about…?**, **Maybe…?** Explain the reason: **…would be faster**. Small matters of taste are marked **nit:**, and the author may leave them.\n\nIn the example the harsh comments are rewritten so that the meaning stays and the urge to argue goes.",
+        title: "The Bologna Process and mobility",
+        text: "Kazakhstan joined the Bologna Process in 2010. That is why a student can spend a semester at a university abroad and have the credits counted at home: this is **academic mobility**.\n\nAn application usually needs a **transcript** of grades, a language certificate and a **motivation letter**.",
       },
       {
-        title: "Replies and commit messages",
-        text: "Reply to a comment briefly: **Good catch, thanks!** and the commit with the fix, for example `a3f9c21`. If you disagree, explain: **I kept the list because…** Keep the tone calm, with no excuses.\n\nA commit message is in the imperative, with no full stop, up to 50 characters: it completes the sentence “If applied, this commit will…”.",
+        title: "Conditionals",
+        text: "The first conditional is a real possibility: *If I get a grant, I will study in Poland.* After **if** you use the present, and the future only in the main clause.\n\nThe second conditional is an imaginary situation: *If I studied abroad, I would learn a lot.* Advice: *If I were you, I would apply.*",
       },
     ],
-    parsons:
-      "Put together a pull request description: the title, the What, Why and How to test sections and the line that closes the issue.",
+    parsons: "Put a motivation letter in order: from the greeting to the signature.",
     practice: [
       {
-        task: "Write a pull request: the report now shows the hint next to each error, issue #21.",
-        hint: "You need the sections `## What`, `## Why`, `## How to test` and the line `Closes #21`.",
+        task: "Put the verbs into first and second conditional sentences.",
+        hint: "No `will` after `if`: `If I get…, I will…`; advice is `If I were you`.",
       },
       {
-        task: "Rewrite a harsh code comment politely, keeping the point: use a dict instead of a list.",
-        hint: "Start with `Could we` and explain the reason.",
+        task: "Write a motivation letter for an exchange programme: 90–140 words, in a formal style, without contractions.",
+        hint: "Start with `Dear`, use `I am writing to apply` and end with `Yours faithfully`.",
       },
     ],
     mistakes: [
-      "Describing a pull request with the single word “fixes”: the reviewer has to guess.",
-      "Judging the person (“you did it again…”) instead of the code.",
-      "Answering a comment silently with a new commit: say what was fixed and where.",
+      "*If I will get a grant* → **If I get a grant**: no future tense after if.",
+      "*If I was you* in writing → **If I were you**.",
+      "A chatty tone in a motivation letter: *Hi! I'm Arman* → **Dear Selection Committee, I am writing to apply…**",
     ],
     quiz: [
       {
-        q: "Which pull request title is written correctly?",
-        options: ["Fixed some stuff", "I have fixed the bug.", "Count only .txt files as works"],
-        why: "An imperative sentence without a full stop says what the merge will do.",
-      },
-      {
-        q: "What does the label **nit:** mean in a comment?",
-        options: [
-          "An error that blocks the merge",
-          "A small matter of taste that the author may leave",
-          "A request to delete a file",
-        ],
-        why: "Nit comes from nitpick: a trifle, and the author decides.",
-      },
-      {
-        q: "What does the line `Closes #14` do in a pull request description?",
-        options: [
-          "Closes issue #14 after the merge",
-          "Closes the pull request itself",
-          "Deletes branch #14",
-        ],
-        why: "GitHub links the pull request to the issue and closes it on merge.",
-      },
-    ],
-    layer:
-      "Add the template `.github/pull_request_template.md` with What, Why and How to test sections to the repository and review a classmate's pull request with it in English.",
-  },
-
-  precision: {
-    title: "Development vocabulary: action verbs, modality, precision",
-    goal: "Talk about code with precise verbs, tell the required from the desirable in requirements and replace vague words with measurable ones.",
-    blocks: [
-      {
-        title: "Development verbs",
-        text: "Fixed phrases matter in technical texts: **raise an error** (not make), **run the tests**, **open an issue**, **merge a branch**, **return a value**. The wrong verb changes the meaning: **fetch** means to get over the network, **store** to save, **render** to draw.\n\nLearn whole phrases rather than single words: they are easier to use in speech and writing.",
-      },
-      {
-        title: "Must, should, may",
-        text: "In requirements, modal verbs have exact meanings (the RFC 2119 standard): **MUST** means required, **MUST NOT** forbidden, **SHOULD** recommended (you may deviate for a reason) and **MAY** optional. Specifications write them in capitals so that they are not confused with ordinary speech.\n\nIn the example, not sending students' names to the model is a **MUST NOT**: it is required by the personal data law, not a wish.",
-      },
-      {
-        title: "Measurable instead of vague",
-        text: "Words like **fast**, **big**, **soon** and **user-friendly** cannot be checked. Replace them with a number, a unit and a condition: **under 2 seconds for a set of 30 works**. The requirement then becomes a test that can pass or fail.\n\nThe check is simple: could you write an automated test for this sentence? If not, make it more precise.",
-      },
-    ],
-    parsons: "Build a requirement from its parts: when, who, what it does and how fast.",
-    practice: [
-      {
-        task: "Fill in MUST, MUST NOT, SHOULD or MAY according to the hint in brackets.",
-        hint: "`forbidden` is `MUST NOT`, `optional` is `MAY`.",
-      },
-      {
-        task: "Rewrite the vague requirement about speed and big files so that it is measurable: with numbers and units.",
-        hint: "Remove `fast` and `big`, add a size in `MB` and a time in `seconds`.",
-      },
-    ],
-    mistakes: [
-      "Writing **make an error** instead of **raise an error** and **do a commit** instead of **make a commit**.",
-      "Mixing up **must** and **should**: a requirement turns into a wish.",
-      "Leaving **fast** and **easy** in requirements: no test can check them.",
-    ],
-    quiz: [
-      {
-        q: "Which phrase is right for an exception in code?",
-        options: ["make an error", "raise an error", "do an error"],
-        why: "An exception in code is raised; make a mistake is said of a person.",
-      },
-      {
-        q: "How do you write a prohibition in a requirement?",
-        options: ["MUST NOT", "SHOULD NOT maybe", "MAY NOT"],
-        why: "MUST NOT is an absolute prohibition under RFC 2119.",
-      },
-      {
-        q: "Which requirement can be checked?",
-        options: [
-          "The app must be fast",
-          "The app should be user-friendly",
-          "The report must open in under 2 seconds",
-        ],
-        why: "A number and a unit turn the requirement into a test.",
-      },
-    ],
-    layer:
-      "Rewrite your product's requirements in English in `docs/requirements.md`: each with MUST, SHOULD or MAY and, where possible, a number and a unit.",
-  },
-
-  numbers: {
-    title: "Numbers, units, comparisons and conditions in technical texts",
-    goal: "Write and say numbers correctly, compare results and describe conditions the way English technical texts do.",
-    blocks: [
-      {
-        title: "How numbers are written and said",
-        text: "English separates thousands with a comma and decimals with a point: **1,250** is one thousand two hundred and fifty, **0.6** is zero point six. Percentages are read as **percent**, and units are usually abbreviated: **26 min**, **2.5 MB**. Tenge is written as a word or a currency code: **25,000 tenge** or **KZT**.\n\nListen to the example: numbers are said as whole numbers, not digit by digit.",
-      },
-      {
-        title: "Comparisons",
-        text: "Results are compared with **from … to …**, **… less than …**, **twice as fast** and **by … minutes**. Be careful with percentages: a time going from 43 to 26 minutes is **17 minutes less** or **about 40% less time**, not “40% faster”.\n\nThe example describes the pilot: the absolute numbers first, then the difference, then the percentage.",
-      },
-      {
-        title: "Conditions",
-        text: "A program's behaviour is described with conditional sentences in the present tense: **If a step has no equals sign, the checker skips it.** Besides **if**, you will need **when** (every time), **unless** (if not) and **as long as** (while).\n\nThese sentences take no **will** after **if**: correct is **If the set is empty, the agent returns…**",
-      },
-    ],
-    parsons:
-      "Put together a chart description: what it shows, before, after, the difference and the conclusion.",
-    practice: [
-      {
-        task: "Fill in the gaps using the pilot data: 43 minutes by hand, 26 with the agent.",
-        hint: "You need `from 43 to 26`, `17 minutes less` and the percentage.",
-      },
-      {
-        task: "Describe the results of the pilot with 12 teachers in 3–4 sentences: before, after and the difference in percent.",
-        hint: "Use `fell`, name `43` and `26` minutes and `12 teachers`.",
-      },
-    ],
-    mistakes: [
-      "Writing decimals with a comma: in English, **2,5 MB** reads as “twenty-five”.",
-      "Mixing up **less time** and **faster**: 40% less time is not the same as 40% faster.",
-      "Putting **will** after **if** when describing conditions.",
-    ],
-    quiz: [
-      {
-        q: "How do you write “two and a half megabytes” in English?",
-        options: ["2.5 MB", "2,5 MB", "2:5 MB"],
-        why: "Decimals are separated with a point; the comma separates thousands.",
-      },
-      {
-        q: "The time fell from 43 to 26 minutes. How do you say it precisely?",
-        options: ["The agent is 40% faster", "The time is 40% more", "The time is about 40% less"],
-        why: "The difference of 17 minutes is about 40% of the original 43: that is less time, not speed.",
+        q: "How do you end a letter that starts with Dear Selection Committee?",
+        options: ["Yours sincerely", "Yours faithfully", "Love"],
+        why: "When you do not know the name, a British letter ends with Yours faithfully; Yours sincerely is for letters that use the name.",
       },
       {
         q: "Which conditional sentence is correct?",
         options: [
-          "If the set will be empty, the agent returns nothing",
-          "If the set is empty, the agent returns nothing",
-          "If the set empty, the agent will returns nothing",
+          "If I get a grant, I will go.",
+          "If I will get a grant, I will go.",
+          "If I would get a grant, I will go.",
         ],
-        why: "When describing a program's behaviour, if takes the present tense.",
+        why: "The if clause takes no future tense: if I get…, I will…",
+      },
+      {
+        q: "What is academic mobility?",
+        options: [
+          "Moving to another city after graduation",
+          "Studying at another university while the credits count at home",
+          "Distance learning",
+        ],
+        why: "Thanks to a common credit system, a semester abroad counts at your home university.",
+      },
+    ],
+    layer: "Portfolio: a motivation letter for an academic mobility programme.",
+  },
+
+  "money-home": {
+    title: "Family, budget and renting a flat: modal verbs and polite questions",
+    goal: "Talk about the family in modern society and the family budget, read flat ads and write a polite enquiry to a landlord.",
+    blocks: [
+      {
+        title: "The family and the budget",
+        text: "The topic “the family in modern society” is about roles (*both parents work and share the housework*) and money. A **budget** has **income** (*a grant*, *a part-time job*) and **expenses** (*rent, food, transport*).\n\nUseful verbs: **spend on**, **save**, **afford**.",
+      },
+      {
+        title: "Renting a flat abroad",
+        text: "Flat **ads** have their own words: **to let** means it is for rent, **furnished** means with furniture, **bills included** means that the bills are in the rent, and a **deposit** is money you get back at the end.\n\nCompare the options: *This flat is cheaper, but that one is closer to the university.*",
+      },
+      {
+        title: "Modal verbs and polite questions",
+        text: "**Have to** means it is necessary, **don't have to** means it is not necessary, and **can't** and **mustn't** mean it is not allowed. Ask a stranger politely: **Could you tell me…?**, **Would it be possible to…?**\n\nAn indirect question keeps the word order of a statement: *Could you tell me if the bills are included?*",
+      },
+    ],
+    parsons: "Put an enquiry letter to a landlord in order: from the greeting to the signature.",
+    practice: [
+      {
+        task: "Fill in have to, don't have to, could or can't, following the meaning in brackets.",
+        hint: "Necessary is `have to`, not necessary is `don't have to`, a polite request is `Could you`.",
+      },
+      {
+        task: "Write an enquiry letter to a landlord: 80–130 words, in a formal style, with two polite questions.",
+        hint: "Start with `Dear`, use `I am writing` and `Could you tell me`, and end with `I look forward to hearing from you`.",
+      },
+    ],
+    mistakes: [
+      "*You mustn't buy furniture* meaning “it is not necessary” → **You don't have to buy furniture**: mustn't is a ban.",
+      "*Could you tell me where is the flat?* → **Could you tell me where the flat is?**: an indirect question keeps statement word order.",
+      "Blunt phrases in a letter to a stranger: *I want…* → **I would like…**, **Could you…?**",
+    ],
+    quiz: [
+      {
+        q: "Buying furniture is not necessary. How do you say it?",
+        options: [
+          "You mustn't buy furniture.",
+          "You don't have to buy furniture.",
+          "You can't buy furniture.",
+        ],
+        why: "Don't have to means there is no need; mustn't and can't are bans.",
+      },
+      {
+        q: "What does bills included mean in an ad?",
+        options: [
+          "The utility bills are part of the rent",
+          "The bills must be paid in advance",
+          "The bills are sent by post",
+        ],
+        why: "Bills are for electricity, water, heating and the internet; included means they are already in the rent.",
+      },
+      {
+        q: "Which request is the most polite?",
+        options: [
+          "Tell me the price.",
+          "I want to see the flat.",
+          "Would it be possible to see the flat on Friday?",
+        ],
+        why: "Would it be possible… and Could you… soften a request, while an imperative and I want sound blunt.",
+      },
+    ],
+    layer: "Portfolio: an enquiry letter to a landlord and a student's budget for a month.",
+  },
+
+  travel: {
+    title: "Travel and tourism: plans, booking, a brochure",
+    goal: "Plan a trip, book accommodation, deal with problems on the way and write a tourist brochure about Kazakhstan.",
+    blocks: [
+      {
+        title: "Planning a trip",
+        text: "Travel plans use **going to** and the Present Continuous (*We're taking the train*). Timetables use the Present Simple: *The train leaves at 7.40.* Possibilities use **might / may**: *We might go horse riding.*\n\nUseful words: **trip**, **journey**, **guest house**, **book**, **return ticket**.",
+      },
+      {
+        title: "Booking and problems on a trip",
+        text: "Book politely: *I'd like to book a double room for two nights. Is breakfast included?* Report a problem calmly and precisely: *The air conditioning doesn't work. My luggage hasn't arrived.*\n\nAnd ask for help: *Could you call a taxi for me, please?*",
+      },
+      {
+        title: "A brochure about Kazakhstan",
+        text: "A tourist brochure is made of short blocks that start with a verb: **Discover**, **Visit**, **See**, **Try**, **Don't miss**. Each block is one place and one reason to go.\n\nThe example covers the mountains, the Charyn Canyon, Lake Alakol, beshbarmak and the Mausoleum of Khoja Ahmed Yasawi.",
+      },
+    ],
+    parsons: "Put a letter to a friend about a trip to the Kolsai Lakes in order.",
+    practice: [
+      {
+        task: "Put the verbs into a future form, following the clue in brackets.",
+        hint: "A timetable is `leaves`, an arrangement is `are staying`, a possibility is `might rain`.",
+      },
+      {
+        task: "Write a brochure text about Kazakhstan for tourists: 70–120 words, with verbs at the start of the sentences.",
+        hint: "Use `Visit`, `Try` and `Don't miss`.",
+      },
+    ],
+    mistakes: [
+      "*The train will leave at 7.40* about a timetable → **The train leaves at 7.40**: timetables take the Present Simple.",
+      "*It might to rain* → **It might rain**: might takes a verb without to.",
+      "Long paragraphs in a brochure: tourists scan it, so it needs short sentences that start with a verb.",
+    ],
+    quiz: [
+      {
+        q: "How do you talk about a train timetable?",
+        options: [
+          "The train leaves at 7.40.",
+          "The train will leave at 7.40.",
+          "The train is leave at 7.40.",
+        ],
+        why: "Timetables take the Present Simple, even when they are about the future.",
+      },
+      {
+        q: "How do you say that rain is possible?",
+        options: ["It must rain.", "It might rain.", "It rains maybe."],
+        why: "Might and may express possibility; must expresses certainty or obligation.",
+      },
+      {
+        q: "How do you book a room?",
+        options: [
+          "Give me a room for two nights.",
+          "I want room two nights.",
+          "I'd like to book a double room for two nights.",
+        ],
+        why: "I'd like to… is the polite phrase for ordering and booking.",
+      },
+    ],
+    layer: "Portfolio: a brochure about Kazakhstan for tourists from abroad.",
+  },
+
+  kazakhstan: {
+    title: "Kazakhstan: history, symbols and great people, the passive voice",
+    goal: "Talk about the history, symbols and economy of Kazakhstan and its great people, summarise a text and use the passive.",
+    blocks: [
+      {
+        title: "History and the state",
+        text: "The key dates: independence on 16 December 1991, the Constitution in 1995, the new capital in 1997. The state symbols are **the flag**, **the emblem** and **the anthem**.\n\nOn the economy: *Kazakhstan is rich in oil, gas, uranium and grain.*",
+      },
+      {
+        title: "Great people",
+        text: "Abai was a poet, a composer and a thinker; his *Words of Edification* have been translated into many languages. Al-Farabi was born in about 870 in Otrar and was called “the Second Teacher”, after Aristotle. Kurmangazy's kui “Adai” is played by orchestras all over the world.\n\nYears of life are written like this: *Abai Kunanbayev (1845–1904)*.",
+      },
+      {
+        title: "The passive voice",
+        text: "The passive (**to be + the third form**) is used when the action matters more than who did it: *Nauryz is celebrated in March. The Constitution was adopted in 1995.*\n\nThe doer is introduced with **by**: *were written by Abai*.",
+      },
+    ],
+    parsons: "Put a talk about Abai in order: from the opening to the conclusion.",
+    practice: [
+      {
+        task: "Put the verbs into the passive, in the present or the past.",
+        hint: "`is celebrated`, `was adopted`, `were written by`, `are named after`.",
+      },
+      {
+        task: "Write a summary talk about a great person of Kazakhstan: 80–130 words, with was born and at least one passive.",
+        hint: "Use `was born` and, for example, `is called` or `is named after`.",
+      },
+    ],
+    mistakes: [
+      "*The Constitution adopted in 1995* → **The Constitution was adopted in 1995**: the passive needs to be.",
+      "*was write* → **was written**: the passive takes the third form of the verb.",
+      "A summary copied from the text sentence by sentence: retell it in your own words and make it shorter than the original.",
+    ],
+    quiz: [
+      {
+        q: "Which sentence says that the Constitution was adopted in 1995?",
+        options: [
+          "The Constitution adopted in 1995.",
+          "The Constitution was adopted in 1995.",
+          "The Constitution was adopt in 1995.",
+        ],
+        why: "The passive is was / were + the third form: was adopted.",
+      },
+      {
+        q: "Who was called “the Second Teacher”, after Aristotle?",
+        options: ["Abai", "Kurmangazy", "Al-Farabi"],
+        why: "Al-Farabi wrote commentaries on Aristotle, “the First Teacher”, and was himself called “the Second Teacher”.",
+      },
+      {
+        q: "What is a summary?",
+        options: [
+          "A short retelling of the main points in your own words",
+          "A word-for-word translation of the text",
+          "A list of new words",
+        ],
+        why: "A summary gives the main points in your own words and is shorter than the original.",
       },
     ],
     layer:
-      "Describe the main chart of your product for the pilot report in English: what it shows, before, after and the difference in numbers and percent.",
+      "Portfolio: a summary and a talk about a great person of Kazakhstan, for the module's brochure.",
   },
 
-  "false-friends": {
-    title: "False friends and typical mistakes",
-    goal: "Spot false friends and the typical grammar mistakes of Russian- and Kazakh-speaking developers, and post-edit machine translation.",
+  science: {
+    title: "Science, technology and the environment: relative clauses, an abstract",
+    goal: "Read popular science texts about energy and the environment, link ideas with linking words and write an abstract of an article.",
     blocks: [
       {
-        title: "False friends",
-        text: "Words that look like Russian ones often mean something else. **Realize** means “become aware of”; to make a feature work is **implement** (Russian `реализовать`). **Actual** means “real, factual”; the latest version is the **current version** (Russian `актуальная`). **Control** means “manage”; quality control is **check** or **review**. **Exploitation** is the exploitation of people; running a system is **operation** or **use**.\n\nThe example shows five such mistakes and their corrections.",
+        title: "Science, technology and the environment",
+        text: "The B2 topic “people and nature” is about energy, the climate and innovation. Key words: **renewable energy**, **wind farm**, **solar park**, **emissions**, **storage**, **innovation**.\n\nThe example is a popular science article about green energy in Kazakhstan and EXPO-2017, “Future Energy”.",
       },
       {
-        title: "Typical grammar mistakes",
-        text: "**Information**, **software**, **advice** and **feedback** are uncountable: no -s ending and no article **a**. Prepositions differ from Russian ones: **depend on** (not from), **on the internet** (not in), **discuss** without about, **explain to me** (not explain me).\n\nThese mistakes do not stop people from understanding the text, but they give away machine translation or haste at once.",
+        title: "Relative clauses and linking words",
+        text: "**Who** is for people, **which** for things, **where** for places: *A wind farm is a place where turbines produce electricity.*\n\nLinking words make a text logical: to add an idea, **in addition**; to contrast, **however**; to draw a conclusion, **therefore, as a result**.",
       },
       {
-        title: "Post-editing machine translation",
-        text: "Machine translation saves time, but it has to be edited: check the terms against the project glossary, fix false friends and verb forms, put in the articles and read the text aloud. Long sentences are better split.\n\nIn the example one sentence had four mistakes: **can to**, **informations**, **errors** without an article and **in the internet**.",
+        title: "An abstract of an article",
+        text: "An **abstract** is 60–100 words: the topic (*The article discusses…*), the author's main idea (*The author explains…*), the conclusion (*The author concludes…*) and your opinion (*In my opinion…*).\n\nWrite in your own words and in the present tense.",
       },
     ],
     parsons:
-      "Put the steps of post-editing a machine translation in order: from the first reading to reading aloud.",
+      "Put an abstract of an article about the teacher's agent in order: from the topic to the conclusion.",
     practice: [
       {
-        task: "Fix the false friends in three sentences.",
-        hint: "Replace `realized`, `actual` and `control`.",
+        task: "Fill in who or where and suitable linking words.",
+        hint: "People take `who`, places take `where`; a contrast is `However`, a result is `As a result`.",
       },
       {
-        task: "Post-edit the machine translation: fix the uncountable noun, the verb form and the prepositions.",
-        hint: "`information` without -s, `is saved`, `can see`, `online`.",
+        task: "Write an abstract of a popular science article: 60–100 words, with a linking word and your opinion.",
+        hint: "Use `The article…`, `The author…`, `However` and `In my opinion`.",
       },
     ],
     mistakes: [
-      "Using **realize** to mean “implement”.",
-      "Adding -s to **information**, **software** and **feedback**.",
-      "Publishing machine translation without checking it against the glossary.",
+      "*An engineer which designs* → **An engineer who designs**: who is for people, which for things.",
+      "*However it depends* → **However, it depends**: however at the start of a sentence takes a comma.",
+      "An abstract that retells every detail: it only gives the topic, the main idea, the conclusion and your opinion.",
     ],
     quiz: [
       {
-        q: "How do you say that the team built the export?",
-        options: [
-          "We realized the export",
-          "We actualized the export",
-          "We implemented the export",
-        ],
-        why: "Realize means become aware of; to build a feature is implement.",
+        q: "Which relative pronoun is used for people?",
+        options: ["who", "which", "where"],
+        why: "Who is for people, which for things, where for places.",
       },
       {
-        q: "Which sentence is grammatically correct?",
-        options: [
-          "The information is saved online",
-          "The informations are saved in the internet",
-          "An information is saved",
-        ],
-        why: "Information is uncountable, and the right phrase is on the internet or online.",
+        q: "Which word introduces a contrast?",
+        options: ["Therefore", "In addition", "However"],
+        why: "However introduces a contrast; therefore introduces a conclusion, and in addition adds an idea.",
       },
       {
-        q: "What does **the current version** mean?",
-        options: ["The factual version", "The present, latest version", "A future version"],
-        why: "Current means present or latest; actual means real or factual.",
+        q: "What should NOT be in an abstract?",
+        options: [
+          "The topic of the article",
+          "Long quotations from the text",
+          "The author's main conclusion",
+        ],
+        why: "An abstract retells the topic, the idea, the conclusion and your opinion in your own words; long quotations do not belong there.",
       },
     ],
     layer:
-      "Add a False friends section to the project glossary: 10 mistakes that you or machine translation made in the product's texts, with corrections.",
+      "Portfolio: an abstract of a popular science article about technology or the environment.",
   },
 
-  demo: {
-    title: "The structure of a technical talk and demo",
-    goal: "Build a 3-minute product demo — problem, solution, demo, results and an ask — with signposts that guide the listener.",
+  media: {
+    title: "News, the media and advertising: reported speech, a for-and-against essay",
+    goal: "Read the news, tell facts from opinions, spot advertising techniques, report what people said and write a for-and-against essay.",
     blocks: [
       {
-        title: "Three minutes, five parts",
-        text: "A short demo follows a plan: the problem (about 30 seconds), the solution (30 seconds), the demo itself (90 seconds), the results (20 seconds) and an ask to the audience (10 seconds). The problem comes with a number: **Checking 10 works takes a teacher 43 minutes**. The ask is specific: **We're looking for two schools for the next pilot**.\n\nThe example sets the plan out with timings.",
+        title: "The news",
+        text: "A **news story** answers who, what, where, when and why in its first paragraph, the **lead**. The headline is short and has no articles: *STUDENTS BUILD AI HELPER FOR TEACHERS*.\n\nThe example is a news story about the agent's pilot: 12 teachers, 26 minutes instead of 43.",
       },
       {
-        title: "Signposts and demo language",
-        text: "Signposts guide the listener through the talk: **Today I'd like to show you…**, **Let me start with the problem**, **Now let's see it in action**, **To sum up…**. During the demo, use the present continuous for what you are doing (**I'm uploading a set of works**) and comment on the result: **As you can see…**.\n\nIf the live demo fails, do not apologise at length: **Let me show you a recording instead.**",
+        title: "Facts, opinions and advertising",
+        text: "A fact can be checked (*The pilot lasted four weeks*); an opinion cannot (*This is the best app*). Advertising works through techniques: numbers without a source (*9 out of 10…*), “everyone is already using it” (the **bandwagon**), “only today” (the **fear of missing out**).\n\nWhen you read the media, ask yourself: how do they know?",
       },
       {
-        title: "Pace and stress",
-        text: "A calm speaking pace is about 130 words per minute, so 3 minutes need about 390 words of text. Technical words often take their stress somewhere other than in Russian: **deVELoper**, **aNALysis**, **ALgorithm**, **DAta**.\n\nPress Listen next to the example and repeat the words aloud: it is the quickest way to change the habit.",
+        title: "Reported speech",
+        text: "When you report someone's words, the tense moves one step back: *is → was*, *will → would*, *finds → found*: *The teacher said that it found the error.*\n\nA question is reported with **if / whether** and statement word order: *She asked if it worked offline.*",
       },
     ],
-    parsons:
-      "Put together a demo script: the greeting, the problem, the demo, the result, the summary and the move to questions.",
+    parsons: "Put a for-and-against essay about social media as a source of news in order.",
     practice: [
       {
-        task: "Write the opening of the demo: the problem in 2–3 sentences with a number from the pilot.",
-        hint: "Name the time, `43` minutes, and who spends it — a `teacher`.",
+        task: "Report the words in reported speech.",
+        hint: "Tenses move back: `was`, `would`; a question is `asked if`.",
       },
       {
-        task: "Choose a signpost for each part of the demo instead of `___`.",
-        hint: "`Today I'd like…`, `Let me start…`, `Now let's see…`, `To sum up…`.",
+        task: "Write a for-and-against essay on the topic “Is social media a good source of news?”: 100–160 words, without contractions.",
+        hint: "Use `On the one hand`, `On the other hand` and `In conclusion`.",
       },
     ],
     mistakes: [
-      "Starting with the team's story instead of the listener's problem.",
-      "Showing the product in silence: comment on every action.",
-      "Ending with “that's all” instead of a specific ask.",
+      "*She asked does it work* → **She asked if it worked**: a reported question has no do / does and keeps statement word order.",
+      "Only arguments for in a for-and-against essay: you need both sides and a balanced conclusion.",
+      "Contractions in an essay: *don't, can't* → **do not, cannot**: essays are written in a neutral style.",
     ],
     quiz: [
       {
-        q: "How should a 3-minute demo start?",
+        q: "Which of these is an opinion, not a fact?",
         options: [
-          "With the story of the team",
-          "With the problem and a number that shows it",
-          "With the technologies the product is built on",
+          "The pilot lasted four weeks.",
+          "This is the best app for teachers.",
+          "12 teachers took part in the pilot.",
         ],
-        why: "A problem with a number explains at once why the listener should keep listening.",
+        why: "“The best” is a judgement that cannot be checked; the length of the pilot and the number of teachers can be.",
       },
       {
-        q: "Which signpost fits the move to the live demo?",
-        options: ["To sum up", "In conclusion", "Now let's see it in action"],
-        why: "It announces the demo, while to sum up and in conclusion end the talk.",
+        q: "The students said, “We will test it in May”. How do you report it?",
+        options: [
+          "The students said they would test it in May.",
+          "The students said they tests it in May.",
+          "The students said that we would tested it in May.",
+        ],
+        why: "In reported speech will moves back to would, and we becomes they.",
       },
       {
-        q: "About how many words of text do 3 minutes of speech need?",
-        options: ["about 390", "about 900", "about 100"],
-        why: "At about 130 words per minute, 3 minutes need about 390 words.",
+        q: "How does a for-and-against essay end?",
+        options: [
+          "With a new argument",
+          "With a quotation and no comment",
+          "With a conclusion that weighs both sides",
+        ],
+        why: "The conclusion (In conclusion…) sums up the arguments for and against; it adds no new ones.",
       },
     ],
-    layer:
-      "Write the script of a 3-minute English demo of your product (about 390 words) following the lesson's plan and read it aloud with a timer.",
+    layer: "Portfolio: a for-and-against essay about the media.",
   },
 
-  slides: {
-    title: "Slides: assertion headlines and one idea per slide",
-    goal: "Write slide headlines as full assertion sentences and split overloaded slides so that each carries one idea.",
+  "job-market": {
+    title: "The profession and the job market: a CV, a cover letter, an interview",
+    goal: "Write a CV and a cover letter, answer interview questions and choose between the gerund and the infinitive.",
     blocks: [
       {
-        title: "The assertion headline",
-        text: "A topic headline (**Results**) makes the listener look for the conclusion. An assertion headline states it at once: **The agent cuts checking time from 43 to 26 minutes**. The body of the slide proves the headline: a chart, a screenshot or one number.\n\nThis approach is called assertion–evidence: the claim in the headline, the proof on the slide.",
+        title: "Competences and the CV",
+        text: "Employers look not only for **hard skills** (Python, SQL) but also for **soft skills**: *communication, teamwork, problem solving*. A **CV** for an international company fits on one page: a profile, experience with results in numbers, education and skills.\n\nIt does not include a photo, your age or your marital status.",
       },
       {
-        title: "Headline rules",
-        text: "A headline is a full sentence with a verb, in the present simple and the active voice, with a number if there is one, and no longer than two lines (about 12 words). Words like **Overview**, **Some results** and **Misc** show that the idea has not been put into words yet.\n\nThe check: read only the headlines in a row, and they should retell the talk.",
+        title: "The cover letter",
+        text: "A **cover letter** answers three questions: which position you are applying for (*I am writing to apply for…*), why you are a good fit (experience and an example) and what comes next (*I look forward to hearing from you*).\n\nA letter that uses the name, **Dear Ms Akhmetova**, ends with **Yours sincerely**.",
       },
       {
-        title: "One idea per slide",
-        text: "A slide with a list of four points on different topics is better as four slides. Keep the text on a slide short and say the rest aloud: the listener cannot read a paragraph and listen to you at the same time.\n\nIn the example one overloaded slide became four, each with its own assertion headline.",
+        title: "The interview: the gerund and the infinitive",
+        text: "**Enjoy, finish, avoid, be good at, be interested in** are followed by the gerund (-ing): *I enjoy working with data.* **Want, decide, hope, plan, would like** are followed by the infinitive with to: *I want to become a data analyst.*\n\nAnswer interview questions with the STAR method: situation, task, action, result.",
       },
     ],
-    parsons: "Put the slide headlines in order so that they tell the story of the talk.",
+    parsons: "Put an answer to “Tell me about yourself” in order: from the present to your plans.",
     practice: [
       {
-        task: "Rewrite the topic headline “Results” as an assertion headline with a number.",
-        hint: "You need a verb like `cuts` and the numbers `43` and `26`.",
+        task: "Put the verbs into the gerund or the infinitive.",
+        hint: "`enjoy working`, `want to become`, `good at explaining`, `decided to test`.",
       },
       {
-        task: "Split the overloaded slide into two, each with an assertion headline.",
-        hint: "Start the lines with `Slide 1:` and `Slide 2:` and keep `12 teachers`.",
+        task: "Write a cover letter for an internship: 90–140 words, in a formal style, with a result of your project.",
+        hint: "Start with `Dear`, use `I am writing to apply` and `I enjoy`, and end with `Yours sincerely`.",
       },
     ],
     mistakes: [
-      "Naming slides with one word: **Results**, **Problem**.",
-      "Putting the talk on the slide in paragraphs.",
-      "Putting several conclusions on one slide.",
+      "*I enjoy to work* → **I enjoy working**, but **I want to work**: the first verb decides the form.",
+      "Duties instead of results in a CV: *Was responsible for testing* → **Cut checking time from 43 to 26 minutes**.",
+      "One cover letter for every vacancy: name the company and the position, and explain why you in particular.",
     ],
     quiz: [
       {
-        q: "Which slide headline is an assertion?",
+        q: "Which is correct?",
         options: [
-          "The agent cuts checking time from 43 to 26 minutes",
-          "Results of the pilot",
-          "Some numbers",
+          "I enjoy to work with data.",
+          "I enjoy working with data.",
+          "I enjoy work with data.",
         ],
-        why: "It is a full sentence with a verb and a conclusion.",
+        why: "Enjoy is followed by the gerund: enjoy working.",
       },
       {
-        q: "What should you get if you read only the headlines in a row?",
+        q: "What is the best answer to a question about your weaknesses?",
         options: [
-          "A list of topics",
-          "A retelling of the talk",
-          "A documentation table of contents",
+          "Say that you have no weaknesses",
+          "List all your faults",
+          "Name a real weakness and explain how you are working on it",
         ],
-        why: "Together, assertion headlines tell the whole story.",
+        why: "The employer checks honesty and the ability to grow; “I have none” is not convincing.",
       },
       {
-        q: "What do you do with a slide of four points on different topics?",
+        q: "What does a CV for an international company usually NOT include?",
         options: [
-          "Make the font smaller",
-          "Split it into several slides with one idea each",
-          "Leave it as it is",
+          "Skills and the level of English",
+          "A photo, age and marital status",
+          "Projects with results in numbers",
         ],
-        why: "One idea per slide: the listener follows your speech instead of reading.",
+        why: "These details have nothing to do with the job and can lead to discrimination, so they are left out.",
       },
     ],
     layer:
-      "Make 5–7 English slides for your product demo: assertion headlines only and one piece of evidence on each slide.",
+      "B1 portfolio: a CV, a cover letter and a recording of a mock interview, the result of the course.",
   },
 
-  questions: {
-    title: "Questions and answers: clarify, answer, check understanding",
-    goal: "Answer questions after a talk briefly and to the point, clarify an unclear question and say honestly when you do not know.",
+  guide: {
+    title: "Project: an English guide for guests from abroad",
+    goal: "Turn the portfolio entries into a guide for international students or visitors to the region: a text and a talk with answers to questions.",
     blocks: [
       {
-        title: "The answer first, then one detail",
-        text: "A good answer starts with the answer itself: **About 30 seconds for a set of 10 works.** Then comes one detail or number, and at the end a check: **Does that answer your question?** A long introduction (“that's a very interesting question, and…”) only eats time.\n\nIn the example the answer fits into three sentences.",
+        title: "A guide from the portfolio",
+        text: "Over two semesters the portfolio has collected texts about you, your city, your university, holidays and Kazakhstan. The project turns them into a guide for a guest from abroad. The topic depends on the chosen industry: for example, a guide for students (*edu*) or a tour of a company (*industry*).\n\nEvery section of the guide answers a real question of a guest.",
       },
       {
-        title: "Clarify the question",
-        text: "If a question is unclear, do not guess — clarify: **Do you mean…?**, **Could you repeat the last part, please?**, **If I understand correctly, you're asking…** Clarifying shows respect for the person asking and gives you time to think.\n\nIf the question is ambiguous, name the options: **for one teacher or for the whole school?**",
+        title: "The talk",
+        text: "A talk follows a plan: a greeting → the plan (**First…, Then…, Finally…**) → the sections with signposts (**Let's move on to…**) → the conclusion (**To sum up…**) → questions.\n\nSpeak from key words; do not read the text from the page.",
       },
       {
-        title: "When you do not know",
-        text: "Do not make numbers up. Say so honestly and promise a specific action: **I don't have the exact numbers with me, but I'll check and email you today.** Answer an off-topic question politely and move the conversation: **Can we talk about it after the session?**\n\nKeep the promise: write down the question and the contact.",
+        title: "Checking and peer review",
+        text: "Before you hand it in, go through the checklist and swap texts with a classmate (**peer review**): they will mark the places a guest will not understand.\n\nAI is allowed at this step as a helper, level 3 of the AIAS scale: it may suggest corrections, but the text and the talk are yours, and in your AI-use statement you say what it did.",
       },
     ],
-    parsons:
-      "Put together an answer to a question about the price: thanks, the answer, a detail and a check of understanding.",
+    parsons: "Put the opening and the plan of the talk about the guide in order.",
     practice: [
       {
-        task: "Someone in the audience asked “What about privacy?”. Ask a clarifying question.",
-        hint: "Start with `Do you mean` and offer two options.",
+        task: "Write the introduction of a guide to your city: 80–130 words.",
+        hint: "Start with `Welcome to…` and use `you can`.",
       },
       {
-        task: "Answer the question “How much does it cost?” following the lesson's pattern: answer, detail, check of understanding.",
-        hint: "The price is `25,000 tenge a month`; end with `Does that answer your question?`.",
+        task: "Write a talk about the guide: 100–150 words, with a plan and a conclusion.",
+        hint: "Use `First`, `Finally` and `To sum up`.",
       },
     ],
     mistakes: [
-      "Starting an answer with a long introduction instead of the answer.",
-      "Answering a question nobody asked instead of clarifying.",
-      "Making up numbers you do not have at hand.",
+      "A guide made of every portfolio entry in a row: keep what a guest needs and remove the repetition.",
+      "Reading the talk from the page: keep only the plan and the key words in front of you.",
+      "Facts and numbers that were not checked: check every date and figure in an official source.",
     ],
     quiz: [
       {
-        q: "How do you start an answer to “How long does a check take?”?",
-        options: [
-          "That's a very interesting and important question...",
-          "Let me tell you about our team first.",
-          "About 30 seconds for a set of 10 works.",
-        ],
-        why: "The answer comes first and the details after it.",
+        q: "How do you politely ask someone in the audience to repeat a question?",
+        options: ["What?", "Could you repeat the question, please?", "Speak louder!"],
+        why: "Could you…, please? is a polite request; What? sounds rude.",
       },
       {
-        q: "The question is unclear. What do you say?",
+        q: "Why should a classmate read your guide before you hand it in?",
         options: [
-          "Do you mean the price for one teacher or for the school?",
-          "I don't understand you.",
-          "Next question, please.",
+          "To find the places a guest will not understand",
+          "To rewrite the text for you",
+          "It is only needed for the grade",
         ],
-        why: "A clarification with options helps both the person asking and you.",
+        why: "Peer review shows the text through a reader's eyes: authors do not see their own gaps.",
       },
       {
-        q: "You do not have the exact data. What do you do?",
-        options: [
-          "Name a rough number at random",
-          "Say so honestly and promise to send the data",
-          "Change the subject",
-        ],
-        why: "An honest answer and a kept promise keep trust.",
+        q: "Which phrase moves a talk on to the next part?",
+        options: ["To sum up…", "Good afternoon!", "Let's move on to…"],
+        why: "Let's move on to… links the parts of a talk, while To sum up… starts the conclusion.",
       },
     ],
     layer:
-      "List 10 questions the jury is likely to ask about your product, write short English answers to them following the lesson's pattern and practise them in pairs.",
-  },
-
-  email: {
-    title: "Business email: request, reply, reminder",
-    goal: "Write short business emails in English: with a clear subject, the purpose in the first line, a polite request and a signature.",
-    blocks: [
-      {
-        title: "The structure of an email",
-        text: "The subject is specific: **Pilot of a math homework checker at your school**, not “Hello”. The greeting is **Dear Ms. Novak,** (by surname) or **Hi Anna,** (if you are on informal terms). The first sentence states the purpose: **I'm writing to propose…** Then come one or two details with numbers, a clear request and the signature: **Best regards,** and your name.\n\nIn the example the email to a partner takes a few short paragraphs.",
-      },
-      {
-        title: "A polite request",
-        text: "A direct order like **Send me the data** sounds rude. Politeness grows with indirectness: **Could you send…?** → **Would it be possible to send…?** → **I was wondering if you could send…** Give the deadline precisely: **by Friday**, not **till** or **asap**.\n\nThe higher the addressee's status and the bigger the request, the softer the wording.",
-      },
-      {
-        title: "Reply, reminder, follow-up",
-        text: "A reply starts with thanks: **Thank you for your quick reply.** A reminder is short and without reproach: **Just a quick reminder about…** If there is no answer for several days, send a follow-up: **I'm following up on my email about…**\n\nIf the addressee is in another country, give the time zone: **15:00 CET**.",
-      },
-    ],
-    parsons:
-      "Put together a short email: the subject, the greeting, thanks, the request and the signature.",
-    practice: [
-      {
-        task: "Rewrite the rude request politely and keep the deadline.",
-        hint: "Start with `Could you` and replace `till` with `by`.",
-      },
-      {
-        task: "Write an email to the head of a school abroad proposing a pilot of the agent.",
-        hint: "You need `Subject:`, `Dear`, the word `pilot`, a request with `Could` and the signature `Best regards`.",
-      },
-    ],
-    mistakes: [
-      "Writing without a subject or with the subject “Hello”.",
-      "Making requests in the imperative: **Send me…**",
-      "Giving a time without a time zone in an email abroad.",
-    ],
-    quiz: [
-      {
-        q: "Which email subject is better?",
-        options: ["Hello", "Pilot of a math homework checker at your school", "Important!!!"],
-        why: "A specific subject helps to find the email and shows its purpose at once.",
-      },
-      {
-        q: "Which request is more polite?",
-        options: [
-          "Would it be possible to send the data by Friday?",
-          "Send the data by Friday.",
-          "You must send the data.",
-        ],
-        why: "An indirect request with would softens it.",
-      },
-      {
-        q: "How do you end a business email?",
-        options: ["Bye!!!", "Waiting for your answer!", "Best regards, and your name"],
-        why: "Best regards is a neutral, polite sign-off for a business email.",
-      },
-    ],
-    layer:
-      "Write an English email to your teacher on behalf of the team: a proposal to pilot the product, one result figure and a request for a call.",
-  },
-
-  calls: {
-    title: "Calls: stand-up, agenda, agreements",
-    goal: "Report on your work briefly at a stand-up, run a call with an agenda and record agreements with an owner and a deadline.",
-    blocks: [
-      {
-        title: "A stand-up in three sentences",
-        text: "A stand-up is a short daily call. Everyone says three things: what they did yesterday (**Yesterday I finished…**, past simple), what they will do today (**Today I'm going to…**) and what is in the way (**Blockers:…**). No details: discussion happens after the stand-up.\n\nIn the example it all fits into 15 seconds.",
-      },
-      {
-        title: "Running a call",
-        text: "The host opens the call and names the time and the agenda: **Let's get started. We have 15 minutes and three items.** The move to the next item: **Let's move on to the next item.** If a topic grows, it is taken out: **Let's take this offline** — we will discuss it separately.\n\nThe agenda is sent in advance and repeated at the start of the call.",
-      },
-      {
-        title: "Agreements",
-        text: "At the end the host goes over the outcome: **So, to confirm:** and the points — who does what by when: **Daniyar will send the report template by Wednesday.** Without an owner and a deadline an agreement usually does not happen.\n\nThe outcome is written down and sent the same day.",
-      },
-    ],
-    parsons:
-      "Put together a stand-up update: the greeting, yesterday, today, blockers and the close.",
-    practice: [
-      {
-        task: "Write your stand-up update: yesterday, today, blockers.",
-        hint: "`Yesterday I…`, `Today I'm going to…` and `Blockers:` or `No blockers`.",
-      },
-      {
-        task: "Turn the messy note into agreements: who does what by when.",
-        hint: "`Daniyar will … by Wednesday`, `Aigerim will … by Friday`.",
-      },
-    ],
-    mistakes: [
-      "Turning a stand-up into a discussion of a task.",
-      "Recording an agreement without an owner and a deadline.",
-      "Mixing up tenses: what was done yesterday is past simple, plans are **going to**.",
-    ],
-    quiz: [
-      {
-        q: "How do you say at a stand-up that you finished a task yesterday?",
-        options: [
-          "Yesterday I finished the export.",
-          "Yesterday I finish the export.",
-          "Yesterday I will finish the export.",
-        ],
-        why: "An action finished yesterday takes the past simple.",
-      },
-      {
-        q: "What does **Let's take this offline** mean?",
-        options: [
-          "Turn off the internet",
-          "End the call",
-          "Discuss the topic separately, after the call",
-        ],
-        why: "It is a polite way to move a growing topic out of the shared call.",
-      },
-      {
-        q: "Which record of an agreement is complete?",
-        options: [
-          "Template — someday",
-          "Daniyar will send the template by Wednesday",
-          "We should do the template",
-        ],
-        why: "It has an owner, an action and a deadline.",
-      },
-    ],
-    layer:
-      "Hold a week of stand-ups in English with your team and save the outcome of one call with its agreements — who, what and by when — in `docs/meetings.md`.",
-  },
-
-  teams: {
-    title: "Intercultural communication in a distributed team",
-    goal: "Work with colleagues in other countries and time zones: write clearly and without idioms, give feedback politely and sum up a call in an email.",
-    blocks: [
-      {
-        title: "Time zones and asynchronous work",
-        text: "In a distributed team, times always come with a time zone: **10:00 Astana time (UTC+5)**, and deadlines are specific: **by Thursday 18:00 UTC**. A message should be clear without a call: what is needed, by when and where to get the data.\n\nAbbreviations like **pls** and **asap** read as haste and disrespect.",
-      },
-      {
-        title: "Plain English and feedback",
-        text: "For many colleagues English is not their first language either. Avoid idioms: instead of **touch base**, just **talk**; instead of **ballpark figure**, **rough estimate**. Give feedback on the work and with a suggestion: **I'd suggest splitting this function: it does three things.**\n\nSome cultures speak directly, others more softly; if in doubt, ask how the person understood your message.",
-      },
-      {
-        title: "The call summary email",
-        text: "Within a day of a call, send its summary: **Decisions** (what was decided), **Action items** (who does what by when) and **Open questions** (what is left). It protects you from “we agreed differently”.\n\nIn the example the summary of a call about the pilot fits into one short email.",
-      },
-    ],
-    parsons: "Put together a call summary email: the subject, decisions, tasks and open questions.",
-    practice: [
-      {
-        task: "Rewrite the message without idioms or abbreviations and with a time zone.",
-        hint: "Remove `touch base`, `tmrw` and `ballpark` and add `UTC+5`.",
-      },
-      {
-        task: "Write the summary of a call about the pilot: decisions and tasks with owners and deadlines.",
-        hint: "The sections `Decisions` and `Action items`, deadlines like `by Friday`.",
-      },
-    ],
-    mistakes: [
-      "Setting a time without a time zone.",
-      "Writing in idioms and abbreviations that only native speakers understand.",
-      "Not sending a summary: a week later everyone remembers the agreements differently.",
-    ],
-    quiz: [
-      {
-        q: "How do you set up a call with a colleague in Germany?",
-        options: [
-          "Let's meet tomorrow at 10.",
-          "Let's meet asap.",
-          "Let's meet on Tuesday at 10:00 Astana time (UTC+5), 06:00 CET.",
-        ],
-        why: "A time in both time zones leaves no room for mistakes.",
-      },
-      {
-        q: "What can replace **ballpark figure** in an email?",
-        options: ["final number", "rough estimate", "ballpark"],
-        why: "Rough estimate says the same thing without the idiom.",
-      },
-      {
-        q: "Which sections does a call summary email need?",
-        options: [
-          "Decisions, Action items, Open questions",
-          "Hello, Text, Bye",
-          "Agenda, Jokes, Thanks",
-        ],
-        why: "Decisions, tasks and open questions are everything needed for work after the call.",
-      },
-    ],
-    layer:
-      "Hold a call with a foreign or imaginary user of your product and send a summary email following the lesson's pattern.",
-  },
-
-  project: {
-    title: "The English version of the product: README, API description and pitch",
-    goal: "Put together the English version of the product — README, API description, a 3-minute pitch script and a recorded demo — using AI as an editor, not an author.",
-    blocks: [
-      {
-        title: "What the English version includes",
-        text: "The English version is four files in the repository: a README with the purpose, installation and running, `docs/api.md` with request examples, a pitch script of about 390 words and a recorded demo with English subtitles. With them you can show the product at an international hackathon and find a reviewer.\n\nEach part builds on lessons of the course: README, the API reference, the demo, questions and answers.",
-      },
-      {
-        title: "AI as an editor, not an author",
-        text: "The AI level in this project is 3: AI helps you edit, but you write the text. Ask it not to rewrite the text but to find problems and explain them: that is how you learn, and the text stays yours. Keep a list of your typical mistakes and check new texts against it.\n\nThe example is a prompt that forbids the model to rewrite the text.",
-      },
-      {
-        title: "Review before publishing",
-        text: "Before publishing, ask a classmate to go through a checklist: install the product from the README alone, find an example for every endpoint, read the pitch aloud within 3 minutes and look for false friends.\n\nTurn the comments into issues and close them with pull requests.",
-      },
-    ],
-    practice: [
-      {
-        task: "Write the `## Quick start` section of the README: installation, running the example and the expected result.",
-        hint: "You need `pip install`, `python -m checker` and `You should see`.",
-      },
-      {
-        task: "Write the opening and the ending of the pitch: the problem with the pilot's numbers, and thanks with an ask.",
-        hint: "Name `43` and `26` minutes and the word `pilot`, and finish with `Thank you`.",
-      },
-    ],
-    mistakes: [
-      "Asking AI to write the whole text and not checking it.",
-      "Writing the README from memory without testing the installation on a clean computer.",
-      "Reading the pitch from a sheet without rehearsing with a timer.",
-    ],
-    quiz: [
-      {
-        q: "What does AI do at level 3 in this project?",
-        options: [
-          "Writes the README for the student",
-          "Finds mistakes and explains them, while the student writes the text",
-          "Is not used",
-        ],
-        why: "AI works as an editor: you learn from the edits, and the text stays yours.",
-      },
-      {
-        q: "How do you check that the README is enough?",
-        options: [
-          "Install the product from it on a clean computer",
-          "Count the words",
-          "Ask the author",
-        ],
-        why: "Only a clean installation shows whether a step is missing.",
-      },
-      {
-        q: "About how many words does a 3-minute pitch script have?",
-        options: ["about 100", "about 1000", "about 390"],
-        why: "At about 130 words per minute, that is about 390 words.",
-      },
-    ],
-    layer:
-      "Publish the English version of your product in one pull request: the README, `docs/api.md`, the pitch script and the recorded demo with subtitles, reviewed by a classmate.",
-  },
-
-  web: {
-    title: "Documentation and landing page of a SaaS product in English",
-    goal: "Write the first screen of a landing page and feature descriptions in English so that a customer sees the benefit at once.",
-    blocks: [
-      {
-        title: "The first screen of a landing page",
-        text: "The first screen answers the question “what do I get”: a headline with the benefit and a number (**…in 26 minutes, not 43**), a subheadline on how it works and one main button with a verb: **Start a free pilot**. A second button is for those who want details.\n\nWrite for the teacher, not for a developer: no names of technologies.",
-      },
-      {
-        title: "Benefits before features",
-        text: "A feature says what the product can do (**CSV export**); a benefit says what the user gets (**Open the results in the spreadsheet you already use**). The landing page shows benefits; the documentation shows features and how to use them.\n\nIn the example each feature is rewritten as a benefit.",
-      },
-    ],
-    practice: [
-      {
-        task: "Write the first screen of a landing page: a headline with a number, a subheadline and the button text.",
-        hint: "Fill in `Headline:`, `Subheadline:` and `Button:`; the headline has a number from the pilot.",
-      },
-    ],
-    mistakes: [
-      "Listing technologies on the landing page instead of benefits.",
-      "Making several main buttons with different actions.",
-    ],
-    quiz: [
-      {
-        q: "Which button text is better for the first screen?",
-        options: ["Start a free pilot", "Submit", "Click here"],
-        why: "A verb and a benefit say what will happen after the click.",
-      },
-      {
-        q: "What goes on a landing page: the feature or the benefit?",
-        options: [
-          "The feature: CSV export",
-          "The benefit: open the results in the spreadsheet you know",
-          "The name of the technology",
-        ],
-        why: "Customers buy a result, not a feature.",
-      },
-    ],
-    layer:
-      "Write the English landing page of your product: the first screen, three benefits, a questions section and a link to the documentation.",
-  },
-
-  ai: {
-    title: "The agent's user guide: capabilities and limitations",
-    goal: "Describe honestly in English what the agent can and cannot do and how users should check its answers.",
-    blocks: [
-      {
-        title: "What the agent can do",
-        text: "The section **What the agent can do** lists its capabilities as short points with verbs: **Check every step…**, **Name the type of each error…**, **Suggest the next exercise…**. Only what the agent really does in the current version.\n\nPeople trust a product that does not promise too much.",
-      },
-      {
-        title: "Limitations and responsibility",
-        text: "The section **What the agent cannot do** matters just as much: **It does not read handwriting**, **It can be wrong: always check its hints**. Say what happens to the data: **It never sees students' names**.\n\nLimitations protect both the user and the team: the teacher knows where to double-check.",
-      },
-    ],
-    practice: [
-      {
-        task: "Write the `## Limitations` section: what the agent cannot do and why its answers need checking.",
-        hint: "Use `cannot`, `can be wrong` and `check`.",
-      },
-    ],
-    mistakes: [
-      "Promising that the agent “never makes mistakes”.",
-      "Hiding what data the model receives.",
-    ],
-    quiz: [
-      {
-        q: "How do you say honestly that the agent makes mistakes?",
-        options: [
-          "The agent is always right.",
-          "It can be wrong: always check its hints.",
-          "Errors are impossible.",
-        ],
-        why: "Users must know that the answers need checking.",
-      },
-      {
-        q: "Why does a user guide need a limitations section?",
-        options: [
-          "So that the user knows where to double-check",
-          "So that the guide is longer",
-          "GitHub requires it",
-        ],
-        why: "Limitations show where the agent cannot be trusted without checking.",
-      },
-    ],
-    layer:
-      "Write the English user guide of the agent: capabilities, limitations, what data it receives and how to check its answers.",
-  },
-
-  ml: {
-    title: "A model card in English: data, metrics, limitations",
-    goal: "Describe a model with a model card in English: intended use, data, metrics and limitations.",
-    blocks: [
-      {
-        title: "The sections of a model card",
-        text: "A model card is a short document about a model: **Intended use** (what it is for), **Training data** (what it was trained on), **Metrics** (how good it is and on what data that was measured). Numbers come with their conditions: **accuracy 0.91 … on 600 test steps**.\n\nSuch cards are published with models on Hugging Face and in research papers.",
-      },
-      {
-        title: "Limitations and honesty",
-        text: "The **Limitations** section says where the model is weaker: **not tested on geometry**, **accuracy drops to 0.74 on long steps**. It also says how the model must not be used: **Do not use the model to grade students without a teacher's review**.\n\nA good card helps others not to use the model where it fails.",
-      },
-    ],
-    practice: [
-      {
-        task: "Fill in the sections `Metrics:` and `Limitations:` of the model card.",
-        hint: "Name a metric such as `accuracy` and where the model was not tested: `not tested`.",
-      },
-    ],
-    mistakes: [
-      "Giving a metric without the data it was measured on.",
-      "Leaving out the limitations: the model will be used where it fails.",
-    ],
-    quiz: [
-      {
-        q: "What goes next to a metric?",
-        options: [
-          "The data and the number of examples it was measured on",
-          "The author's name",
-          "The colour of the chart",
-        ],
-        why: "Without the conditions of measurement, a number cannot be compared or checked.",
-      },
-      {
-        q: "What is the Intended use section for?",
-        options: [
-          "Listing the authors",
-          "Saying what the model is meant for",
-          "Giving the licence",
-        ],
-        why: "It limits where the model may be used.",
-      },
-    ],
-    layer:
-      "Write the English model card of your product: intended use, data, metrics with their conditions and limitations.",
-  },
-
-  mobile: {
-    title: "The app store listing and help in English",
-    goal: "Write an app's store page and the release notes of a version in English.",
-    blocks: [
-      {
-        title: "The store page",
-        text: "On an app's store page you get a few lines: the name (up to 30 characters), the subtitle and the first line of the description, which is visible without tapping “more”. Write the benefit briefly: **Find each error and its cause**.\n\nPut the keywords people search for into the name and the subtitle.",
-      },
-      {
-        title: "What's new in a version",
-        text: "Release notes (**What's new**) are a short list: new features with a verb (**Export a report as CSV**) and fixes with the word **Fixed:**. Do not write “bug fixes and improvements” without details: users want to know what changed for them.",
-      },
-    ],
-    practice: [
-      {
-        task: "Write the release notes of version 1.4: one new feature and one fix.",
-        hint: "Start with `What's new in 1.4` and add a line with `Fixed:`.",
-      },
-    ],
-    mistakes: [
-      "Writing “bug fixes and improvements” instead of specific changes.",
-      "Giving the app a long name that the store will cut.",
-    ],
-    quiz: [
-      {
-        q: "Which release note is better?",
-        options: [
-          "Bug fixes and improvements.",
-          "Fixed: hidden files are no longer counted as works.",
-          "New version!",
-        ],
-        why: "It says what exactly was fixed.",
-      },
-      {
-        q: "Which part of the description is visible without tapping “more”?",
-        options: ["The first line", "The last paragraph", "The list of changes"],
-        why: "That is why the main benefit goes in the first line.",
-      },
-    ],
-    layer:
-      "Prepare the English store page of your app and the release notes of the current version.",
-  },
-
-  iot: {
-    title: "A device manual in English: connection and safety",
-    goal: "Write the steps for connecting a device and its safety messages in English, following the accepted rules.",
-    blocks: [
-      {
-        title: "Connection steps",
-        text: "A manual is numbered steps in the imperative, one action per step: **Turn off the power.**, **Connect the sensor to port A1.** After an important step, say what the person should see: **The light blinks green.**\n\nThe example connects a classroom climate sensor.",
-      },
-      {
-        title: "Safety messages",
-        text: "Safety messages differ by level: **WARNING** is a danger to people, **CAUTION** a risk of damaging the device or the data, **NOTE** useful information. Name the danger first, then how to avoid it: **Turn off the power before you open the case.**",
-      },
-    ],
-    practice: [
-      {
-        task: "Write the steps for connecting the sensor to Wi-Fi and one safety message.",
-        hint: "Steps `1.`, `2.`, `3.` and a line with `CAUTION:` or `WARNING:`.",
-      },
-    ],
-    mistakes: [
-      "Putting several actions into one step.",
-      "Mixing up WARNING and NOTE: a danger looks like a tip.",
-    ],
-    quiz: [
-      {
-        q: "Which word marks a danger to people?",
-        options: ["WARNING", "NOTE", "TIP"],
-        why: "WARNING is the strongest level of safety message.",
-      },
-      {
-        q: "How do you write a step of a manual?",
-        options: [
-          "The power should be turned off by the user.",
-          "Turn off the power.",
-          "Turning off the power.",
-        ],
-        why: "The imperative and one action per step.",
-      },
-    ],
-    layer:
-      "Write the English manual for your product's device: step-by-step connection, a check of the result and the safety messages.",
-  },
-
-  fintech: {
-    title: "Payment API documentation in English",
-    goal: "Describe a payment endpoint in English: parameters, amounts, the idempotency key, errors and a request example.",
-    blocks: [
-      {
-        title: "Payment parameters",
-        text: "A payment API reference must give the units: the amount in tiyn as an integer (**2500000 is 25,000 tenge**) and the currency as the code **KZT**. The header **Idempotency-Key** protects against double charges: repeating a request with the same key creates no new payment.\n\nThe example creates a payment for a school subscription.",
-      },
-      {
-        title: "Errors and an example",
-        text: "Every error gets a code and a reason in plain words: **400 — amount is not a positive integer**, **409 — a payment with this key already exists**. The request example shows all the required fields: a developer copies it and changes the values.",
-      },
-    ],
-    practice: [
-      {
-        task: "Complete the parameter descriptions of `POST /refunds`: what each is and in which units the amount is.",
-        hint: "For `payment_id`, `ID of the payment`; for `amount`, the unit `tiyn` and the `Default` value.",
-      },
-    ],
-    mistakes: [
-      "Leaving out the units of the amount.",
-      "Describing an error by its code without a reason.",
-    ],
-    quiz: [
-      {
-        q: "What is the Idempotency-Key header for?",
-        options: [
-          "Making the payment faster",
-          "Making sure a repeated request does not create a second payment",
-          "Encrypting the amount",
-        ],
-        why: "The server recognises the repeat by its key and does not charge twice.",
-      },
-      {
-        q: "How do you send 25 000 tenge to the API from the lesson?",
-        options: ["2500000 in tiyn", "25.000", "25 000 KZT as a string"],
-        why: "The amount is sent as an integer in tiyn: 25 000 tenge is 2 500 000 tiyn.",
-      },
-    ],
-    layer:
-      "Describe your product's payment API in English: creating a payment, a refund, the errors and a request example with an idempotency key.",
+      "Product: an English guide for guests from abroad, a text and a recording of the talk, the main work of the language portfolio.",
   },
 };

@@ -1,26 +1,32 @@
 // Lessons of Proto AI Engineering disciplines: the plans in src/content/eng-lessons.ts (Python,
-// Databases and SQL, English) and their text in five languages, which lessons a student takes and
+// Databases and SQL, General English, Professional English) and their text in five languages, which lessons a student takes and
 // how marks count. The code of the examples and the practice checks is run in a real interpreter
 // (Python 3 with its sqlite3 module) when it is written, not here; the writing tasks of the English
-// course are checked here, because their rules run in plain TypeScript (src/lib/text-check.ts).
+// courses are checked here, because their rules run in plain TypeScript (src/lib/text-check.ts).
 import { describe, expect, it } from "vitest";
 
 import { dbText as enDb } from "@/content/en/eng-db";
 import { englishText as enEnglish } from "@/content/en/eng-english";
+import { profEnglishText as enProfEnglish } from "@/content/en/eng-prof-english";
 import { pythonText as enPython } from "@/content/en/eng-python";
 import { dbText as ruDb } from "@/content/eng-db";
 import { englishText as ruEnglish } from "@/content/eng-english";
+import { engProjectBasis } from "@/content/eng-materials";
+import { profEnglishText as ruProfEnglish } from "@/content/eng-prof-english";
 import { engLessonPlans, type EngLessonText, type EngLessonTexts } from "@/content/eng-lessons";
 import { pythonText as ruPython } from "@/content/eng-python";
 import { engPlan, engTracks, planById } from "@/content/engineering-plan";
 import { dbText as kkDb } from "@/content/kk/eng-db";
 import { englishText as kkEnglish } from "@/content/kk/eng-english";
+import { profEnglishText as kkProfEnglish } from "@/content/kk/eng-prof-english";
 import { pythonText as kkPython } from "@/content/kk/eng-python";
 import { dbText as kyDb } from "@/content/ky/eng-db";
 import { englishText as kyEnglish } from "@/content/ky/eng-english";
+import { profEnglishText as kyProfEnglish } from "@/content/ky/eng-prof-english";
 import { pythonText as kyPython } from "@/content/ky/eng-python";
 import { dbText as uzDb } from "@/content/uz/eng-db";
 import { englishText as uzEnglish } from "@/content/uz/eng-english";
+import { profEnglishText as uzProfEnglish } from "@/content/uz/eng-prof-english";
 import { pythonText as uzPython } from "@/content/uz/eng-python";
 import {
   courseProgress,
@@ -40,20 +46,46 @@ import { isEngineeringMark } from "@/lib/engineering-marks";
 import { checkText } from "@/lib/text-check";
 
 const locales = ["kk", "en", "uz", "ky"] as const;
-const courses = ["python", "db", "english"] as const;
+const courses = ["python", "db", "english", "prof-english"] as const;
 type Course = (typeof courses)[number];
 const cyrillic = /[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/;
 const python = engLessonPlans["python"]!;
 const english = engLessonPlans["english"]!;
+const profEnglish = engLessonPlans["prof-english"]!;
 // A discipline that has a syllabus and no lessons yet.
 const plain = engPlan.find((plan) => !(plan.id in engLessonPlans))!;
 // The site loads one course in one language at a time (loadLessonTexts); the tests compare all five.
 const lessonTexts: Record<"ru" | (typeof locales)[number], Record<Course, EngLessonTexts>> = {
-  ru: { python: ruPython, db: ruDb, english: ruEnglish },
-  kk: { python: kkPython, db: kkDb, english: kkEnglish },
-  en: { python: enPython, db: enDb, english: enEnglish },
-  uz: { python: uzPython, db: uzDb, english: uzEnglish },
-  ky: { python: kyPython, db: kyDb, english: kyEnglish },
+  ru: {
+    python: ruPython,
+    db: ruDb,
+    english: ruEnglish,
+    "prof-english": ruProfEnglish,
+  },
+  kk: {
+    python: kkPython,
+    db: kkDb,
+    english: kkEnglish,
+    "prof-english": kkProfEnglish,
+  },
+  en: {
+    python: enPython,
+    db: enDb,
+    english: enEnglish,
+    "prof-english": enProfEnglish,
+  },
+  uz: {
+    python: uzPython,
+    db: uzDb,
+    english: uzEnglish,
+    "prof-english": uzProfEnglish,
+  },
+  ky: {
+    python: kyPython,
+    db: kyDb,
+    english: kyEnglish,
+    "prof-english": kyProfEnglish,
+  },
 };
 
 // Every string of a lesson text with its path, to compare languages leaf by leaf.
@@ -73,7 +105,7 @@ const numbers = (text: EngLessonText) =>
     .sort();
 
 describe("Proto AI Engineering lessons: plan", () => {
-  it("are written for Python, Databases and SQL, and English", () => {
+  it("are written for Python, Databases and SQL, General and Professional English", () => {
     expect(Object.keys(engLessonPlans)).toEqual([...courses]);
     for (const id of courses) {
       expect(planById.has(id), id).toBe(true);
@@ -82,18 +114,20 @@ describe("Proto AI Engineering lessons: plan", () => {
     expect(hasLessons(plain.id)).toBe(false);
   });
 
-  it.each(courses)("%s covers every core topic, every direction and the product layer", (id) => {
+  it.each(courses)("%s covers every core topic, its directions and the product layer", (id) => {
     const lessons = engLessonPlans[id]!;
     const ids = lessons.map((lesson) => lesson.id);
     expect(new Set(ids).size).toBe(ids.length);
     const topics = new Set(lessons.filter((l) => l.kind === "core").map((l) => l.topic));
     expect([...topics].sort()).toEqual([0, 1, 2, 3, 4]);
+    // A course whose projects follow the product type teaches each direction; General English
+    // follows the industry (eng-materials.ts), and its project lesson serves them all.
     expect(
       lessons
         .filter((l) => l.kind === "track")
         .map((l) => l.track)
         .sort(),
-    ).toEqual([...engTracks].sort());
+    ).toEqual(engProjectBasis[id] === "track" ? [...engTracks].sort() : []);
     expect(lessons.filter((l) => l.kind === "project")).toHaveLength(1);
   });
 
@@ -141,8 +175,8 @@ describe("Proto AI Engineering lessons: plan", () => {
     }
   });
 
-  it("gives Databases and SQL and English one core lesson per row of the plan", () => {
-    for (const id of ["db", "english"] as const) {
+  it("gives Databases and SQL and both English courses one core lesson per row of the plan", () => {
+    for (const id of ["db", "english", "prof-english"] as const) {
       const lessons = engLessonPlans[id]!;
       const core = lessons.filter((l) => l.kind === "core");
       // Fifteen rows, three per core topic; a two-semester course gives each row two weeks.
@@ -159,7 +193,7 @@ describe("Proto AI Engineering lessons: plan", () => {
   });
 
   it("teaches English with English texts and writing tasks, not code", () => {
-    for (const lesson of english) {
+    for (const lesson of [...english, ...profEnglish]) {
       expect(lesson.language, lesson.id).toBe("en");
       expect(lesson.sql, lesson.id).toBeUndefined();
       expect(lesson.predict, lesson.id).toBeUndefined();
@@ -286,7 +320,7 @@ describe("Proto AI Engineering lessons: route and marks", () => {
   const core = python.filter((l) => l.kind === "core").map((l) => l.id);
 
   it("gives a student the core, their two directions and the project", () => {
-    for (const id of courses) {
+    for (const id of courses.filter((course) => course !== "english")) {
       const own = engLessonPlans[id]!.filter((l) => l.kind === "core").map((l) => l.id);
       expect(lessonsFor(id, profile).map((l) => l.id)).toEqual([...own, "web", "ml", "project"]);
       expect(otherTrackLessons(id, profile).map((l) => l.id)).toEqual([
@@ -299,6 +333,10 @@ describe("Proto AI Engineering lessons: route and marks", () => {
       const none: EngProfile = { track: null, domain: null };
       expect(lessonsFor(id, none).map((l) => l.id)).toEqual([...own, "project"]);
     }
+    // General English has no direction lessons: the core and the guide, whatever the profile.
+    const general = english.filter((l) => l.kind === "core").map((l) => l.id);
+    expect(lessonsFor("english", profile).map((l) => l.id)).toEqual([...general, "guide"]);
+    expect(otherTrackLessons("english", profile)).toEqual([]);
     expect(lessonsFor(plain.id, profile)).toEqual([]);
   });
 
@@ -313,9 +351,14 @@ describe("Proto AI Engineering lessons: route and marks", () => {
     expect(isEngineeringMark("eng.db", "t:relational:2")).toBe(true);
     expect(isEngineeringMark("eng.db", "t:relational:3")).toBe(false);
     expect(isEngineeringMark("eng.db", "l:values")).toBe(false);
-    expect(isEngineeringMark("eng.english", "l:reading")).toBe(true);
-    expect(isEngineeringMark("eng.english", "t:issues:2")).toBe(true);
-    expect(isEngineeringMark("eng.english", "t:web:2")).toBe(false);
+    expect(isEngineeringMark("eng.english", "l:family")).toBe(true);
+    expect(isEngineeringMark("eng.english", "t:home:2")).toBe(true);
+    expect(isEngineeringMark("eng.english", "q:guide")).toBe(true);
+    // The professional lessons moved to their own discipline in semester 3.
+    expect(isEngineeringMark("eng.english", "l:reading")).toBe(false);
+    expect(isEngineeringMark("eng.prof-english", "l:reading")).toBe(true);
+    expect(isEngineeringMark("eng.prof-english", "t:issues:2")).toBe(true);
+    expect(isEngineeringMark("eng.prof-english", "t:web:2")).toBe(false);
     expect(isEngineeringMark(`eng.${plain.id}`, "l:values")).toBe(false);
     expect(isEngineeringMark("eng.profile", "minor:ml")).toBe(true);
     expect(isEngineeringMark("eng.profile", "minor:space")).toBe(false);
@@ -344,20 +387,19 @@ describe("Proto AI Engineering lessons: route and marks", () => {
       return found && `${found.disciplineId}/${found.lesson.id}`;
     };
     // Nothing started: the first course of the programme, English of semester 1.
-    expect(next({})).toBe("english/reading");
+    expect(next({})).toBe("english/family");
     // Python of the same semester started: the card stays with it.
     expect(next({ "eng.python": ["l:values"] })).toBe("python/flow");
     // Python done: back to the first unfinished course, then the database course of year 2.
-    expect(next({ "eng.python": marks("python") })).toBe("english/reading");
+    expect(next({ "eng.python": marks("python") })).toBe("english/family");
     expect(next({ "eng.python": marks("python"), "eng.english": marks("english") })).toBe(
       "db/relational",
     );
+    // Year 2: the database course, then Professional English of the same semester.
+    const year1 = { "eng.python": marks("python"), "eng.english": marks("english") };
+    expect(next({ ...year1, "eng.db": marks("db") })).toBe("prof-english/reading");
     expect(
-      next({
-        "eng.python": marks("python"),
-        "eng.english": marks("english"),
-        "eng.db": marks("db"),
-      }),
+      next({ ...year1, "eng.db": marks("db"), "eng.prof-english": marks("prof-english") }),
     ).toBeNull();
   });
 
@@ -383,16 +425,22 @@ describe("Proto AI Engineering lessons: route and marks", () => {
     expect(ids("python", "web")).toEqual([]);
     expect(ids("db", "normal-forms")).toEqual(["relational"]);
     expect(ids("db", "app")).toEqual(["migrations", "relational"]);
-    expect(ids("english", "readme")).toEqual(["doc-types", "reading"]);
+    expect(ids("english", "health")).toEqual(["family"]);
+    expect(ids("english", "world")).toEqual(["home", "family"]);
+    expect(ids("prof-english", "readme")).toEqual(["doc-types", "reading"]);
   });
 
-  it("puts English and Python where the programme starts and the database course after them", () => {
+  it("puts English and Python where the programme starts, and databases and Professional English in year 2", () => {
     expect(engPlan.filter((plan) => hasLessons(plan.id)).map((plan) => plan.id)).toEqual([
       "english",
       "python",
       "db",
+      "prof-english",
     ]);
-    expect(planById.get("english")?.semesters[0]).toBe(1);
+    expect(planById.get("english")?.semesters).toEqual([1, 2]);
+    // The third semester of English (ПОИЯ), after the general course.
+    expect(planById.get("prof-english")?.semesters).toEqual([3]);
+    expect(planById.get("prof-english")?.after).toEqual(["english"]);
     expect(planById.get("python")?.semesters[0]).toBe(1);
   });
 });
@@ -424,11 +472,15 @@ describe("Proto AI Engineering lessons: loading by language", () => {
     expect(sql?.text).toBe(kyDb["select"]);
     expect(Object.keys(sql?.review ?? {})).toEqual(["normal-forms", "relational"]);
 
-    const writing = await lessonPage("uz", "english", "issues");
+    const writing = await lessonPage("uz", "prof-english", "issues");
     expect(writing?.title).toBe(
-      `${uzEnglish["issues"]!.title} — ${engineeringTexts.uz.disciplines["english"]!.title}`,
+      `${uzProfEnglish["issues"]!.title} — ${engineeringTexts.uz.disciplines["prof-english"]!.title}`,
     );
     expect(Object.keys(writing?.review ?? {})).toEqual(["api-reference", "reading"]);
+
+    const general = await lessonPage("kk", "english", "world");
+    expect(general?.text).toBe(kkEnglish["world"]);
+    expect(Object.keys(general?.review ?? {})).toEqual(["home", "family"]);
     expect(await lessonPage("ru", "python", "nope")).toBeNull();
     expect(await lessonPage("ru", "db", "values")).toBeNull();
     expect(await lessonPage("ru", plain.id, "values")).toBeNull();

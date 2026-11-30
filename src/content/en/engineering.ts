@@ -539,19 +539,19 @@ export const engineering: EngineeringText = {
     english: {
       title: "Foreign language (English)",
       short: "English",
-      layer: "The English version: README, documentation and pitch",
-      artifact: "A README and an API description in English and a 3-minute pitch",
+      layer: "English for life and study: from A2 to B1 under the standard curriculum",
+      artifact: "A language portfolio: a form, letters, essays, a CV and a recorded talk",
       outcome:
-        "Reads technical documentation and writes a README, issues and pull requests in English.",
+        "Communicates on everyday, sociocultural and academic topics at B1: understands texts and speech, writes letters, essays and a CV.",
       core: [
-        "Reading technical documentation",
-        "README, issue and pull request: the genres of development",
-        "Technical vocabulary and precise wording",
-        "Oral presentation and answering questions",
-        "Business correspondence and calls with the team",
+        "Me and my life: family, home, health (A2)",
+        "The world around us: countries, cities, traditions (A2)",
+        "Study and work: university, the future profession, studying abroad (A2–B1)",
+        "Society and culture: family, travel, Kazakhstan (B1)",
+        "The modern world: science, the media, the job market (B1–B2)",
       ],
       example:
-        "An English README lets the team show the agent at an international hackathon and find a reviewer.",
+        "The first portfolio entry is a letter to a maths teacher abroad: who you are, where you study and why you are building the agent.",
     },
     ict: {
       title: "ICT: Git, Linux, the cloud and an AI agent",
@@ -801,6 +801,23 @@ export const engineering: EngineeringText = {
       ],
       example:
         "The story “As a teacher, I want to see the cause of an error so that I can choose the next task”, with acceptance criteria.",
+    },
+    "prof-english": {
+      title: "Professionally oriented foreign language (English)",
+      short: "Professional English",
+      layer: "The English version: README, documentation and pitch",
+      artifact: "A README and an API description in English and a 3-minute pitch",
+      outcome:
+        "Reads technical documentation and writes a README, issues and pull requests in English.",
+      core: [
+        "Reading technical documentation",
+        "README, issue and pull request: the genres of development",
+        "Technical vocabulary and precise wording",
+        "Oral presentation and answering questions",
+        "Business correspondence and calls with the team",
+      ],
+      example:
+        "An English README lets the team show the agent at an international hackathon and find a reviewer.",
     },
     "studio-mvp": {
       title: "Project studio: MVP",
