@@ -90,7 +90,7 @@ export const uz: UiStrings = {
     },
     flow: {
       title: "Modul boʻyicha natijalaringiz",
-      stages: (done, total) => `${total} ta bosqichdan ${done} tasi`,
+      parts: (done, total) => `${total} tadan ${done} tasi bajarildi`,
       start: "Modulni boshlash",
       resume: "Davom ettirish",
       complete: "Modul oʻtildi",
@@ -130,6 +130,9 @@ export const uz: UiStrings = {
     checklistTitle: "Tayyorlik nazorat roʻyxati",
     checklistText: "Har bir fikr toʻgʻri boʻlsa, ish tayyor.",
     mistakesTitle: "Koʻp uchraydigan xatolar",
+    orderTitle: "Tartib bilan joylashtiring",
+    tasksLead:
+      "Matematika oʻqituvchisining agenti misolidagi topshiriqlar: matnni tekshiruvdan oʻtguncha tuzating. Oʻz loyihangizni pastda, «Sizning loyihangiz» boʻlimida toʻldirasiz.",
     quizTitle: "Oʻzingizni tekshiring",
     quizText: "Barcha savollarga javob bering — natija oʻzlashtirishingizda saqlanadi.",
     markDone: "Darsni oʻtilgan deb belgilash",

@@ -1,7 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
-import { useMemo } from "react";
-
 import { ModuleDeck } from "@/components/lms/module-deck";
 import { SectionTitle } from "@/components/site-chrome";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { getContent } from "@/content";
 import { useI18n } from "@/lib/i18n";
-import { flowProgress, lessonFlow } from "@/lib/lesson-flow";
+import { protoLessonProgress } from "@/lib/proto-progress";
 import { ui } from "@/lib/ui-strings";
 import { useProgress } from "@/hooks/use-progress";
 
@@ -44,25 +42,17 @@ export const Route = createFileRoute("/module/$moduleId")({
 
 function ModulePage() {
   const mod = Route.useLoaderData();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const f = t.module.flow;
   const { state, hydrated } = useProgress();
   const done = mod.lessons.filter((l) => state.completed[l.id]).length;
 
-  // Lessons taken in stages show how far the reader is; the module adds them up.
-  const flows = useMemo(
-    () => mod.lessons.map((lesson) => lessonFlow(lesson, locale)),
-    [mod, locale],
-  );
-  const rows = mod.lessons.map((lesson, i) => {
-    const flow = flows[i];
-    return { lesson, stages: flow ? flowProgress(lesson, flow, state) : null };
-  });
-  const tracked = rows.filter((row) => row.stages);
-  const total = tracked.reduce((sum, row) => sum + (row.stages?.total ?? 0), 0);
-  const count = tracked.reduce((sum, row) => sum + (row.stages?.count ?? 0), 0);
+  // Every lesson shows how much of it is done (tasks, quiz, checklist, closed); the module adds them up.
+  const rows = mod.lessons.map((lesson) => ({ lesson, parts: protoLessonProgress(lesson, state) }));
+  const total = rows.reduce((sum, row) => sum + row.parts.total, 0);
+  const count = rows.reduce((sum, row) => sum + row.parts.count, 0);
   const percent = total ? Math.round((count / total) * 100) : 0;
-  const resume = tracked.find((row) => row.stages?.next);
+  const resume = rows.find((row) => !row.parts.done);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -90,58 +80,47 @@ function ModulePage() {
         <p className="mt-4 max-w-2xl rounded-xl border border-primary/25 bg-secondary px-4 py-3 text-sm text-secondary-foreground">
           <span className="font-semibold text-primary">{t.module.result}</span> {mod.result}
         </p>
-        {tracked.length === 0 && hydrated && done > 0 && (
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-success">
-            <CheckCircle2 className="size-4" />
-            {t.module.done(done, mod.lessons.length)}
-          </p>
-        )}
       </header>
 
-      {tracked.length > 0 &&
-        (hydrated ? (
-          <section className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl border border-primary/25 bg-card p-5 shadow-sm sm:p-6">
-            <div className="min-w-56 flex-1">
-              <h2 className="font-display text-lg font-semibold text-foreground">{f.title}</h2>
-              <div className="mt-3 flex items-center gap-3">
-                <Progress value={percent} aria-label={f.title} className="h-2.5" />
-                <span className="whitespace-nowrap font-display text-lg font-bold text-foreground">
-                  {percent}%
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {f.stages(count, total)} · {t.module.done(done, mod.lessons.length)}
-              </p>
+      {hydrated ? (
+        <section className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl border border-primary/25 bg-card p-5 shadow-sm sm:p-6">
+          <div className="min-w-56 flex-1">
+            <h2 className="font-display text-lg font-semibold text-foreground">{f.title}</h2>
+            <div className="mt-3 flex items-center gap-3">
+              <Progress value={percent} aria-label={f.title} className="h-2.5" />
+              <span className="whitespace-nowrap font-display text-lg font-bold text-foreground">
+                {percent}%
+              </span>
             </div>
-            {resume?.stages?.next ? (
-              <Button asChild size="lg">
-                <Link
-                  to="/lesson/$lessonId"
-                  params={{ lessonId: resume.lesson.id }}
-                  search={{ step: resume.stages.next.id }}
-                >
-                  {count > 0 ? f.resume : f.start}: {t.lesson.number(resume.lesson.num)}
-                  <ArrowRight />
-                </Link>
-              </Button>
-            ) : (
-              <p className="flex items-center gap-2 font-display font-semibold text-success">
-                <CheckCircle2 className="size-5" />
-                {f.complete}
-              </p>
-            )}
-          </section>
-        ) : (
-          <div aria-hidden className="mt-6 h-32 animate-pulse rounded-2xl bg-muted" />
-        ))}
+            <p className="mt-2 text-sm text-muted-foreground">
+              {f.parts(count, total)} · {t.module.done(done, mod.lessons.length)}
+            </p>
+          </div>
+          {resume ? (
+            <Button asChild size="lg">
+              <Link to="/lesson/$lessonId" params={{ lessonId: resume.lesson.id }}>
+                {count > 0 ? f.resume : f.start}: {t.lesson.number(resume.lesson.num)}
+                <ArrowRight />
+              </Link>
+            </Button>
+          ) : (
+            <p className="flex items-center gap-2 font-display font-semibold text-success">
+              <CheckCircle2 className="size-5" />
+              {f.complete}
+            </p>
+          )}
+        </section>
+      ) : (
+        <div aria-hidden className="mt-6 h-32 animate-pulse rounded-2xl bg-muted" />
+      )}
 
       <section className="mt-8">
         <SectionTitle>{t.module.lessonsTitle}</SectionTitle>
         <div className="mt-4 space-y-3">
-          {rows.map(({ lesson, stages }) => {
+          {rows.map(({ lesson, parts }) => {
             const isDone = Boolean(state.completed[lesson.id]);
             const quizRecord = state.quiz[lesson.id];
-            const share = stages ? Math.round((stages.count / stages.total) * 100) : 0;
+            const share = Math.round((parts.count / parts.total) * 100);
             return (
               <Link
                 key={lesson.id}
@@ -167,7 +146,7 @@ function ModulePage() {
                     <span className="font-medium text-primary">{t.module.resultLabel}</span>{" "}
                     {lesson.outcome}
                   </span>
-                  {stages && hydrated && (
+                  {hydrated && (
                     <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="block h-1.5 w-40 overflow-hidden rounded-full bg-primary/15">
                         <span
@@ -176,18 +155,18 @@ function ModulePage() {
                         />
                       </span>
                       <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
-                        {f.stages(stages.count, stages.total)}
+                        {f.parts(parts.count, parts.total)}
                       </span>
                       <span
                         className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${
                           isDone
                             ? "bg-success/10 text-success"
-                            : stages.count > 0
+                            : parts.count > 0
                               ? "bg-primary/10 text-primary"
                               : "bg-muted text-muted-foreground"
                         }`}
                       >
-                        {isDone ? f.status.done : stages.count > 0 ? f.status.doing : f.status.todo}
+                        {isDone ? f.status.done : parts.count > 0 ? f.status.doing : f.status.todo}
                       </span>
                     </span>
                   )}

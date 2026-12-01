@@ -937,10 +937,13 @@ export function LessonQuiz({
   questions,
   passed,
   onPassed,
+  onScore,
 }: {
   questions: QuizQuestion[];
   passed: boolean;
-  onPassed: () => void;
+  onPassed?: () => void;
+  // Every submitted attempt, passed or not: the Proto AI course keeps the best score.
+  onScore?: (correct: number, total: number) => void;
 }) {
   const { e } = useEngineering();
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
@@ -1017,7 +1020,8 @@ export function LessonQuiz({
             disabled={!ready}
             onClick={() => {
               setSubmitted(true);
-              if (score / questions.length >= 0.7) onPassed();
+              onScore?.(score, questions.length);
+              if (score / questions.length >= 0.7) onPassed?.();
             }}
             className="press inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >

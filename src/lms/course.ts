@@ -3,6 +3,7 @@
 import { allLessons, grading, modules, studio } from "@/content";
 import { tracks } from "@/content/tracks";
 import { markableIds } from "@/lib/lesson-flow";
+import { protoTaskMarks } from "@/lib/proto-marks";
 
 export const trackIds = ["full", "science", "startup", "faculty"] as const;
 export type TrackId = (typeof trackIds)[number];
@@ -30,9 +31,13 @@ export const gradedPoints: Readonly<Record<string, number>> = Object.fromEntries
 
 export const maxCourseScore = Object.values(gradedPoints).reduce((sum, points) => sum + points, 0);
 
-// The marks a student may set inside a lesson taken in stages; none for other lessons.
+// The marks a student may set inside a lesson: the solved tasks of its page, the lines of its
+// checklist and, from the time lessons were taken in stages, the stages closed with a button.
 const lessonMarks = new Map(
-  allLessons.map((lesson) => [lesson.id, new Set(markableIds(lesson, "ru"))]),
+  allLessons.map((lesson) => [
+    lesson.id,
+    new Set([...markableIds(lesson, "ru"), ...protoTaskMarks]),
+  ]),
 );
 export const isLessonMark = (lessonId: string, stepId: string) =>
   lessonMarks.get(lessonId)?.has(stepId) ?? false;

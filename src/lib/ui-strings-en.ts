@@ -90,7 +90,7 @@ export const en: UiStrings = {
     },
     flow: {
       title: "Your progress in the module",
-      stages: (done, total) => `${done} of ${total} stages`,
+      parts: (done, total) => `${done} of ${total} done`,
       start: "Start the module",
       resume: "Continue",
       complete: "Module completed",
@@ -132,6 +132,9 @@ export const en: UiStrings = {
     checklistTitle: "Readiness checklist",
     checklistText: "The work is ready when every statement is true.",
     mistakesTitle: "Common mistakes",
+    orderTitle: "Put in order",
+    tasksLead:
+      "Tasks on the maths teacher's agent: edit the text until it passes the check. Your own project goes below, in “Your project”.",
     quizTitle: "Check yourself",
     quizText: "Answer every question — the result is saved to your progress.",
     markDone: "Mark the lesson as done",
