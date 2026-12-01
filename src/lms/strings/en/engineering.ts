@@ -9,6 +9,29 @@ export const engineering: (typeof source)["ru"] = {
     project: "My direction",
     route: "My route",
     map: "Map of layers",
+    catalog: "Subject catalogue",
+  },
+  catalog: {
+    title: "Subject catalogue",
+    description:
+      "Every subject of the four-year Proto AI Engineering programme: cycle, credits, semester, prerequisites and lessons.",
+    lead: (n: number) =>
+      `All ${n} ${plural(n, "subject", "subjects")} of the four-year programme, from the first semester to the diploma defence. Each has a course page with a weekly plan, materials and projects; the marked ones also have lessons.`,
+    search: "Title or topic",
+    year: "Year of study",
+    allYears: "All years",
+    cycle: "Cycle of subjects",
+    allCycles: "All cycles",
+    withLessons: "Only with lessons",
+    withLessonsStat: "with lessons",
+    count: (n: number) => `${n} ${plural(n, "subject", "subjects")}`,
+    shown: (n: number, total: number) => `Showing ${n} of ${total}`,
+    semesters: (label: string) =>
+      label.includes("–") ? `Semesters ${label}` : `Semester ${label}`,
+    prerequisites: "Prerequisites",
+    postrequisites: "Leads to",
+    empty: "Nothing found. Change the search or the filters.",
+    reset: "Reset filters",
   },
   meta: {
     title: "Proto AI Engineering — from prototype to production",

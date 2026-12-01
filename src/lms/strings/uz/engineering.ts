@@ -7,6 +7,28 @@ export const engineering: (typeof source)["ru"] = {
     project: "Mening yoʻnalishim",
     route: "Mening marshrutim",
     map: "Qatlamlar xaritasi",
+    catalog: "Fanlar katalogi",
+  },
+  catalog: {
+    title: "Fanlar katalogi",
+    description:
+      "Proto AI Engineering toʻrt yillik dasturining barcha fanlari: sikl, kreditlar, semestr, prerekvizitlar va darslar.",
+    lead: (n: number) =>
+      `Toʻrt yillik dasturning barcha ${n} ta fani — birinchi semestrdan diplom himoyasigacha. Har bir fanning kurs sahifasi bor: haftalik reja, materiallar va loyihalar, belgilanganlarida esa darslar ham bor.`,
+    search: "Nomi yoki mavzusi",
+    year: "Oʻquv kursi",
+    allYears: "Barcha kurslar",
+    cycle: "Fanlar sikli",
+    allCycles: "Barcha sikllar",
+    withLessons: "Faqat darsi borlari",
+    withLessonsStat: "darsi bor",
+    count: (n: number) => `${n} ta fan`,
+    shown: (n: number, total: number) => `${total} tadan ${n} tasi koʻrsatilmoqda`,
+    semesters: (label: string) => `${label}-semestr`,
+    prerequisites: "Prerekvizitlar",
+    postrequisites: "Postrekvizitlar",
+    empty: "Hech narsa topilmadi. Soʻrov yoki filtrlarni oʻzgartiring.",
+    reset: "Filtrlarni tozalash",
   },
   meta: {
     title: "Proto AI Engineering — prototipdan ishlab chiqarishgacha",
@@ -228,7 +250,8 @@ export const engineering: (typeof source)["ru"] = {
     ruleStarts: "Quyidagi soʻzlardan biri bilan boshlang:",
     ruleWords: (count: number, min: number, max: number) =>
       `Soʻzlar: ${count} ta, ${min}–${max} ta boʻlishi kerak`,
-    ruleCount: (found: number, min: number) => `${found} marta uchraydi, kamida ${min} marta kerak:`,
+    ruleCount: (found: number, min: number) =>
+      `${found} marta uchraydi, kamida ${min} marta kerak:`,
     mistakes: "Koʻp uchraydigan xatolar",
     quiz: "Oʻzingizni tekshiring",
     quizLead: "Dars savollari va oʻtgan mavzularni takrorlash. 70% dan boshlab hisoblanadi.",

@@ -18,6 +18,7 @@ import { Route as CheckinRouteImport } from './routes/checkin'
 import { Route as CourseRouteImport } from './routes/course'
 import { Route as CoursesRouteImport } from './routes/courses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DisciplinesRouteImport } from './routes/disciplines'
 import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as HandinRouteImport } from './routes/handin'
 import { Route as IntegrityRouteImport } from './routes/integrity'
@@ -117,6 +118,11 @@ const CoursesRoute = CoursesRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisciplinesRoute = DisciplinesRouteImport.update({
+  id: '/disciplines',
+  path: '/disciplines',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GlossaryRoute = GlossaryRouteImport.update({
@@ -407,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/course': typeof CourseRoute
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
+  '/disciplines': typeof DisciplinesRoute
   '/glossary': typeof GlossaryRoute
   '/handin': typeof HandinRoute
   '/integrity': typeof IntegrityRoute
@@ -473,6 +480,7 @@ export interface FileRoutesByTo {
   '/course': typeof CourseRoute
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
+  '/disciplines': typeof DisciplinesRoute
   '/glossary': typeof GlossaryRoute
   '/handin': typeof HandinRoute
   '/integrity': typeof IntegrityRoute
@@ -540,6 +548,7 @@ export interface FileRoutesById {
   '/course': typeof CourseRoute
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
+  '/disciplines': typeof DisciplinesRoute
   '/glossary': typeof GlossaryRoute
   '/handin': typeof HandinRoute
   '/integrity': typeof IntegrityRoute
@@ -608,6 +617,7 @@ export interface FileRouteTypes {
     | '/course'
     | '/courses'
     | '/dashboard'
+    | '/disciplines'
     | '/glossary'
     | '/handin'
     | '/integrity'
@@ -674,6 +684,7 @@ export interface FileRouteTypes {
     | '/course'
     | '/courses'
     | '/dashboard'
+    | '/disciplines'
     | '/glossary'
     | '/handin'
     | '/integrity'
@@ -740,6 +751,7 @@ export interface FileRouteTypes {
     | '/course'
     | '/courses'
     | '/dashboard'
+    | '/disciplines'
     | '/glossary'
     | '/handin'
     | '/integrity'
@@ -807,6 +819,7 @@ export interface RootRouteChildren {
   CourseRoute: typeof CourseRoute
   CoursesRoute: typeof CoursesRoute
   DashboardRoute: typeof DashboardRoute
+  DisciplinesRoute: typeof DisciplinesRoute
   GlossaryRoute: typeof GlossaryRoute
   HandinRoute: typeof HandinRoute
   IntegrityRoute: typeof IntegrityRoute
@@ -927,6 +940,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/disciplines': {
+      id: '/disciplines'
+      path: '/disciplines'
+      fullPath: '/disciplines'
+      preLoaderRoute: typeof DisciplinesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/glossary': {
@@ -1327,6 +1347,7 @@ const rootRouteChildren: RootRouteChildren = {
   CourseRoute: CourseRoute,
   CoursesRoute: CoursesRoute,
   DashboardRoute: DashboardRoute,
+  DisciplinesRoute: DisciplinesRoute,
   GlossaryRoute: GlossaryRoute,
   HandinRoute: HandinRoute,
   IntegrityRoute: IntegrityRoute,
