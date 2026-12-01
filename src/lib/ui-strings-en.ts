@@ -133,6 +133,7 @@ export const en: UiStrings = {
     checklistText: "The work is ready when every statement is true.",
     mistakesTitle: "Common mistakes",
     orderTitle: "Put in order",
+    presentation: "Presentation",
     tasksLead:
       "Tasks on the maths teacher's agent: edit the text until it passes the check. Your own project goes below, in “Your project”.",
     quizTitle: "Check yourself",

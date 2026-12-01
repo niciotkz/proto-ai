@@ -8,6 +8,8 @@ export const lessonTabs = [
   "materials",
   "quiz",
   "discussion",
+  // Only where the lesson has its own slides (src/content/proto-slides.ts).
+  "presentation",
 ] as const;
 
 export type LessonTab = (typeof lessonTabs)[number];

@@ -134,7 +134,122 @@ export type DeckGuide = DeckBase & {
   next: string;
 };
 
-export type DeckSlide = DeckCover | DeckTheory | DeckPractice | DeckGuide | DeckFinal;
+// Slides of a lesson's own presentation (the Презентация tab of a Proto AI lesson, text in
+// src/content/proto-slides.ts and its translations): one idea of the lesson per slide, each in a
+// layout made for it. The module decks above use the kinds before these.
+export type DeckLessonTitle = DeckBase & {
+  kind: "lesson-title";
+  lead: string;
+  meta: readonly string[];
+};
+
+// A headline number with its source, smaller facts beside it and a case below.
+export type DeckStat = DeckBase & {
+  kind: "stat";
+  value: string;
+  text: string;
+  source: string;
+  facts: readonly { value: string; label: string }[];
+  note?: string;
+};
+
+export type DeckPoints = DeckBase & {
+  kind: "points";
+  lead?: string;
+  items: readonly { term: string; text: string }[];
+  rule?: string;
+};
+
+// Steps in order, each with a tag (where or when it happens); `current` marks "you are here".
+export type DeckRoute = DeckBase & {
+  kind: "route";
+  lead?: string;
+  items: readonly { title: string; text: string; tag: string }[];
+  current?: number;
+  rule?: string;
+};
+
+// What to avoid and what to do instead, row by row; `topic` names what a row compares.
+export type DeckCompare = DeckBase & {
+  kind: "compare";
+  labels: readonly [bad: string, good: string];
+  rows: readonly { topic?: string; bad: string; good: string }[];
+  rule?: string;
+};
+
+// A vague idea struck out, then the formula that turns it into a measurable statement.
+export type DeckFormula = DeckBase & {
+  kind: "formula";
+  idea: string;
+  parts: readonly { label: string; value: string }[];
+  rule?: string;
+};
+
+// Candidates scored 0–2 on each criterion, with the verdict in the last column titled `total`.
+export type DeckScores = DeckBase & {
+  kind: "scores";
+  criteria: readonly string[];
+  total: string;
+  items: readonly { name: string; scores: readonly number[]; verdict: string; pass: boolean }[];
+  rule?: string;
+};
+
+export type DeckTimeline = DeckBase & {
+  kind: "timeline";
+  items: readonly { time: string; title: string; text: string }[];
+  rule?: string;
+};
+
+// A chain of "why?" from a complaint down to its causes.
+export type DeckChain = DeckBase & {
+  kind: "chain";
+  items: readonly { q: string; a: string }[];
+  end: string;
+};
+
+export type DeckQuote = DeckBase & {
+  kind: "quote";
+  template: string;
+  quote: string;
+  note?: string;
+};
+
+export type DeckOutcomes = DeckBase & {
+  kind: "outcomes";
+  items: readonly { title: string; text: string; tone: "go" | "change" | "stop" }[];
+  rule?: string;
+};
+
+// What to do in class and at home, and what it all produces.
+export type DeckTasks = DeckBase & {
+  kind: "tasks";
+  groups: readonly { title: string; items: readonly string[] }[];
+  result: string;
+};
+
+export type DeckSummary = DeckBase & {
+  kind: "summary";
+  points: readonly string[];
+  next: string;
+};
+
+export type DeckLessonSlide =
+  | DeckLessonTitle
+  | DeckStat
+  | DeckPoints
+  | DeckRoute
+  | DeckCompare
+  | DeckFormula
+  | DeckScores
+  | DeckTimeline
+  | DeckChain
+  | DeckQuote
+  | DeckOutcomes
+  | DeckTasks
+  | DeckSummary;
+
+export type DeckSlide =
+  DeckCover | DeckTheory | DeckPractice | DeckGuide | DeckFinal | DeckLessonSlide;
 
 export type Module = {
   id: string;

@@ -53,12 +53,13 @@ import {
   LessonCommunity,
   LessonStatusBar,
 } from "@/components/lms/lesson-extras";
+import { LessonDeck } from "@/components/lms/lesson-deck";
 import { CaseExample, QuickCheck, WorkFields } from "@/components/lms/lesson-workshop";
 import { LlmSimulator } from "@/components/llm-simulator";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { getContent } from "@/content";
 import type { ProtoLessonTasks } from "@/content/proto-tasks";
-import type { TheoryBlock } from "@/content/types";
+import type { DeckSlide, TheoryBlock } from "@/content/types";
 import { useProgress } from "@/hooks/use-progress";
 import { useI18n } from "@/lib/i18n";
 import { checkId, lessonFlow, quizPassed, type StepStage } from "@/lib/lesson-flow";
@@ -77,6 +78,7 @@ const tabIcon: Readonly<Record<LessonTab, LucideIcon>> = {
   materials: Library,
   quiz: ListChecks,
   discussion: MessagesSquare,
+  presentation: Presentation,
 };
 
 const iconClass = "size-5 shrink-0 text-primary";
@@ -125,11 +127,14 @@ function Bullets({
 export function ProtoLesson({
   lesson,
   tasks,
-  tab,
+  slides,
+  tab: requested,
   extra,
 }: {
   lesson: CourseLesson;
   tasks: ProtoLessonTasks | null;
+  // The lesson's own presentation; without it the lesson has no Презентация tab.
+  slides: readonly DeckSlide[] | null;
   tab: LessonTab;
   // The switch between the site language and English, where the lesson has a translation.
   extra?: ReactNode;
@@ -184,7 +189,10 @@ export function ProtoLesson({
     materials: e.syllabus.tabs.materials,
     quiz: t.lesson.sections.quiz,
     discussion: lms.lesson.discussion,
+    presentation: t.lesson.presentation,
   };
+  const tabs = lessonTabs.filter((item) => item !== "presentation" || slides);
+  const tab: LessonTab = tabs.includes(requested) ? requested : "theory";
   // A tab whose part of the lesson is done shows a tick; a closed lesson counts as done in full.
   const tabDone: Readonly<Partial<Record<LessonTab, boolean>>> = {
     practice: done || protoTaskMarks.every((item) => marks.includes(item)),
@@ -192,11 +200,14 @@ export function ProtoLesson({
       checklist.length > 0 && (done || checklist.every((_, i) => marks.includes(checkId(i)))),
     quiz: done || quizPassed(state.quiz[lesson.id]),
   };
-  const nextTab = lessonTabs[lessonTabs.indexOf(tab) + 1];
+  const nextTab = tabs[tabs.indexOf(tab) + 1];
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="hidden xl:block">
+    // The presentation takes the whole width: the course outline steps aside for it.
+    <div
+      className={cn("grid gap-8", tab !== "presentation" && "xl:grid-cols-[16rem_minmax(0,1fr)]")}
+    >
+      <aside className={cn("hidden", tab !== "presentation" && "xl:block")}>
         <nav
           aria-label={lms.campus.nav.protoAi}
           className="sticky top-6 max-h-[calc(100vh-3rem)] space-y-4 overflow-y-auto pr-1"
@@ -301,7 +312,7 @@ export function ProtoLesson({
         </header>
 
         <div role="tablist" aria-label={lesson.title} className={tabListClass}>
-          {lessonTabs.map((item) => {
+          {tabs.map((item) => {
             const Icon = tabIcon[item];
             const selected = item === tab;
             return (
@@ -333,7 +344,7 @@ export function ProtoLesson({
           })}
         </div>
 
-        <div role="tabpanel" className="max-w-3xl space-y-10">
+        <div role="tabpanel" className={cn("space-y-10", tab !== "presentation" && "max-w-3xl")}>
           {tab === "theory" && (
             <>
               <section className="grid gap-3 sm:grid-cols-2">
@@ -644,6 +655,14 @@ export function ProtoLesson({
           )}
 
           {tab === "discussion" && <LessonCommunity lessonId={lesson.id} />}
+
+          {tab === "presentation" && slides && (
+            <LessonDeck
+              key={`${lesson.id}-${contentLocale}`}
+              slides={slides}
+              label={`${t.lesson.presentation}: ${lesson.title}`}
+            />
+          )}
 
           {nextTab && (
             <Link

@@ -131,6 +131,7 @@ export const uz: UiStrings = {
     checklistText: "Har bir fikr toʻgʻri boʻlsa, ish tayyor.",
     mistakesTitle: "Koʻp uchraydigan xatolar",
     orderTitle: "Tartib bilan joylashtiring",
+    presentation: "Taqdimot",
     tasksLead:
       "Matematika oʻqituvchisining agenti misolidagi topshiriqlar: matnni tekshiruvdan oʻtguncha tuzating. Oʻz loyihangizni pastda, «Sizning loyihangiz» boʻlimida toʻldirasiz.",
     quizTitle: "Oʻzingizni tekshiring",

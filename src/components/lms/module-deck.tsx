@@ -36,6 +36,7 @@ import type {
   DeckSlide,
   DeckTheory,
 } from "@/content/types";
+import { at, cardLabel, chip, panel } from "@/components/lms/deck-parts";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -48,15 +49,7 @@ const robots: Record<DeckRobot, string> = {
 
 const control =
   "press inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-deck-line bg-deck-card text-deck-ink transition-colors duration-150 hover:border-deck-ink disabled:pointer-events-none disabled:opacity-30";
-const panel = "rounded-2xl border border-deck-line p-[clamp(0.9rem,calc(var(--u)*1.4),2.1rem)]";
-const chip =
-  "flex size-[1.5em] shrink-0 items-center justify-center rounded-full bg-deck-ink font-display font-bold text-deck-bg";
-const cardLabel = "deck-small font-semibold uppercase tracking-[0.08em] text-deck-glow";
-
-// The order in which the pieces of a slide appear.
-const at = (order: number) => ({ "--i": order }) as CSSProperties;
-
-function Robot({ robot, className }: { robot: DeckRobot; className?: string }) {
+export function Robot({ robot, className }: { robot: DeckRobot; className?: string }) {
   return (
     <img
       src={robots[robot]}
@@ -69,7 +62,7 @@ function Robot({ robot, className }: { robot: DeckRobot; className?: string }) {
   );
 }
 
-function Eyebrow({ children }: { children: ReactNode }) {
+export function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="deck-eyebrow flex items-center gap-[0.7em] font-semibold uppercase tracking-[0.08em] text-deck-accent">
       <span aria-hidden className="h-[2px] w-[1.8em] shrink-0 rounded-full bg-deck-accent" />
@@ -78,7 +71,7 @@ function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 
-function PanelTitle({ Icon, children }: { Icon: LucideIcon; children: ReactNode }) {
+export function PanelTitle({ Icon, children }: { Icon: LucideIcon; children: ReactNode }) {
   return (
     <p className="deck-small flex items-center gap-[0.6em] font-semibold uppercase tracking-[0.08em] text-deck-accent">
       <span className="flex size-[2.1em] shrink-0 items-center justify-center rounded-lg bg-deck-accent/10">
@@ -448,7 +441,19 @@ function FinalSlide({ slide }: { slide: DeckFinal }) {
   );
 }
 
-export function ModuleDeck({ slides }: { slides: DeckSlide[] }) {
+// The kinds this file draws; any other kind (a lesson slide) is drawn by `renderSlide`.
+const moduleKinds = new Set(["cover", "theory", "practice", "guide", "final"]);
+
+export function ModuleDeck({
+  slides,
+  label,
+  renderSlide,
+}: {
+  slides: readonly DeckSlide[];
+  // What screen readers call the deck; a module's presentation by default.
+  label?: string;
+  renderSlide?: (slide: DeckSlide, onNext: () => void) => ReactNode;
+}) {
   const { t } = useI18n();
   const deck = t.module.deck;
   const root = useRef<HTMLElement>(null);
@@ -577,7 +582,7 @@ export function ModuleDeck({ slides }: { slides: DeckSlide[] }) {
       ref={root}
       tabIndex={0}
       aria-roledescription="carousel"
-      aria-label={deck.label}
+      aria-label={label ?? deck.label}
       onKeyDown={onKeyDown}
       className={cn(
         "@container relative isolate flex scroll-mt-20 flex-col overflow-hidden bg-deck-bg text-deck-ink outline-none focus-visible:ring-2 focus-visible:ring-deck-accent",
@@ -621,6 +626,7 @@ export function ModuleDeck({ slides }: { slides: DeckSlide[] }) {
           )}
           {slide.kind === "guide" && <GuideSlide slide={slide} order={chapter} onNext={next} />}
           {slide.kind === "final" && <FinalSlide slide={slide} />}
+          {!moduleKinds.has(slide.kind) && renderSlide?.(slide, next)}
         </div>
       </div>
 
@@ -649,7 +655,7 @@ export function ModuleDeck({ slides }: { slides: DeckSlide[] }) {
           {index + 1} / {slides.length}
         </span>
 
-        <div className="mx-auto hidden items-center gap-1 @3xl:flex">
+        <div className="mx-auto hidden min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] @3xl:flex">
           {chapters.map((item, i) => (
             <button
               key={item.nav}
@@ -657,7 +663,7 @@ export function ModuleDeck({ slides }: { slides: DeckSlide[] }) {
               aria-current={i === chapter ? "true" : undefined}
               onClick={() => go(item.first)}
               className={cn(
-                "press min-h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors duration-150",
+                "press min-h-9 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors duration-150",
                 i === chapter
                   ? "bg-deck-accent text-deck-accent-ink"
                   : "text-deck-muted hover:bg-deck-line/60 hover:text-deck-ink",
@@ -668,19 +674,25 @@ export function ModuleDeck({ slides }: { slides: DeckSlide[] }) {
           ))}
         </div>
 
-        <span className="ml-auto hidden text-xs text-deck-muted @5xl:mr-2 @5xl:ml-0 @5xl:inline">
+        {/* Only where the chapter bar still has room for up to 8 chapters. */}
+        <span className="ml-auto hidden text-xs text-deck-muted @7xl:mr-2 @7xl:ml-0 @7xl:inline">
           {deck.hint}
         </span>
         <button
           type="button"
           onClick={toggle}
+          aria-label={full ? deck.exitFullscreen : deck.fullscreen}
+          title={full ? deck.exitFullscreen : deck.fullscreen}
           className={cn(
             control,
-            "ml-auto whitespace-nowrap border-deck-ink bg-deck-ink px-4 text-sm font-semibold text-deck-bg hover:bg-deck-ink/85 @3xl:ml-0",
+            "ml-auto shrink-0 whitespace-nowrap border-deck-ink bg-deck-ink px-4 text-sm font-semibold text-deck-bg hover:bg-deck-ink/85 @3xl:ml-0",
           )}
         >
           <FullIcon className="size-4 shrink-0" />
-          {full ? deck.exitFullscreen : deck.fullscreen}
+          {/* Beside a chapter bar that is short of room, the button keeps only its icon. */}
+          <span className="@3xl:hidden @6xl:inline">
+            {full ? deck.exitFullscreen : deck.fullscreen}
+          </span>
         </button>
       </div>
     </section>

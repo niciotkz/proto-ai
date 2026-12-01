@@ -25,9 +25,14 @@ export const Route = createFileRoute("/lesson/$lessonId")({
     const locale = english ? "en" : context.locale;
     const lesson = getContent(locale).allLessons.find((item) => item.id === params.lessonId);
     if (!lesson) throw notFound();
-    const { loadProtoTasks } = await import("@/lib/proto-load");
-    const tasks = (await loadProtoTasks(locale))[lesson.id] ?? null;
-    return { ...lesson, english, tasks };
+    const { loadProtoSlides, loadProtoTasks } = await import("@/lib/proto-load");
+    const [tasks, slides] = await Promise.all([loadProtoTasks(locale), loadProtoSlides(locale)]);
+    return {
+      ...lesson,
+      english,
+      tasks: tasks[lesson.id] ?? null,
+      slides: slides[lesson.id] ?? null,
+    };
   },
   head: ({ loaderData, match }) => {
     const strings = loaderData?.english ? ui.en : ui[match.context.locale];
@@ -47,7 +52,7 @@ export const Route = createFileRoute("/lesson/$lessonId")({
 });
 
 function LessonPage() {
-  const { tasks, english, ...lesson } = Route.useLoaderData();
+  const { tasks, slides, english, ...lesson } = Route.useLoaderData();
   const tab = Route.useSearch({ select: (search) => search.tab ?? "theory" });
   const { locale } = useI18n();
   return (
@@ -57,6 +62,7 @@ function LessonPage() {
           key={lesson.id}
           lesson={lesson}
           tasks={tasks}
+          slides={slides}
           tab={tab}
           extra={
             locale !== "en" &&
