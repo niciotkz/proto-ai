@@ -1,14 +1,18 @@
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { z } from "zod";
 
 import { EngPageSkeleton } from "@/components/lms/eng-skeleton";
 import { ProtoLesson } from "@/components/lms/proto-lesson";
 import { englishLessonIds, getContent } from "@/content";
 import { EnglishLessonProvider, useI18n } from "@/lib/i18n";
+import { lessonTabs } from "@/lib/lesson-tabs";
 import { getLessonEnglish, localeNames, saveLessonEnglish } from "@/lib/locale";
 import { ui } from "@/lib/ui-strings";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/lesson/$lessonId")({
+  // The lesson is laid out like a discipline: a header and tabs, the open one in `?tab=`.
+  validateSearch: z.object({ tab: z.enum(lessonTabs).optional() }),
   // Rendered in the browser only, like the Engineering lessons: the practice of a lesson (its
   // puzzle and writing tasks) loads in the reader's language and never reaches the server bundle.
   ssr: false,
@@ -44,6 +48,7 @@ export const Route = createFileRoute("/lesson/$lessonId")({
 
 function LessonPage() {
   const { tasks, english, ...lesson } = Route.useLoaderData();
+  const tab = Route.useSearch({ select: (search) => search.tab ?? "theory" });
   const { locale } = useI18n();
   return (
     <EnglishLessonProvider value={english}>
@@ -52,6 +57,7 @@ function LessonPage() {
           key={lesson.id}
           lesson={lesson}
           tasks={tasks}
+          tab={tab}
           extra={
             locale !== "en" &&
             englishLessonIds.has(lesson.id) && <LessonLanguage english={english} />
