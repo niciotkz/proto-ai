@@ -125,18 +125,19 @@ function StepNumber({ value, accent }: { value: number; accent?: boolean }) {
   );
 }
 
-// One value of a calculation: the number and what it counts. The result of the last line is filled.
+// One value of a calculation: the number and what it counts. A final result is filled; a result the
+// next line goes on from only has the accent border.
 function Term({
   value,
   label,
   result,
-  last,
+  final,
   order,
 }: {
   value: string;
   label: string;
   result?: boolean;
-  last?: boolean;
+  final?: boolean;
   order: number;
 }) {
   return (
@@ -145,8 +146,8 @@ function Term({
         panel,
         "deck-rise flex flex-1 flex-col justify-center",
         !result && "bg-deck-card",
-        result && !last && "border-deck-accent bg-deck-accent/[0.07]",
-        result && last && "border-deck-accent bg-deck-accent text-deck-accent-ink",
+        result && !final && "border-deck-accent bg-deck-accent/[0.07]",
+        result && final && "border-deck-accent bg-deck-accent text-deck-accent-ink",
       )}
       style={at(order)}
     >
@@ -154,7 +155,7 @@ function Term({
       <p
         className={cn(
           "deck-small mt-[0.4em]",
-          result && last ? "text-deck-accent-ink/85" : "text-deck-muted",
+          result && final ? "text-deck-accent-ink/85" : "text-deck-muted",
         )}
       >
         {label}
@@ -654,31 +655,43 @@ function LessonSlide({ slide }: { slide: DeckLessonSlide }) {
         </Frame>
       );
 
-    case "equation": {
-      const lastLine = slide.lines.length - 1;
+    case "equation":
       return (
         <Frame slide={slide} robot footer={rule(slide.rule)}>
           {/* On a phone the tiles stack, so the lines need a clear gap between them. */}
           <ol className="space-y-[max(1.5rem,calc(var(--u)*1.2))]">
-            {slide.lines.map((line, l) => (
-              <li
-                key={`${line.result.value}-${line.result.label}`}
-                className="flex flex-col gap-[0.6em] @3xl:flex-row @3xl:items-stretch"
-              >
-                {line.factors.map((factor, f) => (
-                  <Fragment key={`${factor.value}-${factor.label}`}>
-                    {f > 0 && <Operator>×</Operator>}
-                    <Term {...factor} order={l * 4 + f + 1} />
-                  </Fragment>
-                ))}
-                <Operator>=</Operator>
-                <Term {...line.result} result last={l === lastLine} order={l * 4 + 3} />
-              </li>
-            ))}
+            {slide.lines.map((line, l) => {
+              // A result the next line starts from is a step on the way, not the answer.
+              const carried = slide.lines[l + 1]?.factors.some(
+                (factor) => factor.value === line.result.value,
+              );
+              const first = slide.lines
+                .slice(0, l)
+                .reduce((count, before) => count + before.factors.length + 1, 1);
+              return (
+                <li
+                  key={`${line.result.value}-${line.result.label}`}
+                  className="flex flex-col gap-[0.6em] @3xl:flex-row @3xl:items-stretch"
+                >
+                  {line.factors.map((factor, f) => (
+                    <Fragment key={`${factor.value}-${factor.label}`}>
+                      {f > 0 && <Operator>{line.op ?? "×"}</Operator>}
+                      <Term {...factor} order={first + f} />
+                    </Fragment>
+                  ))}
+                  <Operator>{line.eq ?? "="}</Operator>
+                  <Term
+                    {...line.result}
+                    result
+                    final={!carried}
+                    order={first + line.factors.length}
+                  />
+                </li>
+              );
+            })}
           </ol>
         </Frame>
       );
-    }
 
     case "cards":
       return (

@@ -242,11 +242,16 @@ export type DeckForm = DeckBase & {
 
 type DeckTerm = { value: string; label: string };
 
-// A calculation, one line each: the factors and their product. A line may start from the result
-// of the line before it.
+// A calculation, one line each: the values joined by one operation (× unless `op` says ÷ or +) and
+// the result (= unless `eq` says ≈). A line may start from the result of the line before it.
 export type DeckEquation = DeckBase & {
   kind: "equation";
-  lines: readonly { factors: readonly DeckTerm[]; result: DeckTerm }[];
+  lines: readonly {
+    factors: readonly DeckTerm[];
+    op?: "×" | "÷" | "+";
+    eq?: "=" | "≈";
+    result: DeckTerm;
+  }[];
   rule?: string;
 };
 

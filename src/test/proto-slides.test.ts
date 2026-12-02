@@ -19,9 +19,9 @@ const translations = ["kk", "en", "uz", "ky"] as const;
 const cyrillic = /[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/;
 // "1,75" and "1.75" give the same digit groups.
 const numbers = (text: string) => (text.match(/\d+/g) ?? []).sort();
-// Values that pick a layout, a picture or a colour, and the marks of a matrix: the same in every
-// language.
-const codes = new Set(["kind", "robot", "tone", "marks"]);
+// Values that pick a layout, a picture or a colour, the marks of a matrix and the signs of a
+// calculation: the same in every language.
+const codes = new Set(["kind", "robot", "tone", "marks", "op", "eq"]);
 
 // Every text of a slide with its place, to compare languages field by field.
 function texts(value: unknown, place = ""): [string, string][] {
@@ -55,7 +55,7 @@ describe("Proto AI lesson presentations", () => {
 
   it("has the same lessons, slides and layouts in every language", () => {
     const ids = new Set(allLessons.map((lesson) => lesson.id));
-    expect(Object.keys(ru)).toEqual(expect.arrayContaining(["m1-l1", "m1-l2"]));
+    expect(Object.keys(ru)).toEqual(expect.arrayContaining(["m1-l1", "m1-l2", "m1-l3"]));
     for (const id of Object.keys(ru)) expect(ids.has(id), id).toBe(true);
     for (const locale of translations) {
       const theirs = languages[locale]!;
