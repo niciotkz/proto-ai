@@ -1,7 +1,8 @@
 // The lessons' own presentations (the Презентация tab of a Proto AI lesson): the slides in
 // src/content/proto-slides.ts and its translations. Every language has the same lessons, slides,
 // layouts and numbers, the translations are written rather than copied, the screening scores add
-// up, the chapters fit the chapter bar, and the tab comes last, after the quiz and the discussion.
+// up, the search log adds up to its funnel, the matrix's white spot is really empty, the chapters
+// fit the chapter bar, and the tab comes last, after the quiz and the discussion.
 import { describe, expect, it } from "vitest";
 
 import { allLessons } from "@/content";
@@ -18,8 +19,9 @@ const translations = ["kk", "en", "uz", "ky"] as const;
 const cyrillic = /[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/;
 // "1,75" and "1.75" give the same digit groups.
 const numbers = (text: string) => (text.match(/\d+/g) ?? []).sort();
-// Values that pick a layout, a picture or a colour: the same in every language.
-const codes = new Set(["kind", "robot", "tone"]);
+// Values that pick a layout, a picture or a colour, and the marks of a matrix: the same in every
+// language.
+const codes = new Set(["kind", "robot", "tone", "marks"]);
 
 // Every text of a slide with its place, to compare languages field by field.
 function texts(value: unknown, place = ""): [string, string][] {
@@ -33,10 +35,11 @@ function texts(value: unknown, place = ""): [string, string][] {
   return [];
 }
 
-// A slide without its wording: kinds, robots, tones, scores, flags and the length of every list.
+// A slide without its wording: kinds, robots, tones, marks, scores, flags, the numbers of a funnel
+// and the length of every list.
 function shape(value: unknown, key = ""): unknown {
   if (typeof value === "string") return codes.has(key) ? value : "";
-  if (Array.isArray(value)) return value.map((item) => shape(item));
+  if (Array.isArray(value)) return value.map((item) => shape(item, key));
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value).map(([name, item]) => [name, shape(item, name)]),
@@ -52,7 +55,7 @@ describe("Proto AI lesson presentations", () => {
 
   it("has the same lessons, slides and layouts in every language", () => {
     const ids = new Set(allLessons.map((lesson) => lesson.id));
-    expect(Object.keys(ru)).toContain("m1-l1");
+    expect(Object.keys(ru)).toEqual(expect.arrayContaining(["m1-l1", "m1-l2"]));
     for (const id of Object.keys(ru)) expect(ids.has(id), id).toBe(true);
     for (const locale of translations) {
       const theirs = languages[locale]!;
@@ -125,6 +128,53 @@ describe("Proto AI lesson presentations", () => {
             ).toBe(true);
             const sum = item.scores.reduce((total, score) => total + score, 0);
             expect(item.verdict.match(/\d+/)?.[0], where).toBe(String(sum));
+          }
+        }
+      }
+    }
+  });
+
+  it("adds up the search log to the funnel above it", () => {
+    for (const [locale, lessons] of Object.entries(languages)) {
+      for (const [id, slides] of Object.entries(lessons)) {
+        for (const slide of slides) {
+          if (slide.kind !== "funnel") continue;
+          const where = `${locale} ${id} ${slide.title}`;
+          const [found, fit] = slide.steps;
+          expect(
+            slide.log.reduce((sum, row) => sum + row.found, 0),
+            where,
+          ).toBe(found?.value);
+          expect(
+            slide.log.reduce((sum, row) => sum + row.fit, 0),
+            where,
+          ).toBe(fit?.value);
+          // Each step keeps part of the one before it.
+          slide.steps.forEach((step, i) => {
+            if (i > 0) expect(step.value, where).toBeLessThanOrEqual(slide.steps[i - 1]!.value);
+          });
+        }
+      }
+    }
+  });
+
+  it("marks every criterion of the matrix and leaves its white spot empty", () => {
+    for (const [locale, lessons] of Object.entries(languages)) {
+      for (const [id, slides] of Object.entries(lessons)) {
+        for (const slide of slides) {
+          if (slide.kind !== "matrix") continue;
+          const where = `${locale} ${id} ${slide.title}`;
+          expect(slide.focus.length, where).toBeGreaterThan(1);
+          for (const column of slide.focus) {
+            expect(column, where).toBeLessThan(slide.columns.length);
+          }
+          for (const row of slide.rows) {
+            expect(row.marks, `${where} ${row.name}`).toHaveLength(slide.columns.length);
+            // No option is good on all the highlighted criteria at once: that is the gap.
+            expect(
+              slide.focus.every((column) => row.marks[column] === "+"),
+              `${where} ${row.name}`,
+            ).toBe(false);
           }
         }
       }

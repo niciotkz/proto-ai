@@ -233,6 +233,80 @@ export type DeckSummary = DeckBase & {
   next: string;
 };
 
+// A filled card: each field with its value and, where it holds a fact, the source of it.
+export type DeckForm = DeckBase & {
+  kind: "form";
+  fields: readonly { label: string; value: string; source?: string }[];
+  rule?: string;
+};
+
+type DeckTerm = { value: string; label: string };
+
+// A calculation, one line each: the factors and their product. A line may start from the result
+// of the line before it.
+export type DeckEquation = DeckBase & {
+  kind: "equation";
+  lines: readonly { factors: readonly DeckTerm[]; result: DeckTerm }[];
+  rule?: string;
+};
+
+// Kinds of a thing side by side: what each one is and, below a line, an example or what it gives;
+// `noteLabel` names that line.
+export type DeckCards = DeckBase & {
+  kind: "cards";
+  lead?: string;
+  noteLabel?: string;
+  items: readonly { title: string; text: string; note: string }[];
+  rule?: string;
+};
+
+// From what was found to what was kept, beside the log the numbers come from: the log's `found`
+// adds up to the first step and its `fit` to the second.
+export type DeckFunnel = DeckBase & {
+  kind: "funnel";
+  lead?: string;
+  steps: readonly { value: number; label: string }[];
+  head: readonly [source: string, query: string, found: string, fit: string];
+  log: readonly { source: string; query: string; found: number; fit: number }[];
+  rule?: string;
+};
+
+// A mark of the analogue matrix: good, partly, poor, could not check.
+export type DeckMark = "+" | "±" | "−" | "?";
+
+// Options by row and criteria by column. The `focus` columns together make the gap that no option
+// fills, named in `finding`.
+export type DeckMatrix = DeckBase & {
+  kind: "matrix";
+  // The head of the column of names.
+  corner: string;
+  columns: readonly string[];
+  rows: readonly { name: string; marks: readonly DeckMark[] }[];
+  focus: readonly number[];
+  finding: string;
+  legend: string;
+  rule?: string;
+};
+
+// Three conditions drawn as circles; `center` names the place where all three meet.
+export type DeckVenn = DeckBase & {
+  kind: "venn";
+  center: string;
+  items: readonly [DeckVennItem, DeckVennItem, DeckVennItem];
+  rule?: string;
+};
+
+type DeckVennItem = { title: string; text: string };
+
+// A claim, what it rests on and people's own words behind it.
+export type DeckEvidence = DeckBase & {
+  kind: "evidence";
+  claim: { label: string; text: string };
+  basis: { label: string; text: string };
+  quotes: readonly { text: string; source: string }[];
+  rule?: string;
+};
+
 export type DeckLessonSlide =
   | DeckLessonTitle
   | DeckStat
@@ -246,7 +320,14 @@ export type DeckLessonSlide =
   | DeckQuote
   | DeckOutcomes
   | DeckTasks
-  | DeckSummary;
+  | DeckSummary
+  | DeckForm
+  | DeckEquation
+  | DeckCards
+  | DeckFunnel
+  | DeckMatrix
+  | DeckVenn
+  | DeckEvidence;
 
 export type DeckSlide =
   DeckCover | DeckTheory | DeckPractice | DeckGuide | DeckFinal | DeckLessonSlide;

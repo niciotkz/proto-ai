@@ -1,14 +1,16 @@
 // A lesson's own presentation (the Презентация tab of a Proto AI lesson). It runs on the module
 // decks' player (module-deck.tsx: keyboard, swipes, full screen, chapters) and draws the slides
 // made for a lesson: a title, a headline number, points, a route of steps, a comparison, a formula,
-// scores, a timeline, a chain of "why", a quote, three outcomes, the tasks and a summary. Sizes
-// follow the deck's unit (--u), so a slide fits the page and a projector alike.
-import { ArrowRight, Check, Flag, Home, Lightbulb, School, X } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+// scores, a timeline, a chain of "why", a quote, three outcomes, the tasks and a summary; then a
+// filled card, a calculation, kinds side by side, a search funnel, a matrix of analogues, three
+// overlapping conditions and a claim with its evidence. Sizes follow the deck's unit (--u), so a
+// slide fits the page and a projector alike.
+import { ArrowRight, Check, Flag, Home, Lightbulb, Quote, School, Target, X } from "lucide-react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { at, chip, panel } from "@/components/lms/deck-parts";
 import { Eyebrow, ModuleDeck, PanelTitle, Robot } from "@/components/lms/module-deck";
-import type { DeckLessonSlide, DeckSlide } from "@/content/types";
+import type { DeckLessonSlide, DeckMark, DeckSlide } from "@/content/types";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +28,30 @@ const lessonKinds = new Set<string>([
   "outcomes",
   "tasks",
   "summary",
+  "form",
+  "equation",
+  "cards",
+  "funnel",
+  "matrix",
+  "venn",
+  "evidence",
 ]);
+
+// The colours of the matrix marks: good, partly, poor and could not check.
+const markClass: Readonly<Record<DeckMark, string>> = {
+  "+": "bg-deck-right/15 text-deck-right",
+  "±": "bg-deck-accent/10 text-deck-accent",
+  "−": "bg-deck-wrong/10 text-deck-wrong",
+  "?": "bg-deck-line text-deck-muted",
+};
+
+// Three circles of radius 12 in a box 40 wide and 38 tall: two side by side and one below them, so
+// that all three overlap around (20, 16.6). The chips sit where a circle overlaps no other.
+const vennCircles = [
+  { cx: 12, cy: 12, chip: { left: "13%", top: "24%" } },
+  { cx: 28, cy: 12, chip: { left: "87%", top: "24%" } },
+  { cx: 20, cy: 25.86, chip: { left: "50%", top: "87%" } },
+] as const;
 
 const isLessonSlide = (slide: DeckSlide): slide is DeckLessonSlide => lessonKinds.has(slide.kind);
 
@@ -96,6 +121,52 @@ function StepNumber({ value, accent }: { value: number; accent?: boolean }) {
       )}
     >
       {value}
+    </span>
+  );
+}
+
+// One value of a calculation: the number and what it counts. The result of the last line is filled.
+function Term({
+  value,
+  label,
+  result,
+  last,
+  order,
+}: {
+  value: string;
+  label: string;
+  result?: boolean;
+  last?: boolean;
+  order: number;
+}) {
+  return (
+    <div
+      className={cn(
+        panel,
+        "deck-rise flex flex-1 flex-col justify-center",
+        !result && "bg-deck-card",
+        result && !last && "border-deck-accent bg-deck-accent/[0.07]",
+        result && last && "border-deck-accent bg-deck-accent text-deck-accent-ink",
+      )}
+      style={at(order)}
+    >
+      <p className="deck-stat whitespace-nowrap font-display font-bold">{value}</p>
+      <p
+        className={cn(
+          "deck-small mt-[0.4em]",
+          result && last ? "text-deck-accent-ink/85" : "text-deck-muted",
+        )}
+      >
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function Operator({ children }: { children: string }) {
+  return (
+    <span className="deck-stat shrink-0 self-center font-display font-bold text-deck-accent">
+      {children}
     </span>
   );
 }
@@ -548,6 +619,336 @@ function LessonSlide({ slide }: { slide: DeckLessonSlide }) {
             <Banner label={deck.onward}>{slide.next}</Banner>
           </div>
         </div>
+      );
+
+    case "form":
+      return (
+        <Frame slide={slide} footer={rule(slide.rule)}>
+          <dl
+            className={cn(panel, "deck-rise divide-y divide-deck-line bg-deck-card")}
+            style={at(1)}
+          >
+            {slide.fields.map((field, i) => (
+              // The label column has one width on every row, so the values line up.
+              <div
+                key={field.label}
+                className="deck-rise grid gap-x-[1.2em] gap-y-[0.25em] py-[0.4em] first:pt-0 last:pb-0 @3xl:grid-cols-[calc(var(--u)*17)_minmax(0,1fr)_auto] @3xl:items-baseline"
+                style={at(i + 2)}
+              >
+                <dt className="deck-small font-semibold uppercase tracking-[0.06em] text-deck-accent">
+                  {field.label}
+                </dt>
+                {/* A card holds more text than a slide, so its values may get a little smaller
+                    than body text on a narrow deck. */}
+                <dd className="text-[clamp(0.8rem,calc(var(--u)*1.3),1.9rem)] font-medium leading-[1.35]">
+                  {field.value}
+                </dd>
+                {field.source && (
+                  <dd className="deck-small w-fit whitespace-nowrap rounded-full bg-deck-accent/10 px-[0.7em] py-[0.1em] font-semibold text-deck-accent">
+                    {field.source}
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </Frame>
+      );
+
+    case "equation": {
+      const lastLine = slide.lines.length - 1;
+      return (
+        <Frame slide={slide} robot footer={rule(slide.rule)}>
+          {/* On a phone the tiles stack, so the lines need a clear gap between them. */}
+          <ol className="space-y-[max(1.5rem,calc(var(--u)*1.2))]">
+            {slide.lines.map((line, l) => (
+              <li
+                key={`${line.result.value}-${line.result.label}`}
+                className="flex flex-col gap-[0.6em] @3xl:flex-row @3xl:items-stretch"
+              >
+                {line.factors.map((factor, f) => (
+                  <Fragment key={`${factor.value}-${factor.label}`}>
+                    {f > 0 && <Operator>×</Operator>}
+                    <Term {...factor} order={l * 4 + f + 1} />
+                  </Fragment>
+                ))}
+                <Operator>=</Operator>
+                <Term {...line.result} result last={l === lastLine} order={l * 4 + 3} />
+              </li>
+            ))}
+          </ol>
+        </Frame>
+      );
+    }
+
+    case "cards":
+      return (
+        <Frame slide={slide} robot footer={rule(slide.rule)}>
+          {slide.lead && <p className="deck-body max-w-[70ch] text-deck-muted">{slide.lead}</p>}
+          <ul
+            className={cn(
+              "deck-gap grid @3xl:auto-cols-fr @3xl:grid-flow-col",
+              slide.lead && "mt-[0.9em]",
+            )}
+          >
+            {slide.items.map((item, i) => (
+              <li
+                key={item.title}
+                className={cn(panel, "deck-rise flex flex-col bg-deck-card")}
+                style={at(i + 1)}
+              >
+                <p className="deck-body font-display font-semibold leading-tight">{item.title}</p>
+                <p className="deck-small mt-[0.35em] text-deck-muted">{item.text}</p>
+                {/* The notes of all cards line up at the bottom. */}
+                <span aria-hidden className="min-h-[0.8em] flex-1" />
+                <p className="deck-small border-t border-deck-line pt-[0.6em] font-semibold text-deck-accent">
+                  {slide.noteLabel && (
+                    <span className="font-normal text-deck-muted">{slide.noteLabel}: </span>
+                  )}
+                  {item.note}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Frame>
+      );
+
+    case "funnel": {
+      const narrowest = slide.steps.length - 1;
+      return (
+        <Frame slide={slide} footer={rule(slide.rule)}>
+          {slide.lead && <p className="deck-body max-w-[70ch] text-deck-muted">{slide.lead}</p>}
+          <div
+            className={cn(
+              "deck-gap grid items-center @3xl:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]",
+              slide.lead && "mt-[0.9em]",
+            )}
+          >
+            {/* Each step is narrower than the one above it, as in a funnel. */}
+            <ol className="grid justify-items-center gap-[calc(var(--u)*0.6)]">
+              {slide.steps.map((step, i) => (
+                <li
+                  key={step.label}
+                  className={cn(
+                    "deck-rise flex flex-wrap items-baseline justify-center gap-x-[0.5em] rounded-2xl px-[1em] py-[0.55em] text-center",
+                    i === narrowest
+                      ? "bg-deck-accent text-deck-accent-ink"
+                      : "bg-deck-accent/10 text-deck-ink",
+                  )}
+                  style={{ ...at(i + 1), width: `${100 - i * 18}%` }}
+                >
+                  <span className="deck-stat font-display font-bold tabular-nums">
+                    {step.value}
+                  </span>
+                  <span className="deck-small font-semibold">{step.label}</span>
+                </li>
+              ))}
+            </ol>
+            <div
+              className={cn(panel, "deck-rise overflow-x-auto bg-deck-card")}
+              style={at(slide.steps.length + 1)}
+            >
+              <table className="deck-small w-full border-collapse text-left">
+                <thead>
+                  <tr className="text-deck-muted">
+                    <th className="pb-[0.6em] pr-[0.8em] font-semibold">{slide.head[0]}</th>
+                    <th className="pb-[0.6em] pr-[0.8em] font-semibold">{slide.head[1]}</th>
+                    <th className="pb-[0.6em] pr-[0.6em] text-right font-semibold">
+                      {slide.head[2]}
+                    </th>
+                    <th className="pb-[0.6em] text-right font-semibold">{slide.head[3]}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {slide.log.map((row) => (
+                    <tr key={row.source} className="border-t border-deck-line">
+                      <th className="py-[0.6em] pr-[0.8em] font-display font-semibold">
+                        {row.source}
+                      </th>
+                      <td className="py-[0.6em] pr-[0.8em] text-deck-muted">{row.query}</td>
+                      <td className="pr-[0.6em] text-right tabular-nums">{row.found}</td>
+                      <td className="text-right font-bold tabular-nums text-deck-accent">
+                        {row.fit}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </Frame>
+      );
+    }
+
+    case "matrix": {
+      const focus = new Set(slide.focus);
+      // The highlighted columns read as one band from the head to the last row.
+      const band = (j: number) => focus.has(j) && "bg-deck-accent/[0.07]";
+      return (
+        <Frame slide={slide} footer={rule(slide.rule)}>
+          <div className={cn(panel, "deck-rise overflow-x-auto bg-deck-card")} style={at(1)}>
+            {/* Names and criteria stay on one line, so every row is as low as its marks. */}
+            <table className="deck-small w-full min-w-[34rem] border-collapse whitespace-nowrap text-left">
+              <thead>
+                <tr>
+                  <th className="pb-[0.6em] pr-[0.8em] font-semibold text-deck-muted">
+                    {slide.corner}
+                  </th>
+                  {slide.columns.map((column, j) => (
+                    <th
+                      key={column}
+                      className={cn(
+                        "px-[0.5em] pb-[0.6em] pt-[0.4em] text-center font-semibold",
+                        focus.has(j) ? "rounded-t-xl text-deck-accent" : "text-deck-muted",
+                        band(j),
+                      )}
+                    >
+                      {column}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {slide.rows.map((row, r) => (
+                  <tr key={row.name} className="border-t border-deck-line">
+                    <th className="py-[0.25em] pr-[0.8em] font-display font-semibold text-deck-ink">
+                      {row.name}
+                    </th>
+                    {row.marks.map((mark, j) => (
+                      <td
+                        key={slide.columns[j]}
+                        className={cn(
+                          "px-[0.5em] py-[0.25em] text-center",
+                          band(j),
+                          r === slide.rows.length - 1 && focus.has(j) && "rounded-b-xl",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "inline-flex size-[1.55em] items-center justify-center rounded-full font-bold",
+                            markClass[mark],
+                          )}
+                        >
+                          {mark}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="deck-small mt-[0.8em] text-deck-muted">{slide.legend}</p>
+          </div>
+          <p
+            className="deck-rise deck-body mt-[0.8em] flex max-w-[75ch] items-start gap-[0.6em] font-semibold text-deck-accent"
+            style={at(2)}
+          >
+            <Target className="mt-[0.15em] size-[1.1em] shrink-0" />
+            {slide.finding}
+          </p>
+        </Frame>
+      );
+    }
+
+    case "venn":
+      return (
+        <Frame slide={slide} footer={rule(slide.rule)}>
+          <div className="deck-gap grid items-center @3xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
+            {/* The picture repeats the list beside it, so screen readers get the list only. */}
+            <div
+              aria-hidden
+              className="deck-rise relative mx-auto aspect-[40/38] w-full max-w-[clamp(15rem,calc(var(--u)*34),52rem)]"
+              style={at(1)}
+            >
+              <svg
+                viewBox="-0.5 -0.5 41 39"
+                className="absolute inset-0 size-full overflow-visible"
+              >
+                {vennCircles.map((circle) => (
+                  <circle
+                    key={`${circle.cx}-${circle.cy}`}
+                    cx={circle.cx}
+                    cy={circle.cy}
+                    r={12}
+                    className="fill-deck-accent/[0.09] stroke-deck-accent"
+                    strokeWidth={0.22}
+                  />
+                ))}
+              </svg>
+              {vennCircles.map((circle, i) => (
+                <span
+                  key={`chip-${circle.cx}-${circle.cy}`}
+                  className={cn(chip, "deck-body absolute -translate-x-1/2 -translate-y-1/2")}
+                  style={circle.chip}
+                >
+                  <span className="text-[0.75em]">{i + 1}</span>
+                </span>
+              ))}
+              <span className="deck-small absolute left-1/2 top-[43.7%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-deck-ink px-[0.9em] py-[0.35em] font-semibold text-deck-bg">
+                {slide.center}
+              </span>
+            </div>
+            <ol className="deck-gap grid">
+              {slide.items.map((item, i) => (
+                <li
+                  key={item.title}
+                  className={cn(panel, "deck-rise deck-body flex gap-[0.8em] bg-deck-card")}
+                  style={at(i + 2)}
+                >
+                  <span className={chip}>
+                    <span className="text-[0.75em]">{i + 1}</span>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display font-semibold">{item.title}</p>
+                    <p className="mt-[0.25em] text-deck-muted">{item.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Frame>
+      );
+
+    case "evidence":
+      return (
+        <Frame slide={slide} robot footer={rule(slide.rule)}>
+          <div className="deck-gap grid @3xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+            <div className="deck-gap grid content-start">
+              <section
+                className={cn(panel, "deck-rise border-deck-accent bg-deck-accent/[0.07]")}
+                style={at(1)}
+              >
+                <p className="deck-small font-semibold uppercase tracking-[0.06em] text-deck-accent">
+                  {slide.claim.label}
+                </p>
+                <p className="deck-lead mt-[0.35em] font-display font-semibold">
+                  {slide.claim.text}
+                </p>
+              </section>
+              <section className={cn(panel, "deck-rise bg-deck-card")} style={at(2)}>
+                <p className="deck-small font-semibold uppercase tracking-[0.06em] text-deck-muted">
+                  {slide.basis.label}
+                </p>
+                <p className="deck-body mt-[0.35em]">{slide.basis.text}</p>
+              </section>
+            </div>
+            <ul className="deck-gap grid content-start">
+              {slide.quotes.map((quote, i) => (
+                <li key={quote.text} className="deck-rise" style={at(i + 3)}>
+                  <blockquote className="deck-body flex gap-[0.6em] rounded-r-2xl border-l-4 border-deck-accent bg-deck-card py-[0.7em] pl-[0.9em] pr-[0.9em] font-display font-semibold">
+                    <Quote
+                      aria-hidden
+                      className="mt-[0.2em] size-[1em] shrink-0 text-deck-accent"
+                    />
+                    {quote.text}
+                  </blockquote>
+                  <p className="deck-small mt-[0.35em] pl-[1.2em] text-deck-muted">
+                    {quote.source}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Frame>
       );
   }
 }
