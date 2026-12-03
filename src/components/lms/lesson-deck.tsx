@@ -2,9 +2,9 @@
 // decks' player (module-deck.tsx: keyboard, swipes, full screen, chapters) and draws the slides
 // made for a lesson: a title, a headline number, points, a route of steps, a comparison, a formula,
 // scores, a timeline, a chain of "why", a quote, three outcomes, the tasks and a summary; then a
-// filled card, a calculation, kinds side by side, a search funnel, a matrix of analogues, three
-// overlapping conditions and a claim with its evidence. Sizes follow the deck's unit (--u), so a
-// slide fits the page and a projector alike.
+// filled card, a calculation, kinds side by side, a search funnel, a matrix, three overlapping
+// conditions, a claim with its evidence, the odds of what comes next and ideas inside one another.
+// Sizes follow the deck's unit (--u), so a slide fits the page and a projector alike.
 import { ArrowRight, Check, Flag, Home, Lightbulb, Quote, School, Target, X } from "lucide-react";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
@@ -35,6 +35,8 @@ const lessonKinds = new Set<string>([
   "matrix",
   "venn",
   "evidence",
+  "bars",
+  "nest",
 ]);
 
 // The colours of the matrix marks: good, partly, poor and could not check.
@@ -793,7 +795,7 @@ function LessonSlide({ slide }: { slide: DeckLessonSlide }) {
     }
 
     case "matrix": {
-      const focus = new Set(slide.focus);
+      const focus = new Set(slide.focus ?? []);
       // The highlighted columns read as one band from the head to the last row.
       const band = (j: number) => focus.has(j) && "bg-deck-accent/[0.07]";
       return (
@@ -851,13 +853,15 @@ function LessonSlide({ slide }: { slide: DeckLessonSlide }) {
             </table>
             <p className="deck-small mt-[0.8em] text-deck-muted">{slide.legend}</p>
           </div>
-          <p
-            className="deck-rise deck-body mt-[0.8em] flex max-w-[75ch] items-start gap-[0.6em] font-semibold text-deck-accent"
-            style={at(2)}
-          >
-            <Target className="mt-[0.15em] size-[1.1em] shrink-0" />
-            {slide.finding}
-          </p>
+          {slide.finding && (
+            <p
+              className="deck-rise deck-body mt-[0.8em] flex max-w-[75ch] items-start gap-[0.6em] font-semibold text-deck-accent"
+              style={at(2)}
+            >
+              <Target className="mt-[0.15em] size-[1.1em] shrink-0" />
+              {slide.finding}
+            </p>
+          )}
         </Frame>
       );
     }
@@ -963,5 +967,103 @@ function LessonSlide({ slide }: { slide: DeckLessonSlide }) {
           </div>
         </Frame>
       );
+
+    case "bars":
+      return (
+        <Frame slide={slide} robot footer={rule(slide.rule)}>
+          {slide.lead && <p className="deck-body max-w-[70ch] text-deck-muted">{slide.lead}</p>}
+          <div
+            className={cn(panel, "deck-rise bg-deck-card", slide.lead && "mt-[0.9em]")}
+            style={at(1)}
+          >
+            <p className="deck-lead font-display font-semibold">{slide.prompt}</p>
+            <ol className="mt-[0.9em] space-y-[0.8em]">
+              {slide.bars.map((bar) => (
+                // On a phone the bar goes under its label and number; on a wide deck it sits
+                // between them.
+                <li
+                  key={bar.label}
+                  className="deck-body grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[1em] gap-y-[0.35em] @3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]"
+                >
+                  <span
+                    className={cn(
+                      "col-start-1 row-start-1",
+                      bar.accent ? "font-semibold" : "text-deck-muted",
+                    )}
+                  >
+                    {bar.label}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="col-span-2 row-start-2 h-[0.9em] overflow-hidden rounded-full bg-deck-line @3xl:col-span-1 @3xl:col-start-2 @3xl:row-start-1"
+                  >
+                    <span
+                      className={cn(
+                        "deck-draw block h-full rounded-full",
+                        bar.accent ? "bg-deck-accent" : "bg-deck-accent/35",
+                      )}
+                      style={{ width: `${bar.value}%` }}
+                    />
+                  </span>
+                  <span
+                    className={cn(
+                      "col-start-2 row-start-1 font-display font-bold tabular-nums @3xl:col-start-3",
+                      bar.accent && "text-deck-accent",
+                    )}
+                  >
+                    {bar.value}%
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Frame>
+      );
+
+    case "nest": {
+      // Each idea is drawn inside the one before it; the innermost is the one the lesson is about.
+      const innermost = slide.items.length - 1;
+      const box = (i: number): ReactNode => {
+        const item = slide.items[i];
+        if (!item) return null;
+        const inner = i === innermost;
+        return (
+          <div
+            className={cn(
+              "deck-rise rounded-2xl border px-[clamp(0.55rem,calc(var(--u)*1.3),2rem)] py-[clamp(0.4rem,calc(var(--u)*0.8),1.3rem)]",
+              inner
+                ? "border-deck-accent bg-deck-accent text-deck-accent-ink"
+                : "border-deck-accent/40 bg-deck-accent/[0.05]",
+            )}
+            style={at(i + 1)}
+          >
+            <p
+              className={cn(
+                "flex flex-wrap items-baseline gap-x-[0.6em]",
+                inner ? "deck-body" : "deck-small",
+              )}
+            >
+              <span
+                className={cn(
+                  "font-display font-bold uppercase tracking-[0.06em]",
+                  !inner && "text-deck-accent",
+                )}
+              >
+                {item.label}
+              </span>
+              <span className={inner ? "text-deck-accent-ink/85" : "text-deck-muted"}>
+                {item.value}
+              </span>
+            </p>
+            {i < innermost && <div className="mt-[0.45em]">{box(i + 1)}</div>}
+          </div>
+        );
+      };
+      return (
+        <Frame slide={slide} robot footer={rule(slide.rule)}>
+          {box(0)}
+        </Frame>
+      );
+    }
   }
 }

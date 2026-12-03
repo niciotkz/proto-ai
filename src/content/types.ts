@@ -279,17 +279,34 @@ export type DeckFunnel = DeckBase & {
 // A mark of the analogue matrix: good, partly, poor, could not check.
 export type DeckMark = "+" | "±" | "−" | "?";
 
-// Options by row and criteria by column. The `focus` columns together make the gap that no option
-// fills, named in `finding`.
+// Options by row and criteria by column. The `focus` columns are highlighted; with `gap` they make
+// the gap no option fills (a white spot). `finding` says what the table shows.
 export type DeckMatrix = DeckBase & {
   kind: "matrix";
   // The head of the column of names.
   corner: string;
   columns: readonly string[];
   rows: readonly { name: string; marks: readonly DeckMark[] }[];
-  focus: readonly number[];
-  finding: string;
+  focus?: readonly number[];
+  gap?: boolean;
+  finding?: string;
   legend: string;
+  rule?: string;
+};
+
+// What comes next and how likely it is: one bar per option in percent, the chosen one in accent.
+export type DeckBars = DeckBase & {
+  kind: "bars";
+  lead?: string;
+  prompt: string;
+  bars: readonly { label: string; value: number; accent?: boolean }[];
+  rule?: string;
+};
+
+// Ideas inside one another, from the widest to the narrowest, which is highlighted.
+export type DeckNest = DeckBase & {
+  kind: "nest";
+  items: readonly { label: string; value: string }[];
   rule?: string;
 };
 
@@ -332,7 +349,9 @@ export type DeckLessonSlide =
   | DeckFunnel
   | DeckMatrix
   | DeckVenn
-  | DeckEvidence;
+  | DeckEvidence
+  | DeckBars
+  | DeckNest;
 
 export type DeckSlide =
   DeckCover | DeckTheory | DeckPractice | DeckGuide | DeckFinal | DeckLessonSlide;

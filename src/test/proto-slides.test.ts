@@ -164,18 +164,42 @@ describe("Proto AI lesson presentations", () => {
         for (const slide of slides) {
           if (slide.kind !== "matrix") continue;
           const where = `${locale} ${id} ${slide.title}`;
-          expect(slide.focus.length, where).toBeGreaterThan(1);
-          for (const column of slide.focus) {
+          const focus = slide.focus ?? [];
+          for (const column of focus) {
             expect(column, where).toBeLessThan(slide.columns.length);
           }
+          // A white spot takes at least two criteria together.
+          if (slide.gap) expect(focus.length, where).toBeGreaterThan(1);
           for (const row of slide.rows) {
             expect(row.marks, `${where} ${row.name}`).toHaveLength(slide.columns.length);
-            // No option is good on all the highlighted criteria at once: that is the gap.
-            expect(
-              slide.focus.every((column) => row.marks[column] === "+"),
-              `${where} ${row.name}`,
-            ).toBe(false);
+            // No option is good on all the criteria of the white spot at once: that is the gap.
+            if (slide.gap) {
+              expect(
+                focus.every((column) => row.marks[column] === "+"),
+                `${where} ${row.name}`,
+              ).toBe(false);
+            }
           }
+        }
+      }
+    }
+  });
+
+  it("gives every option of a bar chart a share, the shares adding up to at most 100%", () => {
+    for (const [locale, lessons] of Object.entries(languages)) {
+      for (const [id, slides] of Object.entries(lessons)) {
+        for (const slide of slides) {
+          if (slide.kind !== "bars") continue;
+          const where = `${locale} ${id} ${slide.title}`;
+          for (const bar of slide.bars) {
+            expect(bar.value >= 0 && bar.value <= 100, `${where} ${bar.label}`).toBe(true);
+          }
+          const total = slide.bars.reduce((sum, bar) => sum + bar.value, 0);
+          expect(total, where).toBeLessThanOrEqual(100);
+          expect(
+            slide.bars.filter((bar) => bar.accent),
+            where,
+          ).toHaveLength(1);
         }
       }
     }
