@@ -6,8 +6,14 @@ import type { Lesson } from "@/content/types";
 
 describe("Course content", () => {
   it("keeps the course at 36 hours and module hours in sync with their lessons", () => {
-    expect(modules).toHaveLength(5);
-    expect(totalHours).toBe(36);
+    // Five modules make the course; M0, the course in brief, opens as its one lesson and stays
+    // out of the course's headline numbers.
+    expect(modules).toHaveLength(6);
+    expect(modules.filter((mod) => mod.direct).map((mod) => mod.id)).toEqual(["m0"]);
+    expect(getContent("ru").courseModules).toHaveLength(5);
+    expect(getContent("ru").courseLessons).toHaveLength(18);
+    expect(getContent("ru").courseHours).toBe(36);
+    expect(totalHours).toBe(38);
     for (const mod of modules) {
       const lessonHours = mod.lessons.reduce((sum, lesson) => sum + lesson.hours, 0);
       expect(lessonHours, mod.id).toBe(mod.hours);
@@ -16,7 +22,8 @@ describe("Course content", () => {
 
   it("gives lessons unique ids and consecutive numbers", () => {
     expect(new Set(allLessons.map((lesson) => lesson.id)).size).toBe(allLessons.length);
-    expect(allLessons.map((lesson) => lesson.num)).toEqual(allLessons.map((_, i) => i + 1));
+    // Lesson 0 is M0; the course's lessons run from 1.
+    expect(allLessons.map((lesson) => lesson.num)).toEqual(allLessons.map((_, i) => i));
   });
 
   it("lists grading rows in course order and at existing lessons", () => {
@@ -181,7 +188,7 @@ describe.each(translations)("%s translation", (locale) => {
       const cover = mod.deck[0];
       expect(cover?.kind === "cover" && cover.route.length, mod.id).toBe(chapters.size - 1);
     }
-    const final = tr.modules[0]?.deck?.at(-1);
+    const final = tr.modules.find((mod) => mod.id === "m1")?.deck?.at(-1);
     const points =
       final?.kind === "final" ? final.parts.reduce((sum, part) => sum + part.points, 0) : 0;
     expect(points).toBe(grading[0]?.[1]);
@@ -191,7 +198,7 @@ describe.each(translations)("%s translation", (locale) => {
     tr.modules.forEach((mod, m) => {
       const source = ru.modules[m];
       if (mod === source || !source) return;
-      expect(mod.intro?.[0], mod.id).not.toBe(source.intro?.[0]);
+      if (source.intro) expect(mod.intro?.[0], mod.id).not.toBe(source.intro[0]);
       mod.lessons.forEach((lesson, i) => {
         const original = source.lessons[i];
         // Whole sentences: short headings can be loanwords spelled the same in both languages.

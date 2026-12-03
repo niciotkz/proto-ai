@@ -365,6 +365,9 @@ export type Module = {
   result: string;
   intro?: string[];
   deck?: DeckSlide[];
+  // A module of one lesson that opens straight as that lesson and stands apart from the course's
+  // headline numbers: M0, the whole course in two hours.
+  direct?: boolean;
   lessons: Lesson[];
 };
 

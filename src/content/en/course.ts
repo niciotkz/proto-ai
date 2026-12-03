@@ -9,7 +9,7 @@ export const enTracks: readonly Track[] = [
     audience: "For those who want to go all the way: from a problem to an article and a start-up",
     description:
       "All 18 lessons: the problem, a prototype with an AI agent, pilot testing, a research article and commercialisation.",
-    moduleIds: ["m1", "m2", "m3", "m4", "m5"],
+    moduleIds: ["m0", "m1", "m2", "m3", "m4", "m5"],
     focus: {},
   },
   {
@@ -19,7 +19,7 @@ export const enTracks: readonly Track[] = [
     audience: "For master’s and doctoral students and anyone preparing a publication",
     description:
       "Modules 1–4: a prototype with an AI agent, honest pilot testing and the manuscript of a research article based on its results.",
-    moduleIds: ["m1", "m2", "m3", "m4"],
+    moduleIds: ["m0", "m1", "m2", "m3", "m4"],
     focus: {},
   },
   {
@@ -29,7 +29,7 @@ export const enTracks: readonly Track[] = [
     audience: "For those who want to turn a prototype into a product",
     description:
       "Modules 1–3 and 5: a prototype, pilot testing, a business model, unit economics, a pitch and a launch plan.",
-    moduleIds: ["m1", "m2", "m3", "m5"],
+    moduleIds: ["m0", "m1", "m2", "m3", "m5"],
     focus: {},
   },
   {
@@ -39,7 +39,7 @@ export const enTracks: readonly Track[] = [
     audience: "For university teachers and staff",
     description:
       "Modules 1–4 through the tasks of teaching: a problem from the teaching process, a prototype for your own course, pilot testing with students and a publication.",
-    moduleIds: ["m1", "m2", "m3", "m4"],
+    moduleIds: ["m0", "m1", "m2", "m3", "m4"],
     focus: {
       m1: "Look for a problem in your own teaching: marking work, feedback, preparing materials.",
       m2: "Build the prototype for your own course or department. Student data must be anonymised only.",

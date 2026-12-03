@@ -85,7 +85,7 @@ export function AttendanceScene() {
             {lms.scan.success}
           </p>
           <p className="mt-1.5 line-clamp-3 text-xs leading-snug">
-            {t.lesson.numbered(4, content.allLessons[3]?.title ?? "")}
+            {t.lesson.numbered(4, content.courseLessons[3]?.title ?? "")}
           </p>
           <p className="mt-2 text-sm font-bold tabular-nums text-cover-1">+15 XP</p>
         </div>

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { ModuleDeck } from "@/components/lms/module-deck";
 import { SectionTitle } from "@/components/site-chrome";
@@ -16,6 +16,9 @@ export const Route = createFileRoute("/module/$moduleId")({
   loader: ({ params, context }) => {
     const mod = getContent(context.locale).modules.find((m) => m.id === params.moduleId);
     if (!mod) throw notFound();
+    // A module of one lesson that opens as that lesson (M0) has no page of its own.
+    const only = mod.direct ? mod.lessons[0] : undefined;
+    if (only) throw redirect({ to: "/lesson/$lessonId", params: { lessonId: only.id } });
     return mod;
   },
   head: ({ loaderData, match }) => {

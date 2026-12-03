@@ -4,6 +4,51 @@
 import type { ProtoTasks } from "../proto-tasks";
 
 export const protoTasks: ProtoTasks = {
+  "m0-l1": {
+    order: {
+      task: "Put the stages of a project in the order the course goes through them.",
+      lines: [
+        "Find a problem and test it with interviews",
+        "Find the analogues and the white spot",
+        "Measure the baseline and write a hypothesis with a failure threshold",
+        "Build an MVP with a coding agent",
+        "Test the prototype on a golden set and with attacks",
+        "Run a pilot with real people",
+        "Give a verdict by the rule written in advance",
+        "Write an article or work out the economics and build a pitch",
+      ],
+    },
+    tasks: [
+      {
+        task: "Rewrite the idea as a problem: who, in what situation, what they lose, how much and how often.",
+        hint: "An idea names a solution (“an AI agent”, “an app”), while a problem names a specific person’s loss. Add minutes and how often it happens.",
+        starter: "We need an AI agent that will help teachers check works.",
+        sample:
+          "A maths teacher marking written solutions spends about 40 minutes on a set of 10 works, and has 12 such sets a week.",
+        rules: [
+          { all: ["teacher"] },
+          { any: ["minute", "hour"] },
+          { any: ["a week", "a day", "a month", "per week", "per day", "per month"] },
+          { none: ["agent", "AI", "app", "application"] },
+          { words: [12, 50] },
+        ],
+      },
+      {
+        task: "Write a five-part hypothesis: the solution and who it is for, the metric, the baseline and the target, the mechanism and the failure threshold.",
+        hint: "Without a baseline and a threshold a hypothesis can’t be refuted. Start with “We believe that” and end with the condition under which the hypothesis is wrong.",
+        starter: "Our agent will save teachers a lot of time.",
+        sample:
+          "We believe that a solution-marking assistant for maths teachers will cut marking a set from 43 to 26 minutes, because it marks the step and the cause of the mistake in advance. The hypothesis is wrong if more than 34 minutes remain.",
+        rules: [
+          { starts: ["we"] },
+          { all: ["43", "26", "34"] },
+          { any: ["because", "since", "due to"] },
+          { any: ["wrong", "rejected", "refuted"] },
+          { words: [20, 70] },
+        ],
+      },
+    ],
+  },
   "m1-l1": {
     order: {
       task: "Put the steps of a problem interview with a teacher in the order you run them.",

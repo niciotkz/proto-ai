@@ -109,14 +109,26 @@ function CourseTree({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
         <div className="mt-1 space-y-2 pl-1">
           {content.modules.map((mod) => (
             <div key={mod.id}>
-              <Link
-                to="/module/$moduleId"
-                params={{ moduleId: mod.id }}
-                onClick={onNavigate}
-                className="block truncate px-2 py-1 text-xs font-semibold text-sidebar-foreground/80 hover:text-white"
-              >
-                {mod.code} · {mod.title}
-              </Link>
+              {/* A module that is one lesson (M0) opens straight as that lesson. */}
+              {mod.direct && mod.lessons[0] ? (
+                <Link
+                  to="/lesson/$lessonId"
+                  params={{ lessonId: mod.lessons[0].id }}
+                  onClick={onNavigate}
+                  className="block truncate px-2 py-1 text-xs font-semibold text-sidebar-foreground/80 hover:text-white"
+                >
+                  {mod.code} · {mod.title}
+                </Link>
+              ) : (
+                <Link
+                  to="/module/$moduleId"
+                  params={{ moduleId: mod.id }}
+                  onClick={onNavigate}
+                  className="block truncate px-2 py-1 text-xs font-semibold text-sidebar-foreground/80 hover:text-white"
+                >
+                  {mod.code} · {mod.title}
+                </Link>
+              )}
               {mod.lessons.map((lesson) => (
                 <Link
                   key={lesson.id}

@@ -21,7 +21,7 @@ export function SiteHeader() {
             {t.brand}
           </span>
           <span className="hidden text-xs text-muted-foreground lg:inline">
-            · {t.chrome.academicHours(content.totalHours)}
+            · {t.chrome.academicHours(content.courseHours)}
           </span>
         </Link>
         <nav className="order-last flex w-full min-w-0 items-center gap-0.5 overflow-x-auto md:order-none md:ml-auto md:w-auto md:gap-1">
@@ -52,7 +52,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-border py-8">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 text-sm text-muted-foreground">
-        <span>{t.chrome.footerCourse(content.modules.length, content.totalHours)}</span>
+        <span>{t.chrome.footerCourse(content.courseModules.length, content.courseHours)}</span>
         <span>{t.chrome.footerProgress}</span>
       </div>
     </footer>

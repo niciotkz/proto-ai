@@ -138,7 +138,8 @@ describe("LMS server", () => {
       dueDays: 7,
       replace: false,
     });
-    expect(plan.created).toBe(15);
+    // Lesson 0 (M0) and the 15 lessons of modules 1–4.
+    expect(plan.created).toBe(16);
     const sessions = await call(teacher, api.classes.list, { groupId });
     const first = sessions[0];
     expect(first?.startsAt).toBe("2026-11-09T05:00:00.000Z");
@@ -323,7 +324,11 @@ describe("LMS server", () => {
       password: "secret-123",
       locale: "ru",
     });
-    await call(student, api.learn.step, { lessonId: "ai-studio", stepId: "t:grounding:2", done: true });
+    await call(student, api.learn.step, {
+      lessonId: "ai-studio",
+      stepId: "t:grounding:2",
+      done: true,
+    });
     await call(student, api.learn.step, { lessonId: "ai-studio", stepId: "q:evals", done: true });
     const state = await call(student, api.learn.step, {
       lessonId: "ai-studio",

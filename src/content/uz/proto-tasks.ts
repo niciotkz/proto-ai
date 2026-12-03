@@ -3,6 +3,51 @@
 import type { ProtoTasks } from "../proto-tasks";
 
 export const protoTasks: ProtoTasks = {
+  "m0-l1": {
+    order: {
+      task: "Loyiha bosqichlarini kurs ularni bosib oʻtadigan tartibda joylashtiring.",
+      lines: [
+        "Muammoni topish va uni intervyu bilan tekshirish",
+        "Analoglar va oq dogʻni topish",
+        "Bazani oʻlchash va rad etish chegarasi bor gipotezani yozish",
+        "Ishlab chiqish agenti bilan MVP qurish",
+        "Prototipni oltin toʻplamda va hujumlar bilan tekshirish",
+        "Real odamlar bilan aprobatsiya oʻtkazish",
+        "Oldindan yozilgan qoida boʻyicha hukm chiqarish",
+        "Maqola yozish yoki iqtisodiyotni hisoblab, pitch tuzish",
+      ],
+    },
+    tasks: [
+      {
+        task: "Gʻoyani muammo sifatida qayta yozing: kim, qanday vaziyatda, nimani yoʻqotadi, qancha va qanchalik tez-tez.",
+        hint: "Gʻoya yechimni nomlaydi («SI-agent», «ilova»), muammo esa aniq bir odamning yoʻqotishini. Daqiqalar va qanchalik tez-tez takrorlanishini qoʻshing.",
+        starter: "Oʻqituvchilarga ishlarni tekshirishda yordam beradigan SI-agent kerak.",
+        sample:
+          "Matematika oʻqituvchisi yozma yechimlarni tahlil qilganda 10 ta ishdan iborat toʻplamga taxminan 40 daqiqa sarflaydi, bunday toʻplamlar esa unda haftasiga 12 ta boʻladi.",
+        rules: [
+          { all: ["oʻqituvchi"] },
+          { any: ["daqiqa", "soat"] },
+          { any: ["haftasiga", "kuniga", "oyiga"] },
+          { none: ["agent", "SI", "ilova"] },
+          { words: [12, 50] },
+        ],
+      },
+      {
+        task: "Besh qismli gipotezani yozing: yechim va adresat, metrika, baza va maqsad, mexanizm va rad etish chegarasi.",
+        hint: "Bazasi va chegarasi boʻlmagan gipotezani rad etib boʻlmaydi. «Biz ishonamizki» deb boshlang va gipoteza notoʻgʻri boʻladigan shart bilan tugating.",
+        starter: "Bizning agentimiz oʻqituvchilarning koʻp vaqtini tejaydi.",
+        sample:
+          "Biz ishonamizki, matematika oʻqituvchilari uchun yechimlarni tahlil qiluvchi yordamchi toʻplam tahlilini 43 daqiqadan 26 daqiqagacha qisqartiradi, chunki u qadam va xato sababini oldindan belgilaydi. Agar 34 daqiqadan koʻp qolsa, gipoteza notoʻgʻri.",
+        rules: [
+          { starts: ["biz"] },
+          { all: ["43", "26", "34"] },
+          { any: ["chunki", "sababli", "tufayli"] },
+          { any: ["notoʻgʻri", "rad etiladi"] },
+          { words: [20, 70] },
+        ],
+      },
+    ],
+  },
   "m1-l1": {
     order: {
       task: "Oʻqituvchi bilan muammo intervyusi qadamlarini oʻtkazish tartibida joylashtiring.",
