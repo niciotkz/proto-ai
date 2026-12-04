@@ -218,17 +218,16 @@ describe("campus", () => {
     expect(parseSpokenGrade("восемнадцать из двадцати пяти, тезис ясный")).toEqual({ score: 18, feedback: "тезис ясный" });
   });
 
-  it("seeds a campus whose integrity cases are visible", async () => {
+  it("seeds a campus without made-up courses: only the Proto AI row and its projects", async () => {
     const db = await memoryDb();
     await seedDemo(db, new Date("2026-11-07T05:00:00Z"));
-    const report = async (id: string) =>
-      JSON.parse((await db.first<{ similarity_report: string }>("SELECT similarity_report FROM works WHERE id = ?", id))?.similarity_report ?? "null");
-    const copied = await report("w-essay-s2");
-    expect(copied.matches[0].source).toBe("work:w-essay-s5");
-    expect(copied.score).toBeGreaterThan(0.25);
-    expect((await report("w-essay-s4")).matches[0].kind).toBe("item");
-    expect((await report("w-essay-s5")).score).toBeLessThan(0.05);
-    expect((await db.first<{ n: number }>("SELECT COUNT(*) AS n FROM courses WHERE status = 'published'"))?.n).toBe(6);
+    const count = async (sql: string) => (await db.first<{ n: number }>(sql))?.n ?? 0;
+    expect(await db.all<{ code: string; kind: string }>("SELECT code, kind FROM courses")).toEqual([
+      { code: "PROTO-101", kind: "proto" },
+    ]);
+    expect(await count("SELECT COUNT(*) AS n FROM course_items")).toBe(0);
+    expect(await count("SELECT COUNT(*) AS n FROM works")).toBe(0);
+    expect(await count("SELECT COUNT(*) AS n FROM projects WHERE course_id = 'c-proto'")).toBe(6);
   });
 });
 
