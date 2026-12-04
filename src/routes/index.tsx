@@ -289,9 +289,9 @@ function Stats() {
   const { lms, content } = useI18n();
   const s = lms.landing.stats;
   const rows = [
-    [content.courseModules.length, s.modules],
-    [content.courseLessons.length, s.lessons],
-    [content.courseHours, s.hours],
+    [content.modules.length, s.modules],
+    [content.allLessons.length, s.lessons],
+    [content.totalHours, s.hours],
     [content.glossary.length, s.terms],
   ] as const;
   return (
@@ -331,7 +331,7 @@ function ProofSheet() {
 
         <p className="type-hand mt-6 text-pen">{p.solution}</p>
         <ol className="mt-1 space-y-1">
-          {content.courseModules.map((mod, i) => (
+          {content.modules.map((mod, i) => (
             <li key={mod.id} className="relative">
               <span aria-hidden className={cn(margin, "top-3.5 flex flex-col items-end")}>
                 {p.hours(mod.hours)}
@@ -373,7 +373,7 @@ function ProofSheet() {
 
         <div className="relative mt-5 flex flex-wrap items-baseline gap-x-3 pb-3">
           <span aria-hidden className={cn(margin, "top-0")}>
-            {p.hours(content.courseHours)}
+            {p.hours(content.totalHours)}
           </span>
           <span className="type-hand text-pen">{p.answer}</span>
           <span className="relative inline-block font-display text-2xl font-extrabold leading-[1.3] tracking-[-0.01em] text-foreground">
@@ -480,11 +480,11 @@ function Tracks() {
       <ul className="mt-12 space-y-3">
         {content.tracks.map((track) => {
           const Icon = trackIcons[track.id];
-          const lastIndex = content.courseModules.reduce(
+          const lastIndex = content.modules.reduce(
             (last, mod, i) => (track.moduleIds.includes(mod.id) ? i : last),
             0,
           );
-          const share = lastIndex / (content.courseModules.length - 1);
+          const share = lastIndex / (content.modules.length - 1);
           return (
             <li key={track.id}>
               <Link
@@ -512,7 +512,7 @@ function Tracks() {
                     className="absolute left-[1.25rem] top-1/2 h-0.5 -translate-y-1/2 bg-primary"
                     style={{ width: `calc((100% - 2.5rem) * ${share.toFixed(3)})` }}
                   />
-                  {content.courseModules.map((mod) => {
+                  {content.modules.map((mod) => {
                     const included = track.moduleIds.includes(mod.id);
                     return (
                       <span
@@ -598,7 +598,7 @@ function Roles() {
 // The next page of the exercise book: what the reader will actually do first.
 function FirstPage() {
   const { t, lms, content } = useI18n();
-  const first = content.courseLessons[0];
+  const first = content.allLessons[0];
   if (!first) return null;
   return (
     <div className="surface-sheet bg-squared relative overflow-hidden rounded-[10px] bg-paper text-foreground [--margin:calc(var(--cell)*3)] [--paper-line:var(--paper-line-soft)] lg:rotate-[1.4deg]">

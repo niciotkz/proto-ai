@@ -138,8 +138,7 @@ describe("LMS server", () => {
       dueDays: 7,
       replace: false,
     });
-    // Lesson 0 (M0) and the 15 lessons of modules 1–4.
-    expect(plan.created).toBe(16);
+    expect(plan.created).toBe(15);
     const sessions = await call(teacher, api.classes.list, { groupId });
     const first = sessions[0];
     expect(first?.startsAt).toBe("2026-11-09T05:00:00.000Z");

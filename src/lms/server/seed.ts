@@ -134,7 +134,6 @@ export async function seedDemo(db: Db, now: Date) {
     return { id, skill: 0.55 + rand() * 0.45, group: i < 8 ? "g-science" : "g-startup" };
   });
 
-  // `past` counts the classes already held, lesson 0 (M0, the whole course in 2 hours) included.
   const groups = [
     {
       id: "g-science",
@@ -142,7 +141,7 @@ export async function seedDemo(db: Db, now: Date) {
       code: "SCI23K",
       teacher: "u-asel",
       track: "science",
-      past: 9,
+      past: 8,
       nextSoon: true,
     },
     {
@@ -151,7 +150,7 @@ export async function seedDemo(db: Db, now: Date) {
       code: "STR22B",
       teacher: "u-erzhan",
       track: "startup",
-      past: 8,
+      past: 7,
       nextSoon: true,
     },
     // Asel teaches two groups, so the faculty pilot meets tomorrow at 15:00 instead.
@@ -161,7 +160,7 @@ export async function seedDemo(db: Db, now: Date) {
       code: "PPS01A",
       teacher: "u-asel",
       track: "faculty",
-      past: 6,
+      past: 5,
       nextSoon: false,
     },
   ];

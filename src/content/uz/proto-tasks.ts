@@ -3,50 +3,6 @@
 import type { ProtoTasks } from "../proto-tasks";
 
 export const protoTasks: ProtoTasks = {
-  "m0-l1": {
-    order: {
-      task: "Loyiha qadamlarini kurs ularni oʻtadigan tartibda joylashtiring.",
-      lines: [
-        "Muammoni formula boʻyicha yozish va intervyu bilan tekshirish",
-        "Bazani oʻlchash va rad etish mezoni bor gipotezani yozish",
-        "Ishlab chiqish agenti bilan workflow yigʻish",
-        "Oltin toʻplamda Recall va Precision ni hisoblash",
-        "10–20 kishi bilan protokol boʻyicha aprobatsiya oʻtkazish",
-        "Samarani hisoblash va qoida boʻyicha hukm chiqarish",
-        "Hissani ablyatsiya bilan oʻlchash va IMRaD boʻyicha maqola yigʻish",
-        "Foyda va LTV / CAC ni hisoblash, niyat xatini olish",
-      ],
-    },
-    tasks: [
-      {
-        task: "Gʻoyani formula boʻyicha muammo sifatida qayta yozing: kim + vaziyat + nimani yoʻqotadi + qancha + qanchalik tez-tez.",
-        hint: "Gʻoya yechimni nomlaydi («SI-agent», «ilova»), muammo esa aniq bir odamning yoʻqotishini. Daqiqalar va qanchalik tez-tez takrorlanishini qoʻshing.",
-        starter: "Oʻqituvchilarga ishlarni tekshirishda yordam beradigan SI-agent kerak.",
-        sample:
-          "Matematika oʻqituvchisi yozma yechimlarni tahlil qilganda 10 ta ishdan iborat toʻplamga taxminan 40 daqiqa sarflaydi, bunday toʻplamlar esa unda haftasiga 12 ta boʻladi.",
-        rules: [
-          { all: ["oʻqituvchi"] },
-          { any: ["daqiqa", "soat"] },
-          { any: ["haftasiga", "kuniga", "oyiga"] },
-          { none: ["agent", "SI", "ilova"] },
-          { words: [12, 50] },
-        ],
-      },
-      {
-        task: "Kurs formulalari boʻyicha Recall, Precision va samarani hisoblang. Toʻplam: 30 ta xato kiritilgan, yordamchi 32 ta joyni koʻrsatdi, ulardan 27 tasi toʻgʻri. Tahlil: yordamchisiz 43 daqiqa, yordamchi bilan — 28.",
-        hint: "Recall = toʻgʻri topilgan ÷ barcha xatolar; Precision = toʻgʻri topilgan ÷ barcha koʻrsatilgan; samara = (oldin − keyin) ÷ oldin. Har bir hisobni raqamlar bilan yozing.",
-        starter:
-          "Yordamchi deyarli barcha xatolarni topadi va oʻqituvchi vaqtini sezilarli tejaydi.",
-        sample: "Recall = 27 ÷ 30 = 90%. Precision = 27 ÷ 32 ≈ 84%. Samara = (43 − 28) ÷ 43 ≈ 35%.",
-        rules: [
-          { all: ["recall", "precision"] },
-          { all: ["27", "30", "32", "43", "28"] },
-          { all: ["90", "84", "35"] },
-          { words: [12, 60] },
-        ],
-      },
-    ],
-  },
   "m1-l1": {
     order: {
       task: "Oʻqituvchi bilan muammo intervyusi qadamlarini oʻtkazish tartibida joylashtiring.",

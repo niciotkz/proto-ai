@@ -183,22 +183,6 @@ function ModuleRow({ moduleId }: { moduleId: string }) {
   const done = mod.lessons.filter((lesson) => isDone(lesson.id)).length;
   const complete = hydrated && done === mod.lessons.length;
   const focus = track?.focus[mod.id];
-  const only = mod.direct ? mod.lessons[0] : undefined;
-  const heading = (
-    <>
-      <h2
-        className={cn(
-          "text-balance font-display text-xl font-bold leading-snug tracking-[-0.015em] transition-colors duration-150 group-hover:text-primary sm:text-2xl",
-          active ? "text-foreground" : "text-muted-foreground",
-        )}
-      >
-        {mod.title}
-      </h2>
-      <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted-foreground">
-        {mod.subtitle}
-      </p>
-    </>
-  );
 
   return (
     <section
@@ -231,16 +215,19 @@ function ModuleRow({ moduleId }: { moduleId: string }) {
             </span>
           )}
         </p>
-        {/* A module that is one lesson (M0) opens straight as that lesson. */}
-        {only ? (
-          <Link to="/lesson/$lessonId" params={{ lessonId: only.id }} className="group mt-2 block">
-            {heading}
-          </Link>
-        ) : (
-          <Link to="/module/$moduleId" params={{ moduleId: mod.id }} className="group mt-2 block">
-            {heading}
-          </Link>
-        )}
+        <Link to="/module/$moduleId" params={{ moduleId: mod.id }} className="group mt-2 block">
+          <h2
+            className={cn(
+              "text-balance font-display text-xl font-bold leading-snug tracking-[-0.015em] transition-colors duration-150 group-hover:text-primary sm:text-2xl",
+              active ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {mod.title}
+          </h2>
+          <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted-foreground">
+            {mod.subtitle}
+          </p>
+        </Link>
         <p className="mt-3.5 max-w-[60ch] text-pretty text-sm leading-relaxed text-foreground">
           <span className="font-semibold">{t.home.resultLabel}</span> {mod.result}
         </p>

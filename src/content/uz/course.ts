@@ -9,7 +9,7 @@ export const uzTracks: readonly Track[] = [
     audience: "Butun yoʻlni bosib oʻtmoqchi boʻlganlar uchun: muammodan maqola va startapgacha",
     description:
       "Barcha 18 dars: muammo, SI-agent bilan prototip, aprobatsiya, ilmiy maqola va tijoratlashtirish.",
-    moduleIds: ["m0", "m1", "m2", "m3", "m4", "m5"],
+    moduleIds: ["m1", "m2", "m3", "m4", "m5"],
     focus: {},
   },
   {
@@ -19,7 +19,7 @@ export const uzTracks: readonly Track[] = [
     audience: "Magistrantlar, doktorantlar va nashr tayyorlayotgan barcha uchun",
     description:
       "1–4-modullar: SI-agent bilan prototip, halol aprobatsiya va uning natijalari boʻyicha ilmiy maqola qoʻlyozmasi.",
-    moduleIds: ["m0", "m1", "m2", "m3", "m4"],
+    moduleIds: ["m1", "m2", "m3", "m4"],
     focus: {},
   },
   {
@@ -29,7 +29,7 @@ export const uzTracks: readonly Track[] = [
     audience: "Prototipni mahsulotga aylantirmoqchi boʻlganlar uchun",
     description:
       "1–3 va 5-modullar: prototip, aprobatsiya, biznes-model, unit-iqtisodiyot, pitch va ishga tushirish rejasi.",
-    moduleIds: ["m0", "m1", "m2", "m3", "m5"],
+    moduleIds: ["m1", "m2", "m3", "m5"],
     focus: {},
   },
   {
@@ -39,7 +39,7 @@ export const uzTracks: readonly Track[] = [
     audience: "OTM oʻqituvchilari va xodimlari uchun",
     description:
       "1–4-modullar oʻqitish vazifalari orqali: oʻquv jarayonidagi muammo, oʻz kursingiz uchun prototip, talabalarda aprobatsiya va nashr.",
-    moduleIds: ["m0", "m1", "m2", "m3", "m4"],
+    moduleIds: ["m1", "m2", "m3", "m4"],
     focus: {
       m1: "Muammoni oʻz oʻquv jarayoningizdan qidiring: ishlarni tekshirish, fikr-mulohaza, materiallar tayyorlash.",
       m2: "Prototipni oʻz kursingiz yoki kafedrangiz uchun yigʻing. Talabalar maʼlumotlari — faqat anonimlashtirilgan holda.",

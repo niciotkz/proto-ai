@@ -5,11 +5,6 @@ export type TheoryBlock = {
   table?: { head: string[]; rows: string[][] };
   rule?: string;
   example?: string;
-  // A block taken as theory → formula → example → practice (lesson 0): the formula in one line,
-  // shown before the figure that works it on the running case, and what to do for one's own
-  // project, shown last.
-  formula?: string;
-  practice?: string;
   // An interactive block shown right after this one.
   widget?: "llm-simulator";
   // An infographic drawn under the heading, before the text: the gist at a glance.
@@ -334,29 +329,7 @@ export type DeckEvidence = DeckBase & {
   rule?: string;
 };
 
-// One idea in full: the theory in a few points, its formulas each worked on the running case (with
-// the case in a line under them) and what to do for one's own project, with how to tell it is done.
-export type DeckBrief = DeckBase & {
-  kind: "brief";
-  theory: readonly string[];
-  formulas: readonly { formula: string; case: string }[];
-  example?: string;
-  practice: readonly string[];
-  done: string;
-};
-
-// A table of short cells; the first column names the row and `accent` highlights one column.
-export type DeckTable = DeckBase & {
-  kind: "table";
-  head: readonly string[];
-  rows: readonly (readonly string[])[];
-  accent?: number;
-  rule?: string;
-};
-
 export type DeckLessonSlide =
-  | DeckBrief
-  | DeckTable
   | DeckLessonTitle
   | DeckStat
   | DeckPoints
@@ -392,9 +365,6 @@ export type Module = {
   result: string;
   intro?: string[];
   deck?: DeckSlide[];
-  // A module of one lesson that opens straight as that lesson and stands apart from the course's
-  // headline numbers: M0, the whole course in two hours.
-  direct?: boolean;
   lessons: Lesson[];
 };
 

@@ -1,4 +1,4 @@
-import { Lightbulb, PencilLine, Sigma, Target } from "lucide-react";
+import { Lightbulb, Target } from "lucide-react";
 
 import {
   Table,
@@ -22,13 +22,10 @@ export function TheoryBlockView({
   heading?: boolean;
 }) {
   const { t } = useI18n();
-  // A block with a formula reads theory → formula → the formula worked on the case → practice, so
-  // its figure follows the formula instead of opening the block.
-  const figure = block.figure && <LessonFigure figure={block.figure} />;
   return (
     <div className="border-l-2 border-primary/30 pl-4 [&>:first-child]:mt-0">
       {heading && <h3 className="font-display text-lg font-semibold text-foreground">{block.h}</h3>}
-      {!block.formula && figure}
+      {block.figure && <LessonFigure figure={block.figure} />}
       {block.p?.map((paragraph, j) => (
         <p key={j} className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
           {paragraph}
@@ -44,18 +41,6 @@ export function TheoryBlockView({
           ))}
         </ul>
       )}
-      {block.formula && (
-        <div className="mt-3 rounded-lg border-2 border-primary/30 bg-card px-3 py-2.5">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Sigma className="size-3.5" />
-            {t.lesson.formula}
-          </p>
-          <p className="mt-1 text-pretty font-display text-base font-semibold text-foreground sm:text-lg">
-            {block.formula}
-          </p>
-        </div>
-      )}
-      {block.formula && figure}
       {block.table && <TheoryTable table={block.table} />}
       {block.rule && (
         <p className="mt-3 flex gap-2 rounded-lg border border-primary/25 px-3 py-2.5 text-sm text-foreground">
@@ -72,15 +57,6 @@ export function TheoryBlockView({
           <span>
             <span className="font-semibold text-primary">{t.lesson.example}</span>
             {block.example}
-          </span>
-        </p>
-      )}
-      {block.practice && (
-        <p className="mt-3 flex gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2.5 text-sm text-foreground">
-          <PencilLine className="mt-0.5 size-4 shrink-0 text-primary" />
-          <span>
-            <span className="font-semibold text-primary">{t.lesson.task}</span>
-            {block.practice}
           </span>
         </p>
       )}

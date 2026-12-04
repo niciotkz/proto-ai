@@ -124,7 +124,7 @@ export function ProtoCourseCard() {
       text={program?.text ?? ""}
       facts={[
         { icon: GraduationCap, label: c.levels["open"] ?? "" },
-        { icon: Clock, label: lms.course.hours(content.courseHours) },
+        { icon: Clock, label: lms.course.hours(content.totalHours) },
         { icon: Languages, label: c.courses.languages },
       ]}
       badge={<AiLevelBadge level={4} />}

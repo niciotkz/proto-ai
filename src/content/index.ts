@@ -2,9 +2,6 @@ import type { ContentLocale } from "@/lib/locale";
 
 import { enGrading, enSafetyRules, enTracks } from "./en/course";
 import { enLlmSim } from "./en/llm-sim";
-import { m0 as enM0 } from "./en/m0";
-import { m0Checks as enChecks0 } from "./en/m0-checks";
-import { m0Studio as enStudio0 } from "./en/m0-studio";
 import { m1 as enM1 } from "./en/m1";
 import { m1Checks as enChecks } from "./en/m1-checks";
 import { m1Studio as enStudio } from "./en/m1-studio";
@@ -24,8 +21,6 @@ import { enSyllabus } from "./en/syllabus";
 
 import { kkGrading, kkModules, kkSafetyRules } from "./kk";
 import { kkLlmSim } from "./kk/llm-sim";
-import { m0Checks as kkChecks0 } from "./kk/m0-checks";
-import { m0Studio as kkStudio0 } from "./kk/m0-studio";
 import { m1Checks as kkChecks } from "./kk/m1-checks";
 import { m1Studio as kkStudio } from "./kk/m1-studio";
 import { m2Checks as kkChecks2 } from "./kk/m2-checks";
@@ -40,9 +35,6 @@ import { kkSyllabus } from "./kk/syllabus";
 import { kkTracks } from "./kk/tracks";
 import { kyGrading, kySafetyRules, kyTracks } from "./ky/course";
 import { kyLlmSim } from "./ky/llm-sim";
-import { m0 as kyM0 } from "./ky/m0";
-import { m0Checks as kyChecks0 } from "./ky/m0-checks";
-import { m0Studio as kyStudio0 } from "./ky/m0-studio";
 import { m1 as kyM1 } from "./ky/m1";
 import { m1Checks as kyChecks } from "./ky/m1-checks";
 import { m1Studio as kyStudio } from "./ky/m1-studio";
@@ -61,9 +53,6 @@ import { m5Studio as kyStudio5 } from "./ky/m5-studio";
 import { kySyllabus } from "./ky/syllabus";
 import { uzGrading, uzSafetyRules, uzTracks } from "./uz/course";
 import { uzLlmSim } from "./uz/llm-sim";
-import { m0 as uzM0 } from "./uz/m0";
-import { m0Checks as uzChecks0 } from "./uz/m0-checks";
-import { m0Studio as uzStudio0 } from "./uz/m0-studio";
 import { m1 as uzM1 } from "./uz/m1";
 import { m1Checks as uzChecks } from "./uz/m1-checks";
 import { m1Studio as uzStudio } from "./uz/m1-studio";
@@ -83,9 +72,6 @@ import { uzSyllabus } from "./uz/syllabus";
 import { llmSim } from "./llm-sim";
 import { syllabus } from "./syllabus";
 import { tracks } from "./tracks";
-import { m0 } from "./m0";
-import { m0Checks } from "./m0-checks";
-import { m0Studio } from "./m0-studio";
 import { m1 } from "./m1";
 import { m1Checks } from "./m1-checks";
 import { m1Studio } from "./m1-studio";
@@ -103,11 +89,10 @@ import { m5Checks } from "./m5-checks";
 import { m5Studio } from "./m5-studio";
 import type { GradingRow, Module, SimContent, Syllabus, Track } from "./types";
 
-export const modules: Module[] = [m0, m1, m2, m3, m4, m5];
+export const modules: Module[] = [m1, m2, m3, m4, m5];
 export const allLessons = withModule(modules);
 // The workshop steps of the lessons that have one, by lesson id.
 export const studio: Readonly<Record<string, (typeof m1Studio)[string]>> = {
-  ...m0Studio,
   ...m1Studio,
   ...m2Studio,
   ...m3Studio,
@@ -116,7 +101,6 @@ export const studio: Readonly<Record<string, (typeof m1Studio)[string]>> = {
 };
 // One quick question for every workshop step, by lesson id.
 export const checks: Readonly<Record<string, (typeof m1Checks)[string]>> = {
-  ...m0Checks,
   ...m1Checks,
   ...m2Checks,
   ...m3Checks,
@@ -196,16 +180,10 @@ type Parts = {
 
 function build({ compare: order, ...parts }: Parts) {
   const lessons = withModule(parts.modules);
-  // The course's headline numbers leave out a module that stands apart (M0, the course in brief).
-  const courseModules = parts.modules.filter((m) => !m.direct);
-  const courseLessons = withModule(courseModules);
   return {
     ...parts,
     allLessons: lessons,
     totalHours: lessons.reduce((s, l) => s + l.hours, 0),
-    courseModules,
-    courseLessons,
-    courseHours: courseLessons.reduce((s, l) => s + l.hours, 0),
     glossary: parts.modules
       .flatMap((m) =>
         m.lessons.flatMap((l) => l.terms.map(([t, d]) => ({ t, d, code: m.code, lessonId: l.id }))),
@@ -232,16 +210,15 @@ const ruParts: Omit<Parts, "compare"> = {
 
 // Every site language has all five modules. A language that adds a module later than Russian
 // shows the Russian one in its place until it is translated.
-const enModules: Module[] = [enM0, enM1, enM2, enM3, enM4, enM5];
-const uzModules: Module[] = [uzM0, uzM1, uzM2, uzM3, uzM4, uzM5];
-const kyModules: Module[] = [kyM0, kyM1, kyM2, kyM3, kyM4, kyM5];
+const enModules: Module[] = [enM1, enM2, enM3, enM4, enM5];
+const uzModules: Module[] = [uzM1, uzM2, uzM3, uzM4, uzM5];
+const kyModules: Module[] = [kyM1, kyM2, kyM3, kyM4, kyM5];
 
 const content = {
   ru: build({ ...ruParts, compare: compare.ru }),
   kk: build({
     modules: kkModules,
     studio: {
-      ...kkStudio0,
       ...kkStudio,
       ...kkStudio2,
       ...kkStudio3,
@@ -249,7 +226,6 @@ const content = {
       ...kkStudio5,
     } as typeof studio,
     checks: {
-      ...kkChecks0,
       ...kkChecks,
       ...kkChecks2,
       ...kkChecks3,
@@ -268,7 +244,6 @@ const content = {
     modules: enModules,
     studio: {
       ...studio,
-      ...enStudio0,
       ...enStudio,
       ...enStudio2,
       ...enStudio3,
@@ -277,7 +252,6 @@ const content = {
     } as typeof studio,
     checks: {
       ...checks,
-      ...enChecks0,
       ...enChecks,
       ...enChecks2,
       ...enChecks3,
@@ -296,7 +270,6 @@ const content = {
     modules: uzModules,
     studio: {
       ...studio,
-      ...uzStudio0,
       ...uzStudio,
       ...uzStudio2,
       ...uzStudio3,
@@ -305,7 +278,6 @@ const content = {
     } as typeof studio,
     checks: {
       ...checks,
-      ...uzChecks0,
       ...uzChecks,
       ...uzChecks2,
       ...uzChecks3,
@@ -324,7 +296,6 @@ const content = {
     modules: kyModules,
     studio: {
       ...studio,
-      ...kyStudio0,
       ...kyStudio,
       ...kyStudio2,
       ...kyStudio3,
@@ -333,7 +304,6 @@ const content = {
     } as typeof studio,
     checks: {
       ...checks,
-      ...kyChecks0,
       ...kyChecks,
       ...kyChecks2,
       ...kyChecks3,

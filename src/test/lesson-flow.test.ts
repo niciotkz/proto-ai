@@ -15,7 +15,7 @@ import { emptyProgress, withStep } from "@/lib/progress";
 
 const ru = getContent("ru");
 const translations = ["kk", "en", "uz", "ky"] as const;
-const m1 = ru.modules.find((mod) => mod.id === "m1")!;
+const m1 = ru.modules[0]!;
 const lesson = m1.lessons[0]!;
 const flow = lessonFlow(lesson, "ru")!;
 // Lessons written as a route of steps: all of module 1 and the rewritten lessons of module 2.

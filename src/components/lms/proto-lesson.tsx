@@ -148,7 +148,6 @@ export function ProtoLesson({
 
   const lessons = content.allLessons;
   const index = lessons.findIndex((item) => item.id === lesson.id);
-  const numbered = lessons.filter((item) => item.num > 0).length;
   const next = lessons[index + 1];
   const mod = content.modules.find((item) => item.id === lesson.moduleId);
   const studio = content.studio[lesson.id] ?? [];
@@ -266,25 +265,14 @@ export function ProtoLesson({
             <ArrowLeft className="size-4" />
             {e.lesson.back}
           </Link>
-          {/* Lessons count from 1; the course in brief (lesson 0) stands before them. */}
-          {lesson.num > 0 && (
-            <>
-              <span aria-hidden>·</span>
-              <span>{e.lesson.of(lesson.num, numbered)}</span>
-            </>
-          )}
+          <span aria-hidden>·</span>
+          <span>{e.lesson.of(index + 1, lessons.length)}</span>
           {extra}
         </div>
 
         <header>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            {/* A module that is this one lesson (M0) has no page to go back to. */}
-            {mod?.direct && (
-              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-primary">
-                {mod.code} · {mod.title}
-              </span>
-            )}
-            {mod && !mod.direct && (
+            {mod && (
               <Link
                 to="/module/$moduleId"
                 params={{ moduleId: mod.id }}

@@ -4,49 +4,6 @@
 import type { ProtoTasks } from "../proto-tasks";
 
 export const protoTasks: ProtoTasks = {
-  "m0-l1": {
-    order: {
-      task: "Put the project steps in the order the course goes through them.",
-      lines: [
-        "Write the problem with the formula and test it with interviews",
-        "Measure the baseline and write a hypothesis with a failure threshold",
-        "Build the workflow with a coding agent",
-        "Calculate Recall and Precision on the golden set",
-        "Run a pilot with 10–20 people by the protocol",
-        "Calculate the effect and give a verdict by the rule",
-        "Measure the contribution by ablation and assemble an IMRaD article",
-        "Calculate the value and LTV / CAC, get a letter of intent",
-      ],
-    },
-    tasks: [
-      {
-        task: "Rewrite the idea as a problem with the formula: who + situation + what they lose + how much + how often.",
-        hint: "An idea names a solution (“an AI agent”, “an app”), while a problem names a specific person’s loss. Add minutes and how often it happens.",
-        starter: "We need an AI agent that will help teachers check works.",
-        sample:
-          "A maths teacher marking written solutions spends about 40 minutes on a set of 10 works, and has 12 such sets a week.",
-        rules: [
-          { all: ["teacher"] },
-          { any: ["minute", "hour"] },
-          { any: ["a week", "a day", "a month", "per week", "per day", "per month"] },
-          { none: ["agent", "AI", "app", "application"] },
-          { words: [12, 50] },
-        ],
-      },
-      {
-        task: "Calculate Recall, Precision and the effect with the course formulas. The set: 30 planted errors, the assistant flagged 32 places, 27 of them correctly. Marking: 43 minutes without the assistant, 28 with it.",
-        hint: "Recall = correctly found ÷ all errors; Precision = correctly found ÷ all flagged; effect = (before − after) ÷ before. Write every calculation out in numbers.",
-        starter: "The assistant finds almost all errors and saves the teacher a lot of time.",
-        sample: "Recall = 27 ÷ 30 = 90%. Precision = 27 ÷ 32 ≈ 84%. Effect = (43 − 28) ÷ 43 ≈ 35%.",
-        rules: [
-          { all: ["recall", "precision"] },
-          { all: ["27", "30", "32", "43", "28"] },
-          { all: ["90", "84", "35"] },
-          { words: [12, 60] },
-        ],
-      },
-    ],
-  },
   "m1-l1": {
     order: {
       task: "Put the steps of a problem interview with a teacher in the order you run them.",

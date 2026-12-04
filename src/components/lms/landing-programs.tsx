@@ -30,7 +30,7 @@ export function Programs({ frame }: { frame: string }) {
         <Card
           program={course}
           className="surface-sheet bg-squared bg-paper [--paper-line:var(--paper-line-soft)]"
-          track={content.courseModules.map((mod) => mod.code)}
+          track={content.modules.map((mod) => mod.code)}
           action={
             <Link
               to="/course"
