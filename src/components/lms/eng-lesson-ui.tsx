@@ -25,8 +25,8 @@ import { useI18n } from "@/lib/i18n";
 import { checkText, type TextFailure } from "@/lib/text-check";
 import { cn } from "@/lib/utils";
 
-// The lesson parts need only the interface copy, not the Engineering programme: the course
-// «Google AI Studio» uses them too and must not download it.
+// The lesson parts need only the interface copy, not the Engineering programme, so a page that
+// uses them does not download it.
 const useEngineering = () => ({ e: useI18n().lms.engineering });
 
 // ── Highlighting ────────────────────────────────────────────────────────────────────────────

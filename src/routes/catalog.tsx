@@ -3,12 +3,13 @@ import { Check, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { CourseCard } from "@/components/lms/campus-ui";
-import { StudioCourseCard } from "@/components/lms/studio-card";
+import { EngineeringCourseCard, ProtoCourseCard } from "@/components/lms/platform-courses";
 import { Empty, PageHeader } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useAction } from "@/lms/client";
 import { courseLevels } from "@/lms/campus";
+import { protoCourseCode } from "@/lms/course";
 import { requireUser } from "@/lms/guards";
 import { rpc } from "@/lms/rpc";
 import { titleWord } from "@/lms/strings/titles";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/catalog")({
 });
 
 function CatalogPage() {
-  const { lms } = useI18n();
+  const { t, lms } = useI18n();
   const c = lms.campus;
   const { courses, units } = Route.useLoaderData();
   const router = useRouter();
@@ -43,6 +44,7 @@ function CatalogPage() {
     const q = query.trim().toLowerCase();
     return courses.filter(
       (course) =>
+        course.kind !== "proto" &&
         (!unit || course.unitId === unit) &&
         (!level || course.level === level) &&
         (!q ||
@@ -51,12 +53,23 @@ function CatalogPage() {
             .includes(q)),
     );
   }, [courses, query, unit, level]);
-  // The platform's own course is not a campus row: it shows unless a filter rules it out.
+  // The platform's own courses come from the course content rather than campus rows, so the
+  // demo's row of kind "proto" is left out above. They belong to no department: Proto AI is an
+  // open course, Proto AI Engineering a bachelor's programme.
   const q = query.trim().toLowerCase();
-  const studio =
+  const [proto, engineering] = lms.landing.programs.items;
+  const found = (text: string) => !q || text.toLowerCase().includes(q);
+  const showProto =
     !unit &&
-    !level &&
-    (!q || `${lms.studio.title} ${lms.studio.description}`.toLowerCase().includes(q));
+    (!level || level === "open") &&
+    found(`${protoCourseCode} ${t.brand} ${c.nav.protoAi} ${proto?.title} ${proto?.text}`);
+  const showEngineering =
+    !unit &&
+    (!level || level === "bachelor") &&
+    found(
+      `${engineering?.name} ${engineering?.title} ${engineering?.duration} ${engineering?.text}`,
+    );
+  const platform = showProto || showEngineering;
 
   return (
     <div className="space-y-6">
@@ -100,18 +113,21 @@ function CatalogPage() {
           ))}
         </select>
       </div>
-      {studio && (
+      {platform && (
         <section className="space-y-3">
           <h2 className="font-display text-lg font-semibold text-foreground">
-            {lms.studio.catalog}
+            {c.courses.platform}
           </h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            <StudioCourseCard />
+            {showProto && <ProtoCourseCard />}
+            {showEngineering && <EngineeringCourseCard />}
           </div>
         </section>
       )}
       {shown.length === 0 ? (
-        studio ? null : <Empty icon="🔎">{c.courses.empty}</Empty>
+        platform ? null : (
+          <Empty icon="🔎">{c.courses.empty}</Empty>
+        )
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((course) => (
@@ -120,7 +136,7 @@ function CatalogPage() {
               course={course}
               href={course.teaching ? "teach" : "learn"}
               footer={
-                course.kind === "proto" ? null : course.teaching ? (
+                course.teaching ? (
                   <p className="text-xs font-medium text-primary">{c.courses.teach}</p>
                 ) : course.enrolled ? (
                   <Button asChild variant="outline" size="sm">

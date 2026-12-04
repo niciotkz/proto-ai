@@ -9,7 +9,6 @@ import {
   trackLessons,
 } from "../../course";
 import { ENG_PROFILE, isEngineeringId, isEngineeringMark } from "../../../lib/engineering-marks";
-import { isStudioId, isStudioMark } from "../../../lib/studio-marks";
 import { XP, localDay, streakFrom } from "../../gamification";
 import type { AttendanceStatus, LearnState, SubmissionStatus } from "../../types";
 import { newId } from "../crypto";
@@ -25,13 +24,9 @@ import {
 } from "../core";
 
 const lessonId = z.string().refine((value) => lessonIds.has(value));
-// Stages of a course lesson, or the marks of Proto AI Engineering (lib/engineering-marks.ts) and of
-// the course «Google AI Studio» (lib/studio-marks.ts).
-const markedId = z
-  .string()
-  .refine((value) => lessonIds.has(value) || isEngineeringId(value) || isStudioId(value));
-const isMark = (id: string, mark: string) =>
-  isLessonMark(id, mark) || isEngineeringMark(id, mark) || isStudioMark(id, mark);
+// Stages of a course lesson, or the marks of Proto AI Engineering (lib/engineering-marks.ts).
+const markedId = z.string().refine((value) => lessonIds.has(value) || isEngineeringId(value));
+const isMark = (id: string, mark: string) => isLessonMark(id, mark) || isEngineeringMark(id, mark);
 
 export async function learnState(db: Db, userId: string): Promise<LearnState> {
   const [completed, quiz, steps, submissions, attendance] = await Promise.all([

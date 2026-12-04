@@ -198,7 +198,6 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
     { to: "/templates", label: nav.templates, icon: FileText },
   ];
   // Proto AI Engineering: the four-year programme, open to everyone like the course.
-  const studio: Item[] = [{ to: "/ai-studio", label: lms.studio.nav.course, icon: Sparkles }];
   const engineering: Item[] = [
     { to: "/engineering", label: lms.engineering.nav.program, icon: Cpu, exact: true },
     { to: "/engineering/project", label: lms.engineering.nav.project, icon: Compass },
@@ -249,7 +248,6 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
         {section(cn2.protoAi, proto)}
         <CourseTree onNavigate={onNavigate} />
         {section(lms.engineering.nav.section, engineering)}
-        {section(lms.studio.nav.section, studio)}
         {user && section(cn2.tools, tools)}
         {(user?.role === "faculty" || user?.role === "admin") && section(nav.teaching, teaching)}
         {user?.role === "admin" && section(nav.admin, admin)}

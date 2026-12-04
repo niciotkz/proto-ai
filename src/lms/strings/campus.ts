@@ -85,6 +85,9 @@ const ru = {
     draft: "Черновик",
     archived: "В архиве",
     flagship: "Флагманский курс",
+    platform: "Курсы платформы",
+    openCourse: "Открыть курс",
+    languages: "5 языков",
     joined: "Вы записаны на курс",
   },
   course: {
@@ -619,6 +622,9 @@ const kk: CampusStrings = {
     draft: "Жоба",
     archived: "Мұрағатта",
     flagship: "Флагман курс",
+    platform: "Платформа курстары",
+    openCourse: "Курсты ашу",
+    languages: "5 тіл",
     joined: "Сіз курсқа жазылдыңыз",
   },
   course: {

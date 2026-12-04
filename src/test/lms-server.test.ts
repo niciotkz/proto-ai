@@ -315,41 +315,6 @@ describe("LMS server", () => {
     ).toBe(2);
   });
 
-  it("keeps the marks of the course Google AI Studio and refuses made-up ones", async () => {
-    const db = await memoryDb();
-    const student = client(db, "d-studio");
-    await call(student, api.auth.register, {
-      name: "Студия",
-      email: "studio@test.kz",
-      password: "secret-123",
-      locale: "ru",
-    });
-    await call(student, api.learn.step, {
-      lessonId: "ai-studio",
-      stepId: "t:grounding:2",
-      done: true,
-    });
-    await call(student, api.learn.step, { lessonId: "ai-studio", stepId: "q:evals", done: true });
-    const state = await call(student, api.learn.step, {
-      lessonId: "ai-studio",
-      stepId: "l:first-prompt",
-      done: true,
-    });
-    expect(state.steps["ai-studio"]?.slice().sort()).toEqual([
-      "l:first-prompt",
-      "q:evals",
-      "t:grounding:2",
-    ]);
-    await failsWith(
-      call(student, api.learn.step, { lessonId: "ai-studio", stepId: "t:grounding:3", done: true }),
-      "invalid",
-    );
-    await failsWith(
-      call(student, api.learn.step, { lessonId: "ai-studio", stepId: "l:nope", done: true }),
-      "invalid",
-    );
-  });
-
   it("keeps Proto AI Engineering marks and one project at a time", async () => {
     const db = await memoryDb();
     const student = client(db, "d-eng");

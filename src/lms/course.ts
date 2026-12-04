@@ -5,6 +5,9 @@ import { tracks } from "@/content/tracks";
 import { markableIds } from "@/lib/lesson-flow";
 import { protoTaskMarks } from "@/lib/proto-marks";
 
+// The course's code in the catalog, where it is the platform's own course.
+export const protoCourseCode = "PROTO-101";
+
 export const trackIds = ["full", "science", "startup", "faculty"] as const;
 export type TrackId = (typeof trackIds)[number];
 

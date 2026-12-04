@@ -90,6 +90,9 @@ export const campus: CampusStrings = {
     draft: "Qoralama",
     archived: "Arxivda",
     flagship: "Flagman kurs",
+    platform: "Platforma kurslari",
+    openCourse: "Kursni ochish",
+    languages: "5 ta til",
     joined: "Siz kursga yozildingiz",
   },
   course: {
