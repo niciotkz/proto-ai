@@ -1,13 +1,15 @@
 import type { Module } from "../types";
 
-// Module 0 in English: the whole course in one two-hour lesson on the running case.
+// Module 0 in English: the whole course in one two-hour lesson. Each step is one module of the
+// course and each block one idea: brief theory, its formula, the formula on the running case and
+// the practice for the student's own project (see src/content/m0.ts).
 export const m0: Module = {
   id: "m0",
   code: "M0",
   title: "Quick Start",
-  subtitle: "The whole course in 2 hours: five modules on one case",
+  subtitle: "The whole course in 2 hours: theory, formula and practice for every module",
   hours: 2,
-  result: "A one-page project plan: from the problem to the first buyer",
+  result: "A one-page project plan: 7 lines built on the course formulas",
   direct: true,
   lessons: [
     {
@@ -15,269 +17,116 @@ export const m0: Module = {
       num: 0,
       title: "The whole course in 2 hours",
       hours: 2,
-      goal: "Walk the whole path of the course on one case — from the problem to the prototype, the pilot, the article and the startup — and sketch the same path for your own project.",
+      goal: "Learn the key formulas of the five modules — problem, hypothesis, quality, effect, contribution and value — and apply each one to your own project.",
       outcome:
-        "A one-page project plan: a problem with numbers, a hypothesis with a failure threshold, an agent diagram, a pilot plan, the contribution and the first buyer.",
+        "A one-page project plan: problem, hypothesis, assistant diagram, quality check, pilot, contribution and buyer — with numbers from the course formulas.",
       theory: [
         {
-          h: "Why this lesson: see the whole path before the first step",
-          figure: {
-            kind: "stats",
-            title: "Three failures the course protects you from",
-            caption:
-              "Each module closes its own trap: M1 — a product nobody needs, M2 — blind trust in AI, M3 — a result that looks good but was never tested.",
-            items: [
-              {
-                value: "42%",
-                label: "of failed startups named no market need as the reason",
-                source: "CB Insights, 101 post-mortems",
-              },
-              {
-                value: "$5,000",
-                label: "fine for lawyers who cited cases invented by ChatGPT",
-                source: "Mata v. Avianca, 2023",
-              },
-              {
-                value: "36%",
-                label: "of replications confirmed the significant result of the original studies",
-                source: "Science, 2015",
-              },
-            ],
-          },
+          h: "The course on one page",
           p: [
-            "The course runs for 16 weeks and has five modules. Each module answers its own question and hands a finished result to the next. Once you see the whole path, it is clear why you write numbers down in the first weeks and why the course doesn’t end with a working prototype.",
-            "This lesson is the whole course in brief, on one case. Details, templates and points come in Lessons 1–18; right now you will sketch a plan of your whole project.",
+            "The course is 5 modules, 18 lessons and 16 weeks. Each module answers one question and hands in a document the next one builds on. Each step of this lesson is one module: theory, a formula, an example on the case and practice for your project.",
           ],
           table: {
-            head: ["Module", "Main question", "What you get"],
+            head: ["Module", "Question", "Key formula", "Result"],
             rows: [
               [
                 "M1. Problem",
-                "Is there a real problem, and how are you different?",
-                "A Problem Passport with a hypothesis",
+                "Is there a real problem?",
+                "Problem = who + situation + what they lose + how much + how often",
+                "A problem passport with a hypothesis",
               ],
               [
-                "M2. Prototype with AI",
-                "Does the solution work, and can it be trusted?",
+                "M2. AI prototype",
+                "Does the solution work?",
+                "Recall = correctly found ÷ all errors",
                 "A tested prototype at a link",
               ],
-              ["M3. Pilot", "Does it help real people?", "A pilot report"],
+              [
+                "M3. Pilot",
+                "Does it help people?",
+                "Effect = (before − after) ÷ before",
+                "A pilot report",
+              ],
               [
                 "M4. Article",
-                "What new knowledge have you gained?",
+                "What new did we learn?",
+                "Contribution = metric with the component − without it",
                 "The skeleton of a research article",
               ],
               [
                 "M5. Startup",
                 "Who will pay for it?",
-                "A model, economics, a pitch and a 90-day plan",
+                "Value = time saved × frequency × hourly rate",
+                "A pitch and a 90-day plan",
               ],
             ],
           },
-          rule: "Each module hands the next one not an impression but a number written down in advance.",
           example:
-            "In the case, a maths teacher spends about 40 minutes marking a set of 10 works. Over the course this complaint travels the whole path: the measurement gives 43 minutes, the hypothesis 26, a prototype is tested on 20 solutions, a pilot with 12 teachers gives 28 minutes, and then comes an article on a pilot study and a calculation of what a private school will pay for it.",
+            "The course case is an AI assistant for a maths teacher: it finds the error in a student’s solution, names the cause and suggests the next task. Its numbers run through every module: hypothesis 43 → 26 minutes, prototype Recall 90%, a pilot with 12 teachers — 28 minutes, a subscription of 25,000 ₸ a month.",
         },
         {
-          h: "What a problem, a hypothesis, an MVP, a pilot and a contribution are",
+          h: "Step 1. M1. Problem: a person’s loss in numbers",
+          p: [
+            "A project starts not with technology but with a specific person’s loss. “An agent for teachers” is an idea for a solution; the problem is who loses what and how much. The numbers come from interviews about the last time it happened, not from plans for the future.",
+          ],
+          formula: "Problem = who + situation + what they lose + how much + how often",
           figure: {
             kind: "formula",
-            title: "The five results of the course",
-            parts: [
-              { label: "M1", value: "Problem Passport" },
-              { label: "M2", value: "Prototype" },
-              { label: "M3", value: "Pilot report" },
-              { label: "M4", value: "Article" },
-              { label: "M5", value: "Pitch and plan" },
-            ],
-          },
-          p: [
-            "The whole course rests on a few ideas. If you grasp them now, every later lesson will sharpen something familiar instead of introducing something new from scratch.",
-          ],
-          table: {
-            head: ["Term", "In plain words", "Where in the course"],
-            rows: [
-              [
-                "Problem",
-                "A specific person’s loss, with numbers: who, when, how much",
-                "Lessons 1–2",
-              ],
-              [
-                "Hypothesis",
-                "What will change, by how much, and when you will admit you were wrong",
-                "Lesson 3",
-              ],
-              [
-                "LLM",
-                "A model that continues text by probabilities rather than knowing facts",
-                "Lesson 4",
-              ],
-              [
-                "Coding agent",
-                "A program that writes code from your tasks; you are responsible",
-                "Lessons 7–8",
-              ],
-              ["MVP", "One end-to-end scenario, enough to test the hypothesis", "Lesson 9"],
-              [
-                "Golden set",
-                "Examples with answers known in advance, for an honest test",
-                "Lesson 10",
-              ],
-              ["Pilot", "Testing the benefit on real people by a protocol", "Lessons 13–14"],
-              [
-                "Contribution",
-                "New testable knowledge, not a description of the product",
-                "Lesson 15",
-              ],
-              [
-                "Unit economics",
-                "How much one customer brings in and how much they cost",
-                "Lesson 17",
-              ],
-            ],
-          },
-        },
-        {
-          h: "Where to start: the 5 steps of this lesson",
-          figure: {
-            kind: "route",
-            title: "The lesson’s route: 50 minutes of practice",
-            items: [
-              { title: "Problem and hypothesis", result: "2 lines with numbers", tag: "12 min" },
-              { title: "Agent", result: "A diagram: input, steps, human", tag: "12 min" },
-              { title: "Pilot", result: "Who, how many, what we measure", tag: "10 min" },
-              { title: "Contribution", result: "One sentence", tag: "6 min" },
-              { title: "Buyer", result: "Who pays and what proves demand", tag: "10 min" },
-            ],
-          },
-          p: [
-            "Each step of the lesson is one module of the course. First you read how the running case went through that module, then you write the same for your project. The result is a one-page draft that you will refine throughout the course.",
-          ],
-          table: {
-            head: ["Step", "Module", "What you do", "Time"],
-            rows: [
-              ["1", "M1", "Write down the problem and the hypothesis with numbers", "12 minutes"],
-              ["2", "M2", "Draw the agent and decide what it does on its own", "12 minutes"],
-              ["3", "M3", "Plan a test on people", "10 minutes"],
-              ["4", "M4", "Phrase the new knowledge the project will give", "6 minutes"],
-              ["5", "M5", "Name the buyer and the proof of demand", "10 minutes"],
-            ],
-          },
-          rule: "An empty cell in the plan is not a mistake but a question that the matching lesson will answer.",
-        },
-        {
-          h: "Step 1. M1: a real problem instead of an idea",
-          figure: {
-            kind: "formula",
-            title: "A problem is written so that it can be measured",
+            title: "The formula on the case",
             parts: [
               { label: "Who", value: "A maths teacher" },
-              { label: "When", value: "Marks written solutions" },
-              { label: "What they lose", value: "Time spent finding mistakes" },
-              { label: "How much", value: "40 minutes per 10 works" },
+              { label: "Situation", value: "Marking written solutions" },
+              { label: "What they lose", value: "Time spent finding errors" },
+              { label: "How much", value: "≈ 40 minutes per 10 works" },
               { label: "How often", value: "12 sets a week" },
             ],
           },
-          p: [
-            "Why: a project starts not with technology but with a specific person’s loss. The idea of an “agent for teachers” promises nothing until you know whose loss it cuts and by how much.",
-            "In M1 you find a problem in your profession and test it with interviews: you ask about the last time it happened, not about the future. Then you look for every way people cope today — from ready-made services to Excel, a colleague or doing nothing — and find the “white spot”: what matters to people and what the analogues don’t do.",
-          ],
           list: [
-            "A problem is written with numbers: who, when, what they lose, how much and how often.",
-            "Interviews are about past experience: at least 3 conversations with people who do this work themselves.",
-            "An analogue is any way of coping today; “there are no analogues” is not accepted without a search log.",
-            "A white spot is weak in every analogue, matters to people and is within your reach.",
+            "Interview at least 3 people who do this work themselves.",
+            "An analogue is any way of coping today: a service, Excel, a colleague, “doing nothing”.",
+            "White spot = matters to people + weak in every analogue + within your reach. It is the basis of novelty.",
           ],
-          rule: "Dropping a problem after the interviews is a good result: you won’t spend the course on a product nobody needs.",
           example:
-            "In the case, 3 interviews showed that marking a set takes about 40 minutes, and the root of the problem is a map of typical mistakes that is written down nowhere. Among 6 analogues there is no fast way that sees the cause of a mistake and doesn’t send students’ names outside. That is the white spot.",
+            "3 interviews: marking a set takes about 40 minutes, 12 sets a week, that is 8 hours a week. None of the 6 analogues names the cause of an error or keeps students’ names inside the school — that is the white spot.",
+          practice:
+            "Write your problem with the formula and work out the loss per week. Done when it has a person, a situation, a number and a frequency and no words “AI”, “agent” or “app”.",
         },
         {
-          h: "Step 1. M1: a hypothesis with numbers written in advance",
+          h: "Step 1. Hypothesis: numbers before the test",
+          p: [
+            "A hypothesis is a testable promise: which metric the solution will change, from what value and to what. The baseline is measured, not taken from interviews. The failure threshold is written down before the test, otherwise any result can be declared a success.",
+          ],
+          formula:
+            "We believe that [solution] for [whom] will change [metric] from [baseline] to [target] because [mechanism]. The hypothesis is wrong if [threshold].",
           figure: {
             kind: "outcomes",
-            title: "The verdict rule, written before the test",
+            title: "The case’s verdict rule, written before the test",
             items: [
               { title: "Confirmed", text: "≤ 26 minutes and misses ≤ 13%", tone: "go" },
               {
                 title: "Partial effect",
-                text: "27–34 minutes: target not reached",
+                text: "27–34 minutes: the target is not reached",
                 tone: "change",
               },
               { title: "Rejected", text: "> 34 minutes or misses > 13%", tone: "stop" },
             ],
           },
-          p: [
-            "Why: if the numbers appear after the experiment, any result can be called a success.",
-            "Lesson 3 turns the white spot into a novelty statement and a five-part hypothesis: the solution and who it is for, the metric, the baseline and the target, the mechanism, and the failure criterion. The baseline is not taken from interviews — it is measured.",
-          ],
-          rule: "A number written before the experiment is more honest than a number explained after it.",
           example:
-            "Measuring 2 teachers on 6 sets gave an average of 43 minutes (range 35–51) and 13% of mistake causes missed. Hypothesis: the assistant will cut marking from 43 to 26 minutes with no rise in misses; it is wrong if more than 34 minutes remain. All of this is the Problem Passport, 10 points.",
+            "Measured with 2 teachers on 6 sets: 43 minutes (range 35–51) and 13% of error causes missed. Hypothesis: the assistant will cut marking from 43 to 26 minutes because it marks the step and the cause of each error in advance; it is wrong if more than 34 minutes remain.",
+          practice:
+            "Write your hypothesis with the formula. No measurement yet — mark the baseline as an estimate and time 3–6 identical tasks before Lesson 3.",
         },
         {
-          h: "Step 2. M2: what the model can do and what the agent should be",
-          figure: {
-            kind: "cards",
-            title: "Four decisions about the model and the agent (Lessons 4–6)",
-            items: [
-              {
-                title: "Model",
-                text: "Picks a likely word, not a checked fact",
-                note: "Open every reference yourself",
-              },
-              {
-                title: "Workflow or agent",
-                text: "If the steps are known in advance, no agent is needed",
-                note: "The case’s MVP is a chain of steps",
-              },
-              {
-                title: "Tools",
-                text: "The model asks, the application acts",
-                note: "Sending a task — only by the teacher’s button",
-              },
-              {
-                title: "Risks",
-                text: "Text in the data is data, not a command",
-                note: "An attack through a solution’s text was repelled",
-              },
-            ],
-          },
+          h: "Step 2. M2. Design: the simplest thing that solves the problem",
           p: [
-            "Why: an LLM is at the heart of the prototype. If you don’t know its limits, it is easy to build a project on a confident fabrication.",
-            "An LLM continues text by probabilities: it can confidently invent a reference, agree with your mistake and answer the same request differently. So you start with the simplest design: if the steps are the same for every case, you need not an autonomous agent but a chain of steps (a workflow) in which the model is one of the steps.",
+            "An LLM continues text by probabilities: it can confidently make up a fact or a reference and agree with your mistake. So its answer is a draft that gets checked, and the design you choose is the simplest one.",
           ],
-          rule: "Do the simplest thing that solves the problem. An AI result is not checked until you have checked it.",
-          example:
-            "In the case the steps are the same for every solution, so the MVP is a chain: find the step with the mistake, name its cause using the map of 20 typical errors, suggest the next task. The whole map fits into the request, so RAG isn’t needed. Sending a task to a student is an irreversible action, and only the teacher’s button does it.",
-        },
-        {
-          h: "Step 2. M2: you build with a coding agent, and you are responsible",
-          figure: {
-            kind: "chain",
-            title: "The path of one change (Lessons 7–8)",
-            start: "A task for the agent",
-            end: "A link to the prototype",
-            items: ["Branch", "Pull request and diff", "Check by hand", "Merge or revert"],
-          },
-          p: [
-            "Why: you don’t need to program in this course. The coding agent writes the code, while you set tasks, read the changes and answer for the result.",
-            "Git is the safety net: the agent works in a separate branch, you look at the diff before the merge and roll the change back if it goes wrong. The project’s rules are written in AGENTS.md, the tasks in a MoSCoW backlog, and every task is a line in the delegation log.",
-          ],
-          list: [
-            "One task — one change that can be checked in 10 minutes.",
-            "The agent saying “done” is not a check: open the result and walk through the scenario.",
-            "Keys and passwords live only in environment variables on the server, never in the code or in a chat.",
-          ],
-          rule: "You delegate a task to the agent, not the responsibility.",
-        },
-        {
-          h: "Step 2. M2: MVP, testing, publication and defence",
+          formula: "Cost = price per call × calls per work × number of works",
           figure: {
             kind: "equation",
             title: "The cost of marking one set",
             caption:
-              "Prices are illustrative: write down the source and the date of every model price.",
+              "Prices are illustrative: record the source and the date of every model price.",
             ops: ["×", "×", "="],
             items: [
               { value: "$0.004", label: "one model call" },
@@ -286,25 +135,110 @@ export const m0: Module = {
               { value: "$0.08", label: "per set" },
             ],
           },
-          p: [
-            "Why: a successful demo proves nothing. You need numbers on a set of examples and thresholds written down before the run.",
-            "An MVP is one end-to-end scenario, not a cut-down version of everything you planned. It is tested on a golden set with known answers: Precision shows what share of what was found is correct, Recall what share of everything was found. Then the prototype is attacked, published at a link with the key only on the server, and you prepare a 7–10-minute defence.",
+          list: [
+            "The steps are the same in every case — you need a chain of steps (workflow). An agent is needed only if the next step depends on an intermediate result.",
+            "An irreversible action — send, delete, pay — is done only by a person’s button.",
+            "Only de-identified or synthetic data goes to the model.",
           ],
-          table: {
-            head: ["Lesson", "What you hand in", "Points"],
-            rows: [
-              ["8", "Backlog, AGENTS.md and the delegation log", "10"],
-              ["9", "MVP and the interim defence", "15"],
-              ["10", "Verification and testing report", "15"],
-              ["11", "Final prototype at a link", "25"],
-              ["12", "Defence and understanding of the architecture", "10"],
-            ],
-          },
           example:
-            "In the case, on a golden set of 20 synthetic solutions with 30 planted mistakes, the assistant correctly found 27: Recall 90%, Precision 84%. After the error map was corrected there were fewer false alarms, and all 7 red team attacks were repelled.",
+            "The marking steps are always the same, so the MVP is a workflow: a solution without a name → the step with the error → the cause from a map of 20 typical errors → the next task. The teacher sends the task to the student.",
+          practice:
+            "Draw your assistant as “input → 2–4 steps → result”, mark what the person decides and what data goes to the model, and work out the cost of one work.",
         },
         {
-          h: "Step 3. M3: the benefit for real people",
+          h: "Step 2. Build: the agent writes the code, you answer for it",
+          p: [
+            "You don’t need to program in this course: a coding agent writes the code from your tasks. Your job is to set the task, read the changes (diff) and check the result by hand.",
+          ],
+          formula: "Change = task → branch → diff → check by hand → merge or revert",
+          figure: {
+            kind: "chain",
+            title: "The path of one change",
+            start: "Task for the agent",
+            end: "Prototype at a link",
+            items: ["Branch", "Diff", "Check by hand", "Merge or revert"],
+          },
+          list: [
+            "Task = what to do + what not to touch + how to check it in 10 minutes.",
+            "“Done” from the agent is not a check: open the result and go through the scenario.",
+            "The API key lives in an environment variable on the server, never in the code or the chat.",
+          ],
+          example:
+            "The case’s task: “Add a ‘cause of error’ column to the marking table; don’t change the input; check it on 3 solutions from the golden set.” The agent worked in a branch, the diff had 3 files, the check passed — merge.",
+          practice:
+            "Write the first task for the coding agent for your prototype with the formula: what to do, what not to touch, how to check it in 10 minutes.",
+        },
+        {
+          h: "Step 2. Quality: numbers on the golden set",
+          p: [
+            "A successful demo proves nothing. Quality is measured on a golden set — examples whose answers are known in advance — and the main metric is chosen before the first run.",
+          ],
+          formula:
+            "Recall = correctly found ÷ all errors · Precision = correctly found ÷ all flagged",
+          figure: {
+            kind: "stats",
+            title: "Checking the case’s prototype",
+            items: [
+              {
+                value: "90%",
+                label: "Recall: 27 of the 30 planted errors found",
+                source: "27 ÷ 30",
+              },
+              {
+                value: "84%",
+                label: "Precision: 27 of the 32 flagged places are real errors",
+                source: "27 ÷ 32",
+              },
+              {
+                value: "7 of 7",
+                label: "red team attacks repelled",
+                source: "Text in the data is not a command",
+              },
+            ],
+          },
+          list: [
+            "Low Recall — the assistant misses errors; low Precision — it raises false alarms.",
+            "After the numbers, the prototype is attacked: text in the data is data, not a command.",
+          ],
+          example:
+            "The case’s golden set is 20 synthetic solutions with 30 planted errors. The main metric is Recall: a missed error costs more than an extra check.",
+          practice:
+            "Describe your golden set: how many examples, what the correct answer in them is and which metric is the main one — Recall or Precision.",
+        },
+        {
+          h: "Step 3. M3. Pilot: the protocol before the first participant",
+          p: [
+            "Tests prove that the system works, but not that it helps people. That is checked with people, by a protocol written before the first participant and not changed afterwards.",
+          ],
+          formula:
+            "Protocol = hypothesis from M1 + “before / after” design + 10–20 participants + metric + consent and dry run",
+          figure: {
+            kind: "formula",
+            title: "The case’s protocol",
+            parts: [
+              { label: "Hypothesis", value: "43 → 26 minutes, threshold 34" },
+              {
+                label: "Design",
+                value: "A set with and without the assistant, in alternating order",
+              },
+              { label: "Participants", value: "12 teachers from 3 schools" },
+              { label: "Metric", value: "Minutes per set and misses" },
+              { label: "Ethics", value: "Consent and a dry run with 1 teacher" },
+            ],
+          },
+          list: [
+            "Participants come from the target group, not only people you know.",
+            "The metric is measured the same way as the baseline in M1.",
+          ],
+          practice:
+            "Write your pilot protocol: who the participants are and how many, what the design is and what you measure.",
+        },
+        {
+          h: "Step 3. Result: the effect and a verdict by the rule",
+          p: [
+            "Every participant goes into the table, even the inconvenient ones. You count the mean with its spread, and the verdict comes from the rule written in M1, not from an impression.",
+          ],
+          formula: "Effect = (before − after) ÷ before",
           figure: {
             kind: "equation",
             title: "The case’s pilot: minutes per set for 12 teachers",
@@ -313,163 +247,210 @@ export const m0: Module = {
             items: [
               { value: "43 min", label: "without the assistant" },
               { value: "28 min", label: "with the assistant" },
-              { value: "15 min", label: "saved, or 35%" },
+              { value: "15 min", label: "saved: 15 ÷ 43 ≈ 35%" },
             ],
           },
-          p: [
-            "Why: good tests prove that the system works, but not that it helps people. That is tested only on people — by a protocol written down before the first participant.",
-            "Lesson 13 is the pilot design: the hypothesis from M1 unchanged, a “before / after” design with counterbalanced order, 10–20 participants from the target group, informed consent and a dry run on one person. Lesson 14 is honest analysis: every participant in the table, the mean with the range, a verdict by the rule from M1 and a conclusion no wider than the data.",
-          ],
-          rule: "The verdict is given by the rule written before the data, not by the mood after it.",
           example:
-            "In the case 12 teachers marked one set with the assistant and another without it: 43 minutes against 28. The 26-minute target wasn’t reached and the 34-minute threshold wasn’t exceeded — the verdict is “partial effect”. Interviews explained the gap: the teachers still reread the solutions because they didn’t yet trust the analysis.",
+            "28 minutes: the target of 26 is not reached and the threshold of 34 is not exceeded — the verdict is “partial effect”. Interviews explained the gap: teachers reread the solutions because they did not trust the marking yet.",
+          practice:
+            "Add the verdict rule to your protocol: at what numbers your hypothesis is confirmed, gives a partial effect or is rejected.",
         },
         {
-          h: "Step 4. M4: the result as a scholarly contribution",
+          h: "Step 4. M4. Contribution: knowledge, not a product",
+          p: [
+            "A working prototype is not yet science. A research contribution is new testable knowledge that stays true if you remove the product’s name. It is measured by ablation: switch off one component and see how far the metric falls.",
+          ],
+          formula: "Contribution of a component = metric with it − metric without it",
+          figure: {
+            kind: "equation",
+            title: "The case’s ablation: Recall on the golden set",
+            ops: ["−", "="],
+            items: [
+              { value: "90%", label: "with the error map" },
+              { value: "67%", label: "without the error map" },
+              { value: "23 pp", label: "contribution of the error map" },
+            ],
+          },
+          example:
+            "The case’s contribution: an explicit map of typical errors cuts marking time without more misses. The assistant’s name is removed from the sentence — the meaning stays.",
+          practice:
+            "Write your project’s contribution in one sentence without the product’s name and name the component you will switch off for the ablation.",
+        },
+        {
+          h: "Step 4. Article: built from what is already done",
+          p: [
+            "An article is not written from scratch: its sections are already in the course results. Start with a research question (RQ) and call the work what it is: 12 participants make a pilot study, not proof.",
+          ],
+          formula: "Article (IMRaD) = Introduction + Methods + Results + Discussion",
           figure: {
             kind: "formula",
-            title: "An article from what is already done (IMRaD)",
+            title: "Where the sections come from",
             parts: [
-              { label: "Introduction", value: "Problem Passport and analogues" },
-              { label: "Methods", value: "Pilot protocol" },
-              { label: "Results", value: "Pilot report" },
+              { label: "Introduction", value: "The problem passport and the analogues" },
+              { label: "Methods", value: "The pilot protocol" },
+              { label: "Results", value: "The pilot report" },
               { label: "Discussion", value: "Limitations and the next step" },
             ],
           },
-          p: [
-            "Why: a working prototype is not yet science. A contribution is new testable knowledge that stays true if you remove the product’s name.",
-            "Lesson 15 is the research track: a research question (RQ), a literature search by protocol, synthesis instead of retelling, ablation — switching off one component at a time — and an article skeleton in IMRaD. You won’t have to write from scratch: the sections are already in your course results.",
-          ],
-          rule: "12 participants make a pilot study, not proof of effectiveness. Call the work what it is.",
           example:
-            "The case’s question: how does an explicit map of typical mistakes affect marking time and the number of misses? Ablation answered with a number: without the error map, Recall on the golden set falls from 90% to 67%.",
+            "The case’s RQ: how does an explicit map of typical errors affect maths teachers’ marking time and number of misses?",
+          practice:
+            "Write your project’s RQ with the template: how does [component] affect [whose] [metric]?",
         },
         {
-          h: "Step 5. M5: who will pay and what to do next",
+          h: "Step 5. M5. Value in money for the one who pays",
+          p: [
+            "The user and the buyer are different roles: the teacher uses it, the school pays. The buyer is shown the value in money, and the price must be well below the value.",
+          ],
+          formula: "Value per month = time saved per work × works per month × hourly rate",
           figure: {
             kind: "equation",
-            title: "The assistant’s benefit for a private school per month",
+            title: "The assistant’s value for a private school per month",
             ops: ["×", "=", "×", "="],
             items: [
               { value: "15 min", label: "saved per set" },
               { value: "52", label: "sets a month" },
               { value: "13 h", label: "a month" },
               { value: "5,000 ₸", label: "cost of an hour" },
-              { value: "65,000 ₸", label: "benefit a month" },
+              { value: "65,000 ₸", label: "value per month" },
             ],
           },
-          p: [
-            "Why: a good product doesn’t sell itself. In a review of 111 failed startups, 35% found out too late that the market didn’t need their product.",
-            "M5 is the startup track: separate the user from the buyer, express the benefit in money, size the market bottom-up and work out the unit economics (LTV / CAC of at least 3), climb the ladder of evidence of demand, build a 3-minute pitch and a 90-day plan with stop criteria.",
-          ],
-          rule: "What counts is what people did, not what they said: a letter of intent weighs more than praise.",
           example:
-            "In the case the user is the teacher, but a private school pays: a subscription of 25,000 ₸ a month against a benefit of about 65,000 ₸. LTV / CAC = 4.4, but the market is 22.5 m ₸ a year: a small business, not a venture company, and an honest conclusion like that is a result too.",
+            "The subscription is 25,000 ₸ a month against a value of 65,000 ₸: the school gets 2.6 times more than it pays.",
+          practice:
+            "Name your project’s buyer, work out the value for them with your own numbers and set the price below the value.",
         },
         {
-          h: "Rules that apply throughout the course",
+          h: "Step 5. Economics and proof of demand",
+          p: [
+            "A business lives if a customer brings in clearly more than it costs to win them. Demand is proven by what people do, not by praise.",
+          ],
+          formula: "LTV = ARPU × margin × lifetime; LTV ÷ CAC ≥ 3",
           figure: {
-            kind: "contrast",
-            title: "How the course asks you to work with AI",
-            bad: "Don’t",
-            good: "Do",
-            rows: [
-              ["Paste real student data into a chat", "Only synthetic or de-identified data"],
-              [
-                "Keep an API key in the code or in a chat",
-                "The key lives in an environment variable on the server",
-              ],
-              [
-                "Take a model’s answer as fact",
-                "Check it against a source or on a set of examples",
-              ],
-              [
-                "Give the agent an irreversible action",
-                "Anything irreversible only by a human’s button",
-              ],
+            kind: "equation",
+            title: "The case’s LTV / CAC: aim for at least 3",
+            ops: ["÷", "="],
+            items: [
+              { value: "264,000 ₸", label: "LTV: 25,000 ₸ × 0.88 × 12 months" },
+              { value: "60,000 ₸", label: "CAC: winning one school" },
+              { value: "4.4", label: "pays back with room to spare" },
             ],
           },
-          p: [
-            "These rules are the same for every lesson and every project. They protect the people whose data passes through the prototype, your money and your reputation.",
-          ],
           list: [
-            "The agent gets access only to the repository it needs: least privilege.",
-            "Keep a log of your work with the agent and disclose your use of AI honestly.",
+            "The market is counted bottom-up: customers × price × 12 months.",
+            "The demand ladder: interview → waiting list → letter of intent → paid pilot.",
           ],
-          rule: "A human decides and is responsible. AI prepares a draft; you check it and accept it.",
+          example:
+            "The case’s market is 75 schools × 25,000 ₸ × 12 = 22.5 m ₸ a year: a small business, not a venture company, and an honest conclusion like that is a result too.",
+          practice:
+            "Choose one action that will prove demand for your project — a waiting list, a letter of intent or a paid pilot — and name who will take it.",
+        },
+        {
+          h: "Cheat sheet: 10 course formulas",
+          table: {
+            head: ["Formula", "How to calculate", "Case"],
+            rows: [
+              [
+                "Problem",
+                "who + situation + what they lose + how much + how often",
+                "maths teacher, ≈ 40 min per 10 works, 12 times a week",
+              ],
+              [
+                "Hypothesis",
+                "baseline → target, mechanism, failure threshold",
+                "43 → 26 minutes, threshold 34",
+              ],
+              ["Cost", "price per call × calls per work × works", "$0.004 × 2 × 10 = $0.08"],
+              ["Recall", "correctly found ÷ all errors", "27 ÷ 30 = 90%"],
+              ["Precision", "correctly found ÷ all flagged", "27 ÷ 32 ≈ 84%"],
+              ["Effect", "(before − after) ÷ before", "(43 − 28) ÷ 43 ≈ 35%"],
+              ["Contribution", "metric with the component − without it", "90% − 67% = 23 pp"],
+              [
+                "Value",
+                "time saved × frequency × hourly rate",
+                "13 h × 5,000 ₸ = 65,000 ₸ a month",
+              ],
+              ["LTV ÷ CAC", "ARPU × margin × lifetime ÷ CAC, at least 3", "264,000 ÷ 60,000 = 4.4"],
+              ["Market", "customers × price × 12 months", "75 × 25,000 ₸ × 12 = 22.5 m ₸"],
+            ],
+          },
+          rule: "A person decides and answers for it: AI prepares a draft, you check it.",
         },
       ],
       terms: [
         [
           "Problem",
-          "A specific person’s loss with numbers: who, when, what they lose, how much, how often",
+          "A specific person’s loss in numbers: who, in what situation, what they lose, how much, how often",
         ],
-        ["White spot", "What matters to people and what analogues don’t do; the basis of novelty"],
+        [
+          "White spot",
+          "Matters to people, weak in every analogue and within your reach; the basis of novelty",
+        ],
         [
           "Hypothesis",
-          "What will change and by how much, with a baseline, a target and a failure criterion",
+          "Metric, baseline, target, mechanism and failure threshold, written before the test",
         ],
-        ["Baseline", "The value of a metric before the solution, obtained by measurement"],
-        ["Workflow", "A chain of known steps in which the model is one of the steps"],
-        ["Coding agent", "A program that writes code from your tasks; you are responsible"],
-        ["MVP", "One end-to-end scenario for testing the hypothesis"],
-        [
-          "Precision / Recall",
-          "The share of correct among what was found / the share found among everything",
-        ],
-        ["Pilot", "Testing the benefit on real people by a protocol written in advance"],
-        ["Scholarly contribution", "New testable knowledge, not a description of the product"],
-        ["LTV / CAC", "A customer’s value over their whole lifetime / the cost of acquiring them"],
+        ["Baseline", "The value of the metric before the solution, obtained by measurement"],
+        ["Workflow", "A chain of known steps in which the model is one step"],
+        ["Coding agent", "A program that writes code from your tasks; you answer for it"],
+        ["Golden set", "Examples with answers known in advance, for an honest check"],
+        ["Recall / Precision", "Share found among all errors / share correct among those flagged"],
+        ["Pilot", "Testing the benefit with people by a protocol written in advance"],
+        ["Ablation", "Switching off one component to measure its contribution"],
+        ["IMRaD", "The structure of an article: Introduction, Methods, Results, Discussion"],
+        ["LTV / CAC", "What a customer brings over all time / what it costs to win them"],
       ],
       templates: [
         {
-          name: "A one-page project plan",
-          body: "Problem: [who] when [situation] loses [how much] [how often]\nHypothesis: [metric] from [baseline] to [target]; wrong if [failure threshold]\nAgent: input → [steps] → result; the human decides [what]\nData for the model: [what goes out and why it may be shared]\nPilot: [who, how many participants, what we measure]\nContribution: [new knowledge without the product’s name]\nBuyer: [who pays, how much, what action will prove demand]",
+          name: "One-page project plan",
+          body: "1. Problem: [who] in [situation] loses [how much] [how often]\n2. Hypothesis: [metric] from [baseline] to [target] because [mechanism]; wrong if [threshold]\n3. Diagram: input → [2–4 steps] → result; the person decides [what]; [what data] goes to the model\n4. Quality: a golden set of [N] examples; main metric — [Recall or Precision]\n5. Pilot: [who], [N] participants, [before / after] design, we measure [metric]; verdict: [rule]\n6. Contribution: [knowledge without the product’s name]; for the ablation we switch off [component]\n7. Buyer: [who pays]; value [amount] a month; price [amount]; demand will be proven by [action]",
         },
         {
-          name: "A five-part hypothesis",
-          body: "We believe that [solution] for [whom] will change [metric] from [baseline] to [target], because [mechanism]. The hypothesis is wrong if [failure threshold].",
+          name: "Hypothesis by the formula",
+          body: "We believe that [solution] for [whom] will change [metric] from [baseline] to [target] because [mechanism]. The hypothesis is wrong if [threshold].",
         },
         {
           name: "Prompt: find the weak spots of the plan",
-          body: "Here is my project plan: [plan]. Find its 3 weakest spots: where there are no numbers, where the solution was chosen in advance, where the conclusion is wider than the data. Don’t suggest new features and don’t praise the plan.",
+          body: "Here is my project plan: [plan]. Find its 3 weakest spots: where there are no numbers, where a number is not from a measurement, where a conclusion is wider than the data. Don’t suggest new features and don’t praise the plan.",
         },
       ],
       practice: {
-        title: "A one-page project plan",
+        title: "One-page project plan",
         minutes: 50,
         steps: [
-          "Step 1. Write the problem by the formula and the hypothesis: baseline, target and failure threshold. No measurement yet — mark the number as an estimate. (12 min)",
-          "Step 2. Draw the agent: input, 2–4 steps, result. Mark what the human decides and what data goes to the model. (12 min)",
-          "Step 3. Plan the pilot: who the participants are, how many and what you will measure. (10 min)",
-          "Step 4. Phrase the contribution in one sentence without the product’s name. (6 min)",
-          "Step 5. Name the buyer, the price and one action that will prove demand. (10 min)",
+          "Step 1. Problem and hypothesis by the formulas; a baseline without a measurement is marked as an estimate. (12 min)",
+          "Step 2. The “input → steps → result” diagram, the first task for the agent and the golden set. (15 min)",
+          "Step 3. The pilot protocol and the verdict rule. (10 min)",
+          "Step 4. The contribution in one sentence and the RQ. (5 min)",
+          "Step 5. Buyer, value in money, price and the action that will prove demand. (8 min)",
         ],
         deliverable:
-          "A one-page project plan: problem, hypothesis, agent diagram, pilot plan, contribution and buyer.",
+          "A one-page project plan: 7 lines built on the course formulas — from the problem to the buyer.",
       },
       homework: [
-        "Step 1. Talk to one person from your profession about the last time the problem cost them time, and write down their numbers.",
-        "Step 5. Mark in the plan which lesson of the course will fill each empty cell.",
+        "Step 1. Ask one person in your field about the last time the problem took their time, and write down their numbers: how much and how often.",
+        "Step 5. Mark every number in the plan: measured, estimated or empty — and which lesson of the course will fill the empty cell.",
       ],
       checklist: [
-        "The problem is written with numbers: who, when, how much, how often.",
-        "The hypothesis has a baseline, a target and a failure threshold.",
-        "The agent diagram shows what the model does and what the human decides.",
-        "Only de-identified or synthetic data goes to the model.",
-        "The pilot plan names the participants, their number and how you will measure.",
-        "The buyer is named, along with the action that will prove demand.",
+        "The problem is written with the formula: who, situation, what they lose, how much, how often.",
+        "The hypothesis has a baseline, a target, a mechanism and a failure threshold.",
+        "The diagram shows what the model does, what the person decides and what data goes to the model.",
+        "The golden set is described and the main quality metric is chosen.",
+        "The pilot protocol has participants, a design, a metric and a verdict rule.",
+        "The contribution is written without the product’s name, and there is an RQ.",
+        "The value is counted in money; the buyer, the price and the action that will prove demand are named.",
       ],
       mistakes: [
         "Starting with technology: “I’ll build an agent” without knowing whose loss it cuts.",
         "Taking the baseline from interviews instead of a measurement.",
-        "Building an autonomous agent where a chain of steps is enough.",
-        "Treating a successful demo as proof of benefit.",
+        "Making up the failure threshold after the data.",
+        "Building an autonomous agent where a workflow is enough.",
+        "Dividing the saving by the “after” value instead of “before” and getting an inflated effect.",
         "Confusing the user with the buyer and asking “how much would you pay?”.",
       ],
       quiz: [
         {
-          q: "Which interview question gets a fact rather than a polite answer?",
+          q: "Which interview question gives a number rather than a polite answer?",
           options: [
             "Would you use an AI assistant for marking works?",
             "How many minutes did your last marking of a set of works take?",
@@ -479,62 +460,50 @@ export const m0: Module = {
           why: "A question about the recent past gives a number. Questions about the future and about agreement collect politeness.",
         },
         {
-          q: "Why is the failure criterion written down before the experiment?",
-          options: [
-            "To make the result easier to explain later",
-            "So that no result can be called a success after the fact",
-            "The presentation template requires it",
-          ],
+          q: "The target is 26 minutes, the failure threshold is 34. The pilot showed 28 minutes, with misses no higher than 13%. What is the verdict?",
+          options: ["Hypothesis confirmed", "Partial effect", "Hypothesis rejected"],
           correct: 1,
-          why: "A threshold invented after the data gets fitted to the data.",
+          why: "The target is not reached, but the threshold is not exceeded: that is what the rule written in M1 decides.",
         },
         {
           q: "The marking steps are the same for every solution. What should the MVP be?",
           options: [
-            "An autonomous agent that chooses the steps itself",
-            "A chain of steps (a workflow) in which the model is one of the steps",
+            "An autonomous agent that chooses its own steps",
+            "A chain of steps (workflow) in which the model is one step",
             "Several agents that argue with each other",
           ],
           correct: 1,
           why: "If the path is known in advance, a workflow is simpler, cheaper and more reliable. An agent is needed when the next step depends on an intermediate result.",
         },
         {
-          q: "The coding agent reports: “Done, everything works.” What next?",
-          options: [
-            "Merge at once: the agent checked it itself",
-            "Look at the diff and walk through the scenario by hand",
-            "Ask the agent to confirm once more",
-          ],
-          correct: 1,
-          why: "The agent’s words are not a check. You are responsible for the result.",
+          q: "The set has 30 planted errors. The assistant flagged 32 places, 27 of them correctly. What is Recall?",
+          options: ["90%", "84%", "27%"],
+          correct: 0,
+          why: "Recall = correctly found ÷ all errors = 27 ÷ 30 = 90%. 27 ÷ 32 ≈ 84% is Precision.",
         },
         {
-          q: "A set has 30 planted mistakes. The assistant flagged 32 places, 27 of them correctly. What is Recall?",
-          options: ["84%", "90%", "27%"],
+          q: "Marking took 43 minutes without the assistant and 28 with it. What is the effect?",
+          options: ["15%", "35%", "54%"],
           correct: 1,
-          why: "Recall is what was found among everything: 27 / 30 = 90%. Precision is what is correct among what was found: 27 / 32 = 84%.",
+          why: "Effect = (43 − 28) ÷ 43 ≈ 35%. You divide by the “before” value: 15 ÷ 28 ≈ 54% is the baseline mistake.",
         },
         {
-          q: "The target is 26 minutes, the failure threshold 34. The pilot showed 28 minutes with misses no higher than 13%. What is the verdict?",
-          options: ["The hypothesis is confirmed", "Partial effect", "The hypothesis is rejected"],
-          correct: 1,
-          why: "The target wasn’t reached, but the threshold wasn’t exceeded: that is what the rule written in M1 decides.",
+          q: "Recall with the error map is 90%, without it 67%. What is the error map’s contribution?",
+          options: ["67 pp", "157%", "23 pp"],
+          correct: 2,
+          why: "Contribution = metric with the component − without it: 90 − 67 = 23 percentage points.",
         },
         {
-          q: "Which of these is a scholarly contribution rather than a description of a product?",
-          options: [
-            "We built a convenient AI assistant for teachers",
-            "An explicit map of typical mistakes cuts marking time with no rise in misses",
-            "Our assistant works in Russian and Kazakh",
-          ],
-          correct: 1,
-          why: "A contribution stays true without the product’s name: it is knowledge that can be tested.",
+          q: "The saving is 15 minutes per set, 52 sets a month, a teacher’s hour costs 5,000 ₸. What is the value per month?",
+          options: ["65,000 ₸", "260,000 ₸", "3,900,000 ₸"],
+          correct: 0,
+          why: "15 × 52 = 780 minutes = 13 hours; 13 × 5,000 ₸ = 65,000 ₸. Convert minutes to hours first.",
         },
         {
           q: "What proves demand most strongly?",
           options: [
             "Praise at a presentation",
-            "A promise: “we’ll definitely buy it”",
+            "A promise: “we’ll definitely buy”",
             "A signed letter of intent or a paid pilot",
           ],
           correct: 2,

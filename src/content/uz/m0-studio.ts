@@ -8,105 +8,138 @@ export const m0Studio: Record<string, StudioStep[]> = {
       example: [
         [
           "Muammo",
-          "Matematika oʻqituvchisi 10 ta ishdan iborat toʻplamni tahlil qilishga taxminan 40 daqiqa sarflaydi, haftasiga 12 ta toʻplam (3 ta intervyu).",
+          "Matematika oʻqituvchisi 10 ta ishdan iborat toʻplamni tahlil qilganda xatolarni qidirishga taxminan 40 daqiqa sarflaydi, haftasiga 12 ta toʻplam.",
         ],
         [
           "Gipoteza",
-          "Yordamchi oʻtkazib yuborishlarni koʻpaytirmasdan tahlilni 43 daqiqadan 26 daqiqaga qisqartiradi; agar 34 daqiqadan koʻp qolsa, gipoteza notoʻgʻri.",
+          "Yordamchi tahlilni 43 daqiqadan 26 daqiqagacha qisqartiradi, chunki xatoning qadami va sababini oldindan belgilaydi; 34 daqiqadan koʻp boʻlsa, notoʻgʻri.",
         ],
       ],
       fields: [
         {
           id: "problem",
           label: "Muammo",
-          hint: "Kim → qachon → nimani yoʻqotadi → qancha → qanchalik tez-tez",
+          hint: "Kim + vaziyat + nimani yoʻqotadi + qancha + qanchalik tez-tez",
         },
         {
           id: "hypothesis",
           label: "Gipoteza",
-          hint: "Metrika: baza → maqsad va xato qilganingizni tan oladigan chegara",
+          hint: "Metrika: baza → maqsad, mexanizm va rad etish mezoni",
         },
       ],
     },
     {
       example: [
-        ["Kirish", "Oʻquvchi yechimining ismi va sinfi koʻrsatilmagan matni."],
         [
-          "Qadamlar",
-          "Xatoli qadamni topish → xatolar xaritasi boʻyicha sababini aytish → keyingi topshiriqni taklif qilish.",
+          "Sxema",
+          "Ismsiz yechim → xatoli qadam → 20 ta xato xaritasi boʻyicha sabab → keyingi topshiriq; oʻqituvchi yuboradi.",
         ],
         [
-          "Inson hal qiladi",
-          "Oʻqituvchi tahlilni tekshiradi va topshiriqni oʻquvchiga oʻzi yuboradi.",
+          "Agentga topshiriq",
+          "«„Xato sababi“ ustunini qoʻsh; kirishni oʻzgartirma; oltin toʻplamdagi 3 ta yechimda tekshir».",
+        ],
+        [
+          "Sifat",
+          "20 ta sintetik yechim, 30 ta xato; asosiy metrika — Recall: 90%, Precision 84%.",
         ],
       ],
       fields: [
         {
           id: "steps",
-          label: "Yordamchi nima qiladi",
-          hint: "Kirish → 2–4 qadam → natija. Qadamlar har safar bir xil boʻlsa, bu workflow",
-        },
-        {
-          id: "human",
-          label: "Inson nimani hal qiladi",
-          hint: "Qaytarib boʻlmaydigan harakatlar va yakuniy qarorlar — faqat inson tugmasi bilan",
+          label: "Yordamchi sxemasi",
+          hint: "Kirish → 2–4 qadam → natija; inson nimani hal qiladi",
         },
         {
           id: "data",
-          label: "Modelga qanday maʼlumotlar beriladi",
+          label: "Modelga qanday maʼlumotlar ketadi",
           hint: "Faqat anonimlashtirilgan yoki sintetik",
+        },
+        {
+          id: "task",
+          label: "Ishlab chiqish agentiga birinchi topshiriq",
+          hint: "Nima qilish + nimaga tegmaslik + 10 daqiqada qanday tekshirish",
+        },
+        {
+          id: "quality",
+          label: "Oltin toʻplam va asosiy metrika",
+          hint: "Nechta misol, qaysi javob toʻgʻri; Recall yoki Precision",
         },
       ],
     },
     {
       example: [
-        ["Ishtirokchilar", "Uchta maktabdan 12 nafar matematika oʻqituvchisi."],
-        ["Sxema", "Bitta toʻplam yordamchi bilan, boshqasi usiz; tartib almashlab turiladi."],
+        ["Ishtirokchilar", "3 ta maktabdan 12 matematika oʻqituvchisi; 1 oʻqituvchida pilot."],
         [
-          "Nimani oʻlchaymiz",
-          "Bitta toʻplamga ketgan daqiqalar va oʻtkazib yuborilgan xato sabablari.",
+          "Sxema va metrika",
+          "Yordamchi bilan va usiz toʻplam, tartib almashadi; toʻplamga ketgan daqiqalar va oʻtkazib yuborishlar.",
+        ],
+        [
+          "Hukm",
+          "43 → 28 daqiqa, samara ≈ 35%: 26 daqiqalik maqsadga erishilmadi, 34 mezonidan oshilmadi.",
         ],
       ],
       fields: [
         {
           id: "people",
           label: "Ishtirokchilar kim va nechta",
-          hint: "Faqat tanishlar emas, maqsadli guruhdan 10–20 kishi",
+          hint: "Maqsadli guruhdan 10–20 kishi, faqat tanishlar emas",
         },
         {
           id: "measure",
-          label: "Nimani va qanday oʻlchaysiz",
-          hint: "Gipotezadagi metrikani — bazani oʻlchagan usulda",
+          label: "Sxema va metrika",
+          hint: "«Oldin / keyin»; metrika baza qanday oʻlchangan boʻlsa, shunday oʻlchanadi",
+        },
+        {
+          id: "verdict",
+          label: "Hukm qoidasi",
+          hint: "Qaysi raqamlarda gipoteza tasdiqlanadi, qisman tasdiqlanadi, rad etiladi",
         },
       ],
     },
     {
       example: [
         [
-          "Ilmiy hissa",
-          "Tipik xatolarning aniq xaritasi oʻtkazib yuborishlarni koʻpaytirmasdan tahlil vaqtini qisqartiradi.",
+          "Hissa",
+          "Tipik xatolarning aniq xaritasi oʻtkazib yuborishlarni oshirmasdan tahlil vaqtini qisqartiradi.",
         ],
-        ["Tekshiruv", "Xatolar xaritasisiz oltin toʻplamdagi Recall 90% dan 67% ga tushadi."],
+        ["Ablyatsiya", "Xatolar xaritasisiz Recall 90% dan 67% gacha tushadi: hissa — 23 f. p."],
+        [
+          "RQ",
+          "Xatolarning aniq xaritasi matematika oʻqituvchilarining tahlil vaqti va oʻtkazib yuborishlariga qanday taʼsir qiladi?",
+        ],
       ],
       fields: [
         {
           id: "contribution",
-          label: "Ilmiy hissa bitta jumlada",
-          hint: "Mahsulot nomini olib tashlang: maʼno saqlanib qolishi kerak",
+          label: "Bitta jumlada hissa",
+          hint: "Mahsulot nomisiz; ablyatsiya uchun qaysi komponentni oʻchirasiz",
+        },
+        {
+          id: "rq",
+          label: "Tadqiqot savoli (RQ)",
+          hint: "[Komponent] [kimning] [metrika]siga qanday taʼsir qiladi?",
         },
       ],
     },
     {
       example: [
         ["Xaridor", "Xususiy maktab; foydalanuvchi — oʻqituvchi."],
-        ["Foyda va narx", "25 000 ₸ obuna evaziga oyiga taxminan 65 000 ₸ foyda."],
-        ["Talab dalili", "Maktabning niyat xati."],
+        [
+          "Foyda va narx",
+          "15 daq × 52 toʻplam = 13 soat × 5 000 ₸ = oyiga 65 000 ₸; obuna 25 000 ₸.",
+        ],
+        ["Talab", "Maktabning niyat xati."],
       ],
       fields: [
         {
           id: "buyer",
-          label: "Kim va nima uchun toʻlaydi",
+          label: "Kim toʻlaydi",
           hint: "Foydalanuvchi va xaridor turli odamlar boʻlishi mumkin",
+        },
+        {
+          id: "value",
+          label: "Puldagi foyda va narx",
+          hint: "Tejash × chastota × soat narxi; narx foydadan past",
         },
         {
           id: "proof",

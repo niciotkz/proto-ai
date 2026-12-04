@@ -120,6 +120,8 @@ describe.each(translations)("%s translation", (locale) => {
       rows: block.table?.rows.map((row) => row.length),
       rule: Boolean(block.rule),
       example: Boolean(block.example),
+      formula: Boolean(block.formula),
+      practice: Boolean(block.practice),
       widget: block.widget,
       figure: block.figure && figureShape(block.figure),
     })),

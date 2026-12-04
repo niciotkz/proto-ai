@@ -3,9 +3,24 @@
 // made for a lesson: a title, a headline number, points, a route of steps, a comparison, a formula,
 // scores, a timeline, a chain of "why", a quote, three outcomes, the tasks and a summary; then a
 // filled card, a calculation, kinds side by side, a search funnel, a matrix, three overlapping
-// conditions, a claim with its evidence, the odds of what comes next and ideas inside one another.
+// conditions, a claim with its evidence, the odds of what comes next and ideas inside one another;
+// and, for the dense deck of lesson 0, one idea in full (theory, formulas worked on the case and
+// the practice) and a table.
 // Sizes follow the deck's unit (--u), so a slide fits the page and a projector alike.
-import { ArrowRight, Check, Flag, Home, Lightbulb, Quote, School, Target, X } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Flag,
+  Home,
+  Lightbulb,
+  PencilLine,
+  Quote,
+  School,
+  Sigma,
+  Target,
+  X,
+} from "lucide-react";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { at, chip, panel } from "@/components/lms/deck-parts";
@@ -15,6 +30,8 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const lessonKinds = new Set<string>([
+  "brief",
+  "table",
   "lesson-title",
   "stat",
   "points",
@@ -38,6 +55,18 @@ const lessonKinds = new Set<string>([
   "bars",
   "nest",
 ]);
+
+// The dense slides of lesson 0 (brief, table) hold more text than the others: their text may get
+// a little smaller than small text on a narrow deck, and their panels are padded more tightly.
+const denseText = "text-[clamp(0.72rem,calc(var(--u)*1.12),1.6rem)] leading-[1.35]";
+const densePanel =
+  "rounded-2xl border border-deck-line p-[clamp(0.7rem,calc(var(--u)*1.2),1.8rem)]";
+
+// The label over a panel of a dense slide: an icon and a word.
+const panelLabel = cn(
+  denseText,
+  "flex items-center gap-[0.5em] font-semibold uppercase tracking-[0.08em] text-deck-accent",
+);
 
 // The colours of the matrix marks: good, partly, poor and could not check.
 const markClass: Readonly<Record<DeckMark, string>> = {
@@ -180,6 +209,161 @@ function LessonSlide({ slide }: { slide: DeckLessonSlide }) {
   const rule = (text: string | undefined) => text && <Banner label={deck.rule}>{text}</Banner>;
 
   switch (slide.kind) {
+    case "brief":
+      // Theory and formula side by side, the practice for one's own project in the dark line below:
+      // one idea of the lesson in full, readable without the lecturer.
+      return (
+        <Frame
+          slide={slide}
+          footer={
+            <section
+              className={cn(
+                denseText,
+                "deck-rise grid gap-x-[1.4em] gap-y-[0.4em] rounded-2xl bg-deck-ink px-[1.1em] py-[0.6em] text-deck-bg @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+              )}
+              style={at(3)}
+            >
+              <div className="min-w-0">
+                <p className="flex items-center gap-[0.5em] font-semibold uppercase tracking-[0.08em] text-deck-glow">
+                  <PencilLine className="size-[1.1em]" />
+                  {deck.practice}
+                </p>
+                <ol className="mt-[0.3em] space-y-[0.2em]">
+                  {slide.practice.map((item, i) => (
+                    <li key={item} className="flex gap-[0.5em]">
+                      <span className="font-display font-bold text-deck-glow">{i + 1}.</span>
+                      <span className="min-w-0">{item}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <p className="flex gap-[0.5em] self-center">
+                <Check
+                  aria-hidden
+                  className="mt-[0.15em] size-[1.1em] shrink-0 text-deck-glow"
+                  strokeWidth={3}
+                />
+                <span>
+                  <span className="font-semibold text-deck-glow">{deck.done}:</span> {slide.done}
+                </span>
+              </p>
+            </section>
+          }
+        >
+          <div className="deck-gap grid @3xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <section className={cn(densePanel, "deck-rise bg-deck-card")} style={at(1)}>
+              <p className={panelLabel}>
+                <BookOpen className="size-[1.1em]" />
+                {deck.theory}
+              </p>
+              <ul className={cn(denseText, "mt-[0.45em] space-y-[0.35em]")}>
+                {slide.theory.map((point) => (
+                  <li key={point} className="flex gap-[0.55em]">
+                    <span
+                      aria-hidden
+                      className="mt-[0.5em] size-[0.42em] shrink-0 rounded-full bg-deck-accent"
+                    />
+                    <span className="min-w-0">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section
+              className={cn(densePanel, "deck-rise border-2 border-deck-accent/40 bg-deck-card")}
+              style={at(2)}
+            >
+              <p className={panelLabel}>
+                <Sigma className="size-[1.1em]" />
+                {deck.formula}
+              </p>
+              <ul className="mt-[0.45em] space-y-[0.5em]">
+                {slide.formulas.map((item) => (
+                  <li key={item.formula}>
+                    <p className="font-display text-[clamp(0.82rem,calc(var(--u)*1.32),2rem)] font-semibold leading-snug">
+                      {item.formula}
+                    </p>
+                    <p
+                      className={cn(
+                        denseText,
+                        "mt-[0.2em] w-fit max-w-full rounded-lg bg-deck-accent/10 px-[0.55em] py-[0.1em] font-semibold tabular-nums text-deck-accent",
+                      )}
+                    >
+                      <span className="font-medium text-deck-muted">{deck.onCase}</span> {item.case}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              {slide.example && (
+                <p className={cn(denseText, "mt-[0.5em] flex gap-[0.5em] text-deck-muted")}>
+                  <Lightbulb className="mt-[0.15em] size-[1.05em] shrink-0 text-deck-accent" />
+                  {slide.example}
+                </p>
+              )}
+            </section>
+          </div>
+        </Frame>
+      );
+
+    case "table":
+      // A table holds more text than a slide, so its cells may get a little smaller than small
+      // text on a narrow deck.
+      return (
+        <Frame slide={slide} footer={rule(slide.rule)}>
+          <div
+            className={cn(panel, "deck-rise overflow-x-auto bg-deck-card px-0 py-[0.25em]")}
+            style={at(1)}
+          >
+            <table className={cn(denseText, "w-full min-w-[36rem] border-collapse text-left")}>
+              <thead>
+                <tr className="border-b border-deck-line">
+                  {slide.head.map((cell, c) => (
+                    <th
+                      key={cell}
+                      scope="col"
+                      className={cn(
+                        "px-[0.8em] py-[0.45em] text-[0.85em] font-semibold uppercase tracking-[0.05em]",
+                        c === slide.accent ? "text-deck-accent" : "text-deck-muted",
+                      )}
+                    >
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-deck-line">
+                {slide.rows.map((row) => (
+                  <tr key={row[0]}>
+                    {row.map((cell, c) =>
+                      c === 0 ? (
+                        <th
+                          key={c}
+                          scope="row"
+                          className="px-[0.8em] py-[0.4em] align-top font-display font-semibold"
+                        >
+                          {cell}
+                        </th>
+                      ) : (
+                        <td
+                          key={c}
+                          className={cn(
+                            "px-[0.8em] py-[0.4em] align-top",
+                            c === slide.accent
+                              ? "font-semibold text-deck-accent"
+                              : "text-deck-ink/85",
+                          )}
+                        >
+                          {cell}
+                        </td>
+                      ),
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Frame>
+      );
+
     case "lesson-title":
       return (
         <div className="deck-slide deck-pad relative flex flex-1 flex-col justify-center">

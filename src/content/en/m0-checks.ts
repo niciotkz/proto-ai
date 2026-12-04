@@ -4,54 +4,42 @@ import type { QuizItem } from "../types";
 export const m0Checks: Record<string, QuizItem[]> = {
   "m0-l1": [
     {
-      q: "Where does the baseline for a hypothesis come from?",
+      q: "Where does the baseline of a hypothesis come from?",
       options: [
         "From interviews: “about 40 minutes”",
         "From a measurement: timing several identical tasks",
         "From the analogues’ advertising",
       ],
       correct: 1,
-      why: "A number from an interview is an estimate from someone’s words. A baseline comes from a measurement: in the case it was 43 minutes instead of 40.",
+      why: "A number from an interview is a spoken estimate. The baseline comes from a measurement: in the case it gave 43 minutes instead of 40.",
     },
     {
-      q: "Which of the assistant’s actions happens only at a human’s button?",
-      options: [
-        "Finding the step with a mistake in a solution",
-        "Sending a task to a student",
-        "Showing the teacher the marking table",
-      ],
+      q: "The assistant flagged 20 places, 18 of them correctly, and the set has 24 errors in all. What is Recall?",
+      options: ["75%", "90%", "83%"],
+      correct: 0,
+      why: "Recall = correctly found ÷ all errors = 18 ÷ 24 = 75%. 18 ÷ 20 = 90% is Precision.",
+    },
+    {
+      q: "A task took 40 minutes without the assistant and 30 with it. What is the effect?",
+      options: ["10%", "25%", "33%"],
       correct: 1,
-      why: "Sending can’t be undone. The system may read and show things on its own, but only a human does what is irreversible.",
+      why: "Effect = (40 − 30) ÷ 40 = 25%. You divide by the “before” value: 10 ÷ 30 ≈ 33% is the baseline mistake.",
     },
     {
-      q: "Why is the pilot protocol fixed before the first participant?",
-      options: [
-        "So as not to forget the plan",
-        "So that the hypothesis and the criteria can’t be fitted to the data",
-        "The personal data law requires it",
-      ],
-      correct: 1,
-      why: "Anything decided after the first participant is already fitting.",
-    },
-    {
-      q: "How do you check that a sentence is a scholarly contribution and not a product description?",
+      q: "How do you check that a sentence is a research contribution and not a product description?",
       options: [
         "Add the prototype’s name to it",
-        "Remove the prototype’s name from it: the meaning should remain",
-        "Cut it down to five words",
+        "Remove the prototype’s name from it: the meaning must stay",
+        "Shorten it to five words",
       ],
       correct: 1,
-      why: "If the meaning remains without the product’s name, it is knowledge that can be tested.",
+      why: "If the meaning stays without the product’s name, it is knowledge that can be tested.",
     },
     {
-      q: "Who is the buyer in the running case?",
-      options: [
-        "The student whose solutions are marked",
-        "The teacher who uses the assistant",
-        "The private school that pays for the subscription",
-      ],
-      correct: 2,
-      why: "The user and the buyer are different roles: the teacher uses it, and the school pays.",
+      q: "The saving is 30 minutes per work, 20 works a month, an hour costs 3,000 ₸. What is the value per month?",
+      options: ["30,000 ₸", "60,000 ₸", "1,800,000 ₸"],
+      correct: 0,
+      why: "30 × 20 = 600 minutes = 10 hours; 10 × 3,000 ₸ = 30,000 ₸. Forget to turn minutes into hours and you get 1,800,000 ₸.",
     },
   ],
 };

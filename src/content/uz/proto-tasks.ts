@@ -5,21 +5,21 @@ import type { ProtoTasks } from "../proto-tasks";
 export const protoTasks: ProtoTasks = {
   "m0-l1": {
     order: {
-      task: "Loyiha bosqichlarini kurs ularni bosib oʻtadigan tartibda joylashtiring.",
+      task: "Loyiha qadamlarini kurs ularni oʻtadigan tartibda joylashtiring.",
       lines: [
-        "Muammoni topish va uni intervyu bilan tekshirish",
-        "Analoglar va oq dogʻni topish",
-        "Bazani oʻlchash va rad etish chegarasi bor gipotezani yozish",
-        "Ishlab chiqish agenti bilan MVP qurish",
-        "Prototipni oltin toʻplamda va hujumlar bilan tekshirish",
-        "Real odamlar bilan aprobatsiya oʻtkazish",
-        "Oldindan yozilgan qoida boʻyicha hukm chiqarish",
-        "Maqola yozish yoki iqtisodiyotni hisoblab, pitch tuzish",
+        "Muammoni formula boʻyicha yozish va intervyu bilan tekshirish",
+        "Bazani oʻlchash va rad etish mezoni bor gipotezani yozish",
+        "Ishlab chiqish agenti bilan workflow yigʻish",
+        "Oltin toʻplamda Recall va Precision ni hisoblash",
+        "10–20 kishi bilan protokol boʻyicha aprobatsiya oʻtkazish",
+        "Samarani hisoblash va qoida boʻyicha hukm chiqarish",
+        "Hissani ablyatsiya bilan oʻlchash va IMRaD boʻyicha maqola yigʻish",
+        "Foyda va LTV / CAC ni hisoblash, niyat xatini olish",
       ],
     },
     tasks: [
       {
-        task: "Gʻoyani muammo sifatida qayta yozing: kim, qanday vaziyatda, nimani yoʻqotadi, qancha va qanchalik tez-tez.",
+        task: "Gʻoyani formula boʻyicha muammo sifatida qayta yozing: kim + vaziyat + nimani yoʻqotadi + qancha + qanchalik tez-tez.",
         hint: "Gʻoya yechimni nomlaydi («SI-agent», «ilova»), muammo esa aniq bir odamning yoʻqotishini. Daqiqalar va qanchalik tez-tez takrorlanishini qoʻshing.",
         starter: "Oʻqituvchilarga ishlarni tekshirishda yordam beradigan SI-agent kerak.",
         sample:
@@ -33,17 +33,16 @@ export const protoTasks: ProtoTasks = {
         ],
       },
       {
-        task: "Besh qismli gipotezani yozing: yechim va adresat, metrika, baza va maqsad, mexanizm va rad etish chegarasi.",
-        hint: "Bazasi va chegarasi boʻlmagan gipotezani rad etib boʻlmaydi. «Biz ishonamizki» deb boshlang va gipoteza notoʻgʻri boʻladigan shart bilan tugating.",
-        starter: "Bizning agentimiz oʻqituvchilarning koʻp vaqtini tejaydi.",
-        sample:
-          "Biz ishonamizki, matematika oʻqituvchilari uchun yechimlarni tahlil qiluvchi yordamchi toʻplam tahlilini 43 daqiqadan 26 daqiqagacha qisqartiradi, chunki u qadam va xato sababini oldindan belgilaydi. Agar 34 daqiqadan koʻp qolsa, gipoteza notoʻgʻri.",
+        task: "Kurs formulalari boʻyicha Recall, Precision va samarani hisoblang. Toʻplam: 30 ta xato kiritilgan, yordamchi 32 ta joyni koʻrsatdi, ulardan 27 tasi toʻgʻri. Tahlil: yordamchisiz 43 daqiqa, yordamchi bilan — 28.",
+        hint: "Recall = toʻgʻri topilgan ÷ barcha xatolar; Precision = toʻgʻri topilgan ÷ barcha koʻrsatilgan; samara = (oldin − keyin) ÷ oldin. Har bir hisobni raqamlar bilan yozing.",
+        starter:
+          "Yordamchi deyarli barcha xatolarni topadi va oʻqituvchi vaqtini sezilarli tejaydi.",
+        sample: "Recall = 27 ÷ 30 = 90%. Precision = 27 ÷ 32 ≈ 84%. Samara = (43 − 28) ÷ 43 ≈ 35%.",
         rules: [
-          { starts: ["biz"] },
-          { all: ["43", "26", "34"] },
-          { any: ["chunki", "sababli", "tufayli"] },
-          { any: ["notoʻgʻri", "rad etiladi"] },
-          { words: [20, 70] },
+          { all: ["recall", "precision"] },
+          { all: ["27", "30", "32", "43", "28"] },
+          { all: ["90", "84", "35"] },
+          { words: [12, 60] },
         ],
       },
     ],

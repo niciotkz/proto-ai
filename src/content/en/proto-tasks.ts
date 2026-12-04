@@ -6,21 +6,21 @@ import type { ProtoTasks } from "../proto-tasks";
 export const protoTasks: ProtoTasks = {
   "m0-l1": {
     order: {
-      task: "Put the stages of a project in the order the course goes through them.",
+      task: "Put the project steps in the order the course goes through them.",
       lines: [
-        "Find a problem and test it with interviews",
-        "Find the analogues and the white spot",
+        "Write the problem with the formula and test it with interviews",
         "Measure the baseline and write a hypothesis with a failure threshold",
-        "Build an MVP with a coding agent",
-        "Test the prototype on a golden set and with attacks",
-        "Run a pilot with real people",
-        "Give a verdict by the rule written in advance",
-        "Write an article or work out the economics and build a pitch",
+        "Build the workflow with a coding agent",
+        "Calculate Recall and Precision on the golden set",
+        "Run a pilot with 10–20 people by the protocol",
+        "Calculate the effect and give a verdict by the rule",
+        "Measure the contribution by ablation and assemble an IMRaD article",
+        "Calculate the value and LTV / CAC, get a letter of intent",
       ],
     },
     tasks: [
       {
-        task: "Rewrite the idea as a problem: who, in what situation, what they lose, how much and how often.",
+        task: "Rewrite the idea as a problem with the formula: who + situation + what they lose + how much + how often.",
         hint: "An idea names a solution (“an AI agent”, “an app”), while a problem names a specific person’s loss. Add minutes and how often it happens.",
         starter: "We need an AI agent that will help teachers check works.",
         sample:
@@ -34,17 +34,15 @@ export const protoTasks: ProtoTasks = {
         ],
       },
       {
-        task: "Write a five-part hypothesis: the solution and who it is for, the metric, the baseline and the target, the mechanism and the failure threshold.",
-        hint: "Without a baseline and a threshold a hypothesis can’t be refuted. Start with “We believe that” and end with the condition under which the hypothesis is wrong.",
-        starter: "Our agent will save teachers a lot of time.",
-        sample:
-          "We believe that a solution-marking assistant for maths teachers will cut marking a set from 43 to 26 minutes, because it marks the step and the cause of the mistake in advance. The hypothesis is wrong if more than 34 minutes remain.",
+        task: "Calculate Recall, Precision and the effect with the course formulas. The set: 30 planted errors, the assistant flagged 32 places, 27 of them correctly. Marking: 43 minutes without the assistant, 28 with it.",
+        hint: "Recall = correctly found ÷ all errors; Precision = correctly found ÷ all flagged; effect = (before − after) ÷ before. Write every calculation out in numbers.",
+        starter: "The assistant finds almost all errors and saves the teacher a lot of time.",
+        sample: "Recall = 27 ÷ 30 = 90%. Precision = 27 ÷ 32 ≈ 84%. Effect = (43 − 28) ÷ 43 ≈ 35%.",
         rules: [
-          { starts: ["we"] },
-          { all: ["43", "26", "34"] },
-          { any: ["because", "since", "due to"] },
-          { any: ["wrong", "rejected", "refuted"] },
-          { words: [20, 70] },
+          { all: ["recall", "precision"] },
+          { all: ["27", "30", "32", "43", "28"] },
+          { all: ["90", "84", "35"] },
+          { words: [12, 60] },
         ],
       },
     ],
