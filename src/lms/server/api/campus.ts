@@ -261,6 +261,16 @@ export const campusApi = {
     })),
   ),
 
+  // The departments for the catalog's filter, open to everyone like the catalog: names only, while
+  // `units` with its head counts stays behind sign-in.
+  departments: publicProcedure(none, async (ctx) =>
+    (
+      await ctx.db.all<{ id: string; name: string }>(
+        "SELECT id, name FROM org_units WHERE kind = 'department' ORDER BY name",
+      )
+    ).map((row) => ({ id: row.id, name: row.name })),
+  ),
+
   saveUnit: adminProcedure(
     z.object({
       id: id.optional(),
@@ -300,7 +310,9 @@ export const campusApi = {
     return { ok: true };
   }),
 
-  catalog: userProcedure(
+  // The catalog is open to everyone, like the sidebar link to it: a guest sees the published
+  // courses (the card carries no join code) and signs in to enrol.
+  catalog: publicProcedure(
     z
       .object({
         q: z.string().max(80).optional(),
@@ -312,8 +324,9 @@ export const campusApi = {
       const rows = await ctx.db.all<CardRow>(
         `${CARD_SELECT} WHERE courses.status = 'published' ORDER BY courses.kind = 'proto' DESC, courses.title`,
       );
-      const mine = await myCourseIds(ctx);
-      const teaching = await teachingIds(ctx);
+      const authed = ctx.user ? { ...ctx, user: ctx.user } : null;
+      const mine = authed ? await myCourseIds(authed) : new Set<string>();
+      const teaching = authed ? await teachingIds(authed) : new Set<string>();
       const q = input?.q?.trim().toLowerCase();
       return rows
         .filter((row) => !input?.unitId || row.unit_id === input.unitId)

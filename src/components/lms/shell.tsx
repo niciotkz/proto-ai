@@ -168,17 +168,21 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
   const user = status.user;
   const nav = lms.nav;
   const cn2 = lms.campus.nav;
+  // The two catalogs are open to everyone; the rest of «Учёба» needs an account.
+  const catalogs: Item[] = [
+    { to: "/catalog", label: cn2.catalog, icon: Library },
+    { to: "/disciplines", label: lms.engineering.nav.catalog, icon: LibraryBig },
+  ];
   const study: Item[] = user
     ? [
         { to: "/dashboard", label: nav.dashboard, icon: LayoutDashboard },
         { to: "/courses", label: cn2.courses, icon: Layers, exact: true },
-        { to: "/catalog", label: cn2.catalog, icon: Library },
-        { to: "/disciplines", label: lms.engineering.nav.catalog, icon: LibraryBig },
+        ...catalogs,
         { to: "/work", label: cn2.work, icon: ListTodo },
         { to: "/schedule", label: nav.schedule, icon: CalendarDays },
         { to: "/scan", label: nav.scan, icon: ScanLine },
       ]
-    : [];
+    : catalogs;
   const proto: Item[] = [
     { to: "/course", label: nav.course, icon: BookOpen },
     { to: "/syllabus", label: nav.syllabus, icon: NotebookText },

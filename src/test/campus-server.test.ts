@@ -229,6 +229,50 @@ describe("campus", () => {
     expect(await count("SELECT COUNT(*) AS n FROM works")).toBe(0);
     expect(await count("SELECT COUNT(*) AS n FROM projects WHERE course_id = 'c-proto'")).toBe(6);
   });
+
+  it("opens the catalog to guests: published courses and department names, nothing private", async () => {
+    const db = await memoryDb();
+    const admin = await signUp(db, "Админ", "a@test.kz");
+    const department = "Кафедра информатики";
+    const { id: unitId } = await call(admin, api.campus.saveUnit, {
+      parentId: null,
+      kind: "department",
+      name: department,
+      code: "ИНФ",
+    });
+    const fields = {
+      summary: "Основы",
+      unitId,
+      credits: 5,
+      term: "Осень",
+      language: "ru",
+      level: "bachelor",
+    };
+    const open = { ...fields, code: "CS-101", title: "Открытый курс" };
+    const { id: openId } = await call(admin, api.campus.create, open);
+    await call(admin, api.campus.create, { ...fields, code: "CS-102", title: "Черновик" });
+    await call(admin, api.campus.update, {
+      ...open,
+      id: openId,
+      status: "published",
+      aiLevel: 2,
+      outcomes: [],
+      hue: 200,
+    });
+    const joinCode = (await call(admin, api.campus.course, { id: openId })).course.joinCode ?? "";
+
+    expect(api.campus.catalog.access).toBe("public");
+    expect(api.campus.departments.access).toBe("public");
+    expect(api.campus.units.access).toBe("user");
+    const guest = client(db, "guest");
+    const list = await call(guest, api.campus.catalog, {});
+    expect(list.map((course) => course.code)).toEqual(["CS-101"]);
+    expect(list[0]).toMatchObject({ enrolled: false, teaching: false, unitName: department });
+    expect(joinCode).not.toBe("");
+    expect(JSON.stringify(list)).not.toContain(joinCode);
+    expect(await call(guest, api.campus.departments)).toEqual([{ id: unitId, name: department }]);
+    expect((await call(admin, api.campus.catalog, {}))[0]).toMatchObject({ teaching: true });
+  });
 });
 
 describe("group projects", () => {

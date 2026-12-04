@@ -7,20 +7,27 @@ import { EngineeringCourseCard, ProtoCourseCard } from "@/components/lms/platfor
 import { Empty, PageHeader } from "@/components/lms/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { useAction } from "@/lms/client";
+import { useAction, useLms } from "@/lms/client";
 import { courseLevels } from "@/lms/campus";
 import { protoCourseCode } from "@/lms/course";
-import { requireUser } from "@/lms/guards";
-import { rpc } from "@/lms/rpc";
+import { rpc, type RpcOutput } from "@/lms/rpc";
 import { titleWord } from "@/lms/strings/titles";
 
+// Open to everyone, like its link in the sidebar; a guest signs in to enrol. Without a database
+// there are no campus courses, and the page still shows the platform's own courses.
 export const Route = createFileRoute("/catalog")({
-  beforeLoad: ({ context, location }) => {
-    requireUser(context, location.href);
-  },
-  loader: async () => {
-    const [courses, units] = await Promise.all([rpc("campus.catalog", {}), rpc("campus.units")]);
-    return { courses, units };
+  loader: async ({ context }) => {
+    if (context.lms.backend === "offline") {
+      return {
+        courses: [] as RpcOutput<"campus.catalog">,
+        departments: [] as RpcOutput<"campus.departments">,
+      };
+    }
+    const [courses, departments] = await Promise.all([
+      rpc("campus.catalog", {}),
+      rpc("campus.departments"),
+    ]);
+    return { courses, departments };
   },
   head: ({ match }) => ({
     meta: [{ title: `${titleWord(match.context.locale, "catalog")} | Proto AI` }],
@@ -31,14 +38,14 @@ export const Route = createFileRoute("/catalog")({
 function CatalogPage() {
   const { t, lms } = useI18n();
   const c = lms.campus;
-  const { courses, units } = Route.useLoaderData();
+  const { courses, departments } = Route.useLoaderData();
+  const { status } = useLms();
   const router = useRouter();
   const navigate = useNavigate();
   const run = useAction();
   const [query, setQuery] = useState("");
   const [unit, setUnit] = useState("");
   const [level, setLevel] = useState("");
-  const departments = units.filter((item) => item.kind === "department");
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -143,6 +150,12 @@ function CatalogPage() {
                     <Link to="/c/$courseId" params={{ courseId: course.id }}>
                       <Check />
                       {c.courses.enrolled}
+                    </Link>
+                  </Button>
+                ) : !status.user ? (
+                  <Button asChild size="sm">
+                    <Link to="/login" search={{ next: "/catalog" }}>
+                      {c.courses.enroll}
                     </Link>
                   </Button>
                 ) : (
