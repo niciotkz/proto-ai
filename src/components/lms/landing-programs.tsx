@@ -11,8 +11,8 @@ const cta =
   "press inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors duration-150 ease-out";
 
 /**
- * The fork after the hero: the same method leads humanities students to a prototype in one
- * course and technical students to production over four years.
+ * The two courses after the hero: Proto AI leads to a prototype tested with people, and
+ * Proto AI Engineering takes that prototype to production.
  */
 export function Programs({ frame }: { frame: string }) {
   const { lms, content } = useI18n();
@@ -44,7 +44,7 @@ export function Programs({ frame }: { frame: string }) {
         <Card
           program={engineering}
           className="surface bg-card"
-          track={lms.landing.path.years.map((year) => year.level)}
+          track={lms.landing.path.steps.slice(1).map((step) => step.level)}
           action={
             <Link
               to="/engineering"
@@ -83,7 +83,7 @@ function Card({
       <h3 className="type-heading mt-2 text-foreground">{program.title}</h3>
       <p className="type-body mt-3 text-muted-foreground">{program.text}</p>
 
-      {/* The route at a glance: five modules for the course, four maturity levels for the years. */}
+      {/* The route at a glance: Proto AI's five modules, then the product's maturity levels. */}
       <ol className="mt-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
         {track.map((step, i) => (
           <li key={step} className="flex items-center gap-1.5">

@@ -1,79 +1,51 @@
-// The marks a student may set in Proto AI Engineering. They live in the same progress state as
-// lesson stages (localStorage for guests, table lesson_steps for accounts), under ids that no
-// course lesson uses: "eng.<discipline>", "eng.y1".."eng.y4" for the gates of the years and
-// "eng.profile" for the chosen project. The server checks every mark against this list.
-import { engLessonPlans } from "@/content/eng-lessons";
-import { engineering } from "@/content/engineering";
-import {
-  engDomains,
-  engPlan,
-  engTracks,
-  facetDiscipline,
-  type EngDomain,
-  type EngTrack,
-} from "@/content/engineering-plan";
+// The marks a student may set in Proto AI Engineering, the AI engineering course. They live in the
+// same progress state as lesson stages (localStorage for guests, table lesson_steps for accounts)
+// under the id "eng.aie", which no course lesson uses, and the server checks every mark against
+// this list. The lessons are listed here rather than read from src/content/aie-code.ts so that the
+// server bundle carries no lesson code; src/test/aie.test.ts keeps the two in step.
+export const AIE_ID = "eng.aie";
 
-export const ENG_PROFILE = "eng.profile";
-export const LAYER_MARK = "layer";
+export const AIE_LESSONS = [
+  "path",
+  "models",
+  "context",
+  "errors",
+  "metrics",
+  "evals",
+  "rag",
+  "agents",
+  "adapt",
+  "security",
+  "privacy",
+  "oversight",
+  "deploy",
+  "observe",
+  "launch",
+] as const;
 
-export const engLessonId = (disciplineId: string) => `eng.${disciplineId}`;
-export const engYearId = (year: number) => `eng.y${year}`;
+// The course is worth 5 credits (150 hours) over 15 weeks.
+export const AIE_CREDITS = 5;
 
-export const coreMark = (index: number) => `core:${index + 1}`;
-export const trackMark = (track: EngTrack) => `track:${track}`;
-export const domainMark = (domain: EngDomain) => `domain:${domain}`;
-export const electiveMark = (track: EngTrack, index: number) => `el:${track}:${index + 1}`;
-export const gateMark = (index: number) => `gate:${index + 1}`;
-// The second direction (Minor, ГОСО п. 12) next to the main one, which is track:<id>.
-export const minorMark = (track: EngTrack) => `minor:${track}`;
-// Lessons of a discipline that is a course: done, quiz passed (70% or more), a practice task solved.
+// Every lesson has two practice tasks and a product step of four checklist items.
+export const AIE_TASKS = 2;
+export const AIE_PRODUCT_ITEMS = 4;
+
+// A lesson closed, its quiz passed (70% or more), a practice task solved, an item of its product
+// step done in the student's own product.
 export const lessonMark = (lessonId: string) => `l:${lessonId}`;
 export const quizMark = (lessonId: string) => `q:${lessonId}`;
 export const taskMark = (lessonId: string, index: number) => `t:${lessonId}:${index + 1}`;
+export const productMark = (lessonId: string, index: number) => `p:${lessonId}:${index + 1}`;
 
-// The discipline that teaches each industry facet, looked up the other way round.
-export const facetOf = (disciplineId: string) =>
-  (Object.keys(facetDiscipline) as (keyof typeof facetDiscipline)[]).find(
-    (facet) => facetDiscipline[facet] === disciplineId,
-  );
-
-const allowed = new Map<string, Set<string>>();
-
-for (const plan of engPlan) {
-  const text = engineering.disciplines[plan.id];
-  const marks = new Set<string>([LAYER_MARK]);
-  text?.core.forEach((_, i) => marks.add(coreMark(i)));
-  if (plan.byTrack) engTracks.forEach((track) => marks.add(trackMark(track)));
-  if (facetOf(plan.id)) engDomains.forEach((domain) => marks.add(domainMark(domain)));
-  if (plan.elective) {
-    for (const track of engTracks) {
-      engineering.tracks[track].electives[plan.elective - 1]?.topics.forEach((_, i) =>
-        marks.add(electiveMark(track, i)),
-      );
-    }
-  }
-  for (const lesson of engLessonPlans[plan.id] ?? []) {
-    marks.add(lessonMark(lesson.id));
-    marks.add(quizMark(lesson.id));
-    lesson.practice.forEach((_, i) => marks.add(taskMark(lesson.id, i)));
-  }
-  allowed.set(engLessonId(plan.id), marks);
+const allowed = new Set<string>();
+for (const id of AIE_LESSONS) {
+  allowed.add(lessonMark(id));
+  allowed.add(quizMark(id));
+  for (let i = 0; i < AIE_TASKS; i++) allowed.add(taskMark(id, i));
+  for (let i = 0; i < AIE_PRODUCT_ITEMS; i++) allowed.add(productMark(id, i));
 }
 
-engineering.years.forEach((year, i) => {
-  allowed.set(engYearId(i + 1), new Set(year.criteria.map((_, n) => gateMark(n))));
-});
-
-allowed.set(
-  ENG_PROFILE,
-  new Set([
-    ...engTracks.map(trackMark),
-    ...engTracks.map(minorMark),
-    ...engDomains.map(domainMark),
-  ]),
-);
-
-export const isEngineeringId = (lessonId: string) => allowed.has(lessonId);
+export const isEngineeringId = (lessonId: string) => lessonId === AIE_ID;
 
 export const isEngineeringMark = (lessonId: string, stepId: string) =>
-  allowed.get(lessonId)?.has(stepId) ?? false;
+  lessonId === AIE_ID && allowed.has(stepId);

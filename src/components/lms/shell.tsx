@@ -17,7 +17,6 @@ import {
   Layers,
   LayoutDashboard,
   Library,
-  LibraryBig,
   Lightbulb,
   ListTodo,
   LogOut,
@@ -43,10 +42,7 @@ import {
   UserRound,
   Users,
   type LucideIcon,
-  Compass,
   Cpu,
-  Network,
-  Route as RouteIcon,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -156,11 +152,8 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
   const user = status.user;
   const nav = lms.nav;
   const cn2 = lms.campus.nav;
-  // The two catalogs are open to everyone; the rest of «Учёба» needs an account.
-  const catalogs: Item[] = [
-    { to: "/catalog", label: cn2.catalog, icon: Library },
-    { to: "/disciplines", label: lms.engineering.nav.catalog, icon: LibraryBig },
-  ];
+  // The catalog is open to everyone; the rest of «Учёба» needs an account.
+  const catalogs: Item[] = [{ to: "/catalog", label: cn2.catalog, icon: Library }];
   const study: Item[] = user
     ? [
         { to: "/dashboard", label: nav.dashboard, icon: LayoutDashboard },
@@ -189,12 +182,9 @@ function SidebarBody({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
     { to: "/glossary", label: nav.glossary, icon: BookText },
     { to: "/templates", label: nav.templates, icon: FileText },
   ];
-  // Proto AI Engineering: the four-year programme, open to everyone like the course.
+  // Proto AI Engineering, the AI engineering course: open to everyone like Proto AI.
   const engineering: Item[] = [
-    { to: "/engineering", label: lms.engineering.nav.program, icon: Cpu, exact: true },
-    { to: "/engineering/project", label: lms.engineering.nav.project, icon: Compass },
-    { to: "/engineering/roadmap", label: lms.engineering.nav.route, icon: RouteIcon },
-    { to: "/engineering/map", label: lms.engineering.nav.map, icon: Network },
+    { to: "/engineering", label: lms.engineering.nav.course, icon: Cpu },
   ];
   const tools: Item[] = [
     { to: "/assistant", label: cn2.assistant, icon: Sparkles },

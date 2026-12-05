@@ -8,7 +8,7 @@ import {
   maxCourseScore,
   trackLessons,
 } from "../../course";
-import { ENG_PROFILE, isEngineeringId, isEngineeringMark } from "../../../lib/engineering-marks";
+import { isEngineeringId, isEngineeringMark } from "../../../lib/engineering-marks";
 import { XP, localDay, streakFrom } from "../../gamification";
 import type { AttendanceStatus, LearnState, SubmissionStatus } from "../../types";
 import { newId } from "../crypto";
@@ -180,15 +180,6 @@ export const learnApi = {
     z.object({ lessonId: markedId, stepId: z.string().max(40), done: z.boolean() }),
     async (ctx, input) => {
       if (!isMark(input.lessonId, input.stepId)) fail("invalid");
-      // The project of Proto AI Engineering has one product type and one industry at a time.
-      if (input.done && input.lessonId === ENG_PROFILE) {
-        await ctx.db.run(
-          "DELETE FROM lesson_steps WHERE user_id = ? AND lesson_id = ? AND step_id LIKE ?",
-          ctx.user.id,
-          input.lessonId,
-          `${input.stepId.split(":")[0]}:%`,
-        );
-      }
       if (input.done) {
         await ctx.db.run(
           "INSERT OR IGNORE INTO lesson_steps (user_id, lesson_id, step_id, done_at) VALUES (?, ?, ?, ?)",
@@ -216,7 +207,8 @@ export const learnApi = {
       quiz: z
         .record(z.object({ best: z.number().int().min(0), total: z.number().int().min(1) }))
         .default({}),
-      steps: z.record(z.array(z.string().max(40)).max(80)).default({}),
+      // Proto AI Engineering keeps up to 120 marks under one id (lib/engineering-marks.ts).
+      steps: z.record(z.array(z.string().max(40)).max(160)).default({}),
     }),
     async (ctx, input) => {
       const statements = [

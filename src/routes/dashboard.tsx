@@ -31,21 +31,20 @@ import { requireUser } from "@/lms/guards";
 import { rpc, type RpcOutput } from "@/lms/rpc";
 import { titleWord } from "@/lms/strings/titles";
 
-// The Proto AI Engineering card comes with the programme, so it loads only for a student who has
-// chosen a direction. The ids are ENG_PROFILE and trackMark of lib/engineering-marks.ts, written
-// out here so that the dashboard does not import the programme to find out.
-const EngineeringContinue = lazy(() =>
-  import("@/components/lms/eng-course").then((module) => ({ default: module.EngineeringContinue })),
+// The Proto AI Engineering card loads only for a student who has started the course: a mark under
+// the course's id ("eng.aie", lib/engineering-marks.ts, written out here so that the dashboard does
+// not import the course to find out).
+const AieContinue = lazy(() =>
+  import("@/components/lms/aie-course").then((module) => ({ default: module.AieContinue })),
 );
 
 function EngineeringCard() {
   const { progress, hydrated } = useLms();
-  const chosen =
-    hydrated && (progress.steps["eng.profile"] ?? []).some((mark) => mark.startsWith("track:"));
-  if (!chosen) return null;
+  const started = hydrated && (progress.steps["eng.aie"] ?? []).length > 0;
+  if (!started) return null;
   return (
     <Suspense fallback={null}>
-      <EngineeringContinue />
+      <AieContinue />
     </Suspense>
   );
 }

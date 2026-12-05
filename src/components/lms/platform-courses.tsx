@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { ENG_TOTAL_CREDITS, engPlan } from "@/content/engineering-plan";
+import { AIE_CREDITS, AIE_LESSONS } from "@/lib/engineering-marks";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useLms } from "@/lms/client";
@@ -187,7 +187,7 @@ export function ProtoCourseCard() {
   );
 }
 
-// Proto AI Engineering opens at /engineering, the four-year programme with every discipline.
+// Proto AI Engineering opens at /engineering: 15 lessons of AI engineering after Proto AI.
 export function EngineeringCourseCard() {
   const { lms } = useI18n();
   const c = lms.campus;
@@ -202,8 +202,8 @@ export function EngineeringCourseCard() {
       text={program?.text ?? ""}
       facts={[
         { icon: GraduationCap, label: c.levels["bachelor"] ?? "" },
-        { icon: BookOpenCheck, label: c.courses.credits(ENG_TOTAL_CREDITS) },
-        { icon: Layers3, label: lms.engineering.catalog.count(engPlan.length) },
+        { icon: BookOpenCheck, label: c.courses.credits(AIE_CREDITS) },
+        { icon: Layers3, label: lms.engineering.catalog.count(AIE_LESSONS.length) },
         { icon: Languages, label: c.courses.languages },
       ]}
     />

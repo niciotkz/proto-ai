@@ -1,6 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
+import {
+  AIE_ID,
+  AIE_LESSONS,
+  AIE_PRODUCT_ITEMS,
+  AIE_TASKS,
+  lessonMark,
+  productMark,
+  quizMark,
+  taskMark,
+} from "@/lib/engineering-marks";
 import { api } from "@/lms/server/api";
 import { userBySessionToken } from "@/lms/server/api/auth";
 import { manualCode, parseToken, qrToken } from "@/lms/server/attendance-token";
@@ -314,7 +324,7 @@ describe("LMS server", () => {
     ).toBe(2);
   });
 
-  it("keeps Proto AI Engineering marks and one project at a time", async () => {
+  it("keeps the marks of Proto AI Engineering and accepts only real ones", async () => {
     const db = await memoryDb();
     const student = client(db, "d-eng");
     await call(student, api.auth.register, {
@@ -324,76 +334,61 @@ describe("LMS server", () => {
       locale: "ru",
     });
 
-    await call(student, api.learn.step, { lessonId: "eng.db", stepId: "core:1", done: true });
-    await call(student, api.learn.step, { lessonId: "eng.db", stepId: "track:ai", done: true });
-    let state = await call(student, api.learn.step, {
-      lessonId: "eng.db",
-      stepId: "layer",
-      done: true,
-    });
-    expect(state.steps["eng.db"]?.slice().sort()).toEqual(["core:1", "layer", "track:ai"]);
-
-    // One product type and one industry at a time: a new choice replaces the old one.
-    await call(student, api.learn.step, {
-      lessonId: "eng.profile",
-      stepId: "track:web",
-      done: true,
-    });
-    await call(student, api.learn.step, {
-      lessonId: "eng.profile",
-      stepId: "domain:edu",
-      done: true,
-    });
-    state = await call(student, api.learn.step, {
-      lessonId: "eng.profile",
-      stepId: "track:ai",
-      done: true,
-    });
-    expect(state.steps["eng.profile"]?.slice().sort()).toEqual(["domain:edu", "track:ai"]);
-
-    // The second direction (major and minor) sits beside the main one and is replaced the same way.
-    await call(student, api.learn.step, {
-      lessonId: "eng.profile",
-      stepId: "minor:web",
-      done: true,
-    });
-    state = await call(student, api.learn.step, {
-      lessonId: "eng.profile",
-      stepId: "minor:ml",
-      done: true,
-    });
-    expect(state.steps["eng.profile"]?.slice().sort()).toEqual([
-      "domain:edu",
-      "minor:ml",
-      "track:ai",
-    ]);
-
-    // A discipline that is a course keeps its lessons, quizzes and practice tasks.
-    for (const stepId of ["l:values", "q:values", "t:values:2"]) {
-      state = await call(student, api.learn.step, { lessonId: "eng.python", stepId, done: true });
+    let state = await call(student, api.learn.state);
+    for (const stepId of ["l:path", "q:path", "t:path:2", "p:launch:4"]) {
+      state = await call(student, api.learn.step, { lessonId: AIE_ID, stepId, done: true });
     }
-    expect(state.steps["eng.python"]?.slice().sort()).toEqual([
-      "l:values",
-      "q:values",
-      "t:values:2",
+    expect(state.steps[AIE_ID]?.slice().sort()).toEqual([
+      "l:path",
+      "p:launch:4",
+      "q:path",
+      "t:path:2",
     ]);
 
+    // Unticking an item of the product step takes it away.
+    state = await call(student, api.learn.step, {
+      lessonId: AIE_ID,
+      stepId: "p:launch:4",
+      done: false,
+    });
+    expect(state.steps[AIE_ID]?.slice().sort()).toEqual(["l:path", "q:path", "t:path:2"]);
+
+    // A lesson the course lacks, a task or an item past the last one and other marks are refused.
+    for (const stepId of ["l:nope", "t:path:3", "p:path:5", "layer"]) {
+      await failsWith(
+        call(student, api.learn.step, { lessonId: AIE_ID, stepId, done: true }),
+        "invalid",
+      );
+    }
+    // The ids of the deleted four-year programme are no longer accepted.
     for (const [lessonId, stepId] of [
-      ["eng.db", "core:6"],
-      ["eng.db", "domain:edu"],
-      ["eng.law", "track:ai"],
-      ["eng.y1", "gate:6"],
-      ["eng.profile", "track:space"],
-      ["eng.profile", "minor:space"],
-      ["eng.python", "l:nope"],
-      ["eng.python", "t:values:3"],
-      ["eng.db", "l:values"],
+      ["eng.python", "l:values"],
+      ["eng.profile", "track:ai"],
     ]) {
-      await failsWith(call(student, api.learn.step, { lessonId, stepId, done: true }), "invalid");
+      await expect(
+        call(student, api.learn.step, { lessonId, stepId, done: true }),
+      ).rejects.toThrow();
     }
-    await expect(
-      call(student, api.learn.step, { lessonId: "eng.nope", stepId: "layer", done: true }),
-    ).rejects.toThrow();
+
+    // A guest's marks come along on sign-up, all 120 of them, without the invalid ones.
+    const guest = client(db, "d-eng-2");
+    await call(guest, api.auth.register, {
+      name: "Гость",
+      email: "eng-guest@test.kz",
+      password: "secret-123",
+      locale: "ru",
+    });
+    const marks = AIE_LESSONS.flatMap((id) => [
+      lessonMark(id),
+      quizMark(id),
+      ...Array.from({ length: AIE_TASKS }, (_, i) => taskMark(id, i)),
+      ...Array.from({ length: AIE_PRODUCT_ITEMS }, (_, i) => productMark(id, i)),
+    ]);
+    expect(marks).toHaveLength(120);
+    const imported = await call(guest, api.learn.importLocal, {
+      steps: { [AIE_ID]: [...marks, "l:nope"] },
+    });
+    expect(imported.steps[AIE_ID]?.slice().sort()).toEqual(marks.slice().sort());
   });
 
   it("keeps the stages of a lesson per student and accepts only real ones", async () => {

@@ -4,19 +4,24 @@ import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-// Mobile reads stage I, its year, then stage II and its three years; wide screens put
-// the stages over the years they cover.
-type Stage = ReturnType<typeof useI18n>["lms"]["landing"]["path"]["stages"][number];
+type Path = ReturnType<typeof useI18n>["lms"]["landing"]["path"];
+type Stage = Path["stages"][number];
+type Step = Path["steps"][number];
 
-const yearOrder = ["order-2", "order-4", "order-5", "order-6"];
-
-/** One project for four years: the course builds the prototype, later disciplines layer on it. */
+/**
+ * One product across two courses: Proto AI builds the prototype, Proto AI Engineering takes it to
+ * production module by module. Wide screens put each stage over the steps it covers; mobile reads
+ * stage I and its step, then stage II and its five modules.
+ */
 export function ProjectPath({ frame }: { frame: string }) {
   const { lms } = useI18n();
   const p = lms.landing.path;
-  // The strings always hold exactly the two stages.
+  // The strings always hold the two stages, and the steps start with Proto AI's prototype.
   const [first, second] = p.stages as [Stage, Stage];
-  let before = 0;
+  const [prototype, ...modules] = p.steps as [Step, ...Step[]];
+  // Each step piles its layers on top of the earlier steps' ones.
+  const below = (index: number) =>
+    p.steps.slice(0, index).reduce((sum, step) => sum + step.layers.length, 0);
 
   return (
     <section id="path" className={cn(frame, "py-20 lg:py-28")}>
@@ -38,14 +43,12 @@ export function ProjectPath({ frame }: { frame: string }) {
         </ol>
       </div>
 
-      <div className="mt-14 grid gap-x-5 gap-y-5 lg:grid-cols-4 lg:gap-y-8">
+      <div className="mt-14 grid gap-x-5 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-y-8">
         <Link
           to="/course"
-          className={cn(
-            "order-1 surface-sheet bg-squared group press relative flex flex-col rounded-[14px] bg-paper p-6 [--paper-line:var(--paper-line-soft)] lg:order-none",
-          )}
+          className="surface-sheet bg-squared group press relative flex flex-col rounded-[14px] bg-paper p-6 [--paper-line:var(--paper-line-soft)] lg:col-start-1 lg:row-start-1"
         >
-          <StageHead mark={first.mark} years={first.years} />
+          <StageHead mark={first.mark} span={first.span} />
           <h3 className="type-heading mt-3 text-foreground">{first.title}</h3>
           <p className="type-small mt-3 text-muted-foreground">{first.text}</p>
           <p className="type-small mt-4 font-semibold text-foreground">{first.result}</p>
@@ -59,19 +62,19 @@ export function ProjectPath({ frame }: { frame: string }) {
           </span>
         </Link>
 
+        <StepCard step={prototype} below={0} className="lg:col-start-1 lg:row-start-2" />
+
         <Link
           to="/engineering"
-          className={cn(
-            "order-3 surface group press flex flex-col rounded-[14px] bg-card p-6 lg:order-none lg:col-span-3",
-          )}
+          className="surface group press flex flex-col rounded-[14px] bg-card p-6 lg:col-start-2 lg:row-start-1"
         >
-          <StageHead mark={second.mark} years={second.years} />
+          <StageHead mark={second.mark} span={second.span} />
           <h3 className="type-heading mt-3 text-foreground">{second.title}</h3>
           <p className="type-small mt-3 max-w-[70ch] text-muted-foreground">{second.text}</p>
           <p className="type-small mt-4 font-semibold text-foreground">{second.result}</p>
           <p className="mt-auto flex flex-wrap items-center gap-2 pt-5 text-sm font-semibold text-primary">
-            {p.years.map((year, i) => (
-              <span key={year.level} className="flex items-center gap-2">
+            {p.steps.map((step, i) => (
+              <span key={step.mark} className="flex items-center gap-2">
                 {i > 0 && <ArrowRight aria-hidden size={14} strokeWidth={2} />}
                 <span
                   className={cn(
@@ -79,7 +82,7 @@ export function ProjectPath({ frame }: { frame: string }) {
                     i === 0 ? "text-muted-foreground" : "bg-secondary text-secondary-foreground",
                   )}
                 >
-                  {year.level}
+                  {step.level}
                 </span>
               </span>
             ))}
@@ -94,79 +97,16 @@ export function ProjectPath({ frame }: { frame: string }) {
           </span>
         </Link>
 
-        {p.years.map((year, i) => {
-          const start = before;
-          before += year.layers.length;
-          return (
-            <article key={year.year} className={cn(yearOrder[i], "lg:order-none")}>
-              {/* The maturity line runs through all four years; its dot marks this year's level. */}
-              <div className="relative flex items-center gap-3">
-                {i < p.years.length - 1 && (
-                  <span
-                    aria-hidden
-                    className="absolute left-1.5 right-[-1.25rem] top-1/2 hidden h-0.5 -translate-y-1/2 bg-primary/25 lg:block"
-                  />
-                )}
-                <span className="relative size-3 shrink-0 rounded-full bg-primary ring-4 ring-background" />
-                <span className="relative bg-background pr-2 font-hand text-[1.5rem] font-bold leading-none text-pen">
-                  {year.year}
-                </span>
-                <span className="relative ml-auto rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground">
-                  {year.level}
-                </span>
-              </div>
-
-              {/* Layers pile up: earlier years stay underneath, this year's land on top. */}
-              <div aria-hidden className="mt-5 flex h-[5.25rem] flex-col-reverse gap-[3px]">
-                {Array.from({ length: start + year.layers.length }, (_, n) => (
-                  <span
-                    key={n}
-                    className={cn("h-1 rounded-full", n < start ? "bg-primary/20" : "bg-primary")}
-                  />
-                ))}
-              </div>
-
-              <p className="type-small mt-4 font-semibold text-muted-foreground">{p.layers}</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {year.layers.map((layer) => (
-                  <li
-                    key={layer}
-                    className="rounded-md bg-primary/[0.07] px-2 py-1 text-[0.8125rem] font-medium leading-snug text-foreground"
-                  >
-                    {layer}
-                  </li>
-                ))}
-              </ul>
-
-              <dl className="mt-4 space-y-3">
-                <div>
-                  <dt className="type-small font-semibold text-muted-foreground">{p.artifact}</dt>
-                  <dd className="type-small mt-0.5 text-foreground">{year.artifact}</dd>
-                </div>
-                <div>
-                  <dt className="type-small font-semibold text-muted-foreground">{p.gate}</dt>
-                  <dd className="type-small mt-0.5 flex items-baseline gap-2 text-foreground">
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      className="size-4 shrink-0 translate-y-0.5 text-approved"
-                    >
-                      <path
-                        d="M3 13 L9 19 L21 5"
-                        stroke="currentColor"
-                        strokeWidth="2.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    {year.gate}
-                  </dd>
-                </div>
-              </dl>
-            </article>
-          );
-        })}
+        <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:col-start-2 lg:row-start-2 lg:grid-cols-5">
+          {modules.map((step, i) => (
+            <StepCard
+              key={step.mark}
+              step={step}
+              below={below(i + 1)}
+              last={i === modules.length - 1}
+            />
+          ))}
+        </div>
       </div>
 
       <p className="type-small mt-10 max-w-[80ch] text-muted-foreground">{p.note}</p>
@@ -174,11 +114,76 @@ export function ProjectPath({ frame }: { frame: string }) {
   );
 }
 
-function StageHead({ mark, years }: { mark: string; years: string }) {
+function StepCard({
+  step,
+  below,
+  last = false,
+  className,
+}: {
+  step: Step;
+  below: number;
+  last?: boolean;
+  className?: string;
+}) {
+  const { lms } = useI18n();
+  const p = lms.landing.path;
   return (
-    <p className="flex items-baseline justify-between gap-3">
+    <article className={className}>
+      {/* The maturity line runs through every step; its dot marks this one. */}
+      <div className="relative flex items-center gap-3">
+        {!last && (
+          <span
+            aria-hidden
+            className="absolute left-1.5 right-[-1.25rem] top-1/2 hidden h-0.5 -translate-y-1/2 bg-primary/25 lg:block"
+          />
+        )}
+        <span className="relative size-3 shrink-0 rounded-full bg-primary ring-4 ring-background" />
+        <span className="relative bg-background pr-2 font-hand text-[1.5rem] font-bold leading-none text-pen">
+          {step.mark}
+        </span>
+      </div>
+      <p className="mt-3">
+        <span className="inline-block rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground">
+          {step.level}
+        </span>
+      </p>
+
+      {/* Layers pile up: earlier steps stay underneath, this step's land on top. */}
+      <div aria-hidden className="mt-4 flex h-[6.25rem] flex-col-reverse gap-[2px]">
+        {Array.from({ length: below + step.layers.length }, (_, n) => (
+          <span
+            key={n}
+            className={cn(
+              "h-[3px] shrink-0 rounded-full",
+              n < below ? "bg-primary/20" : "bg-primary",
+            )}
+          />
+        ))}
+      </div>
+
+      <p className="type-small mt-4 font-semibold text-muted-foreground">{p.layers}</p>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {step.layers.map((layer) => (
+          <li
+            key={layer}
+            className="rounded-md bg-primary/[0.07] px-2 py-1 text-[0.8125rem] font-medium leading-snug text-foreground"
+          >
+            {layer}
+          </li>
+        ))}
+      </ul>
+
+      <p className="type-small mt-4 font-semibold text-muted-foreground">{p.artifact}</p>
+      <p className="type-small mt-0.5 text-foreground">{step.artifact}</p>
+    </article>
+  );
+}
+
+function StageHead({ mark, span }: { mark: string; span: string }) {
+  return (
+    <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <span className="font-hand text-[1.75rem] font-bold leading-none text-pen">{mark}</span>
-      <span className="text-sm font-semibold text-primary">{years}</span>
+      <span className="text-sm font-semibold text-primary">{span}</span>
     </p>
   );
 }
