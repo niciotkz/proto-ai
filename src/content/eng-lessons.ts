@@ -1,6 +1,6 @@
 // The shape of a Proto AI Engineering lesson: the AI engineering course that takes a Proto AI
 // prototype to production. The structure and the code (src/content/aie-code.ts) are shared by all
-// languages; the text is aie-lessons.ts with its translations in kk/, en/, uz/ and ky/, and the
+// languages; the text is aie-lessons.ts (Russian for now, shown in every site language) and the
 // titles, goals and product checklists are aie-outline.ts. The practice of Proto AI lessons reuses
 // the task and check types (src/content/proto-tasks.ts).
 // Research and decisions: docs/research/2026-12-ai-engineering-course.md.
@@ -89,6 +89,6 @@ export type AieOutline = {
   lessons: Readonly<Record<string, { title: string; goal: string; checklist: readonly string[] }>>;
   // What a student can do after the course.
   outcomes: readonly string[];
-  // The midterms and the exam, one line each.
-  checkpoints: { rk1: string; rk2: string; exam: string };
+  // The two semesters of 15 weeks: a title, then the two midterms and the exam, one line each.
+  semesters: readonly { title: string; rk1: string; rk2: string; exam: string }[];
 };

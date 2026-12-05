@@ -18,7 +18,7 @@ import {
   Rocket,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { AiLevelBadge, ProgressBar } from "@/components/lms/campus-ui";
 import {
@@ -40,7 +40,9 @@ import {
   loadOutline,
   MODULE_COUNT,
   nextLesson,
-  RK1_WEEK,
+  semesterOfModule,
+  semesterOfWeek,
+  semesterWeeks,
 } from "@/lib/aie";
 import { AIE_CREDITS, AIE_ID, productMark } from "@/lib/engineering-marks";
 import { useI18n } from "@/lib/i18n";
@@ -171,75 +173,100 @@ function Lessons({ outline }: { outline: AieOutline }) {
   return (
     <div className="space-y-8">
       {outline.modules.map((mod, m) => (
-        <section key={mod.title} aria-labelledby={`module-${m}`} className="space-y-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              {e.course.module(m + 1)}
-            </p>
-            <h2 id={`module-${m}`} className={sectionTitleClass}>
-              {mod.title}
-            </h2>
-            <p className="mt-1 max-w-[72ch] text-pretty text-sm text-muted-foreground">
-              {mod.lead}
-            </p>
-          </div>
-          <ol className="space-y-2">
-            {lessonsOfModule(m).map((lesson) => {
-              const text = outline.lessons[lesson.id];
-              const state = lessonState(steps, lesson);
-              return (
-                <li key={lesson.id}>
-                  <Link
-                    to="/engineering/$lessonId"
-                    params={{ lessonId: lesson.id }}
-                    className="press flex items-start gap-4 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-primary/40"
-                  >
-                    <span
-                      className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold tabular-nums",
-                        hydrated && state.done
-                          ? "bg-success text-white"
-                          : "bg-primary/10 text-primary",
-                      )}
+        <Fragment key={mod.title}>
+          {(m === 0 || semesterOfModule(m - 1) !== semesterOfModule(m)) && (
+            <SemesterTitle
+              index={semesterOfModule(m)}
+              title={outline.semesters[semesterOfModule(m)]?.title}
+            />
+          )}
+          <section aria-labelledby={`module-${m}`} className="space-y-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                {e.course.module(m + 1)}
+              </p>
+              <h3 id={`module-${m}`} className={sectionTitleClass}>
+                {mod.title}
+              </h3>
+              <p className="mt-1 max-w-[72ch] text-pretty text-sm text-muted-foreground">
+                {mod.lead}
+              </p>
+            </div>
+            <ol className="space-y-2">
+              {lessonsOfModule(m).map((lesson) => {
+                const text = outline.lessons[lesson.id];
+                const state = lessonState(steps, lesson);
+                return (
+                  <li key={lesson.id}>
+                    <Link
+                      to="/engineering/$lessonId"
+                      params={{ lessonId: lesson.id }}
+                      className="press flex items-start gap-4 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-primary/40"
                     >
-                      {hydrated && state.done ? (
-                        <Check className="size-4" strokeWidth={3} />
-                      ) : (
-                        lesson.week
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-display font-bold text-foreground">
-                        {text?.title}
-                      </span>
-                      <span className="mt-0.5 block text-pretty text-sm text-muted-foreground">
-                        {text?.goal}
-                      </span>
-                      <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        <span>{e.course.week(lesson.week)}</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="size-3.5" />
-                          {e.course.minutes(lesson.minutes)}
-                        </span>
-                        {hydrated && state.quiz && (
-                          <span className="font-semibold text-success">{e.course.quizPassed}</span>
+                      <span
+                        className={cn(
+                          "flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold tabular-nums",
+                          hydrated && state.done
+                            ? "bg-success text-white"
+                            : "bg-primary/10 text-primary",
+                        )}
+                      >
+                        {hydrated && state.done ? (
+                          <Check className="size-4" strokeWidth={3} />
+                        ) : (
+                          lesson.week
                         )}
                       </span>
-                    </span>
-                    <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="flex items-start gap-2 rounded-xl bg-secondary/60 px-4 py-3 text-pretty text-sm text-foreground">
-            <Flag className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              <span className="font-semibold">{e.course.gate}:</span> {mod.gate}
-            </span>
-          </p>
-        </section>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display font-bold text-foreground">
+                          {text?.title}
+                        </span>
+                        <span className="mt-0.5 block text-pretty text-sm text-muted-foreground">
+                          {text?.goal}
+                        </span>
+                        <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                          <span>{e.course.week(lesson.week)}</span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="size-3.5" />
+                            {e.course.minutes(lesson.minutes)}
+                          </span>
+                          {hydrated && state.quiz && (
+                            <span className="font-semibold text-success">
+                              {e.course.quizPassed}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                      <ArrowRight className="mt-1 size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="flex items-start gap-2 rounded-xl bg-secondary/60 px-4 py-3 text-pretty text-sm text-foreground">
+              <Flag className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>
+                <span className="font-semibold">{e.course.gate}:</span> {mod.gate}
+              </span>
+            </p>
+          </section>
+        </Fragment>
       ))}
+    </div>
+  );
+}
+
+// The title of a semester above its modules: two semesters of 15 weeks (lib/aie.ts).
+function SemesterTitle({ index, title }: { index: number; title: string | undefined }) {
+  const { lms } = useI18n();
+  return (
+    <div className="border-b border-border pb-3 pt-2">
+      <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+        {lms.engineering.course.semester(index + 1)}
+      </p>
+      <h2 className="mt-0.5 text-balance font-display text-xl font-extrabold tracking-[-0.015em] text-foreground sm:text-2xl">
+        {title}
+      </h2>
     </div>
   );
 }
@@ -249,11 +276,17 @@ function Plan({ outline }: { outline: AieOutline }) {
   const e = lms.engineering;
   const periods = lms.campus.periodNames;
   const admission = Math.round(defaultInstitution.admissionWeight * 100);
-  const checkpoints = [
-    { name: periods.rk1, after: RK1_WEEK, text: outline.checkpoints.rk1 },
-    { name: periods.rk2, after: LAST_WEEK, text: outline.checkpoints.rk2 },
-    { name: periods.exam, after: LAST_WEEK, text: outline.checkpoints.exam },
-  ];
+  const semesters = outline.semesters.map((semester, s) => {
+    const weeks = semesterWeeks(s);
+    return {
+      title: semester.title,
+      checkpoints: [
+        { name: periods.rk1, after: weeks.rk1, text: semester.rk1 },
+        { name: periods.rk2, after: weeks.last, text: semester.rk2 },
+        { name: periods.exam, after: weeks.last, text: semester.exam },
+      ],
+    };
+  });
   return (
     <div className="space-y-8">
       <section className="space-y-3">
@@ -281,24 +314,40 @@ function Plan({ outline }: { outline: AieOutline }) {
         <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
           <table className="w-full text-sm">
             <tbody>
-              {aieLessons.map((lesson) => (
-                <tr key={lesson.id} className="border-b border-border last:border-0">
-                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted-foreground">
-                    {e.course.week(lesson.week)}
-                  </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">
-                    {outline.modules[lesson.module]?.title}
-                  </td>
-                  <td className="px-4 py-2.5 font-semibold text-foreground">
-                    <Link
-                      to="/engineering/$lessonId"
-                      params={{ lessonId: lesson.id }}
-                      className="hover:text-primary"
-                    >
-                      {outline.lessons[lesson.id]?.title}
-                    </Link>
-                  </td>
-                </tr>
+              {aieLessons.map((lesson, i) => (
+                <Fragment key={lesson.id}>
+                  {(i === 0 ||
+                    semesterOfWeek(aieLessons[i - 1]?.week ?? 1) !==
+                      semesterOfWeek(lesson.week)) && (
+                    <tr className="border-b border-border bg-secondary/60">
+                      <th
+                        colSpan={3}
+                        scope="colgroup"
+                        className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-primary"
+                      >
+                        {e.course.semester(semesterOfWeek(lesson.week) + 1)} ·{" "}
+                        {outline.semesters[semesterOfWeek(lesson.week)]?.title}
+                      </th>
+                    </tr>
+                  )}
+                  <tr className="border-b border-border last:border-0">
+                    <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted-foreground">
+                      {e.course.week(lesson.week)}
+                    </td>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      {outline.modules[lesson.module]?.title}
+                    </td>
+                    <td className="px-4 py-2.5 font-semibold text-foreground">
+                      <Link
+                        to="/engineering/$lessonId"
+                        params={{ lessonId: lesson.id }}
+                        className="hover:text-primary"
+                      >
+                        {outline.lessons[lesson.id]?.title}
+                      </Link>
+                    </td>
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -310,18 +359,25 @@ function Plan({ outline }: { outline: AieOutline }) {
           <Flag className="size-5 text-primary" />
           {e.plan.checkpoints}
         </h2>
-        <div className="grid gap-3 md:grid-cols-3">
-          {checkpoints.map((item) => (
-            <div
-              key={item.name}
-              className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)]"
-            >
-              <p className="font-display font-bold text-foreground">{item.name}</p>
-              <p className="text-xs text-muted-foreground">{e.plan.after(item.after)}</p>
-              <p className="mt-2 text-pretty text-sm text-foreground">{item.text}</p>
+        {semesters.map((semester, s) => (
+          <div key={semester.title} className="space-y-2">
+            <h3 className="font-display font-bold text-foreground">
+              {e.course.semester(s + 1)} · {semester.title}
+            </h3>
+            <div className="grid gap-3 md:grid-cols-3">
+              {semester.checkpoints.map((item) => (
+                <div
+                  key={item.name}
+                  className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)]"
+                >
+                  <p className="font-display font-bold text-foreground">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">{e.plan.after(item.after)}</p>
+                  <p className="mt-2 text-pretty text-sm text-foreground">{item.text}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
         <p className="text-pretty text-sm text-foreground">
           {e.plan.grading(admission, 100 - admission)}.{" "}
           {e.plan.gradingNote(defaultInstitution.admissionMin, defaultInstitution.examMin)}

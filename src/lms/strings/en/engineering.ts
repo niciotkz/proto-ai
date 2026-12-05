@@ -9,7 +9,7 @@ export const engineering: (typeof source)["ru"] = {
   meta: {
     title: "Proto AI Engineering — AI engineering: from prototype to production",
     description:
-      "A course for Proto AI graduates: 15 lessons of AI engineering that turn a prototype into a product — quality evaluation, RAG and agents, security and data, deployment, observability and launch.",
+      "A course for Proto AI graduates: AI engineering from scratch in 30 weeks — Python, mathematics, data, machine learning, neural networks and LLMs, LLM applications, quality evaluation and production. The prototype becomes a product.",
   },
   catalog: {
     count: (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`,
@@ -20,7 +20,7 @@ export const engineering: (typeof source)["ru"] = {
   course: {
     stage: "Stage II · after Proto AI",
     title: "AI engineering: from prototype to production",
-    lead: "You have finished Proto AI and tested your prototype with people. Here you learn AI engineering and take the prototype to production: every lesson ends with a step for your product, and the course ends with a Production Readiness Review defence.",
+    lead: "You have finished Proto AI and tested your prototype with people. Here you become an AI engineer from scratch — Python, mathematics, data, machine learning, neural networks and LLMs — and take the prototype to production. Every lesson ends with a step for your product, and the course ends with a Production Readiness Review defence. The lessons are in Russian for now.",
     facts: (weeks: number, credits: number) =>
       `${weeks} weeks · ${credits} credits · ${credits * 30} hours`,
     before:
@@ -32,6 +32,7 @@ export const engineering: (typeof source)["ru"] = {
     continue: "Continue",
     finished: "Course completed",
     module: (n: number) => `Module ${n}`,
+    semester: (n: number) => `Semester ${n}`,
     week: (n: number) => `Week ${n}`,
     minutes: (n: number) => `${n} min`,
     done: "Done",
@@ -46,7 +47,7 @@ export const engineering: (typeof source)["ru"] = {
   },
   plan: {
     title: "Course plan",
-    lead: "15 weeks and 5 credits (150 hours): every week a 120-minute lesson with theory, tasks and a test, and a step for your own product. Five modules of three weeks.",
+    lead: "30 weeks over two semesters, 10 credits (300 hours): every week a 120-minute lesson with theory, Python tasks and a test, and a step for your own product. The first semester covers the foundations: Python, mathematics, data and machine learning. The second covers neural networks and LLMs, LLM applications, quality evaluation and production.",
     outcomes: "What you will learn",
     weeks: "Weeks and lessons",
     checkpoints: "Assessment",
@@ -61,7 +62,7 @@ export const engineering: (typeof source)["ru"] = {
   },
   materials: {
     title: "Course materials",
-    lead: "A book, courses, guides, standards and a law. Links go to the publishers’ and authors’ pages.",
+    lead: "Books, courses, documentation, guides, standards and laws. Links go to the publishers’ and authors’ pages.",
     kinds: {
       book: "Books",
       course: "Courses",
@@ -109,7 +110,7 @@ export const engineering: (typeof source)["ru"] = {
     offline:
       "Python could not be loaded into the browser. Check the internet or run the code on your computer.",
     localOnly:
-      "Run this example on your computer: the browser has no network, server or project files.",
+      "Run this example on your computer or in Google Colab: the browser has no libraries, network or project files for it.",
     failsOnPurpose: "This example stops with an error on purpose: read the last line of the error.",
     postgresOnly:
       "This is PostgreSQL: the browser runs SQLite, so run the example in your own PostgreSQL database.",

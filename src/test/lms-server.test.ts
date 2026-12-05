@@ -335,26 +335,27 @@ describe("LMS server", () => {
     });
 
     let state = await call(student, api.learn.state);
-    for (const stepId of ["l:path", "q:path", "t:path:2", "p:launch:4"]) {
+    for (const stepId of ["l:python", "q:python", "t:python:2", "p:launch:3"]) {
       state = await call(student, api.learn.step, { lessonId: AIE_ID, stepId, done: true });
     }
     expect(state.steps[AIE_ID]?.slice().sort()).toEqual([
-      "l:path",
-      "p:launch:4",
-      "q:path",
-      "t:path:2",
+      "l:python",
+      "p:launch:3",
+      "q:python",
+      "t:python:2",
     ]);
 
     // Unticking an item of the product step takes it away.
     state = await call(student, api.learn.step, {
       lessonId: AIE_ID,
-      stepId: "p:launch:4",
+      stepId: "p:launch:3",
       done: false,
     });
-    expect(state.steps[AIE_ID]?.slice().sort()).toEqual(["l:path", "q:path", "t:path:2"]);
+    expect(state.steps[AIE_ID]?.slice().sort()).toEqual(["l:python", "q:python", "t:python:2"]);
 
-    // A lesson the course lacks, a task or an item past the last one and other marks are refused.
-    for (const stepId of ["l:nope", "t:path:3", "p:path:5", "layer"]) {
+    // A lesson the course lacks (also one of the earlier 15-lesson course), a task or an item past
+    // the last one and other marks are refused.
+    for (const stepId of ["l:nope", "l:path", "t:python:3", "p:python:4", "layer"]) {
       await failsWith(
         call(student, api.learn.step, { lessonId: AIE_ID, stepId, done: true }),
         "invalid",
@@ -384,7 +385,7 @@ describe("LMS server", () => {
       ...Array.from({ length: AIE_TASKS }, (_, i) => taskMark(id, i)),
       ...Array.from({ length: AIE_PRODUCT_ITEMS }, (_, i) => productMark(id, i)),
     ]);
-    expect(marks).toHaveLength(120);
+    expect(marks).toHaveLength(210);
     const imported = await call(guest, api.learn.importLocal, {
       steps: { [AIE_ID]: [...marks, "l:nope"] },
     });

@@ -62,7 +62,7 @@ function CatalogPage() {
   }, [courses, query, unit, level]);
   // The platform's own courses come from the course content rather than campus rows, so the
   // demo's row of kind "proto" is left out above. They belong to no department: Proto AI is an
-  // open course, Proto AI Engineering a 5-credit bachelor's course.
+  // open course, Proto AI Engineering a 10-credit bachelor's course.
   const q = query.trim().toLowerCase();
   const [proto, engineering] = lms.landing.programs.items;
   const found = (text: string) => !q || text.toLowerCase().includes(q);

@@ -6,29 +6,44 @@
 export const AIE_ID = "eng.aie";
 
 export const AIE_LESSONS = [
-  "path",
-  "models",
-  "context",
-  "errors",
-  "metrics",
-  "evals",
+  "python",
+  "flow",
+  "collections",
+  "text",
+  "testing",
+  "objects",
+  "tools",
+  "vectors",
+  "gradients",
+  "stats",
+  "sql",
+  "data",
+  "ml",
+  "classify",
+  "validate",
+  "neural",
+  "training",
+  "transformer",
+  "llm",
+  "api",
+  "prompts",
   "rag",
   "agents",
-  "adapt",
-  "security",
-  "privacy",
-  "oversight",
+  "evals",
+  "judge",
+  "finetune",
+  "mlops",
   "deploy",
-  "observe",
+  "trust",
   "launch",
 ] as const;
 
-// The course is worth 5 credits (150 hours) over 15 weeks.
-export const AIE_CREDITS = 5;
+// The course is worth 10 credits (300 hours) over two semesters of 15 weeks.
+export const AIE_CREDITS = 10;
 
-// Every lesson has two practice tasks and a product step of four checklist items.
+// Every lesson has two practice tasks and a product step of three checklist items.
 export const AIE_TASKS = 2;
-export const AIE_PRODUCT_ITEMS = 4;
+export const AIE_PRODUCT_ITEMS = 3;
 
 // A lesson closed, its quiz passed (70% or more), a practice task solved, an item of its product
 // step done in the student's own product.

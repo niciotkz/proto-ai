@@ -9,7 +9,7 @@ export const engineering: (typeof source)["ru"] = {
   meta: {
     title: "Proto AI Engineering — SI muhandisligi: prototipdan ishlab chiqarishgacha",
     description:
-      "Proto AI bitiruvchilari uchun kurs: prototip mahsulotga aylanadigan SI muhandisligining 15 ta darsi — sifatni baholash, RAG va agentlar, xavfsizlik va maʼlumotlar, joylashtirish, kuzatuv va ishga tushirish.",
+      "Proto AI bitiruvchilari uchun kurs: 30 haftada noldan SI muhandisligi — Python, matematika, maʼlumotlar, mashinali oʻqitish, neyron tarmoqlar va LLM, LLM ilovalari, sifatni baholash va ishlab chiqarish. Prototip mahsulotga aylanadi.",
   },
   catalog: {
     count: (n: number) => `${n} ta dars`,
@@ -20,7 +20,7 @@ export const engineering: (typeof source)["ru"] = {
   course: {
     stage: "II bosqich · Proto AI dan keyin",
     title: "SI muhandisligi: prototipdan ishlab chiqarishgacha",
-    lead: "Siz Proto AI kursini tugatdingiz va prototipni odamlarda sinab koʻrdingiz. Bu yerda SI muhandisligini oʻrganasiz va prototipni ishlab chiqarishga yetkazasiz: har bir dars mahsulotingiz uchun qadam bilan, kurs esa Production Readiness Review himoyasi bilan yakunlanadi.",
+    lead: "Siz Proto AI kursini tugatdingiz va prototipni odamlarda sinab koʻrdingiz. Bu yerda noldan SI muhandisi boʻlasiz — Python, matematika, maʼlumotlar, mashinali oʻqitish, neyron tarmoqlar va LLM — va prototipni ishlab chiqarishga yetkazasiz. Har bir dars mahsulotingiz uchun qadam bilan, kurs esa Production Readiness Review himoyasi bilan yakunlanadi. Darslar hozircha rus tilida.",
     facts: (weeks: number, credits: number) =>
       `${weeks} hafta · ${credits} kredit · ${credits * 30} soat`,
     before:
@@ -32,6 +32,7 @@ export const engineering: (typeof source)["ru"] = {
     continue: "Davom etish",
     finished: "Kurs tugatildi",
     module: (n: number) => `${n}-modul`,
+    semester: (n: number) => `${n}-semestr`,
     week: (n: number) => `${n}-hafta`,
     minutes: (n: number) => `${n} daq`,
     done: "Oʻtildi",
@@ -46,7 +47,7 @@ export const engineering: (typeof source)["ru"] = {
   },
   plan: {
     title: "Kurs dasturi",
-    lead: "15 hafta va 5 kredit (150 soat): har hafta nazariya, topshiriqlar va testdan iborat 120 daqiqalik dars hamda oʻz mahsulotingiz uchun qadam. Uch haftadan iborat beshta modul.",
+    lead: "Ikki semestrda 30 hafta, 10 kredit (300 soat): har hafta nazariya, Python topshiriqlari va testdan iborat 120 daqiqalik dars hamda oʻz mahsulotingiz uchun qadam. Birinchi semestr — asoslar: Python, matematika, maʼlumotlar va mashinali oʻqitish. Ikkinchisi — neyron tarmoqlar va LLM, LLM ilovalari, sifatni baholash va ishlab chiqarish.",
     outcomes: "Nimani oʻrganasiz",
     weeks: "Haftalar va darslar",
     checkpoints: "Nazorat",
@@ -61,7 +62,7 @@ export const engineering: (typeof source)["ru"] = {
   },
   materials: {
     title: "Kurs materiallari",
-    lead: "Kitob, kurslar, qoʻllanmalar, standartlar va qonun. Havolalar nashriyotlar va mualliflar sahifalariga olib boradi.",
+    lead: "Kitoblar, kurslar, hujjatlar, qoʻllanmalar, standartlar va qonunlar. Havolalar nashriyotlar va mualliflar sahifalariga olib boradi.",
     kinds: {
       book: "Kitoblar",
       course: "Kurslar",
@@ -109,7 +110,7 @@ export const engineering: (typeof source)["ru"] = {
     offline:
       "Python brauzerga yuklanmadi. Internetni tekshiring yoki kodni oʻzingizda ishga tushiring.",
     localOnly:
-      "Bu misolni oʻzingizda ishga tushiring: brauzerda tarmoq, server va loyiha fayllari yoʻq.",
+      "Bu misolni oʻzingizda yoki Google Colab muhitida ishga tushiring: brauzerda kerakli kutubxonalar, tarmoq va loyiha fayllari yoʻq.",
     failsOnPurpose: "Bu misol ataylab xato bilan toʻxtaydi — xatoning oxirgi qatorini oʻqing.",
     postgresOnly:
       "Bu PostgreSQL: brauzerda SQLite ishlaydi, shuning uchun misolni oʻz PostgreSQL bazangizda ishga tushiring.",

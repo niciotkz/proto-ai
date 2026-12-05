@@ -207,8 +207,8 @@ export const learnApi = {
       quiz: z
         .record(z.object({ best: z.number().int().min(0), total: z.number().int().min(1) }))
         .default({}),
-      // Proto AI Engineering keeps up to 120 marks under one id (lib/engineering-marks.ts).
-      steps: z.record(z.array(z.string().max(40)).max(160)).default({}),
+      // Proto AI Engineering keeps up to 210 marks under one id (lib/engineering-marks.ts).
+      steps: z.record(z.array(z.string().max(40)).max(240)).default({}),
     }),
     async (ctx, input) => {
       const statements = [

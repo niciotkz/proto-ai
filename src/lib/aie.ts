@@ -1,7 +1,8 @@
 // Proto AI Engineering, the AI engineering course (/engineering): the lessons in order, progress
 // read from the marks (lib/engineering-marks.ts), the next lesson, the quiz review and the text in
 // the reader's language. The text is imported dynamically and never on the server, so the Worker
-// carries none of it; the routes render in the browser only (ssr: false).
+// carries none of it; the routes render in the browser only (ssr: false). The course is in Russian
+// for now, so every site language loads the Russian text and outline.
 import { aieCode } from "@/content/aie-code";
 import type { AieOutline, EngLessonPlan, EngLessonTexts } from "@/content/eng-lessons";
 import type { ContentLocale } from "@/lib/locale";
@@ -13,9 +14,19 @@ export const findLesson = (lessonId: string) => aieCode.find((lesson) => lesson.
 export const lessonsOfModule = (module: number) =>
   aieCode.filter((lesson) => lesson.module === module);
 export const MODULE_COUNT = Math.max(...aieCode.map((lesson) => lesson.module)) + 1;
-// The midterms follow these weeks; the exam (the Production Readiness Review) follows the last.
-export const RK1_WEEK = 7;
 export const LAST_WEEK = Math.max(...aieCode.map((lesson) => lesson.week));
+// Two semesters of 15 weeks. In each the first midterm follows its 7th week, the second midterm
+// and the exam its last; the exam of the second is the Production Readiness Review.
+export const SEMESTER_WEEKS = 15;
+export const RK1_WEEK = 7;
+export const SEMESTER_COUNT = Math.ceil(LAST_WEEK / SEMESTER_WEEKS);
+export const semesterOfWeek = (week: number) => Math.floor((week - 1) / SEMESTER_WEEKS);
+export const semesterOfModule = (module: number) =>
+  semesterOfWeek(lessonsOfModule(module)[0]?.week ?? 1);
+export const semesterWeeks = (semester: number) => ({
+  rk1: semester * SEMESTER_WEEKS + RK1_WEEK,
+  last: Math.min((semester + 1) * SEMESTER_WEEKS, LAST_WEEK),
+});
 
 export type AieLessonState = {
   done: boolean;
@@ -59,25 +70,23 @@ export function reviewSources(lessonId: string): EngLessonPlan[] {
 
 type Loaders<T> = Readonly<Record<ContentLocale, () => Promise<T>>>;
 
+// One text for every language until the translations are written; the imports stay inside the
+// browser branch so that the server build drops them.
+const everyLocale = <T>(load: () => Promise<T>): Loaders<T> => ({
+  ru: load,
+  kk: load,
+  en: load,
+  uz: load,
+  ky: load,
+});
+
 const lessonTexts: Loaders<EngLessonTexts> | null = import.meta.env.SSR
   ? null
-  : {
-      ru: () => import("@/content/aie-lessons").then((module) => module.aieLessons),
-      kk: () => import("@/content/kk/aie-lessons").then((module) => module.aieLessons),
-      en: () => import("@/content/en/aie-lessons").then((module) => module.aieLessons),
-      uz: () => import("@/content/uz/aie-lessons").then((module) => module.aieLessons),
-      ky: () => import("@/content/ky/aie-lessons").then((module) => module.aieLessons),
-    };
+  : everyLocale(() => import("@/content/aie-lessons").then((module) => module.aieLessons));
 
 const outlines: Loaders<AieOutline> | null = import.meta.env.SSR
   ? null
-  : {
-      ru: () => import("@/content/aie-outline").then((module) => module.aieOutline),
-      kk: () => import("@/content/kk/aie-outline").then((module) => module.aieOutline),
-      en: () => import("@/content/en/aie-outline").then((module) => module.aieOutline),
-      uz: () => import("@/content/uz/aie-outline").then((module) => module.aieOutline),
-      ky: () => import("@/content/ky/aie-outline").then((module) => module.aieOutline),
-    };
+  : everyLocale(() => import("@/content/aie-outline").then((module) => module.aieOutline));
 
 export const loadLessonTexts = (locale: ContentLocale) =>
   lessonTexts ? lessonTexts[locale]() : Promise.resolve(null);

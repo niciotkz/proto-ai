@@ -187,7 +187,7 @@ export function ProtoCourseCard() {
   );
 }
 
-// Proto AI Engineering opens at /engineering: 15 lessons of AI engineering after Proto AI.
+// Proto AI Engineering opens at /engineering: 30 weekly lessons of AI engineering after Proto AI.
 export function EngineeringCourseCard() {
   const { lms } = useI18n();
   const c = lms.campus;
