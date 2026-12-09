@@ -643,22 +643,29 @@
   font-size: 2cqw;
   margin-bottom: 1cqw;
 }
+/* The stage captions take the title's measure, so most fit on one line; a longer one
+   wraps into two even lines with its icon on the first. The spacing is kept tight
+   because the Kyrgyz cover, with its four-line title, has almost no room left. */
 .presentation-cover-stages {
-  margin-top: 1.6cqw;
+  margin-top: 1cqw;
   display: grid;
-  gap: 0.7cqw;
+  gap: 0.4cqw;
 }
 .presentation-cover-stages span {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.8cqw;
   font-size: 1.25cqw;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--deck-accent);
+  text-wrap: balance;
 }
 .presentation-cover-stages svg {
+  flex: none;
   width: 1.5cqw;
   height: 1.5cqw;
+  height: 1lh;
 }
 .presentation-slide-brand {
   position: absolute;
