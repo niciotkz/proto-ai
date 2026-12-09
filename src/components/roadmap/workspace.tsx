@@ -28,32 +28,41 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { LanguageMenu } from "@/components/language-menu";
+import { roadmapContent } from "@/content/roadmap-languages";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
   buildRoadmap,
-  examplePrototype,
   exportRoadmap,
+  MAX_EXTRA_DISCIPLINES,
+  type ProjectSector,
   type PrototypeInput,
+  type RoadmapCategory,
   type RoadmapTask,
 } from "@/lib/roadmap-plan";
 
 type Tab = "roadmap" | "prototype" | "production";
-const categories = {
-  engineering: { label: "Инженерия", icon: Code2, color: "text-primary" },
-  product: { label: "Продукт", icon: Layers3, color: "text-chart-2" },
-  research: { label: "Исследование", icon: FlaskConical, color: "text-chart-5" },
-  responsibility: { label: "Ответственность", icon: ShieldCheck, color: "text-success" },
+// Text comes from lms.roadmap (interface) and roadmapContent (the plan) in the reader's language.
+const categories: Record<RoadmapCategory, { icon: typeof Code2; color: string }> = {
+  engineering: { icon: Code2, color: "text-primary" },
+  product: { icon: Layers3, color: "text-chart-2" },
+  research: { icon: FlaskConical, color: "text-chart-5" },
+  responsibility: { icon: ShieldCheck, color: "text-success" },
 };
-const yearNames = ["Фундамент и MVP", "ИИ и доказательства", "Внедрение и продакшен"];
-const layerNames = [
-  "Python · математика · данные · API",
-  "ML · LLM · RAG · исследования",
-  "DevOps · экономика · запуск",
-];
+const categoryOrder = Object.keys(categories) as RoadmapCategory[];
+const sectors: ProjectSector[] = ["education", "business", "health", "general"];
 
 export function RoadmapWorkspace() {
-  const [plan, setPlan] = useState(() => buildRoadmap(examplePrototype));
-  const [draft, setDraft] = useState<PrototypeInput>({ ...examplePrototype });
+  const { locale, lms } = useI18n();
+  const text = lms.roadmap;
+  const content = roadmapContent[locale];
+  // null stands for the example in the reader's language, so it follows a language switch; a
+  // prototype the reader typed stays as written, and only the plan around it changes language.
+  const [own, setOwn] = useState<PrototypeInput | null>(null);
+  const [draft, setDraft] = useState<PrototypeInput | null>(null);
+  const form = draft ?? content.example;
+  const plan = useMemo(() => buildRoadmap(own ?? content.example, content), [own, content]);
   const [tab, setTab] = useState<Tab>("roadmap");
   const [year, setYear] = useState(1);
   const [semester, setSemester] = useState<number | null>(null);
@@ -61,8 +70,8 @@ export function RoadmapWorkspace() {
   const [search, setSearch] = useState("");
   const [explorer, setExplorer] = useState(false);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState<"invalid" | "failed" | null>(null);
+  const [notice, setNotice] = useState<"downloaded" | "ready" | null>(null);
   const tasks = useMemo(() => plan.semesters.flatMap((s) => s.tasks), [plan]);
   const selected = tasks.find((t) => t.id === selectedId) ?? tasks[0];
   const visibleSemesters = plan.semesters
@@ -89,44 +98,45 @@ export function RoadmapWorkspace() {
     });
   }
   function download() {
-    const markdown =
-      exportRoadmap(plan) +
-      "\n\n## Отмеченные результаты\n" +
-      tasks
-        .filter((t) => completed.has(t.id))
-        .map((t) => `- [x] ${t.discipline}: ${t.artifact}`)
-        .join("\n");
+    const markdown = exportRoadmap(plan, content, completed);
     const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "proto-ai-roadmap.md";
     a.click();
     URL.revokeObjectURL(url);
-    setNotice("План скачан в Markdown");
+    setNotice("downloaded");
   }
   function generate() {
     try {
-      const next = buildRoadmap(draft);
-      setPlan(next);
-      setCompleted(new Set());
-      setTab("roadmap");
-      setYear(0);
-      setSemester(null);
-      setSelectedId("s1-t1");
-      setSearch("");
-      setError("");
-      setNotice("Ваш план готов: 3 года, 6 семестров");
+      buildRoadmap(form, content);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Не удалось составить план");
+      setError(e instanceof Error && e.message === content.invalid ? "invalid" : "failed");
+      return;
     }
+    setOwn(draft);
+    setCompleted(new Set());
+    setTab("roadmap");
+    setYear(0);
+    setSemester(null);
+    setSelectedId("s1-t1");
+    setSearch("");
+    setError(null);
+    setNotice("ready");
   }
   const field = <K extends keyof PrototypeInput>(key: K, value: PrototypeInput[K]) =>
-    setDraft((prev) => ({ ...prev, [key]: value }));
+    setDraft((prev) => ({ ...(prev ?? content.example), [key]: value }));
   return (
     <div className="roadmap-workspace min-h-screen bg-background text-foreground">
-      <header className="flex min-h-12 flex-wrap items-center gap-3 border-b border-border bg-muted/50 px-3 sm:px-5">
-        <Button asChild variant="ghost" size="icon" className="press shrink-0" title="На главную">
-          <Link to="/" aria-label="На главную">
+      <header className="flex min-h-12 flex-wrap items-center gap-2 border-b border-border bg-muted/50 px-3 sm:gap-3 sm:px-5">
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="press hidden shrink-0 sm:inline-flex"
+          title={text.home}
+        >
+          <Link to="/" aria-label={text.home}>
             <ArrowLeft />
           </Link>
         </Button>
@@ -137,7 +147,7 @@ export function RoadmapWorkspace() {
         <span className="hidden font-mono text-xs text-muted-foreground sm:block">
           roadmap.workspace
         </span>
-        <div className="relative ml-auto w-40 sm:w-72">
+        <div className="relative ml-auto min-w-0 flex-1 sm:w-72 sm:flex-none">
           <Search aria-hidden className="absolute left-3 top-2.5 size-3.5 text-muted-foreground" />
           <Input
             value={search}
@@ -147,33 +157,34 @@ export function RoadmapWorkspace() {
               setYear(0);
               setSemester(null);
             }}
-            placeholder="Найти дисциплину…"
-            aria-label="Поиск дисциплин"
+            placeholder={text.search}
+            aria-label={text.searchLabel}
             className="h-8 rounded-sm bg-background pl-8 text-xs"
           />
         </div>
         <Button
           variant="ghost"
           size="icon"
-          title="Скачать весь план"
-          aria-label="Скачать весь план"
+          title={text.downloadAll}
+          aria-label={text.downloadAll}
           onClick={download}
           className="press"
         >
           <Download />
         </Button>
+        <LanguageMenu />
       </header>
       <div className="flex min-h-[calc(100vh-5rem)]">
         <nav
-          aria-label="Панели проекта"
+          aria-label={text.panels}
           className="hidden w-12 shrink-0 flex-col items-center gap-3 border-r border-sidebar-border bg-sidebar py-4 text-sidebar-foreground sm:flex"
         >
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setExplorer(!explorer)}
-            aria-label="Проводник проекта"
-            title="Проводник проекта"
+            aria-label={text.explorerToggle}
+            title={text.explorerToggle}
             className="press hover:bg-sidebar-accent hover:text-sidebar-foreground"
           >
             <Files />
@@ -182,8 +193,8 @@ export function RoadmapWorkspace() {
             variant="ghost"
             size="icon"
             onClick={() => setTab("prototype")}
-            aria-label="Мой прототип"
-            title="Мой прототип"
+            aria-label={text.myPrototype}
+            title={text.myPrototype}
             className="press hover:bg-sidebar-accent hover:text-sidebar-foreground"
           >
             <Braces />
@@ -192,8 +203,8 @@ export function RoadmapWorkspace() {
             variant="ghost"
             size="icon"
             onClick={() => chooseYear(0)}
-            aria-label="Весь путь"
-            title="Весь путь"
+            aria-label={text.wholePath}
+            title={text.wholePath}
             className="press hover:bg-sidebar-accent hover:text-sidebar-foreground"
           >
             <GitBranch />
@@ -202,8 +213,8 @@ export function RoadmapWorkspace() {
             variant="ghost"
             size="icon"
             onClick={() => setTab("production")}
-            aria-label="Готовность к продакшену"
-            title="Готовность к продакшену"
+            aria-label={text.production}
+            title={text.production}
             className="press hover:bg-sidebar-accent hover:text-sidebar-foreground"
           >
             <ShieldCheck />
@@ -219,14 +230,14 @@ export function RoadmapWorkspace() {
         >
           <div className="mb-5 flex items-center justify-between px-2">
             <span className="font-mono text-[10px] font-semibold uppercase text-muted-foreground">
-              Проводник
+              {text.explorer}
             </span>
             <Button
               variant="ghost"
               size="icon"
               className="h-6 w-6 lg:hidden"
               onClick={() => setExplorer(false)}
-              aria-label="Закрыть проводник"
+              aria-label={text.closeExplorer}
             >
               <X />
             </Button>
@@ -262,7 +273,7 @@ export function RoadmapWorkspace() {
               >
                 <ChevronDown />
                 <Folder className="text-primary" />
-                Год {n}
+                {text.year(n)}
                 <span className="ml-auto font-mono text-[10px] text-muted-foreground">0{n}</span>
               </Button>
               {plan.semesters
@@ -304,15 +315,13 @@ export function RoadmapWorkspace() {
           </Button>
           <div className="mt-8 border-t border-border px-2 pt-5">
             <p className="font-mono text-[10px] uppercase text-muted-foreground">
-              Один продукт · три года
+              {text.oneProduct}
             </p>
             <p className="mt-3 break-words text-sm font-medium">{plan.prototype.name}</p>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Каждая дисциплина — новый слой вашего продукта.
-            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{text.layerNote}</p>
             <div className="mt-4 flex items-center gap-2 text-xs text-success">
               <CheckCircle2 className="size-3.5" />
-              После этапа I · Proto AI
+              {text.afterStage}
             </div>
           </div>
         </aside>
@@ -322,7 +331,7 @@ export function RoadmapWorkspace() {
               variant="ghost"
               size="icon"
               onClick={() => setExplorer(!explorer)}
-              aria-label="Открыть проводник"
+              aria-label={text.openExplorer}
               className="shrink-0 rounded-none lg:hidden"
             >
               <PanelLeftOpen />
@@ -360,18 +369,13 @@ export function RoadmapWorkspace() {
               : tab === "production"
                 ? "production.md"
                 : "roadmap.md"}
-            <span className="ml-auto hidden sm:block">Универсальная траектория</span>
+            <span className="ml-auto hidden sm:block">{text.universal}</span>
           </div>
           {tab === "prototype" ? (
             <section className="mx-auto max-w-3xl px-5 py-8 sm:px-10 sm:py-12">
-              <p className="mb-4 font-mono text-xs text-chart-2">
-                // начало вашего следующего этапа
-              </p>
-              <h1 className="font-display text-3xl font-semibold">Ваш прототип → ваш Roadmap</h1>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Опишите, что уже сделали на Proto AI. Универсальные дисциплины складываются в шесть
-                семестров вокруг одного продукта.
-              </p>
+              <p className="mb-4 font-mono text-xs text-chart-2">{text.form.kicker}</p>
+              <h1 className="font-display text-3xl font-semibold">{text.form.title}</h1>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{text.form.lead}</p>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -381,43 +385,41 @@ export function RoadmapWorkspace() {
               >
                 <div>
                   <label htmlFor="prototype-name" className="mb-2 block text-sm font-medium">
-                    Название продукта
+                    {text.form.name}
                   </label>
                   <Input
                     id="prototype-name"
-                    value={draft.name}
+                    value={form.name}
                     maxLength={100}
                     required
                     onChange={(e) => field("name", e.target.value)}
-                    placeholder="Например, ИИ-агент учителя"
+                    placeholder={text.form.namePlaceholder}
                   />
                 </div>
                 <div>
                   <label htmlFor="prototype-brief" className="mb-2 block text-sm font-medium">
-                    Что делает прототип и что уже проверено?
+                    {text.form.brief}
                   </label>
                   <Textarea
                     id="prototype-brief"
-                    value={draft.description}
+                    value={form.description}
                     minLength={30}
                     maxLength={4000}
                     required
                     onChange={(e) => field("description", e.target.value)}
                     className="min-h-36 leading-relaxed"
-                    placeholder="Проблема, главный сценарий, роль ИИ, результаты апробации…"
+                    placeholder={text.form.briefPlaceholder}
                   />
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Без имён участников, телефонов и других персональных данных.
-                  </p>
+                  <p className="mt-2 text-xs text-muted-foreground">{text.form.briefNote}</p>
                 </div>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div>
                     <label htmlFor="prototype-audience" className="mb-2 block text-sm font-medium">
-                      Для кого продукт
+                      {text.form.audience}
                     </label>
                     <Input
                       id="prototype-audience"
-                      value={draft.audience}
+                      value={form.audience}
                       maxLength={200}
                       required
                       onChange={(e) => field("audience", e.target.value)}
@@ -425,48 +427,48 @@ export function RoadmapWorkspace() {
                   </div>
                   <div>
                     <label htmlFor="prototype-sector" className="mb-2 block text-sm font-medium">
-                      Предметная область
+                      {text.form.sector}
                     </label>
                     <select
                       id="prototype-sector"
-                      value={draft.sector}
-                      onChange={(e) => field("sector", e.target.value as PrototypeInput["sector"])}
+                      value={form.sector}
+                      onChange={(e) => field("sector", e.target.value as ProjectSector)}
                       className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
-                      <option value="education">Образование</option>
-                      <option value="business">Бизнес и сервисы</option>
-                      <option value="health">Здоровье и медицина</option>
-                      <option value="general">Другая область</option>
+                      {sectors.map((key) => (
+                        <option key={key} value={key}>
+                          {text.form.sectors[key]}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
                 <div>
                   <label htmlFor="prototype-disciplines" className="mb-2 block text-sm font-medium">
-                    Дополнительные дисциплины вуза{" "}
-                    <span className="font-normal text-muted-foreground">· необязательно</span>
+                    {text.form.disciplines}{" "}
+                    <span className="font-normal text-muted-foreground">{text.form.optional}</span>
                   </label>
                   <Textarea
                     id="prototype-disciplines"
-                    value={draft.disciplines}
+                    value={form.disciplines}
                     maxLength={1500}
                     onChange={(e) => field("disciplines", e.target.value)}
-                    placeholder="Философия, история, профессиональный английский…"
+                    placeholder={text.form.disciplinesPlaceholder}
                     className="min-h-20"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
-                    До 18 дисциплин через запятую. Каждая получит практический результат для
-                    продукта.
+                    {text.form.disciplinesNote(MAX_EXTRA_DISCIPLINES)}
                   </p>
                 </div>
                 {error && (
                   <p role="alert" className="text-sm text-destructive">
-                    {error}
+                    {error === "invalid" ? content.invalid : text.form.failed}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-3">
                   <Button type="submit" size="lg" className="press">
                     <Sparkles />
-                    Составить Roadmap
+                    {text.form.submit}
                     <ArrowRight />
                   </Button>
                   <Button
@@ -474,36 +476,32 @@ export function RoadmapWorkspace() {
                     variant="outline"
                     className="press h-10"
                     onClick={() => {
-                      setDraft({ ...examplePrototype });
-                      setError("");
+                      setDraft(null);
+                      setError(null);
                     }}
                   >
                     <BookOpen />
-                    Пример с главной
+                    {text.form.example}
                   </Button>
                 </div>
                 <p className="border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
-                  План собирается на устройстве по готовой методике, без вызова ИИ. Это проектная
-                  траектория, не официальный учебный план вуза. Описания не отправляются на сервер;
-                  после обновления страницы изменения сбрасываются.
+                  {text.form.privacy}
                 </p>
               </form>
             </section>
           ) : tab === "production" ? (
             <section className="mx-auto max-w-4xl px-5 py-8 sm:px-10 sm:py-12">
               <p className="font-mono text-xs text-success">// release checklist</p>
-              <h1 className="mt-4 font-display text-3xl font-semibold">Готовность к продакшену</h1>
+              <h1 className="mt-4 font-display text-3xl font-semibold">{text.release.title}</h1>
               <p className="mt-3 text-sm text-muted-foreground">
-                {plan.prototype.name} · Результаты, которые предстоит предъявить на защите.
+                {text.release.lead(plan.prototype.name)}
               </p>
               <div className="mt-7 flex items-baseline gap-3 border-y border-border py-5">
                 <span className="font-mono text-4xl text-primary">
                   {completed.size}
                   <span className="text-xl text-muted-foreground">/{tasks.length}</span>
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  артефактов отмечено в этой сессии
-                </span>
+                <span className="text-sm text-muted-foreground">{text.release.counted}</span>
               </div>
               <div className="mt-6 divide-y divide-border">
                 {tasks.map((t) => (
@@ -511,7 +509,11 @@ export function RoadmapWorkspace() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={`${completed.has(t.id) ? "Снять отметку" : "Отметить"}: ${t.discipline}`}
+                      aria-label={
+                        completed.has(t.id)
+                          ? text.release.unmark(t.discipline)
+                          : text.release.mark(t.discipline)
+                      }
                       aria-pressed={completed.has(t.id)}
                       onClick={() => toggleTask(t.id)}
                       className="press h-7 w-7 shrink-0"
@@ -529,8 +531,8 @@ export function RoadmapWorkspace() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      title="Открыть задание"
-                      aria-label={`Открыть: ${t.discipline}`}
+                      title={text.release.openTask}
+                      aria-label={text.release.open(t.discipline)}
                       onClick={() => {
                         setSelectedId(t.id);
                         const s = plan.semesters.find((s) => s.tasks.some((x) => x.id === t.id));
@@ -546,8 +548,7 @@ export function RoadmapWorkspace() {
                 ))}
               </div>
               <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-                Отметка — ваша самооценка. Готовность к выпуску подтверждают проверка артефактов,
-                испытания и защита с преподавателем.
+                {text.release.note}
               </p>
             </section>
           ) : (
@@ -556,10 +557,10 @@ export function RoadmapWorkspace() {
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5 text-success">
                     <span className="size-1.5 rounded-full bg-success" />
-                    PROTO AI · ЭТАП I ЗАВЕРШЁН
+                    {text.plan.stageDone}
                   </span>
                   <span className="mx-1">/</span>
-                  <span>СЛЕДУЮЩИЕ 3 ГОДА</span>
+                  <span>{text.plan.next}</span>
                 </div>
                 <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
                   <div>
@@ -567,8 +568,8 @@ export function RoadmapWorkspace() {
                       Roadmap<span className="text-primary">.</span>
                     </h1>
                     <p className="mt-3 text-base text-muted-foreground">
-                      Не {tasks.length} отдельных заданий.{" "}
-                      <span className="font-medium text-foreground">Один настоящий продукт.</span>
+                      {text.plan.notTasks(tasks.length)}{" "}
+                      <span className="font-medium text-foreground">{text.plan.oneProduct}</span>
                     </p>
                   </div>
                   <Button
@@ -577,7 +578,7 @@ export function RoadmapWorkspace() {
                     onClick={() => setTab("prototype")}
                   >
                     <Braces />
-                    Мой прототип
+                    {text.myPrototype}
                     <ArrowRight />
                   </Button>
                 </div>
@@ -602,9 +603,9 @@ export function RoadmapWorkspace() {
                 </div>
                 <div className="mt-6 grid grid-cols-3 gap-3 border-b border-border pb-5">
                   {[
-                    ["3", "года развития"],
-                    ["6", "семестров"],
-                    [String(tasks.length), "слоёв продукта"],
+                    ["3", text.plan.years],
+                    ["6", text.plan.semesters],
+                    [String(tasks.length), text.plan.layers(tasks.length)],
                   ].map(([number, label]) => (
                     <div key={label}>
                       <p className="font-mono text-2xl font-medium">{number}</p>
@@ -612,7 +613,10 @@ export function RoadmapWorkspace() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-6 flex flex-wrap items-center gap-1" aria-label="Год обучения">
+                <div
+                  className="mt-6 flex flex-wrap items-center gap-1"
+                  aria-label={text.plan.yearFilter}
+                >
                   {[1, 2, 3, 0].map((n) => (
                     <Button
                       key={n}
@@ -622,38 +626,39 @@ export function RoadmapWorkspace() {
                       aria-pressed={year === n}
                       onClick={() => chooseYear(n)}
                     >
-                      {n === 0 ? "Все 3 года" : `Год ${n}`}
+                      {n === 0 ? text.plan.allYears : text.year(n)}
                     </Button>
                   ))}
                   <span className="ml-auto hidden font-mono text-[10px] text-muted-foreground sm:block">
-                    {semester ? `Семестр ${semester}` : "DISCIPLINES → PRODUCT"}
+                    {semester ? text.plan.semester(semester) : "DISCIPLINES → PRODUCT"}
                   </span>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-                  {Object.entries(categories).map(([key, cat]) => (
-                    <span
-                      key={key}
-                      className="flex items-center gap-1.5 text-[10px] text-muted-foreground"
-                    >
-                      <cat.icon className={cn("size-3", cat.color)} />
-                      {cat.label}
-                    </span>
-                  ))}
+                  {categoryOrder.map((key) => {
+                    const cat = categories[key];
+                    return (
+                      <span
+                        key={key}
+                        className="flex items-center gap-1.5 text-[10px] text-muted-foreground"
+                      >
+                        <cat.icon className={cn("size-3", cat.color)} />
+                        {text.categories[key]}
+                      </span>
+                    );
+                  })}
                 </div>
                 {visibleSemesters.length === 0 && (
-                  <p className="py-14 text-sm text-muted-foreground">
-                    Дисциплины не найдены. Попробуйте другой запрос.
-                  </p>
+                  <p className="py-14 text-sm text-muted-foreground">{text.plan.empty}</p>
                 )}
                 {visibleSemesters.map((s) => (
-                  <section key={s.id} className="mt-8" aria-label={`Семестр ${s.id}`}>
+                  <section key={s.id} className="mt-8" aria-label={text.plan.semester(s.id)}>
                     <div className="mb-4 flex items-start gap-3">
                       <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-sm border border-border font-mono text-xs text-primary">
                         0{s.id}
                       </span>
                       <div>
                         <p className="font-mono text-[10px] text-muted-foreground">
-                          ГОД {s.year} · СЕМЕСТР {s.id}
+                          {text.plan.semesterLabel(s.year, s.id)}
                         </p>
                         <h2 className="mt-1 font-display text-xl font-semibold">{s.title}</h2>
                       </div>
@@ -711,7 +716,7 @@ export function RoadmapWorkspace() {
                       <div className="mt-3 flex items-start gap-2 border-t border-border py-4">
                         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                         <p className="text-xs leading-relaxed">
-                          <span className="font-semibold">Итог семестра: </span>
+                          <span className="font-semibold">{text.plan.outcome}</span>
                           {s.outcome}
                         </p>
                       </div>
@@ -720,12 +725,11 @@ export function RoadmapWorkspace() {
                 ))}
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
                   <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                    Универсальный план-конструктор, не официальный учебный план. Согласуйте
-                    дисциплины и сроки с преподавателем.
+                    {text.plan.disclaimer}
                   </p>
                   <Button variant="outline" onClick={download} className="press">
                     <Download />
-                    Скачать план
+                    {text.plan.download}
                   </Button>
                 </div>
               </main>
@@ -734,7 +738,7 @@ export function RoadmapWorkspace() {
                   <div className="border-b border-border px-5 py-6">
                     <p className="mb-4 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
                       <Layers3 className="size-3.5" />
-                      АРХИТЕКТУРА ВАШЕГО ПРОДУКТА
+                      {text.plan.architecture}
                     </p>
                     <div className="flex flex-col gap-1.5">
                       {[3, 2, 1].map((n) => (
@@ -753,11 +757,11 @@ export function RoadmapWorkspace() {
                               year === 0 || year >= n ? "text-primary" : "text-muted-foreground",
                             )}
                           >
-                            LAYER 0{n} · ГОД {n}
+                            {text.plan.layer(n)}
                           </p>
-                          <p className="mt-1 text-xs font-medium">{yearNames[n - 1]}</p>
+                          <p className="mt-1 text-xs font-medium">{text.years[n - 1]}</p>
                           <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                            {layerNames[n - 1]}
+                            {text.layers[n - 1]}
                           </p>
                         </div>
                       ))}
@@ -767,7 +771,7 @@ export function RoadmapWorkspace() {
                       </div>
                     </div>
                     <p className="mt-3 font-mono text-[10px] text-muted-foreground">
-                      + этика, маркетинг и предметная область
+                      {text.plan.alsoLayers}
                     </p>
                   </div>
                   {selected && (
@@ -796,12 +800,12 @@ export function RoadmapWorkspace() {
           prototype → production
         </span>
         <span className="hidden sm:block">
-          {completed.size}/{tasks.length} артефактов
+          {completed.size}/{tasks.length} {text.footer.artifacts}
         </span>
         <span role="status" className="ml-auto">
-          {notice || "План на устройстве · без ИИ"}
+          {notice ? text.notice[notice] : text.footer.status}
         </span>
-        <span className="hidden md:block">Отметки: текущая сессия</span>
+        <span className="hidden md:block">{text.footer.marks}</span>
       </footer>
     </div>
   );
@@ -815,20 +819,19 @@ function TaskDetail({
   completed: boolean;
   toggle: () => void;
 }) {
+  const text = useI18n().lms.roadmap.task;
   return (
     <div className="space-y-5">
       <div>
-        <p className="mb-2 font-mono text-[10px] uppercase text-primary">01 / Изучить</p>
+        <p className="mb-2 font-mono text-[10px] uppercase text-primary">{text.learn}</p>
         <p className="text-xs leading-relaxed">{task.topic}</p>
       </div>
       <div>
-        <p className="mb-2 font-mono text-[10px] uppercase text-chart-2">02 / Добавить в продукт</p>
+        <p className="mb-2 font-mono text-[10px] uppercase text-chart-2">{text.apply}</p>
         <p className="text-xs leading-relaxed text-muted-foreground">{task.application}</p>
       </div>
       <div>
-        <p className="mb-2 font-mono text-[10px] uppercase text-success">
-          03 / Предъявить результат
-        </p>
+        <p className="mb-2 font-mono text-[10px] uppercase text-success">{text.show}</p>
         <p className="text-xs font-medium leading-relaxed">{task.artifact}</p>
         <ul className="mt-3 space-y-2">
           {task.checks.map((c) => (
@@ -844,7 +847,7 @@ function TaskDetail({
       </div>
       {task.dependsOn.length > 0 && (
         <p className="border-t border-border pt-3 font-mono text-[10px] text-muted-foreground">
-          Основа: артефакт предыдущего семестра
+          {text.basis}
         </p>
       )}
       <Button
@@ -854,7 +857,7 @@ function TaskDetail({
         aria-pressed={completed}
       >
         {completed ? <CheckCircle2 /> : <Circle />}
-        {completed ? "Результат отмечен" : "Отметить результат"}
+        {completed ? text.marked : text.mark}
       </Button>
     </div>
   );

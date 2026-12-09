@@ -1,25 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RoadmapWorkspace } from "@/components/roadmap/workspace";
+import { lmsStrings } from "@/lms/strings";
 
 export const Route = createFileRoute("/roadmap")({
   staticData: { chrome: "bare" },
-  head: () => ({
-    meta: [
-      { title: "Roadmap — от прототипа до продакшена за 3 года | Proto AI" },
-      {
-        name: "description",
-        content:
-          "Персональная проектная траектория после Proto AI: шесть семестров, Python, ML, маркетинг, этика и дисциплины вуза вокруг вашего прототипа.",
-      },
-      { property: "og:title", content: "Proto AI Roadmap — один продукт, три года развития" },
-      {
-        property: "og:description",
-        content:
-          "Опишите прототип и получите план на шесть семестров: каждая дисциплина добавляет практический результат в ваш продукт.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ match }) => {
+    const m = lmsStrings[match.context.locale].roadmap.meta;
+    return {
+      meta: [
+        { title: m.title },
+        { name: "description", content: m.description },
+        { property: "og:title", content: m.ogTitle },
+        { property: "og:description", content: m.ogDescription },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: RoadmapWorkspace,
 });

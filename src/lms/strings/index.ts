@@ -11,6 +11,7 @@ import { kumis as enKumis } from "./en/kumis";
 import { events as enEvents } from "./en/events";
 import { landing as enLanding } from "./en/landing";
 import { learn as enLearn } from "./en/learn";
+import { roadmap as enRoadmap } from "./en/roadmap";
 import { teach as enTeach } from "./en/teach";
 import { events } from "./events";
 import { handin } from "./handin";
@@ -23,9 +24,11 @@ import { kumis as kyKumis } from "./ky/kumis";
 import { events as kyEvents } from "./ky/events";
 import { landing as kyLanding } from "./ky/landing";
 import { learn as kyLearn } from "./ky/learn";
+import { roadmap as kyRoadmap } from "./ky/roadmap";
 import { teach as kyTeach } from "./ky/teach";
 import { landing } from "./landing";
 import { learn } from "./learn";
+import { roadmap } from "./roadmap";
 import { teach } from "./teach";
 import { campus as uzCampus } from "./uz/campus";
 import { common as uzCommon } from "./uz/common";
@@ -35,6 +38,7 @@ import { kumis as uzKumis } from "./uz/kumis";
 import { events as uzEvents } from "./uz/events";
 import { landing as uzLanding } from "./uz/landing";
 import { learn as uzLearn } from "./uz/learn";
+import { roadmap as uzRoadmap } from "./uz/roadmap";
 import { teach as uzTeach } from "./uz/teach";
 
 // Russian and Kazakh live side by side in each area file; English, Uzbek and Kyrgyz have a
@@ -50,6 +54,7 @@ const strings = {
     kumis: kumis.ru,
     events: events.ru,
     engineering: engineering.ru,
+    roadmap: roadmap.ru,
   },
   kk: {
     ...common.kk,
@@ -61,6 +66,7 @@ const strings = {
     kumis: kumis.kk,
     events: events.kk,
     engineering: engineering.kk,
+    roadmap: roadmap.kk,
   },
   en: {
     ...enCommon,
@@ -72,6 +78,7 @@ const strings = {
     kumis: enKumis,
     events: enEvents,
     engineering: enEngineering,
+    roadmap: enRoadmap,
   },
   uz: {
     ...uzCommon,
@@ -83,6 +90,7 @@ const strings = {
     kumis: uzKumis,
     events: uzEvents,
     engineering: uzEngineering,
+    roadmap: uzRoadmap,
   },
   ky: {
     ...kyCommon,
@@ -94,6 +102,7 @@ const strings = {
     kumis: kyKumis,
     events: kyEvents,
     engineering: kyEngineering,
+    roadmap: kyRoadmap,
   },
 };
 
