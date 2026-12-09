@@ -47,8 +47,8 @@ async function call<O>(who: Client, procedure: Callable<O>, input: unknown = und
   return result;
 }
 
-async function signUp(db: Db, name: string, email: string) {
-  const who = client(db, `d-${email}`);
+async function signUp(db: Db, name: string, email: string, now?: Date) {
+  const who = client(db, `d-${email}`, now);
   await call(who, api.auth.register, { name, email, password: "secret-123", locale: "ru" });
   return who;
 }
@@ -367,12 +367,13 @@ describe("РК2 hand-in", () => {
     const { getDb } = await import("@/lms/server/db");
     const { handleHandinFile } = await import("@/lms/server/handin-files");
     const db = (await getDb())!;
-    const teacher = await signUp(db, "Преподаватель", "t@test.kz");
+    const now = new Date();
+    const teacher = await signUp(db, "Преподаватель", "t@test.kz", now);
     const { id: groupId } = await call(teacher, api.groups.create, { name: "ИИ-25", trackId: "full" });
     const code = (await call(teacher, api.groups.get, { id: groupId })).group?.code ?? "";
-    const student = await signUp(db, "Студент", "s@test.kz");
+    const student = await signUp(db, "Студент", "s@test.kz", now);
     await call(student, api.groups.join, { code });
-    const outsider = await signUp(db, "Чужой", "o@test.kz");
+    const outsider = await signUp(db, "Чужой", "o@test.kz", now);
     const studentId = student.ctx.user?.id ?? "";
 
     const send = (who: Client, method: string, query: string, body?: Uint8Array, headers: Record<string, string> = {}) =>

@@ -2,13 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type Program = ReturnType<typeof useI18n>["lms"]["landing"]["programs"]["items"][number];
 
-const cta =
-  "press inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors duration-150 ease-out";
+const cta = "press min-h-11 whitespace-normal rounded-sm px-5 text-sm font-semibold shadow-none";
 
 /**
  * The two courses after the hero: Proto AI leads to a prototype tested with people, and
@@ -21,40 +21,42 @@ export function Programs({ frame }: { frame: string }) {
   const [course, engineering] = p.items as [Program, Program];
 
   return (
-    <section id="programs" className={cn(frame, "pt-16 lg:pt-24")}>
-      <p className="text-sm font-semibold text-primary">{p.eyebrow}</p>
-      <h2 className="type-title mt-2 text-foreground">{p.title}</h2>
-      <p className="type-lead mt-5 max-w-[60ch] text-muted-foreground">{p.lead}</p>
+    <section id="programs" className="border-t border-border">
+      <div className={cn(frame, "py-12 lg:py-20")}>
+        <p className="editorial-kicker">01 / {p.eyebrow}</p>
+        <h2 className="editorial-title mt-5 text-foreground">{p.title}</h2>
+        <p className="mt-5 max-w-[75ch] text-base leading-relaxed text-muted-foreground">
+          {p.lead}
+        </p>
 
-      <div className="mt-12 grid gap-5 lg:grid-cols-2">
-        <Card
-          program={course}
-          className="surface-sheet bg-squared bg-paper [--paper-line:var(--paper-line-soft)]"
-          track={content.modules.map((mod) => mod.code)}
-          action={
-            <Link
-              to="/course"
-              className={cn(cta, "bg-primary text-primary-foreground hover:bg-primary/90")}
-            >
-              {course.cta}
-              <ArrowRight size={16} strokeWidth={2} />
-            </Link>
-          }
-        />
-        <Card
-          program={engineering}
-          className="surface bg-card"
-          track={lms.landing.path.steps.slice(1).map((step) => step.level)}
-          action={
-            <Link
-              to="/engineering"
-              className={cn(cta, "bg-secondary text-secondary-foreground hover:bg-accent")}
-            >
-              {engineering.cta}
-              <ArrowRight size={16} strokeWidth={2} />
-            </Link>
-          }
-        />
+        <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <Card
+            program={course}
+            className="border-t-2 border-primary"
+            track={content.modules.map((mod) => mod.code)}
+            action={
+              <Button asChild className={cta}>
+                <Link to="/course">
+                  {course.cta}
+                  <ArrowRight size={16} strokeWidth={2} />
+                </Link>
+              </Button>
+            }
+          />
+          <Card
+            program={engineering}
+            className="border-t-2 border-foreground"
+            track={lms.landing.path.steps.slice(1).map((step) => step.level)}
+            action={
+              <Button asChild variant="outline" className={cta}>
+                <Link to="/engineering">
+                  {engineering.cta}
+                  <ArrowRight size={16} strokeWidth={2} />
+                </Link>
+              </Button>
+            }
+          />
+        </div>
       </div>
     </section>
   );
@@ -72,16 +74,16 @@ function Card({
   action: ReactNode;
 }) {
   return (
-    <article className={cn("flex flex-col rounded-[14px] p-6 sm:p-8", className)}>
+    <article className={cn("flex min-w-0 flex-col pt-6", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-sm font-semibold text-primary">{program.tag}</p>
         <p className="text-sm text-muted-foreground">{program.duration}</p>
       </div>
-      <p className="mt-4 font-hand text-[1.75rem] font-bold leading-none text-pen">
+      <p className="mt-6 font-display text-2xl font-semibold leading-tight text-foreground">
         {program.name}
       </p>
-      <h3 className="type-heading mt-2 text-foreground">{program.title}</h3>
-      <p className="type-body mt-3 text-muted-foreground">{program.text}</p>
+      <h3 className="mt-3 text-base font-medium text-foreground">{program.title}</h3>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{program.text}</p>
 
       {/* The route at a glance: Proto AI's five modules, then the product's maturity levels. */}
       <ol className="mt-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
@@ -90,10 +92,8 @@ function Card({
             {i > 0 && <ArrowRight aria-hidden size={12} className="text-muted-foreground" />}
             <span
               className={cn(
-                "rounded-full px-2.5 py-1",
-                i === track.length - 1
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground",
+                "py-1",
+                i === track.length - 1 ? "text-primary" : "text-muted-foreground",
               )}
             >
               {step}
@@ -105,9 +105,7 @@ function Card({
       <ol className="mt-6 space-y-2">
         {program.points.map((point, i) => (
           <li key={point} className="flex items-baseline gap-3">
-            <span className="font-hand text-[1.375rem] font-bold leading-none text-pen">
-              {i + 1})
-            </span>
+            <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
             <span className="type-small text-foreground">{point}</span>
           </li>
         ))}

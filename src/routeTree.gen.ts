@@ -25,10 +25,12 @@ import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
+import { Route as PresentationRouteImport } from './routes/presentation'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SyllabusRouteImport } from './routes/syllabus'
@@ -148,6 +150,11 @@ const OpportunitiesRoute = OpportunitiesRouteImport.update({
   path: '/opportunities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PresentationRoute = PresentationRouteImport.update({
+  id: '/presentation',
+  path: '/presentation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -166,6 +173,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadmapRoute = RoadmapRouteImport.update({
+  id: '/roadmap',
+  path: '/roadmap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScanRoute = ScanRouteImport.update({
@@ -376,10 +388,12 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/presentation': typeof PresentationRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/projects': typeof ProjectsRoute
   '/register': typeof RegisterRoute
+  '/roadmap': typeof RoadmapRoute
   '/scan': typeof ScanRoute
   '/schedule': typeof ScheduleRoute
   '/syllabus': typeof SyllabusRoute
@@ -436,10 +450,12 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/presentation': typeof PresentationRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/projects': typeof ProjectsRoute
   '/register': typeof RegisterRoute
+  '/roadmap': typeof RoadmapRoute
   '/scan': typeof ScanRoute
   '/schedule': typeof ScheduleRoute
   '/syllabus': typeof SyllabusRoute
@@ -497,10 +513,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/presentation': typeof PresentationRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/projects': typeof ProjectsRoute
   '/register': typeof RegisterRoute
+  '/roadmap': typeof RoadmapRoute
   '/scan': typeof ScanRoute
   '/schedule': typeof ScheduleRoute
   '/syllabus': typeof SyllabusRoute
@@ -559,10 +577,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/notifications'
     | '/opportunities'
+    | '/presentation'
     | '/profile'
     | '/progress'
     | '/projects'
     | '/register'
+    | '/roadmap'
     | '/scan'
     | '/schedule'
     | '/syllabus'
@@ -619,10 +639,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/notifications'
     | '/opportunities'
+    | '/presentation'
     | '/profile'
     | '/progress'
     | '/projects'
     | '/register'
+    | '/roadmap'
     | '/scan'
     | '/schedule'
     | '/syllabus'
@@ -679,10 +701,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/notifications'
     | '/opportunities'
+    | '/presentation'
     | '/profile'
     | '/progress'
     | '/projects'
     | '/register'
+    | '/roadmap'
     | '/scan'
     | '/schedule'
     | '/syllabus'
@@ -740,10 +764,12 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
+  PresentationRoute: typeof PresentationRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   ProjectsRoute: typeof ProjectsRoute
   RegisterRoute: typeof RegisterRoute
+  RoadmapRoute: typeof RoadmapRoute
   ScanRoute: typeof ScanRoute
   ScheduleRoute: typeof ScheduleRoute
   SyllabusRoute: typeof SyllabusRoute
@@ -898,6 +924,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpportunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/presentation': {
+      id: '/presentation'
+      path: '/presentation'
+      fullPath: '/presentation'
+      preLoaderRoute: typeof PresentationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -924,6 +957,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roadmap': {
+      id: '/roadmap'
+      path: '/roadmap'
+      fullPath: '/roadmap'
+      preLoaderRoute: typeof RoadmapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scan': {
@@ -1212,10 +1252,12 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,
   OpportunitiesRoute: OpportunitiesRoute,
+  PresentationRoute: PresentationRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   ProjectsRoute: ProjectsRoute,
   RegisterRoute: RegisterRoute,
+  RoadmapRoute: RoadmapRoute,
   ScanRoute: ScanRoute,
   ScheduleRoute: ScheduleRoute,
   SyllabusRoute: SyllabusRoute,
