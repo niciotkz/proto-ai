@@ -3,8 +3,9 @@ import { getCookie } from "@tanstack/react-start/server";
 
 // The site's languages, in the order the language menu lists them. Russian is the default and
 // Kazakh the second language of the university; English, Uzbek (Latin script) and Kyrgyz serve
-// students from abroad and from the neighbouring countries.
-export const locales = ["kk", "ru", "en", "uz", "ky"] as const;
+// students from abroad and from the neighbouring countries, French and Italian the partners and
+// exchange students from Europe.
+export const locales = ["kk", "ru", "en", "uz", "ky", "fr", "it"] as const;
 export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = "ru";
@@ -15,6 +16,8 @@ export const localeNames: Record<Locale, string> = {
   en: "Eng",
   uz: "Oʻzb",
   ky: "Кыр",
+  fr: "Fra",
+  it: "Ita",
 };
 export const localeTitles: Record<Locale, string> = {
   kk: "Қазақша",
@@ -22,6 +25,8 @@ export const localeTitles: Record<Locale, string> = {
   en: "English",
   uz: "Oʻzbekcha",
   ky: "Кыргызча",
+  fr: "Français",
+  it: "Italiano",
 };
 // Language tags with a region, for speech recognition and speech synthesis.
 export const localeTags: Record<Locale, string> = {
@@ -30,6 +35,8 @@ export const localeTags: Record<Locale, string> = {
   en: "en-US",
   uz: "uz-UZ",
   ky: "ky-KG",
+  fr: "fr-FR",
+  it: "it-IT",
 };
 
 const LOCALE_COOKIE = "course-locale";

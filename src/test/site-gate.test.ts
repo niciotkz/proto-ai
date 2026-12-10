@@ -56,6 +56,16 @@ describe("site gate", () => {
       env,
     );
     expect(await kyrgyz?.text()).toContain('lang="ky"');
+    const french = await siteGate(
+      new Request("https://x.dev/teach", { headers: { cookie: "course-locale=fr" } }),
+      env,
+    );
+    expect(await french?.text()).toContain("Saisissez le mot de passe");
+    const italian = await siteGate(
+      new Request("https://x.dev/teach", { headers: { "accept-language": "it-IT,it;q=0.9" } }),
+      env,
+    );
+    expect(await italian?.text()).toContain('lang="it"');
     const first = await siteGate(new Request("https://x.dev/teach"), env);
     expect(await first?.text()).toContain("Введите пароль · Құпиясөзді енгізіңіз");
   });

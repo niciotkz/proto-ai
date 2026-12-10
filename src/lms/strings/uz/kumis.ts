@@ -23,7 +23,7 @@ export const kumis: (typeof source)["ru"] = {
     check: "Xabarni tekshirish",
     help: "Meni aldashdi — nima qilay?",
     image: "Oq robot — raqamli himoya ramzi",
-    trust: ["Roʻyxatdan oʻtmasdan", "Matn qurilmangizdan chiqmaydi", "Besh tilda"],
+    trust: ["Roʻyxatdan oʻtmasdan", "Matn qurilmangizdan chiqmaydi", "Yetti tilda"],
     facts: {
       scams: "qoʻllanmadagi aldash sxemasi",
       authors: "tinglovchi-muallif",

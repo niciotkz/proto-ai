@@ -16,6 +16,8 @@ const tasks: Loaders<ProtoTasks> = import.meta.env.SSR
       en: () => import("@/content/en/proto-tasks").then((module) => module.protoTasks),
       uz: () => import("@/content/uz/proto-tasks").then((module) => module.protoTasks),
       ky: () => import("@/content/ky/proto-tasks").then((module) => module.protoTasks),
+      fr: () => import("@/content/fr/proto-tasks").then((module) => module.protoTasks),
+      it: () => import("@/content/it/proto-tasks").then((module) => module.protoTasks),
     };
 
 const slides: Loaders<ProtoSlides> = import.meta.env.SSR
@@ -26,6 +28,8 @@ const slides: Loaders<ProtoSlides> = import.meta.env.SSR
       en: () => import("@/content/en/proto-slides").then((module) => module.protoSlides),
       uz: () => import("@/content/uz/proto-slides").then((module) => module.protoSlides),
       ky: () => import("@/content/ky/proto-slides").then((module) => module.protoSlides),
+      fr: () => import("@/content/fr/proto-slides").then((module) => module.protoSlides),
+      it: () => import("@/content/it/proto-slides").then((module) => module.protoSlides),
     };
 
 export function loadProtoTasks(locale: ContentLocale): Promise<ProtoTasks> {

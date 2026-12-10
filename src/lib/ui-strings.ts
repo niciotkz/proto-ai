@@ -1,6 +1,8 @@
 import type { Locale } from "@/lib/locale";
 
 import { en } from "./ui-strings-en";
+import { fr } from "./ui-strings-fr";
+import { it } from "./ui-strings-it";
 import { ky } from "./ui-strings-ky";
 import { uz } from "./ui-strings-uz";
 
@@ -801,4 +803,4 @@ const kk: UiStrings = {
 };
 
 // Every site language, each in its own file with the Russian keys.
-export const ui: Record<Locale, UiStrings> = { ru, kk, en, uz, ky };
+export const ui: Record<Locale, UiStrings> = { ru, kk, en, uz, ky, fr, it };

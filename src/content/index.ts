@@ -18,6 +18,42 @@ import { m5 as enM5 } from "./en/m5";
 import { m5Checks as enChecks5 } from "./en/m5-checks";
 import { m5Studio as enStudio5 } from "./en/m5-studio";
 import { enSyllabus } from "./en/syllabus";
+import { frGrading, frSafetyRules, frTracks } from "./fr/course";
+import { frLlmSim } from "./fr/llm-sim";
+import { m1 as frM1 } from "./fr/m1";
+import { m1Checks as frChecks } from "./fr/m1-checks";
+import { m1Studio as frStudio } from "./fr/m1-studio";
+import { m2 as frM2 } from "./fr/m2";
+import { m2Checks as frChecks2 } from "./fr/m2-checks";
+import { m2Studio as frStudio2 } from "./fr/m2-studio";
+import { m3 as frM3 } from "./fr/m3";
+import { m3Checks as frChecks3 } from "./fr/m3-checks";
+import { m3Studio as frStudio3 } from "./fr/m3-studio";
+import { m4 as frM4 } from "./fr/m4";
+import { m4Checks as frChecks4 } from "./fr/m4-checks";
+import { m4Studio as frStudio4 } from "./fr/m4-studio";
+import { m5 as frM5 } from "./fr/m5";
+import { m5Checks as frChecks5 } from "./fr/m5-checks";
+import { m5Studio as frStudio5 } from "./fr/m5-studio";
+import { frSyllabus } from "./fr/syllabus";
+import { itGrading, itSafetyRules, itTracks } from "./it/course";
+import { itLlmSim } from "./it/llm-sim";
+import { m1 as itM1 } from "./it/m1";
+import { m1Checks as itChecks } from "./it/m1-checks";
+import { m1Studio as itStudio } from "./it/m1-studio";
+import { m2 as itM2 } from "./it/m2";
+import { m2Checks as itChecks2 } from "./it/m2-checks";
+import { m2Studio as itStudio2 } from "./it/m2-studio";
+import { m3 as itM3 } from "./it/m3";
+import { m3Checks as itChecks3 } from "./it/m3-checks";
+import { m3Studio as itStudio3 } from "./it/m3-studio";
+import { m4 as itM4 } from "./it/m4";
+import { m4Checks as itChecks4 } from "./it/m4-checks";
+import { m4Studio as itStudio4 } from "./it/m4-studio";
+import { m5 as itM5 } from "./it/m5";
+import { m5Checks as itChecks5 } from "./it/m5-checks";
+import { m5Studio as itStudio5 } from "./it/m5-studio";
+import { itSyllabus } from "./it/syllabus";
 
 import { kkGrading, kkModules, kkSafetyRules } from "./kk";
 import { kkLlmSim } from "./kk/llm-sim";
@@ -151,6 +187,17 @@ function alphabetOrder(order: string, digraphs: readonly (readonly [string, stri
 }
 
 const latin = "abcdefghijklmnopqrstuvwxyz";
+const accents = [
+  ...[..."àâáä"].map((char) => [char, "a"] as const),
+  ...[..."éèêë"].map((char) => [char, "e"] as const),
+  ...[..."îïìí"].map((char) => [char, "i"] as const),
+  ...[..."ôòóö"].map((char) => [char, "o"] as const),
+  ...[..."ùûúü"].map((char) => [char, "u"] as const),
+  ["ç", "c"],
+  ["ÿ", "y"],
+  ["œ", "oe"],
+  ["æ", "ae"],
+] as const;
 const compare = {
   ru: (a: string, b: string) => glossaryKey(a).localeCompare(glossaryKey(b), "ru"),
   // Kazakh puts І after И and Ү before Ұ, which browser collation does not.
@@ -164,6 +211,9 @@ const compare = {
     ["ch", "\u0004"],
   ]),
   ky: alphabetOrder(`0123456789абвгдеёжзийклмнңоөпрстуүфхцчшщъыьэюя${latin}`),
+  // French and Italian sort accented letters with their base letter (é with e) and œ as oe.
+  fr: alphabetOrder(`0123456789${latin}абвгдеёжзийклмнопрстуфхцчшщъыьэюя`, accents),
+  it: alphabetOrder(`0123456789${latin}абвгдеёжзийклмнопрстуфхцчшщъыьэюя`, accents),
 } satisfies Record<ContentLocale, (a: string, b: string) => number>;
 
 type Parts = {
@@ -213,6 +263,8 @@ const ruParts: Omit<Parts, "compare"> = {
 const enModules: Module[] = [enM1, enM2, enM3, enM4, enM5];
 const uzModules: Module[] = [uzM1, uzM2, uzM3, uzM4, uzM5];
 const kyModules: Module[] = [kyM1, kyM2, kyM3, kyM4, kyM5];
+const frModules: Module[] = [frM1, frM2, frM3, frM4, frM5];
+const itModules: Module[] = [itM1, itM2, itM3, itM4, itM5];
 
 const content = {
   ru: build({ ...ruParts, compare: compare.ru }),
@@ -316,6 +368,58 @@ const content = {
     grading: kyGrading,
     llmSim: kyLlmSim,
     compare: compare.ky,
+  }),
+  fr: build({
+    ...ruParts,
+    modules: frModules,
+    studio: {
+      ...studio,
+      ...frStudio,
+      ...frStudio2,
+      ...frStudio3,
+      ...frStudio4,
+      ...frStudio5,
+    } as typeof studio,
+    checks: {
+      ...checks,
+      ...frChecks,
+      ...frChecks2,
+      ...frChecks3,
+      ...frChecks4,
+      ...frChecks5,
+    } as typeof checks,
+    syllabus: frSyllabus,
+    tracks: frTracks,
+    safetyRules: frSafetyRules,
+    grading: frGrading,
+    llmSim: frLlmSim,
+    compare: compare.fr,
+  }),
+  it: build({
+    ...ruParts,
+    modules: itModules,
+    studio: {
+      ...studio,
+      ...itStudio,
+      ...itStudio2,
+      ...itStudio3,
+      ...itStudio4,
+      ...itStudio5,
+    } as typeof studio,
+    checks: {
+      ...checks,
+      ...itChecks,
+      ...itChecks2,
+      ...itChecks3,
+      ...itChecks4,
+      ...itChecks5,
+    } as typeof checks,
+    syllabus: itSyllabus,
+    tracks: itTracks,
+    safetyRules: itSafetyRules,
+    grading: itGrading,
+    llmSim: itLlmSim,
+    compare: compare.it,
   }),
 } satisfies Record<ContentLocale, ReturnType<typeof build>>;
 

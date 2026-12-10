@@ -828,4 +828,244 @@ const ky: TwoCoursesDeck = {
   },
 };
 
-export const twoCoursesDeck: Record<Locale, TwoCoursesDeck> = { ru, kk, en, uz, ky };
+const fr: TwoCoursesDeck = {
+  button: "Présentation",
+  ui: { back: "Accueil", prev: "Retour", next: "Suivant", fullscreen: "Plein écran", of: "sur" },
+  cover: {
+    kicker: "Proto AI · deux étapes",
+    title: "De l’idée à la production en deux étapes",
+    subtitle: "Un nouveau modèle d’intégration de l’IA dans l’enseignement",
+    lead: "D’abord, les étudiants apprennent à créer des produits avec des agents IA. Puis les meilleurs sont sélectionnés et consacrent trois ans à mener leur produit jusqu’à la production.",
+    stage1: "Étape I · d’un problème professionnel à un prototype innovant",
+    stage2: "Étape II · du prototype à la production",
+  },
+  why: {
+    kicker: "Plan de déploiement",
+    title: "De la formation à l’emploi du temps",
+    lead: "Idéalement, l’étudiant crée un prototype dès la 1re année et le développe pendant quatre ans, jusqu’à la production.",
+    done: "Ce qui est fait",
+    next: "La suite",
+    items: [
+      { title: "Semestre 1", text: "Les étudiants de 4e année ont suivi 36 heures de formation. Ils ont des prototypes pour leur projet de fin d’études. 11 groupes de la faculté de physique et de mathématiques ont été formés.", impact: "Avant le cours, 95 % des étudiants ne savaient pas ce qu’est le développement agentique avec l’IA. Aujourd’hui, 100 % savent créer des solutions d’IA grâce au développement agentique." },
+      { title: "Dès le semestre 2", text: "Nous intégrons le cours à l’emploi du temps et à Platonus. Les étudiants expérimenteront leurs prototypes pendant leur stage." },
+      { title: "Ensuite", text: "Enseignants, étudiants de 1re année de licence, doctorants, étudiants de master et personnel de l’université." },
+    ],
+  },
+  stage1: {
+    kicker: "Étape I",
+    title: "Développement agentique avec l’IA : d’un problème professionnel à un prototype innovant",
+    lead: "Pour les étudiants de toutes les filières : d’un problème de leur métier à un prototype qui fonctionne.",
+    facts: ["5 modules", "36 heures", "toute filière"],
+    points: [
+      "Trouver un vrai problème dans son métier",
+      "Briefer un agent IA et vérifier son code",
+      "Mener une expérimentation avec de vraies personnes",
+      "Soutenir un prototype à la nouveauté prouvée",
+    ],
+  },
+  topics1: {
+    kicker: "Thèmes clés · étape I",
+    title: "D’un problème à un prototype testé",
+    groups: [
+      { title: "Problème et idée", items: ["Besoins des utilisateurs", "Alternatives et nouveauté", "Cahier des charges"] },
+      { title: "IA et développement", items: ["LLM et prompts", "Travail avec un agent IA", "Revue de code et prototype"] },
+      { title: "Test et soutenance", items: ["Expérimentation et retours", "Coût, valeur et risques", "Preuves et soutenance du projet"] },
+    ],
+  },
+  topics2: {
+    kicker: "Thèmes clés · étape II",
+    title: "Modules du programme Proto AI Engineering",
+    groups: [
+      { title: "Fondamentaux", items: ["Python et pratique de l’ingénierie", "Mathématiques pour l’IA", "SQL et préparation des données"] },
+      { title: "Modèles", items: ["Apprentissage automatique", "Réseaux de neurones et LLM", "Prompts, RAG et outils"] },
+      { title: "Fiabilité", items: ["Évaluation de la qualité des modèles", "API, tests et sécurité", "Supervision et production"] },
+      { title: "Marketing", items: ["Public cible et positionnement", "Canaux de promotion", "Analytique et croissance du produit"] },
+      { title: "Science", items: ["Hypothèses et expériences", "Article de recherche et publication", "Subventions et projets de recherche"] },
+      { title: "Start-up", items: ["Modèle économique et marché", "Accélérateurs et investissement", "Pitch et lancement de la start-up"] },
+    ],
+  },
+  skills: {
+    kicker: "Étape I · thèmes clés",
+    title: "De la découverte client au produit",
+    groups: [
+      { title: "Problème et CustDev", items: ["Entretiens de découverte · The Mom Test", "JTBD et les 5 pourquoi", "Besoins des utilisateurs et test d’hypothèses"] },
+      { title: "Idée et conception", items: ["Alternatives, nouveauté et propriété intellectuelle", "Point de départ et indicateurs de succès", "Cahier des charges et MVP"] },
+      { title: "IA et développement agentique", items: ["LLM, prompts et contexte", "Agents IA et délégation", "Codex, Git et architecture"] },
+      { title: "Prototype et fiabilité", items: ["Revue de code et tests", "Sécurité et données personnelles", "Déploiement et documentation"] },
+      { title: "Backend et déploiement", items: ["Serveur, API et base de données", "Déploiement sur des serveurs au Kazakhstan", "Sécurité, accès et sauvegardes"] },
+      { title: "Pitch Day et soutenance", items: ["Pitch deck et démo en direct", "Soutenance et questions du jury", "Travail d’équipe et rôles dans le projet"] },
+    ],
+    items: [
+      "Travailler en équipe avec des agents IA",
+      "Transformer un problème en cahier des charges",
+      "Vérifier les résultats au lieu d’y croire",
+      "Créer et présenter un prototype",
+      "Peser le coût et la valeur d’une solution",
+      "Défendre une idée devant un jury",
+    ],
+  },
+  selection: {
+    kicker: "Sélection",
+    title: "Les plus motivés continuent",
+    lead: "On accède à l’étape II sur sélection, d’après les résultats de l’étape I et le prototype.",
+    steps: ["Prototype et expérimentation", "Soutenance du projet", "Décision du jury"],
+  },
+  stage2: {
+    kicker: "Étape II",
+    title: "Proto AI Engineering : du prototype à la production",
+    lead: "Chaque année comporte trois volets : les modules d’ingénierie, un parcours (marketing, science ou start-up) et les matières universitaires. 30 semaines sur deux semestres : tout s’ajoute à votre prototype — pas seulement de la théorie, mais l’application concrète des savoirs dans votre propre produit.",
+    years: [
+      { year: "1re année", text: "Python, pratique de l’ingénierie, maths pour l’IA et données", focus: "Marketing : public cible et positionnement", disciplines: { title: "Matières universitaires", items: ["Algèbre", "Physique", "Théorie des probabilités", "Marketing"] } },
+      { year: "2e année", text: "Apprentissage automatique, réseaux de neurones et LLM, applications de LLM", focus: "Science : expériences, articles et subventions", disciplines: { title: "Matières universitaires", items: ["Anglais", "Philosophie", "Psychologie", "Pédagogie"] } },
+      { year: "3e année", text: "Évaluation de la qualité, production et lancement du produit", focus: "Start-up : accélérateurs, investissement et pitch", disciplines: { title: "Matières universitaires", items: ["Droit et éthique de l’IA", "Économie et finances du produit", "Management", "Entrepreneuriat"] } },
+    ],
+  },
+  path: {
+    kicker: "Tout le parcours",
+    title: "Un seul produit du début à la fin",
+    steps: [
+      { label: "Étape I", text: "Prototype avec un agent IA" },
+      { label: "Sélection", text: "Les meilleurs projets" },
+      { label: "Étape II", text: "3 ans d’ingénierie" },
+      { label: "Production", text: "Un produit fini", note: "Science · start-up · Astana Hub" },
+    ],
+  },
+  certificate: {
+    kicker: "Étape I · certificat",
+    label: "Certificat",
+    title: "de fin de cours",
+    course: "Développement avec l’IA : d’un problème professionnel à un prototype innovant",
+    awarded: "Délivré après la soutenance du prototype au Pitch Day",
+    topicsTitle: "Thèmes maîtrisés",
+    note: "Proto AI · étape I · 5 modules",
+  },
+  end: {
+    kicker: "À vous de jouer",
+    title: "Commencez par l’étape I",
+    lead: "Trouvez un problème dans votre métier et créez votre premier prototype dans ce cours même.",
+    primary: "Commencer",
+    secondary: "Voir le programme",
+  },
+};
+
+const it: TwoCoursesDeck = {
+  button: "Presentazione",
+  ui: { back: "Home", prev: "Indietro", next: "Avanti", fullscreen: "Schermo intero", of: "di" },
+  cover: {
+    kicker: "Proto AI · due fasi",
+    title: "Dall’idea alla produzione in due fasi",
+    subtitle: "Un nuovo modello per integrare l’IA nella formazione",
+    lead: "Prima gli studenti imparano a creare prodotti con agenti IA. Poi i migliori vengono selezionati e in tre anni portano il proprio prodotto fino alla produzione.",
+    stage1: "Fase I · da un problema professionale a un prototipo innovativo",
+    stage2: "Fase II · dal prototipo alla produzione",
+  },
+  why: {
+    kicker: "Piano di introduzione",
+    title: "Dalla formazione all’orario delle lezioni",
+    lead: "Idealmente lo studente crea un prototipo dal 1° anno e lo sviluppa per quattro anni, fino alla produzione.",
+    done: "Cosa è stato fatto",
+    next: "Prossimi passi",
+    items: [
+      { title: "Semestre 1", text: "Gli studenti del 4° anno hanno seguito 36 ore di formazione. Hanno prototipi per i loro progetti di tesi. Hanno completato la formazione 11 gruppi della Facoltà di Fisica e Matematica.", impact: "Prima del corso il 95% degli studenti non sapeva cosa fosse lo sviluppo agentico con l’IA. Ora il 100% sa creare soluzioni di IA con lo sviluppo agentico." },
+      { title: "Dal semestre 2", text: "Inseriamo il corso nell’orario delle lezioni e in Platonus. Gli studenti sperimenteranno i loro prototipi durante il tirocinio." },
+      { title: "I prossimi", text: "Docenti, studenti del 1° anno di laurea triennale, dottorandi, studenti magistrali e personale dell’università." },
+    ],
+  },
+  stage1: {
+    kicker: "Fase I",
+    title: "Sviluppo agentico con l’IA: da un problema professionale a un prototipo innovativo",
+    lead: "Per studenti di qualsiasi indirizzo: da un problema della propria professione a un prototipo funzionante.",
+    facts: ["5 moduli", "36 ore", "qualsiasi indirizzo"],
+    points: [
+      "Trovare un problema reale nella propria professione",
+      "Dare istruzioni a un agente IA e verificarne il codice",
+      "Condurre una sperimentazione con persone reali",
+      "Discutere un prototipo dalla novità dimostrata",
+    ],
+  },
+  topics1: {
+    kicker: "Temi chiave · fase I",
+    title: "Da un problema a un prototipo testato",
+    groups: [
+      { title: "Problema e idea", items: ["Bisogni degli utenti", "Alternative e novità", "Specifica tecnica"] },
+      { title: "IA e sviluppo", items: ["LLM e prompt", "Lavorare con un agente IA", "Revisione del codice e prototipo"] },
+      { title: "Test e discussione", items: ["Sperimentazione e feedback", "Costi, valore e rischi", "Prove e discussione del progetto"] },
+    ],
+  },
+  topics2: {
+    kicker: "Temi chiave · fase II",
+    title: "Moduli del programma Proto AI Engineering",
+    groups: [
+      { title: "Fondamenti", items: ["Python e pratica ingegneristica", "Matematica per l’IA", "SQL e preparazione dei dati"] },
+      { title: "Modelli", items: ["Machine learning", "Reti neurali e LLM", "Prompt, RAG e strumenti"] },
+      { title: "Affidabilità", items: ["Valutazione della qualità dei modelli", "API, test e sicurezza", "Monitoraggio e produzione"] },
+      { title: "Marketing", items: ["Pubblico e posizionamento", "Canali di promozione", "Analisi dei dati e crescita del prodotto"] },
+      { title: "Scienza", items: ["Ipotesi ed esperimenti", "Articolo scientifico e pubblicazione", "Finanziamenti e progetti di ricerca"] },
+      { title: "Startup", items: ["Modello di business e mercato", "Acceleratori e investimenti", "Pitch e lancio della startup"] },
+    ],
+  },
+  skills: {
+    kicker: "Fase I · temi chiave",
+    title: "Dalla scoperta del cliente al prodotto",
+    groups: [
+      { title: "Problema e CustDev", items: ["Interviste di scoperta · The Mom Test", "JTBD e i 5 perché", "Bisogni degli utenti e verifica delle ipotesi"] },
+      { title: "Idea e progettazione", items: ["Alternative, novità e proprietà intellettuale", "Punto di partenza e metriche di successo", "Specifica tecnica e MVP"] },
+      { title: "IA e sviluppo agentico", items: ["LLM, prompt e contesto", "Agenti IA e delega", "Codex, Git e architettura"] },
+      { title: "Prototipo e affidabilità", items: ["Revisione del codice e test", "Sicurezza e dati personali", "Deploy e documentazione"] },
+      { title: "Backend e deploy", items: ["Server, API e database", "Deploy su server in Kazakistan", "Sicurezza, accessi e backup"] },
+      { title: "Pitch Day e discussione", items: ["Pitch deck e demo dal vivo", "Discussione e domande della commissione", "Lavoro di squadra e ruoli nel progetto"] },
+    ],
+    items: [
+      "Lavorare in squadra con agenti IA",
+      "Trasformare un problema in una specifica",
+      "Verificare i risultati invece di fidarsi",
+      "Costruire e presentare un prototipo",
+      "Valutare costi e valore di una soluzione",
+      "Difendere un’idea davanti a una commissione",
+    ],
+  },
+  selection: {
+    kicker: "Selezione",
+    title: "Vanno avanti i più motivati",
+    lead: "Si accede alla fase II per selezione, in base ai risultati della fase I e al prototipo.",
+    steps: ["Prototipo e sperimentazione", "Discussione del progetto", "Decisione della commissione"],
+  },
+  stage2: {
+    kicker: "Fase II",
+    title: "Proto AI Engineering: dal prototipo alla produzione",
+    lead: "Ogni anno ha tre filoni: moduli di ingegneria, un percorso (marketing, scienza o startup) e materie universitarie. 30 settimane in due semestri: tutto si costruisce sul tuo prototipo — non solo teoria, ma uso pratico delle conoscenze nel tuo prodotto.",
+    years: [
+      { year: "1° anno", text: "Python, pratica ingegneristica, matematica per l’IA e dati", focus: "Marketing: pubblico e posizionamento", disciplines: { title: "Materie universitarie", items: ["Algebra", "Fisica", "Teoria della probabilità", "Marketing"] } },
+      { year: "2° anno", text: "Machine learning, reti neurali e LLM, applicazioni con LLM", focus: "Scienza: esperimenti, articoli e finanziamenti", disciplines: { title: "Materie universitarie", items: ["Inglese", "Filosofia", "Psicologia", "Pedagogia"] } },
+      { year: "3° anno", text: "Valutazione della qualità, produzione e lancio del prodotto", focus: "Startup: acceleratori, investimenti e pitch", disciplines: { title: "Materie universitarie", items: ["Diritto ed etica dell’IA", "Economia e finanza del prodotto", "Management", "Imprenditorialità"] } },
+    ],
+  },
+  path: {
+    kicker: "L’intero percorso",
+    title: "Un solo prodotto dall’inizio alla fine",
+    steps: [
+      { label: "Fase I", text: "Prototipo con un agente IA" },
+      { label: "Selezione", text: "I progetti migliori" },
+      { label: "Fase II", text: "3 anni di ingegneria" },
+      { label: "Produzione", text: "Un prodotto finito", note: "Scienza · startup · Astana Hub" },
+    ],
+  },
+  certificate: {
+    kicker: "Fase I · certificato",
+    label: "Certificato",
+    title: "di completamento del corso",
+    course: "Sviluppo con l’IA: da un problema professionale a un prototipo innovativo",
+    awarded: "Rilasciato dopo la discussione del prototipo al Pitch Day",
+    topicsTitle: "Temi acquisiti",
+    note: "Proto AI · fase I · 5 moduli",
+  },
+  end: {
+    kicker: "Tocca a te",
+    title: "Inizia dalla fase I",
+    lead: "Trova un problema nella tua professione e crea il tuo primo prototipo proprio in questo corso.",
+    primary: "Inizia a studiare",
+    secondary: "Vedi il programma",
+  },
+};
+
+export const twoCoursesDeck: Record<Locale, TwoCoursesDeck> = { ru, kk, en, uz, ky, fr, it };

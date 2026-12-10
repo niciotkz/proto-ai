@@ -251,5 +251,5 @@ export const landing: LandingStrings = {
   ctaTitle: "Start with a problem that hurts in your profession",
   ctaText:
     "The first lesson takes two academic hours. The result is a Problem Passport you can build on.",
-  footer: "The “AI Agent Project” course · 5 modules · 36 hours · 5 languages",
+  footer: "The “AI Agent Project” course · 5 modules · 36 hours · 7 languages",
 };

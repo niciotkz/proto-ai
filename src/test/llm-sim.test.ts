@@ -26,7 +26,7 @@ import {
   type SimState,
 } from "@/lib/llm-sim";
 
-const locales = ["ru", "kk", "en", "uz", "ky"] as const;
+const locales = ["ru", "kk", "en", "uz", "ky", "fr", "it"] as const;
 const sim = (locale: (typeof locales)[number]) => getContent(locale).llmSim;
 
 function runToEnd(
@@ -74,8 +74,9 @@ describe("Simulator tokenizer", () => {
       const content = sim(locale);
       const own = content.presets.find((preset) => preset.id === "homework")?.prompt ?? "";
       const other = content.scenarios.homework.next?.prompt ?? "";
-      // In the English version the experiment goes the other way: from English to Russian.
-      const [native, english] = locale === "en" ? [other, own] : [own, other];
+      // In the English, French and Italian versions the experiment goes the other way: to Russian.
+      const towardsRussian = locale === "en" || locale === "fr" || locale === "it";
+      const [native, english] = towardsRussian ? [other, own] : [own, other];
       expect(native.length / tokenize(native).length, locale).toBeLessThan(
         english.length / tokenize(english).length,
       );
@@ -259,8 +260,13 @@ describe("Simulator conversation", () => {
       ["en", "What is the capital of Kazakhstan?", "The capital of Kazakhstan is Astana."],
       ["uz", "Qozogʻistonning poytaxti qaysi shahar?", "Qozogʻiston poytaxti — Astana."],
       ["ky", "Казакстандын борбору кайсы шаар?", "Казакстандын борбору — Астана."],
-      // The English version answers a Russian question in Russian: the other side of its comparison.
+      ["fr", "Quelle est la capitale du Kazakhstan ?", "La capitale du Kazakhstan est Astana."],
+      ["it", "Qual è la capitale del Kazakistan?", "La capitale del Kazakistan è Astana."],
+      // The English, French and Italian versions answer a Russian question in Russian: the other
+      // side of their comparison.
       ["en", "Какая столица Казахстана?", "Столица Казахстана — Астана."],
+      ["fr", "Какая столица Казахстана?", "Столица Казахстана — Астана."],
+      ["it", "Какая столица Казахстана?", "Столица Казахстана — Астана."],
     ] as const) {
       expect(
         chat(sim(locale), [prompt]).state.messages.at(-1)?.text,
@@ -333,6 +339,8 @@ describe("Simulator conversation", () => {
       ["en", "My name is Aigerim", "What is my name?"],
       ["uz", "Mening ismim Aygerim", "Mening ismim nima?"],
       ["ky", "Менин атым Айгерим", "Менин атым ким?"],
+      ["fr", "Je m’appelle Aïgerim", "Comment je m’appelle ?"],
+      ["it", "Mi chiamo Aigerim", "Come mi chiamo?"],
     ] as const) {
       const content = sim(locale);
       const remembered = chat(content, [intro, ask]).state;

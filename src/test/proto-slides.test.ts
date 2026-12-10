@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 
 import { allLessons } from "@/content";
 import { protoSlides as en } from "@/content/en/proto-slides";
+import { protoSlides as fr } from "@/content/fr/proto-slides";
+import { protoSlides as itSlides } from "@/content/it/proto-slides";
 import { protoSlides as kk } from "@/content/kk/proto-slides";
 import { protoSlides as ky } from "@/content/ky/proto-slides";
 import { protoSlides as ru, type ProtoSlides } from "@/content/proto-slides";
@@ -14,8 +16,9 @@ import { protoSlides as uz } from "@/content/uz/proto-slides";
 import { lessonTabs } from "@/lib/lesson-tabs";
 import { loadProtoSlides } from "@/lib/proto-load";
 
-const languages: Record<string, ProtoSlides> = { ru, kk, en, uz, ky };
-const translations = ["kk", "en", "uz", "ky"] as const;
+const languages: Record<string, ProtoSlides> = { ru, kk, en, uz, ky, fr, it: itSlides };
+const translations = ["kk", "en", "uz", "ky", "fr", "it"] as const;
+const latinScript = new Set<string>(["en", "uz", "fr", "it"]);
 const cyrillic = /[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/;
 // "1,75" and "1.75" give the same digit groups.
 const numbers = (text: string) => (text.match(/\d+/g) ?? []).sort();
@@ -95,7 +98,7 @@ describe("Proto AI lesson presentations", () => {
             // A Latin term or a one- or two-word label («Практика», «0–2 мин») may read the same.
             if (!cyrillic.test(text) || text.split(/\s+/).length <= 2) continue;
             expect(own, where).not.toBe(text);
-            if (locale === "en" || locale === "uz") {
+            if (latinScript.has(locale)) {
               expect(cyrillic.test(own), `${where}: ${own}`).toBe(false);
             }
           }

@@ -78,6 +78,8 @@ const everyLocale = <T>(load: () => Promise<T>): Loaders<T> => ({
   en: load,
   uz: load,
   ky: load,
+  fr: load,
+  it: load,
 });
 
 const lessonTexts: Loaders<EngLessonTexts> | null = import.meta.env.SSR

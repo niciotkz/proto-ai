@@ -246,5 +246,5 @@ export const landing: LandingStrings = {
   ctaTitle: "Kasbingizdagi ogʻriqli muammodan boshlang",
   ctaText:
     "Birinchi dars ikki akademik soat davom etadi. Natija — keyingi qadamlar uchun asos boʻladigan muammo pasporti.",
-  footer: "«SI-agent bilan loyiha» kursi · 5 modul · 36 soat · 5 tilda",
+  footer: "«SI-agent bilan loyiha» kursi · 5 modul · 36 soat · 7 tilda",
 };

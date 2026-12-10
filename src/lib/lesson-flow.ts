@@ -5,15 +5,18 @@ import type { QuizRecord } from "@/lib/progress";
 // A lesson whose text is written as a route of steps is taken in stages: an introduction, the
 // steps, a reference page, a self-check, the quiz and the finish. The text marks what belongs
 // to a step with a prefix: "Шаг 2. …" in Russian, "2-қадам. …" in Kazakh, "Step 2. …" in English,
-// "2-qadam. …" in Uzbek and "2-кадам. …" in Kyrgyz.
+// "2-qadam. …" in Uzbek, "2-кадам. …" in Kyrgyz, "Étape 2. …" in French and "Passo 2. …" in Italian.
 const stepPrefix: Record<ContentLocale, RegExp> = {
   ru: /^Шаг (\d+)\. /,
   kk: /^(\d+)-қадам\. /,
   en: /^Step (\d+)\. /,
   uz: /^(\d+)-qadam\. /,
   ky: /^(\d+)-кадам\. /,
+  fr: /^Étape (\d+)\. /,
+  it: /^Passo (\d+)\. /,
 };
-// Minutes: «мин» in Russian and Kazakh, «min» in English, «daq» in Uzbek, «мүн» in Kyrgyz.
+// Minutes: «мин» in Russian and Kazakh, «min» in English, French and Italian, «daq» in Uzbek,
+// «мүн» in Kyrgyz.
 const minutesSuffix = / \((\d+) (?:мин|min|daq|мүн)\)$/;
 
 export function splitStep(

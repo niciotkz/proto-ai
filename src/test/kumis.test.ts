@@ -5,7 +5,7 @@ import { checkMessage } from "@/lib/kumis-check";
 import { lmsStrings } from "@/lms/strings";
 
 const ru = getKumis("ru");
-const translations = (["kk", "en", "uz", "ky"] as const).map(
+const translations = (["kk", "en", "uz", "ky", "fr", "it"] as const).map(
   (locale) => [locale, getKumis(locale)] as const,
 );
 
@@ -36,7 +36,7 @@ describe("Күміс университет guide", () => {
   });
 
   it("flags the guide's own scam messages", () => {
-    for (const locale of ["ru", "kk", "en", "uz", "ky"] as const) {
+    for (const locale of ["ru", "kk", "en", "uz", "ky", "fr", "it"] as const) {
       const sample = lmsStrings[locale].kumis.check.sample;
       const { verdict, flags } = checkMessage(sample);
       expect(verdict, locale).toBe("likely");

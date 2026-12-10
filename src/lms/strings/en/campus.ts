@@ -91,7 +91,7 @@ export const campus: CampusStrings = {
     flagship: "Flagship course",
     platform: "Platform courses",
     openCourse: "Open the course",
-    languages: "5 languages",
+    languages: "7 languages",
     joined: "You have enrolled in the course",
   },
   course: {

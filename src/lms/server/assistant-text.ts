@@ -597,4 +597,222 @@ export const assistantText: Record<Locale, Text> = {
       ],
     },
   },
+  fr: {
+    answerIn: "французском",
+    tutor: {
+      refuse: (level) =>
+        `Dans ce devoir, l’IA ne rédige pas le texte du travail à votre place (niveau de politique ${level}). Mais je peux vous aider autrement : expliquer les notions, poser des questions qui orientent et aider à faire un plan. Par quoi commençons-nous ?`,
+      notFound:
+        "Aucun passage correspondant n’a été trouvé dans les supports du cours. Reformulez la question ou écrivez à l’enseignant.",
+      head: "Voici ce que disent les supports du cours :",
+      tail: "_Mode sans IA : la réponse est composée de passages des supports du cours._",
+    },
+    levels: {
+      1: "Niveau 1 — sans IA : le travail se fait sans IA générative.",
+      2: "Niveau 2 — IA pour planifier : on peut discuter des idées, du plan et des sources, mais l’étudiant rédige lui-même le texte et les solutions.",
+      3: "Niveau 3 — IA pour réviser : l’étudiant peut demander des commentaires sur son propre brouillon et une correction de la langue ; le contenu reste le sien.",
+      4: "Niveau 4 — IA coautrice : des parties peuvent être générées, avec vérification et une mention claire de ce qu’a fait l’IA.",
+      5: "Niveau 5 — recherche avec l’IA : l’IA est utilisée librement et son usage est décrit.",
+    },
+    grade: {
+      criterion: "Qualité générale du travail",
+      weak: "Peu traité : le texte contient peu de notions clés du critère.",
+      covered: "Le critère est traité dans l’ensemble.",
+      short:
+        "Le travail est court : développez davantage les points clés du devoir et donnez des exemples.",
+      fine: "Le travail couvre les points principaux du devoir. Renforcez l’argumentation sur les critères signalés comme faibles.",
+      concern:
+        "Brouillon sans IA : les points sont estimés d’après les mots clés et la longueur, vérifiez donc vous-même chaque critère.",
+    },
+    syllabus: {
+      title: "SYLLABUS",
+      info: "1. Informations sur le cours",
+      teacher: "2. Enseignant",
+      goal: "3. Objectif du cours",
+      outcomes: "4. Acquis d’apprentissage",
+      prereq: "5. Prérequis et cours suivants",
+      plan: "6. Plan des thèmes",
+      assessment: "7. Modalités d’évaluation",
+      scale: "8. Barème de notation",
+      policy: "9. Règles du cours et intégrité académique",
+      literature: "10. Bibliographie",
+      code: "Code",
+      credits: "Crédits (ECTS)",
+      unit: "Département / programme",
+      term: "Semestre",
+      language: "Langue d’enseignement",
+      fill: "_À compléter._",
+      outcomesHint: "_Formulez les acquis avec les verbes de la taxonomie de Bloom._",
+      prereqHint: "_À préciser par le département._",
+      week: "Semaine",
+      topic: "Thème",
+      tasks: "Devoirs",
+      assessmentText: (weight, rest, min) =>
+        `Note finale = note d’admission × ${weight} + examen × ${rest}. La note d’admission est la moyenne de CI1 et CI2. L’admission à l’examen exige une note d’au moins ${min}.`,
+      element: "Élément",
+      period: "Période",
+      weight: "Poids",
+      points: "Points",
+      letter: "Lettre",
+      policyText:
+        "Les travaux sont rédigés sur la plateforme : l’historique de rédaction, les collages et le journal de l’IA sont visibles par l’enseignant. Le rapport de similarité est un signal pour un entretien, pas un verdict. L’usage de l’IA est indiqué dans une déclaration jointe à chaque travail.",
+      literatureHint: "_Ajoutez les lectures principales et complémentaires._",
+    },
+    document: {
+      fill: "_Remplissez cette section._",
+      offline:
+        "> Le modèle a été créé sans IA. Vérifiez les exigences de l’appel sur le site officiel.",
+    },
+    viva: {
+      explain: (sentence) => `Expliquez avec vos propres mots : « ${sentence} »`,
+      understanding: "compréhension",
+      redo: "Que feriez-vous autrement si vous recommenciez, et pourquoi ?",
+      reflection: "réflexion",
+    },
+    application: {
+      title: "Titre",
+      problem: "Problème",
+      solution: "Solution",
+      results: "Résultats",
+      team: "Équipe",
+    },
+    article: {
+      sections: [
+        "Résumé",
+        "Mots clés",
+        "Introduction",
+        "Revue de la littérature",
+        "Matériels et méthodes",
+        "Résultats",
+        "Discussion",
+        "Conclusion",
+        "Références",
+      ],
+      topic: "Thème",
+      field: "Domaine",
+      results: "Résultats",
+      doc: "Article",
+    },
+    novelty: {
+      close:
+        "Le registre contient un projet à la description nettement similaire. Montrez clairement en quoi votre idée diffère.",
+      partial:
+        "Le registre contient des projets aux descriptions en partie similaires. Montrez en quoi votre idée diffère et vérifiez les alternatives sur le marché.",
+      none: "Aucune description similaire n’a été trouvée dans le registre de la plateforme. Cela ne veut pas dire que l’idée est nouvelle pour le marché : vérifiez les alternatives.",
+      suggestions: [
+        "Précisez l’utilisateur cible",
+        "Montrez un effet mesurable",
+        "Ajoutez un tableau comparatif avec les alternatives",
+      ],
+    },
+  },
+  it: {
+    answerIn: "итальянском",
+    tutor: {
+      refuse: (level) =>
+        `In questo compito l’IA non scrive il testo del lavoro al posto tuo (livello della policy ${level}). Ma posso aiutarti in altri modi: spiegare i concetti, farti domande guida e aiutarti con un piano. Da dove cominciamo?`,
+      notFound:
+        "Nei materiali del corso non è stato trovato nessun passaggio pertinente. Riformula la domanda o scrivi al docente.",
+      head: "Ecco cosa dicono i materiali del corso:",
+      tail: "_Modalità senza IA: la risposta è composta da passaggi dei materiali del corso._",
+    },
+    levels: {
+      1: "Livello 1 — senza IA: il lavoro si svolge senza IA generativa.",
+      2: "Livello 2 — IA per pianificare: si possono discutere idee, piano e fonti, ma il testo e le soluzioni li scrive lo studente.",
+      3: "Livello 3 — IA per rivedere: lo studente può chiedere commenti sulla propria bozza e una revisione linguistica; il contenuto resta suo.",
+      4: "Livello 4 — IA come coautrice: alcune parti possono essere generate, con verifica e indicazione chiara di ciò che ha fatto l’IA.",
+      5: "Livello 5 — ricerca con l’IA: l’IA si usa liberamente e il suo uso viene descritto.",
+    },
+    grade: {
+      criterion: "Qualità complessiva del lavoro",
+      weak: "Trattato poco: il testo contiene pochi concetti chiave del criterio.",
+      covered: "Nel complesso il criterio è trattato.",
+      short:
+        "Il lavoro è breve: sviluppa meglio i punti chiave del compito e porta degli esempi.",
+      fine: "Il lavoro tratta i punti principali del compito. Rafforza l’argomentazione sui criteri segnalati come deboli.",
+      concern:
+        "Bozza senza IA: i punti sono stimati in base alle parole chiave e alla lunghezza, quindi verifica tu ogni criterio.",
+    },
+    syllabus: {
+      title: "SYLLABUS",
+      info: "1. Informazioni sul corso",
+      teacher: "2. Docente",
+      goal: "3. Obiettivo del corso",
+      outcomes: "4. Risultati di apprendimento",
+      prereq: "5. Prerequisiti e corsi successivi",
+      plan: "6. Piano degli argomenti",
+      assessment: "7. Modalità di valutazione",
+      scale: "8. Scala di valutazione",
+      policy: "9. Regole del corso e integrità accademica",
+      literature: "10. Bibliografia",
+      code: "Codice",
+      credits: "Crediti (ECTS)",
+      unit: "Dipartimento / corso di studio",
+      term: "Semestre",
+      language: "Lingua di insegnamento",
+      fill: "_Da completare._",
+      outcomesHint: "_Formula i risultati con i verbi della tassonomia di Bloom._",
+      prereqHint: "_Da precisare a cura del dipartimento._",
+      week: "Settimana",
+      topic: "Argomento",
+      tasks: "Compiti",
+      assessmentText: (weight, rest, min) =>
+        `Voto finale = voto di ammissione × ${weight} + esame × ${rest}. Il voto di ammissione è la media di PI1 e PI2. Per essere ammessi all’esame serve un voto di almeno ${min}.`,
+      element: "Elemento",
+      period: "Periodo",
+      weight: "Peso",
+      points: "Punti",
+      letter: "Lettera",
+      policyText:
+        "I lavori si scrivono sulla piattaforma: la cronologia di scrittura, gli incollaggi e il registro dell’IA sono visibili al docente. Il rapporto di somiglianza è un segnale per un colloquio, non un verdetto. L’uso dell’IA viene indicato in una dichiarazione allegata a ogni lavoro.",
+      literatureHint: "_Aggiungi la bibliografia di base e quella di approfondimento._",
+    },
+    document: {
+      fill: "_Compila questa sezione._",
+      offline:
+        "> Il modello è stato creato senza IA. Verifica i requisiti del bando sul sito ufficiale.",
+    },
+    viva: {
+      explain: (sentence) => `Spiega con parole tue: «${sentence}»`,
+      understanding: "comprensione",
+      redo: "Cosa faresti diversamente se ricominciassi, e perché?",
+      reflection: "riflessione",
+    },
+    application: {
+      title: "Titolo",
+      problem: "Problema",
+      solution: "Soluzione",
+      results: "Risultati",
+      team: "Team",
+    },
+    article: {
+      sections: [
+        "Abstract",
+        "Parole chiave",
+        "Introduzione",
+        "Revisione della letteratura",
+        "Materiali e metodi",
+        "Risultati",
+        "Discussione",
+        "Conclusioni",
+        "Bibliografia",
+      ],
+      topic: "Argomento",
+      field: "Ambito",
+      results: "Risultati",
+      doc: "Articolo",
+    },
+    novelty: {
+      close:
+        "Nel registro c’è un progetto con una descrizione molto simile. Mostra chiaramente in cosa si distingue la tua idea.",
+      partial:
+        "Nel registro ci sono progetti con descrizioni in parte simili. Mostra in cosa si distingue la tua idea e verifica le alternative sul mercato.",
+      none: "Nel registro della piattaforma non sono state trovate descrizioni simili. Ciò non significa che l’idea sia nuova per il mercato: verifica le alternative.",
+      suggestions: [
+        "Restringi l’utente target",
+        "Mostra un effetto misurabile",
+        "Aggiungi una tabella di confronto con le alternative",
+      ],
+    },
+  },
 };

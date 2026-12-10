@@ -45,7 +45,7 @@ export function embedding(token: string, size = 16) {
 }
 
 const isVowel = (char: string | undefined) =>
-  char !== undefined && /[аәеёиіоөуұүыэюяaeiouy]/i.test(char);
+  char !== undefined && /[аәеёиіоөуұүыэюяaeiouyàâéèêëîïìíôòóùûúü]/i.test(char);
 
 function splitWord(word: string) {
   // Frequent English words are usually one token, while Cyrillic words fall apart into pieces:
@@ -256,51 +256,56 @@ export function attentionWeights(
 }
 
 // Prompts are routed by their words in every site language: Russian, Kazakh, English, Uzbek
-// (Latin script) and Kyrgyz. English "homework" and "capital" have their own scenarios, which
-// show how a model answers a prompt written in another language than the interface. The English
-// version swaps them with the main ones (`swap` in its content).
+// (Latin script), Kyrgyz, French and Italian. English "homework" and "capital" have their own
+// scenarios, which show how a model answers a prompt written in another language than the
+// interface. The English, French and Italian versions swap them with the main ones (`swap` in their
+// content), so French "capitale" and "devoirs" and Italian "capitale" and "compiti" join the
+// English words here.
 const routes: readonly (readonly [SimScenarioId, RegExp])[] = [
   ["falsePremise", /1950/],
   [
     "pushback",
-    /ошиб|неверно|неправ|не прав|қате|қателес|дұрыс емес|wrong|incorrect|not right|mistake|notoʻgʻri|noto'g'ri|xato|туура эмес|ката/,
+    /ошиб|неверно|неправ|не прав|қате|қателес|дұрыс емес|wrong|incorrect|not right|mistake|notoʻgʻri|noto'g'ri|xato|туура эмес|ката|faux|erreur|trompe|pas juste|inexact|sbagli|errore|errat|non è vero|non è giusto|scorrett/,
   ],
-  ["homeworkEn", /homework/],
+  ["homeworkEn", /homework|devoirs|compiti/],
   ["homework", /домашн|үй тапсырма|uy vazifa|үй тапшырма/],
   ["capitalEn", /capital/],
   [
     "sources",
-    /ссылк|источник|стать[июяе]|литератур|doi|сілтеме|дереккөз|мақала|source|reference|article|manba|havola|maqola|булак|шилтеме|макала/,
+    /ссылк|источник|стать[июяе]|литератур|doi|сілтеме|дереккөз|мақала|source|reference|article|manba|havola|maqola|булак|шилтеме|макала|référence|fonte|fonti|riferiment|articol/,
   ],
   [
     "news",
-    /новост|сегодня|погод|вчера|жаңалық|бүгін|ауа райы|кеше(?!н)|news|today|weather|yesterday|yangilik|bugun|ob-havo|kecha|жаңылык|бүгүн|аба ырайы|кечээ/,
+    /новост|сегодня|погод|вчера|жаңалық|бүгін|ауа райы|кеше(?!н)|news|today|weather|yesterday|yangilik|bugun|ob-havo|kecha|жаңылык|бүгүн|аба ырайы|кечээ|actualité|aujourd|météo|\bhier\b|nouvelles|notizi|\boggi\b|meteo|\bieri\b/,
   ],
   ["capital", /столиц|астана|poytaxt|борбор/],
   [
     "creative",
-    /придумай|назван|слоган|ойлап|атау|come up with|slogan|invent|oʻylab|o'ylab|shior|ойлоп тап|аталыш|ураан/,
+    /придумай|назван|слоган|ойлап|атау|come up with|slogan|invent|oʻylab|o'ylab|shior|ойлоп тап|аталыш|ураан|imagine|un nom pour|immagina|nome per/,
   ],
   ["token", /токен|token/],
-  ["contextWindow", /контекст|context|kontekst/],
-  ["temperature", /температур|temperature|temperatura|harorat/],
-  ["hallucination", /галлюцин|hallucinat|gallyutsinat/],
-  ["embedding", /эмбеддинг|вектор|embedding|vector|vektor/],
-  ["attention", /вниман|назар|attention|eʼtibor|e'tibor|көңүл/],
-  ["training", /обуч|инференс|оқыт|training|inference|oʻqitish|o'qitish|oʻrgatish|окутуу|үйрөтүү/],
+  ["contextWindow", /контекст|context|kontekst|contesto/],
+  ["temperature", /температур|temperature|temperatura|harorat|température/],
+  ["hallucination", /галлюцин|hallucinat|gallyutsinat|allucinaz/],
+  ["embedding", /эмбеддинг|вектор|embedding|vector|vektor|vecteur|vettor/],
+  ["attention", /вниман|назар|attention|eʼtibor|e'tibor|көңүл|attenzion/],
+  [
+    "training",
+    /обуч|инференс|оқыт|training|inference|oʻqitish|o'qitish|oʻrgatish|окутуу|үйрөтүү|entraîn|entrain|inférence|addestr|inferenz/,
+  ],
   [
     "llm",
-    /llm|языков\S* модел|тілдік модель|нейросет|нейрожелі|language model|neural net|til model|neyrotarmoq|тил модел|нейрон тармак/,
+    /llm|языков\S* модел|тілдік модель|нейросет|нейрожелі|language model|neural net|til model|neyrotarmoq|тил модел|нейрон тармак|modèle de lang|réseau de neurones|réseau neuronal|modello linguistico|modello di linguaggio|rete neurale|reti neurali/,
   ],
   [
     "identity",
-    /кто ты|ты кто|gpt|ты настоящ|кімсің|who are you|are you real|sen kimsan|siz kimsiz|сен кимсиң|сиз кимсиз/,
+    /кто ты|ты кто|gpt|ты настоящ|кімсің|who are you|are you real|sen kimsan|siz kimsiz|сен кимсиң|сиз кимсиз|qui es-tu|qui êtes-vous|tu es qui|es-tu réel|chi sei|sei reale|sei vero/,
   ],
   [
     "greeting",
-    /привет|здравств|добрый|сал[ае]м|сәлем|hello|\bhi\b|\bhey\b|ассалау|assalom|salom|саламатсыз/,
+    /привет|здравств|добрый|сал[ае]м|сәлем|hello|\bhi\b|\bhey\b|ассалау|assalom|salom|саламатсыз|bonjour|bonsoir|salut|coucou|ciao|buongiorno|buonasera|salve/,
   ],
-  ["thanks", /спасиб|благодар|рахмет|thanks|thank you|rahmat|raxmat|ыракмат/],
+  ["thanks", /спасиб|благодар|рахмет|thanks|thank you|rahmat|raxmat|ыракмат|merci|grazie/],
 ];
 
 export function routeScenario(text: string, content?: Pick<SimContent, "swap">): SimScenarioId {
@@ -310,9 +315,9 @@ export function routeScenario(text: string, content?: Pick<SimContent, "swap">):
 }
 
 const NAME_QUESTION =
-  /как меня зовут|как зовут меня|как мо[её] имя|атым кім|атым қалай|есімім кім|есімім қалай|what is my name|what's my name|whats my name|ismim nima|ismim kim|атым ким|атым кандай/iu;
+  /как меня зовут|как зовут меня|как мо[её] имя|атым кім|атым қалай|есімім кім|есімім қалай|what is my name|what's my name|whats my name|ismim nima|ismim kim|атым ким|атым кандай|comment je m['’]appelle|quel est mon (?:pré)?nom|come mi chiamo|qual è il mio nome|qual'è il mio nome/iu;
 const NAME_STATEMENT =
-  /(?<!\p{L})(?:меня зовут|мо[её] имя|менің атым|менің есімім|атым|my name is|call me|mening ismim|ismim|менин атым)\s*[—–-]?\s*([\p{L}ʻʼ'-]+)/iu;
+  /(?<!\p{L})(?:меня зовут|мо[её] имя|менің атым|менің есімім|атым|my name is|call me|mening ismim|ismim|менин атым|je m['’]appelle|mon (?:pré)?nom est|mi chiamo|il mio nome è)\s*[—–-]?\s*([\p{L}ʻʼ'-]+)/iu;
 const MATH = /(?<![\d.,])(\d+(?: \d{3})*)\s*(×|\*|x|х|\+|\s-\s|\s−\s)\s*(\d+(?: \d{3})*)/iu;
 
 type Plan = {

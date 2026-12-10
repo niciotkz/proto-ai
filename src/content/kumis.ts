@@ -4,6 +4,8 @@
 import type { Locale } from "@/lib/locale";
 
 import { kumisEn } from "./en/kumis";
+import { kumisFr } from "./fr/kumis";
+import { kumisIt } from "./it/kumis";
 import { kumisKk } from "./kk/kumis";
 import { kumisKy } from "./ky/kumis";
 import { kumisUz } from "./uz/kumis";
@@ -515,7 +517,9 @@ const ru: KumisContent = {
 };
 
 export function getKumis(locale: Locale): KumisContent {
-  return { ru, kk: kumisKk, en: kumisEn, uz: kumisUz, ky: kumisKy }[locale];
+  return { ru, kk: kumisKk, en: kumisEn, uz: kumisUz, ky: kumisKy, fr: kumisFr, it: kumisIt }[
+    locale
+  ];
 }
 
 export const kumisRu = ru;

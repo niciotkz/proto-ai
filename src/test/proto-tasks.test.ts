@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 
 import { allLessons } from "@/content";
 import { protoTasks as en } from "@/content/en/proto-tasks";
+import { protoTasks as fr } from "@/content/fr/proto-tasks";
+import { protoTasks as itTasks } from "@/content/it/proto-tasks";
 import { protoTasks as kk } from "@/content/kk/proto-tasks";
 import { protoTasks as ky } from "@/content/ky/proto-tasks";
 import { protoTasks as ru, type ProtoTasks } from "@/content/proto-tasks";
@@ -18,8 +20,9 @@ import { PROTO_TASKS, protoTaskMark, protoTaskMarks } from "@/lib/proto-marks";
 import { protoLessonProgress } from "@/lib/proto-progress";
 import { checkText } from "@/lib/text-check";
 
-const languages: Record<string, ProtoTasks> = { ru, kk, en, uz, ky };
-const translations = ["kk", "en", "uz", "ky"] as const;
+const languages: Record<string, ProtoTasks> = { ru, kk, en, uz, ky, fr, it: itTasks };
+const translations = ["kk", "en", "uz", "ky", "fr", "it"] as const;
+const latinScript = new Set<string>(["en", "uz", "fr", "it"]);
 const cyrillic = /[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/;
 // "25 000", "25,000" and "0,004" against "0.004" give the same digit groups.
 const numbers = (text: string) => (text.match(/\d+/g) ?? []).sort();
@@ -92,7 +95,7 @@ describe("Proto AI lesson practice", () => {
           // A line of Latin terms or a borrowed term («Юнит-экономика») may read the same.
           if (!cyrillic.test(text) || text.split(/\s+/).length <= 2) continue;
           expect(own, `${locale} ${id} ${place}`).not.toBe(text);
-          if (locale === "en" || locale === "uz") {
+          if (latinScript.has(locale)) {
             expect(cyrillic.test(own), `${locale} ${id} ${place}: ${own}`).toBe(false);
           }
         }

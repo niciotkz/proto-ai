@@ -45,9 +45,14 @@ function GlossaryPage() {
       // Uzbek oʻ, gʻ, sh and ch are letters of their own and head their own group.
       const key = glossaryKey(entry.t);
       const pair = locale === "uz" ? /^(oʻ|gʻ|sh|ch)/i.exec(key)?.[0] : undefined;
+      // French and Italian file É under E and À under A, as their dictionaries do.
+      const first =
+        locale === "fr" || locale === "it"
+          ? (key[0] ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          : (key[0] ?? "");
       const letter = pair
         ? `${pair[0]?.toUpperCase()}${pair.slice(1).toLowerCase()}`
-        : (key[0] ?? "").toUpperCase();
+        : first.toUpperCase();
       const list = map.get(letter);
       if (list) list.push(entry);
       else map.set(letter, [entry]);

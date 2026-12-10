@@ -14,7 +14,7 @@ import {
 import { emptyProgress, withStep } from "@/lib/progress";
 
 const ru = getContent("ru");
-const translations = ["kk", "en", "uz", "ky"] as const;
+const translations = ["kk", "en", "uz", "ky", "fr", "it"] as const;
 const m1 = ru.modules[0]!;
 const lesson = m1.lessons[0]!;
 const flow = lessonFlow(lesson, "ru")!;
@@ -34,6 +34,8 @@ describe("Lesson flow", () => {
     expect(splitStep("Step 2. Score each problem", "en").step).toBe(2);
     expect(splitStep("2-qadam. Har bir muammoni baholang", "uz").step).toBe(2);
     expect(splitStep("2-кадам. Ар бир көйгөйдү баалаңыз", "ky").step).toBe(2);
+    expect(splitStep("Étape 2. Évaluez chaque problème", "fr").step).toBe(2);
+    expect(splitStep("Passo 2. Valuta ogni problema", "it").step).toBe(2);
     // A lesson not translated yet is shown in Russian: its steps still count.
     expect(splitStep("Шаг 2. Оцените каждую проблему", "uz").step).toBe(2);
     expect(splitStep("Зачем этот урок", "ru").step).toBeNull();

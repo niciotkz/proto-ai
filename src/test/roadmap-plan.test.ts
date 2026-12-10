@@ -98,6 +98,7 @@ const sentences = (c: RoadmapContent) => [
 const shape = (c: RoadmapContent) =>
   c.semesters.map((s) => s.disciplines.map((d) => [d.category, d.checks.length, !!d.domain]));
 const cyrillic = /[А-Яа-яЁё]/;
+const latinScript = new Set(["en", "uz", "fr", "it"]);
 
 describe("roadmap in every language", () => {
   for (const locale of locales) {
@@ -126,7 +127,7 @@ describe("roadmap in every language", () => {
     if (locale === "ru") continue;
     it(`${locale}: has nothing left in Russian`, () => {
       const ui = lmsStrings[locale].roadmap;
-      if (locale === "en" || locale === "uz") {
+      if (latinScript.has(locale)) {
         expect(texts(content).filter((s) => cyrillic.test(s))).toEqual([]);
         expect(texts(ui).filter((s) => cyrillic.test(s))).toEqual([]);
       }

@@ -23,7 +23,7 @@ export const kumis: (typeof source)["ru"] = {
     check: "Check a message",
     help: "I’ve been scammed — what now?",
     image: "A white robot — a symbol of digital protection",
-    trust: ["No sign-up", "The text never leaves your device", "Five languages"],
+    trust: ["No sign-up", "The text never leaves your device", "Seven languages"],
     facts: {
       scams: "scam schemes in the guide",
       authors: "student authors",

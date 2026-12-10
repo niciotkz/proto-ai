@@ -89,7 +89,7 @@ describe("Lessons", () => {
 
 // Every translation keeps the structure of the Russian course. A part a language has not
 // translated yet would be the Russian one itself; the last check below makes sure none is left.
-const translations = ["kk", "en", "uz", "ky"] as const;
+const translations = ["kk", "en", "uz", "ky", "fr", "it"] as const;
 
 describe.each(translations)("%s translation", (locale) => {
   const ru = getContent("ru");
@@ -127,7 +127,7 @@ describe.each(translations)("%s translation", (locale) => {
   });
 
   it("has the same modules as the Russian course", () => {
-    // English and Uzbek write the module code with a Latin M.
+    // English, Uzbek, French and Italian write the module code with a Latin M.
     const shape = (mod: (typeof ru.modules)[number]) => [
       mod.id,
       mod.code.replace("М", "M"),

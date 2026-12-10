@@ -51,7 +51,8 @@ function escapeHtml(text: string): string {
 }
 
 // The page speaks the visitor's site language when the course-locale cookie or the browser names
-// English, Uzbek or Kyrgyz; otherwise it greets in Russian and Kazakh, as before a language is chosen.
+// English, Uzbek, Kyrgyz, French or Italian; otherwise it greets in Russian and Kazakh, as before a
+// language is chosen.
 const gateText = {
   ru: {
     lang: "ru",
@@ -81,13 +82,31 @@ const gateText = {
     enter: "Кирүү",
     label: "Сырсөз",
   },
+  fr: {
+    lang: "fr",
+    prompt: "Saisissez le mot de passe",
+    wrong: "Mot de passe incorrect",
+    enter: "Se connecter",
+    label: "Mot de passe",
+  },
+  it: {
+    lang: "it",
+    prompt: "Inserisci la password",
+    wrong: "Password errata",
+    enter: "Accedi",
+    label: "Password",
+  },
 };
+
+const gateLanguages: readonly string[] = ["en", "uz", "ky", "fr", "it"];
+const isGateLanguage = (value: string): value is Exclude<keyof typeof gateText, "ru"> =>
+  gateLanguages.includes(value);
 
 function gateLanguage(request: Request): keyof typeof gateText {
   const chosen = readCookie(request, "course-locale");
-  if (chosen) return chosen === "en" || chosen === "uz" || chosen === "ky" ? chosen : "ru";
+  if (chosen) return isGateLanguage(chosen) ? chosen : "ru";
   const browser = (request.headers.get("accept-language") ?? "").slice(0, 2).toLowerCase();
-  return browser === "en" || browser === "uz" || browser === "ky" ? browser : "ru";
+  return isGateLanguage(browser) ? browser : "ru";
 }
 
 function gatePage(request: Request, next: string, wrong: boolean, status: number): Response {

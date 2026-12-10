@@ -29,10 +29,15 @@ const ru = {
     doctoral: "Докторантура",
     open: "Открытый курс",
   } as Record<string, string>,
-  langs: { ru: "Русский", kk: "Қазақша", en: "English", uz: "Oʻzbekcha", ky: "Кыргызча" } as Record<
-    string,
-    string
-  >,
+  langs: {
+    ru: "Русский",
+    kk: "Қазақша",
+    en: "English",
+    uz: "Oʻzbekcha",
+    ky: "Кыргызча",
+    fr: "Français",
+    it: "Italiano",
+  } as Record<string, string>,
   periods: { rk1: "РК1", rk2: "РК2", exam: "Экзамен" },
   periodNames: { rk1: "Рубежный контроль 1", rk2: "Рубежный контроль 2", exam: "Экзамен" },
   ai: {
@@ -87,7 +92,7 @@ const ru = {
     flagship: "Флагманский курс",
     platform: "Курсы платформы",
     openCourse: "Открыть курс",
-    languages: "5 языков",
+    languages: "7 языков",
     joined: "Вы записаны на курс",
   },
   course: {
@@ -564,7 +569,15 @@ const kk: CampusStrings = {
     doctoral: "Докторантура",
     open: "Ашық курс",
   },
-  langs: { ru: "Русский", kk: "Қазақша", en: "English", uz: "Oʻzbekcha", ky: "Кыргызча" },
+  langs: {
+    ru: "Русский",
+    kk: "Қазақша",
+    en: "English",
+    uz: "Oʻzbekcha",
+    ky: "Кыргызча",
+    fr: "Français",
+    it: "Italiano",
+  },
   periods: { rk1: "АБ1", rk2: "АБ2", exam: "Емтихан" },
   periodNames: { rk1: "Аралық бақылау 1", rk2: "Аралық бақылау 2", exam: "Емтихан" },
   ai: {
@@ -624,7 +637,7 @@ const kk: CampusStrings = {
     flagship: "Флагман курс",
     platform: "Платформа курстары",
     openCourse: "Курсты ашу",
-    languages: "5 тіл",
+    languages: "7 тіл",
     joined: "Сіз курсқа жазылдыңыз",
   },
   course: {

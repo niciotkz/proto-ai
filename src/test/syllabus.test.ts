@@ -9,6 +9,8 @@ const translations = [
   ["English", getContent("en").syllabus],
   ["Uzbek", getContent("uz").syllabus],
   ["Kyrgyz", getContent("ky").syllabus],
+  ["French", getContent("fr").syllabus],
+  ["Italian", getContent("it").syllabus],
 ] as const;
 const weeksOf = (syllabus: Syllabus) => syllabus.plan.blocks.flatMap((block) => block.weeks);
 const tablesOf = (syllabus: Syllabus): SyllabusTable[] => [
