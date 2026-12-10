@@ -2,7 +2,7 @@ import type { handin as source } from "../handin";
 
 export const handin: (typeof source)["ru"] = {
   nav: "Projet du CI2",
-  eyebrow: "Cours « Projet d’agent IA »",
+  eyebrow: "Cours « Projet avec un agent IA »",
   title: "Remise du projet pour le contrôle intermédiaire 2",
   subtitle:
     "Cinq étapes au même endroit : deux liens et les fichiers du projet. Chaque élément est enregistré aussitôt, et vous pouvez remplacer un fichier tant qu’il n’a pas été évalué.",
