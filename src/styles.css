@@ -809,7 +809,7 @@
   color: var(--deck-accent-ink);
 }
 /* Slide 3, stage I as a road: six stops from the first interview to the defence, each with its
-   drawing (src/components/lms/presentation-art.tsx), then what the student does on the way. */
+   picture (src/components/lms/presentation-art.tsx), then what the student does on the way. */
 .presentation-stage-route {
   display: block;
   margin-top: 0.5cqw;
@@ -822,7 +822,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-block: 1.4cqw 0.8cqw;
+  margin-block: 0.9cqw 0;
 }
 .presentation-route-head .presentation-rollout-label {
   margin-bottom: 0;
@@ -857,7 +857,7 @@
   vertical-align: -0.6cqw;
 }
 .presentation-route {
-  --scene: 8.6cqw;
+  --scene: 10cqw;
   --road: 0.3cqw;
   --stop: 2.5cqw;
   flex: 1;
@@ -868,28 +868,11 @@
   column-gap: 1cqw;
 }
 .presentation-route > li {
-  --tint: 7%;
-  --tile: color-mix(in oklab, var(--deck-accent) var(--tint), var(--deck-card));
   position: relative;
   display: grid;
   grid-row: span 4;
   grid-template-rows: subgrid;
   align-content: start;
-}
-.presentation-route > li:nth-child(2) {
-  --tint: 11%;
-}
-.presentation-route > li:nth-child(3) {
-  --tint: 15%;
-}
-.presentation-route > li:nth-child(4) {
-  --tint: 20%;
-}
-.presentation-route > li:nth-child(5) {
-  --tint: 26%;
-}
-.presentation-route > li:nth-child(6) {
-  --tint: 100%;
 }
 /* The road runs on through the gaps between the scenes. */
 .presentation-route > li::before,
@@ -906,19 +889,27 @@
 .presentation-layers > :last-child::before {
   right: 0;
 }
+/* The pictures of slide 3 stand a little above the road. */
+.presentation-route > li::before {
+  top: calc(var(--scene) + 0.3cqw);
+}
 .presentation-art {
   display: block;
   width: 100%;
   height: var(--scene);
-  padding: 0.6cqw 0.5cqw 0;
-  border-radius: 0.8cqw 0.8cqw 0 0;
-  background: var(--tile);
+  padding: 0.15cqw;
+  border-radius: 0.8cqw;
+  background: var(--deck-card);
+  object-fit: contain;
+}
+.presentation-stage-art {
+  padding: 0.25cqw;
 }
 .presentation-route-number {
   position: relative;
   width: var(--stop);
   height: var(--stop);
-  margin-top: calc((var(--road) - var(--stop)) / 2);
+  margin-top: calc((var(--road) - var(--stop)) / 2 + 0.3cqw);
   display: grid;
   place-items: center;
   border: 0.25cqw solid var(--deck-card);
@@ -948,76 +939,6 @@
   padding-block: 0.4cqw;
   border-top: 1px solid var(--deck-line);
   text-wrap: pretty;
-}
-/* Parts of the drawings. On the last, solid tile the blue parts turn white. */
-.presentation-art,
-.presentation-climb-art {
-  --on: var(--deck-accent);
-  --side: color-mix(in oklab, var(--deck-accent) 74%, var(--deck-ink));
-}
-li:last-child > .presentation-art,
-section:last-child > .presentation-art {
-  --on: var(--deck-card);
-  --side: color-mix(in oklab, var(--deck-accent) 26%, var(--deck-card));
-}
-.art-on {
-  fill: var(--on);
-}
-.art-mid {
-  fill: color-mix(in oklab, var(--deck-accent) 55%, var(--deck-card));
-}
-.art-side {
-  fill: var(--side);
-}
-.art-mid-side {
-  fill: color-mix(in oklab, var(--deck-accent) 74%, var(--deck-card));
-}
-.art-blue {
-  fill: var(--deck-accent);
-}
-.art-faint {
-  fill: color-mix(in oklab, var(--deck-accent) 12%, var(--deck-card));
-}
-.art-paper {
-  fill: var(--deck-card);
-  stroke: var(--deck-accent);
-  stroke-width: 2;
-}
-.art-cut {
-  stroke: var(--tile);
-  stroke-width: 5;
-  paint-order: stroke;
-}
-.art-fill-white {
-  fill: var(--deck-card);
-}
-.art-line {
-  fill: none;
-  stroke: var(--deck-accent);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.art-on-line {
-  stroke: var(--on);
-}
-.art-pale {
-  stroke: color-mix(in oklab, var(--deck-accent) 42%, var(--deck-card));
-}
-.art-white {
-  stroke: var(--deck-card);
-}
-.art-thin {
-  stroke-width: 1.3;
-}
-.art-bold {
-  stroke-width: 3.2;
-}
-.art-road {
-  stroke-width: 3;
-}
-.art-dashed {
-  stroke-dasharray: 3 4.5;
 }
 .presentation-outcomes {
   display: flex;
@@ -1074,8 +995,6 @@ section:last-child > .presentation-art {
   column-gap: 1cqw;
 }
 .presentation-layers > * {
-  --tint: 0%;
-  --tile: color-mix(in oklab, var(--deck-accent) var(--tint), var(--deck-card));
   position: relative;
   min-width: 0;
   display: grid;
@@ -1086,15 +1005,12 @@ section:last-child > .presentation-art {
   grid-column: 1;
 }
 .presentation-layers > :nth-child(2) {
-  --tint: 9%;
   grid-column: 2;
 }
 .presentation-layers > :nth-child(3) {
-  --tint: 18%;
   grid-column: 3;
 }
 .presentation-layers > :nth-child(4) {
-  --tint: 100%;
   grid-column: 4;
 }
 /* The band behind the line of each year. */
@@ -1215,12 +1131,13 @@ p.presentation-layers-stop {
   width: 51cqw;
 }
 .presentation-cover-copy .presentation-title-cover {
-  font-size: 4cqw;
+  font-size: 3.8cqw;
+  line-height: 1.04;
 }
 .presentation-cover-subtitle {
   margin-top: 1cqw;
   font-family: var(--font-display);
-  font-size: 1.55cqw;
+  font-size: 1.5cqw;
   font-weight: 600;
   line-height: 1.3;
   color: var(--deck-accent);
@@ -1228,9 +1145,9 @@ p.presentation-layers-stop {
 }
 .presentation-cover-copy .presentation-lead {
   margin-top: 0.8cqw;
-  max-width: 46cqw;
-  color: var(--deck-ink);
-  font-size: 1.6cqw;
+  max-width: 48cqw;
+  color: var(--deck-muted);
+  font-size: 1.45cqw;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -1243,11 +1160,13 @@ p.presentation-layers-stop {
   right: 0;
   bottom: 3cqw;
 }
-/* The cover picture stands above the three points at the foot of the slide. Its paper is
-   253 of 255, so a touch of brightness turns it into the card's white and hides the edges. */
+/* The cover picture stands at the top, and the two stages cover its foot. Its paper is 253 of
+   255, so a touch of brightness turns it into the card's white and hides the edges. */
 .presentation-cover-image {
-  width: 65%;
-  bottom: 16.5cqw;
+  width: 59cqw;
+  top: 0.5cqw;
+  right: -1cqw;
+  bottom: auto;
   filter: brightness(1.02);
 }
 .presentation-frame:has(.presentation-cover-image)::after,
@@ -1263,49 +1182,94 @@ p.presentation-layers-stop {
   font-family: var(--font-display);
   color: var(--deck-accent);
   font-weight: 800;
-  font-size: 2cqw;
+  font-size: 1.6cqw;
   margin-bottom: 1cqw;
 }
-/* The stage captions take the title's measure, so most fit on one line; a longer one
-   wraps into two even lines with its icon on the first. The spacing is kept tight
-   because the three points below leave the cover almost no room in some languages. */
+/* The two stages as cards joined by an arrow, each with a scene from slide 3. */
 .presentation-cover-stages {
-  margin-top: 0.9cqw;
+  --scene: 5.5cqw;
+  position: relative;
   display: grid;
-  gap: 0.4cqw;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2cqw;
+  margin-block: 0.8cqw 1.2cqw;
 }
-.presentation-cover-stages span {
+.presentation-cover-stages li {
+  display: grid;
+  grid-template-columns: 6cqw minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5cqw;
+  min-height: 6.5cqw;
+  padding: 0.4cqw 1cqw 0.4cqw 0;
+  border: 0.1cqw solid var(--deck-line);
+  border-radius: 1.5cqw;
+  background: var(--presentation-soft);
+}
+.presentation-cover-stages li:last-child {
+  border-color: var(--deck-accent);
+  background: var(--deck-card);
+}
+/* Multiplied, the white paper of the scene takes the colour of its card. */
+.presentation-cover-stages .presentation-art {
+  padding: 0;
+  background: none;
+  mix-blend-mode: multiply;
+}
+.presentation-cover-stages p {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.8cqw;
-  font-size: 1.25cqw;
+  font-size: 1.3cqw;
   font-weight: 600;
   line-height: 1.3;
+}
+.presentation-cover-stages span {
+  flex: none;
   color: var(--deck-accent);
-  text-wrap: balance;
+  font-family: var(--font-display);
+  font-size: 2cqw;
+  font-weight: 800;
+  line-height: 1;
 }
 .presentation-cover-stages svg {
-  flex: none;
-  width: 1.5cqw;
-  height: 1.5cqw;
-  height: 1lh;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.3cqw;
+  height: 2.3cqw;
+  padding: 0.3cqw;
+  border-radius: 50%;
+  background: var(--deck-accent);
+  color: var(--deck-accent-ink);
+  translate: -50% -50%;
 }
 /* What the course stands for, in three columns along the foot of the cover. */
 .presentation-cover-points {
+  --scene: 3.6cqw;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.2cqw;
+  gap: 1.2cqw;
   padding-bottom: 1.1cqw;
 }
 .presentation-cover-points li {
+  padding: 0.6cqw 1cqw;
   border-top: 0.2cqw solid var(--deck-accent);
-  padding-top: 0.8cqw;
+  border-radius: 0 0 0.8cqw 0.8cqw;
+  background: var(--presentation-soft);
 }
 .presentation-cover-points h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
   font-family: var(--font-display);
   font-size: 1.6cqw;
   font-weight: 700;
   line-height: 1.2;
+}
+.presentation-cover-points .presentation-art {
+  flex: none;
+  width: 4.5cqw;
+  padding: 0.3cqw;
 }
 .presentation-cover-points p {
   margin-top: 0.4cqw;
@@ -1586,23 +1550,29 @@ p.presentation-layers-stop {
 .presentation-title + .presentation-stage-facts {
   margin-top: 0.9cqw;
 }
-/* The photo shows through the ring of the drawing. */
-.presentation-climb > img {
+/* The pictures stand on the road, right above the cards; PathArt sets their place and width. */
+.presentation-path-art {
   position: absolute;
-  left: 0.83cqw;
-  bottom: 15.06cqw;
-  width: 16.1cqw;
+  height: 10cqw;
   max-width: none;
-  clip-path: circle(7cqw at 8.17cqw 9.33cqw);
+  border-radius: 0.8cqw;
+  background: var(--deck-card);
+  object-fit: contain;
 }
 .presentation-climb-art {
-  --tile: var(--deck-card);
   position: absolute;
   left: 0;
   bottom: 0;
   width: 90.4cqw;
   height: 44cqw;
   pointer-events: none;
+}
+.presentation-climb-art path {
+  fill: none;
+  stroke: var(--deck-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .presentation-climb > ol {
   display: grid;

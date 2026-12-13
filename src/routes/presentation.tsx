@@ -41,7 +41,6 @@ import { Certificate } from "@/components/lms/certificate";
 import { LayerArt, PathArt, StageArt } from "@/components/lms/presentation-art";
 import { certificateKk } from "@/content/kk/certificate";
 import studentArtLid from "@/assets/presentation-students-robot-lid.asset.json";
-import engineeringArt from "@/assets/presentation-engineering-robot.asset.json";
 import openAiLogo from "@/assets/logo-openai.svg.asset.json";
 import anthropicLogo from "@/assets/logo-anthropic.svg.asset.json";
 import pythonLogo from "@/assets/logo-python.svg.asset.json";
@@ -165,22 +164,25 @@ const OUTCOMES = [[Smartphone, Award], [Ticket], [FileText, ChartLine, Board], [
 function slides(d: TwoCoursesDeck): ReactNode[] {
   return [
     <Frame key="cover" k={d.cover.kicker}>
-      <img className="presentation-cover-image" src={studentArtLid.url} alt="" />
+      <img className="presentation-cover-image" src={studentArtLid.url} width={1672} height={941} fetchPriority="high" alt="" />
       <div className="presentation-cover">
         <div className="presentation-cover-copy">
           <p className="presentation-cover-brand">Proto AI</p>
           <h1 className="presentation-title presentation-title-cover">{d.cover.title}</h1>
           <p className="presentation-cover-subtitle">{d.cover.subtitle}</p>
           <p className={lead}>{d.cover.lead}</p>
-          <div className="presentation-cover-stages">
-            <span><Bot />{d.cover.stage1}</span>
-            <span><Rocket />{d.cover.stage2}</span>
-          </div>
         </div>
       </div>
+      <ol className="presentation-cover-stages">
+        {[d.cover.stage1, d.cover.stage2].map((stage, i) => <li key={stage}>
+          <StageArt index={i + 3} />
+          <p><span aria-hidden="true">0{i + 1}</span>{stage}</p>
+          {i === 0 && <ArrowRight aria-hidden="true" />}
+        </li>)}
+      </ol>
       <ol className="presentation-cover-points">
-        {d.cover.points.map(point => <li key={point.title}>
-          <h2>{point.title}</h2>
+        {d.cover.points.map((point, i) => <li key={point.title}>
+          <h2><StageArt index={[0, 2, 3][i] ?? 0} />{point.title}</h2>
           <p>{point.text}</p>
         </li>)}
       </ol>
@@ -306,7 +308,6 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
       <h2 className="presentation-title presentation-title-rollout">{d.path.title}</h2>
       <Facts facts={d.path.facts} />
       <div className="presentation-climb">
-        <img src={engineeringArt.url} alt="" />
         <PathArt />
         <ol>
           {d.path.steps.map((step, i, all) => {
