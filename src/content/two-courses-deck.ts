@@ -2,11 +2,19 @@ import type { Locale } from "@/lib/locale";
 
 // The landing presentation about the two courses: why there are two stages, what stage I
 // (agentic development) gives, the selection, and stage II (three years, up to production).
+export type RolloutShare = { label: string; value: string; text: string };
 export type TwoCoursesDeck = {
   button: string;
   ui: { back: string; prev: string; next: string; fullscreen: string; of: string };
   cover: { kicker: string; title: string; subtitle: string; lead: string; stage1: string; stage2: string; points: { title: string; text: string }[] };
-  why: { kicker: string; title: string; lead: string; done: string; next: string; items: { title: string; text: string; impact?: string }[] };
+  why: {
+    kicker: string; title: string; lead: string; done: string; next: string;
+    // The share before is of those who did not know, the share after of those who can do it.
+    result: { title: string; stats: { value?: string; name: string; text: string }[]; before: RolloutShare; after: RolloutShare };
+    rollout: { title: string; steps: string[] };
+    queue: { title: string; groups: string[] };
+    years: { year: string; stage: string }[];
+  };
   stage1: { kicker: string; title: string; lead: string; facts: string[]; points: string[] };
   topics1: { kicker: string; title: string; groups: { title: string; items: string[] }[] };
   topics2: { kicker: string; title: string; groups: { title: string; items: string[] }[] };
@@ -40,11 +48,19 @@ const ru: TwoCoursesDeck = {
     lead: "В идеале студент делает прототип с 1-го курса и развивает его четыре года — до продакшена.",
     done: "Что уже сделано",
     next: "Что дальше",
-    items: [
-      { title: "1-й семестр", text: "Студенты 4-го курса прошли обучение — 36 часов. К диплому у них есть прототипы. Обучение прошли 11 групп факультета физики и математики.", impact: "До курса 95% студентов не знали, что такое ИИ-агентная разработка. Сейчас 100% на основе агентной разработки могут делать AI-решения." },
-      { title: "Со 2-го семестра", text: "Внедряем курс в расписание и в Платонус. Апробацию прототипов проведут на практике." },
-      { title: "На очереди", text: "ППС, 1-й курс бакалавриата, докторанты, магистранты и сотрудники вуза." },
-    ],
+    result: {
+      title: "1-й семестр",
+      stats: [
+        { value: "11", name: "групп", text: "факультета физики и математики" },
+        { value: "36", name: "часов", text: "обучения на 4-м курсе" },
+        { name: "Прототипы", text: "есть у студентов к диплому" },
+      ],
+      before: { label: "До курса", value: "95%", text: "студентов не знали, что такое ИИ-агентная разработка" },
+      after: { label: "Сейчас", value: "100%", text: "могут делать AI-решения на основе агентной разработки" },
+    },
+    rollout: { title: "Со 2-го семестра", steps: ["Курс в расписании", "Курс в Платонусе", "Апробация прототипов на практике"] },
+    queue: { title: "На очереди", groups: ["ППС", "1-й курс бакалавриата", "Докторанты", "Магистранты", "Сотрудники вуза"] },
+    years: [{ year: "1 курс", stage: "прототип" }, { year: "2 курс", stage: "развитие" }, { year: "3 курс", stage: "развитие" }, { year: "4 курс", stage: "продакшен" }],
   },
   stage1: {
     kicker: "Этап I",
@@ -207,11 +223,19 @@ const kk: TwoCoursesDeck = {
     lead: "Идеалда студент 1-курстан бастап прототип жасайды және оны төрт жыл бойы продакшенге дейін дамытады.",
     done: "Не істелді",
     next: "Алда не бар",
-    items: [
-      { title: "1-семестр", text: "4-курс студенттері 36 сағаттық оқытудан өтті. Дипломдық жұмыстарына прототиптері бар. Физика және математика факультетінің 11 тобы оқытудан өтті.", impact: "Курсқа дейін студенттердің 95%-ы ЖИ агенттік әзірлеудің не екенін білмеді. Қазір 100%-ы агенттік әзірлеу негізінде ЖИ-шешімдер жасай алады." },
-      { title: "2-семестрден бастап", text: "Курсты сабақ кестесіне және Платонусқа енгіземіз. Прототиптерді практика кезінде апробациядан өткізеді." },
-      { title: "Кезекте", text: "ПОҚ, бакалавриаттың 1-курсы, докторанттар, магистранттар және университет қызметкерлері." },
-    ],
+    result: {
+      title: "1-семестр",
+      stats: [
+        { value: "11", name: "топ", text: "физика және математика факультетінен" },
+        { value: "36", name: "сағат", text: "4-курс студенттерін оқыту" },
+        { name: "Прототиптер", text: "дипломдық жұмысқа арналған" },
+      ],
+      before: { label: "Курсқа дейін", value: "95%", text: "студенттер ЖИ агенттік әзірлеудің не екенін білмеді" },
+      after: { label: "Қазір", value: "100%", text: "агенттік әзірлеу негізінде ЖИ-шешімдер жасай алады" },
+    },
+    rollout: { title: "2-семестрден бастап", steps: ["Курс сабақ кестесінде", "Курс Платонуста", "Прототиптердің практикадағы апробациясы"] },
+    queue: { title: "Кезекте", groups: ["ПОҚ", "Бакалавриаттың 1-курсы", "Докторанттар", "Магистранттар", "Университет қызметкерлері"] },
+    years: [{ year: "1-курс", stage: "прототип" }, { year: "2-курс", stage: "дамыту" }, { year: "3-курс", stage: "дамыту" }, { year: "4-курс", stage: "продакшен" }],
   },
   stage1: {
     kicker: "I кезең",
@@ -374,11 +398,19 @@ const en: TwoCoursesDeck = {
     lead: "Ideally, a student builds a prototype from year 1 and develops it for four years, all the way to production.",
     done: "What's done",
     next: "What's next",
-    items: [
-      { title: "Semester 1", text: "4th-year students completed 36 hours of training. They have prototypes for their diploma projects. 11 groups from the Faculty of Physics and Mathematics completed the training.", impact: "Before the course, 95% of students did not know what AI agentic development was. Now 100% can build AI solutions using agentic development." },
-      { title: "From semester 2", text: "We will add the course to the timetable and to Platonus. Students will pilot their prototypes during their practicum." },
-      { title: "Next in line", text: "Faculty, 1st-year bachelor's students, doctoral students, master's students and university staff." },
-    ],
+    result: {
+      title: "Semester 1",
+      stats: [
+        { value: "11", name: "groups", text: "from the Faculty of Physics and Mathematics" },
+        { value: "36", name: "hours", text: "of training for 4th-year students" },
+        { name: "Prototypes", text: "for students' diploma projects" },
+      ],
+      before: { label: "Before the course", value: "95%", text: "of students did not know what AI agentic development was" },
+      after: { label: "Now", value: "100%", text: "can build AI solutions using agentic development" },
+    },
+    rollout: { title: "From semester 2", steps: ["The course in the timetable", "The course in Platonus", "Prototype pilots during the practicum"] },
+    queue: { title: "Next in line", groups: ["Faculty", "1st-year bachelor's students", "Doctoral students", "Master's students", "University staff"] },
+    years: [{ year: "Year 1", stage: "prototype" }, { year: "Year 2", stage: "development" }, { year: "Year 3", stage: "development" }, { year: "Year 4", stage: "production" }],
   },
   stage1: {
     kicker: "Stage I",
@@ -541,11 +573,19 @@ const uz: TwoCoursesDeck = {
     lead: "Ideal holda talaba 1-kurstdan boshlab prototip yaratadi va uni toʻrt yil davomida ishlab chiqarishgacha yetkazadi.",
     done: "Nima qilindi",
     next: "Bundan keyin nima",
-    items: [
-      { title: "1-semestr", text: "4-kurs talabalari 36 soatlik oʻqitishdan oʻtdi. Diplom ishlari uchun prototiplari bor. Fizika va matematika fakultetining 11 guruhi oʻqitishdan oʻtdi.", impact: "Kursdan oldin talabalarning 95% i SI agentli ishlab chiqish nima ekanini bilmagan. Hozir 100% i agentli ishlab chiqish asosida SI yechimlarini yarata oladi." },
-      { title: "2-semestrdan", text: "Kursni dars jadvaliga va Platonusga joriy etamiz. Prototiplarni amaliyot davomida aprobatsiyadan oʻtkazadilar." },
-      { title: "Navbatda", text: "Oʻqituvchilar, bakalavriatning 1-kursi, doktorantlar, magistrantlar va universitet xodimlari." },
-    ],
+    result: {
+      title: "1-semestr",
+      stats: [
+        { value: "11", name: "guruh", text: "fizika va matematika fakultetidan" },
+        { value: "36", name: "soat", text: "4-kurs talabalarini oʻqitish" },
+        { name: "Prototiplar", text: "talabalarning diplom ishlari uchun" },
+      ],
+      before: { label: "Kursdan oldin", value: "95%", text: "talabalar SI agentli ishlab chiqish nima ekanini bilmagan" },
+      after: { label: "Hozir", value: "100%", text: "agentli ishlab chiqish asosida SI yechimlarini yarata oladi" },
+    },
+    rollout: { title: "2-semestrdan", steps: ["Kurs dars jadvalida", "Kurs Platonusda", "Prototiplarning amaliyotdagi aprobatsiyasi"] },
+    queue: { title: "Navbatda", groups: ["Oʻqituvchilar", "Bakalavriatning 1-kursi", "Doktorantlar", "Magistrantlar", "Universitet xodimlari"] },
+    years: [{ year: "1-kurs", stage: "prototip" }, { year: "2-kurs", stage: "rivojlantirish" }, { year: "3-kurs", stage: "rivojlantirish" }, { year: "4-kurs", stage: "ishlab chiqarish" }],
   },
   stage1: {
     kicker: "I bosqich",
@@ -708,11 +748,19 @@ const ky: TwoCoursesDeck = {
     lead: "Идеалда студент 1-курстан тартып прототип түзөт жана аны төрт жыл бою продакшенге чейин өнүктүрөт.",
     done: "Эмне жасалды",
     next: "Алдыда эмне бар",
-    items: [
-      { title: "1-семестр", text: "4-курстун студенттери 36 сааттык окутуудан өттү — физика жана математика факультетинин 11 тобу. Дипломдук иштерине прототиптери бар.", impact: "Курска чейин студенттердин 95%ы ЖИ агенттик иштеп чыгууну билген эмес. Азыр 100%ы агенттик иштеп чыгуунун негизинде ЖИ-чечимдерди жасай алат." },
-      { title: "2-семестрден баштап", text: "Курсту сабак кестесине жана Платонуска киргизебиз. Прототиптерди практика учурунда апробациядан өткөрүшөт." },
-      { title: "Кезекте", text: "Окутуучулар, бакалавриаттын 1-курсу, докторанттар, магистранттар жана университет кызматкерлери." },
-    ],
+    result: {
+      title: "1-семестр",
+      stats: [
+        { value: "11", name: "топ", text: "физика жана математика факультетинен" },
+        { value: "36", name: "саат", text: "4-курстун студенттерин окутуу" },
+        { name: "Прототиптер", text: "дипломдук иштер үчүн" },
+      ],
+      before: { label: "Курска чейин", value: "95%", text: "студенттер ЖИ агенттик иштеп чыгууну билген эмес" },
+      after: { label: "Азыр", value: "100%", text: "агенттик иштеп чыгуу менен ЖИ-чечимдерди жасай алат" },
+    },
+    rollout: { title: "2-семестрден баштап", steps: ["Курс сабак кестесинде", "Курс Платонуста", "Прототиптердин практикадагы апробациясы"] },
+    queue: { title: "Кезекте", groups: ["Окутуучулар", "Бакалавриаттын 1-курсу", "Докторанттар", "Магистранттар", "Университет кызматкерлери"] },
+    years: [{ year: "1-курс", stage: "прототип" }, { year: "2-курс", stage: "өнүктүрүү" }, { year: "3-курс", stage: "өнүктүрүү" }, { year: "4-курс", stage: "продакшен" }],
   },
   stage1: {
     kicker: "I баскыч",
@@ -875,11 +923,19 @@ const fr: TwoCoursesDeck = {
     lead: "Idéalement, l’étudiant crée un prototype dès la 1re année et le développe pendant quatre ans, jusqu’à la production.",
     done: "Ce qui est fait",
     next: "La suite",
-    items: [
-      { title: "Semestre 1", text: "Les étudiants de 4e année ont suivi 36 heures de formation. Ils ont des prototypes pour leur projet de fin d’études. 11 groupes de la faculté de physique et de mathématiques ont été formés.", impact: "Avant le cours, 95 % des étudiants ne savaient pas ce qu’est le développement agentique avec l’IA. Aujourd’hui, 100 % savent créer des solutions d’IA grâce au développement agentique." },
-      { title: "Dès le semestre 2", text: "Nous intégrons le cours à l’emploi du temps et à Platonus. Les étudiants expérimenteront leurs prototypes pendant leur stage." },
-      { title: "Ensuite", text: "Enseignants, étudiants de 1re année de licence, doctorants, étudiants de master et personnel de l’université." },
-    ],
+    result: {
+      title: "Semestre 1",
+      stats: [
+        { value: "11", name: "groupes", text: "de la faculté de physique et de mathématiques" },
+        { value: "36", name: "heures", text: "de formation en 4e année" },
+        { name: "Prototypes", text: "pour les projets de fin d’études" },
+      ],
+      before: { label: "Avant le cours", value: "95 %", text: "des étudiants ignoraient ce qu’est le développement agentique avec l’IA" },
+      after: { label: "Aujourd’hui", value: "100 %", text: "savent créer des solutions d’IA grâce au développement agentique" },
+    },
+    rollout: { title: "Dès le semestre 2", steps: ["Le cours à l’emploi du temps", "Le cours dans Platonus", "L’expérimentation des prototypes en stage"] },
+    queue: { title: "Ensuite", groups: ["Enseignants", "Étudiants de 1re année de licence", "Doctorants", "Étudiants de master", "Personnel de l’université"] },
+    years: [{ year: "1re année", stage: "prototype" }, { year: "2e année", stage: "développement" }, { year: "3e année", stage: "développement" }, { year: "4e année", stage: "production" }],
   },
   stage1: {
     kicker: "Étape I",
@@ -1000,11 +1056,19 @@ const it: TwoCoursesDeck = {
     lead: "Idealmente lo studente crea un prototipo dal 1° anno e lo sviluppa per quattro anni, fino alla produzione.",
     done: "Cosa è stato fatto",
     next: "Prossimi passi",
-    items: [
-      { title: "Semestre 1", text: "Gli studenti del 4° anno hanno seguito 36 ore di formazione. Hanno prototipi per i loro progetti di tesi. Hanno completato la formazione 11 gruppi della Facoltà di Fisica e Matematica.", impact: "Prima del corso il 95% degli studenti non sapeva cosa fosse lo sviluppo agentico con l’IA. Ora il 100% sa creare soluzioni di IA con lo sviluppo agentico." },
-      { title: "Dal semestre 2", text: "Inseriamo il corso nell’orario delle lezioni e in Platonus. Gli studenti sperimenteranno i loro prototipi durante il tirocinio." },
-      { title: "I prossimi", text: "Docenti, studenti del 1° anno di laurea triennale, dottorandi, studenti magistrali e personale dell’università." },
-    ],
+    result: {
+      title: "Semestre 1",
+      stats: [
+        { value: "11", name: "gruppi", text: "della Facoltà di Fisica e Matematica" },
+        { value: "36", name: "ore", text: "di formazione al 4° anno" },
+        { name: "Prototipi", text: "per i progetti di tesi" },
+      ],
+      before: { label: "Prima del corso", value: "95%", text: "degli studenti non sapeva cosa fosse lo sviluppo agentico con l’IA" },
+      after: { label: "Ora", value: "100%", text: "sa creare soluzioni di IA con lo sviluppo agentico" },
+    },
+    rollout: { title: "Dal semestre 2", steps: ["Il corso nell’orario delle lezioni", "Il corso in Platonus", "La sperimentazione dei prototipi nel tirocinio"] },
+    queue: { title: "I prossimi", groups: ["Docenti", "Studenti del 1° anno di laurea triennale", "Dottorandi", "Studenti magistrali", "Personale dell’università"] },
+    years: [{ year: "1° anno", stage: "prototipo" }, { year: "2° anno", stage: "sviluppo" }, { year: "3° anno", stage: "sviluppo" }, { year: "4° anno", stage: "produzione" }],
   },
   stage1: {
     kicker: "Fase I",

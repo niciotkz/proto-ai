@@ -82,20 +82,31 @@ describe("Landing page copy", () => {
     expect(certificateKk.completed).toBe("Жасанды интеллект микробіліктілік курсының I кезеңін сәтті аяқтағанын растайды:");
   });
 
-  it("records the completed 36-hour training, the 11 groups and the 95% to 100% result in step 01", () => {
-    expect(twoCoursesDeck.ru.why.items[0]).toEqual({
+  it("records the 11 groups, the 36-hour training and the 95% to 100% result in step 1", () => {
+    expect(twoCoursesDeck.ru.why.result).toEqual({
       title: "1-й семестр",
-      text: "Студенты 4-го курса прошли обучение — 36 часов. К диплому у них есть прототипы. Обучение прошли 11 групп факультета физики и математики.",
-      impact: "До курса 95% студентов не знали, что такое ИИ-агентная разработка. Сейчас 100% на основе агентной разработки могут делать AI-решения.",
+      stats: [
+        { value: "11", name: "групп", text: "факультета физики и математики" },
+        { value: "36", name: "часов", text: "обучения на 4-м курсе" },
+        { name: "Прототипы", text: "есть у студентов к диплому" },
+      ],
+      before: { label: "До курса", value: "95%", text: "студентов не знали, что такое ИИ-агентная разработка" },
+      after: { label: "Сейчас", value: "100%", text: "могут делать AI-решения на основе агентной разработки" },
     });
   });
 
-  it("moves the prototype pilot to step 02 with the semester 2 rollout", () => {
-    expect(twoCoursesDeck.ru.why.items[1]).toEqual({ title: "Со 2-го семестра", text: "Внедряем курс в расписание и в Платонус. Апробацию прототипов проведут на практике." });
+  it("moves the prototype pilot to step 2 with the semester 2 rollout", () => {
+    expect(twoCoursesDeck.ru.why.rollout).toEqual({
+      title: "Со 2-го семестра",
+      steps: ["Курс в расписании", "Курс в Платонусе", "Апробация прототипов на практике"],
+    });
   });
 
-  it("covers first-year students and a faculty workshop in step 03", () => {
-    expect(twoCoursesDeck.ru.why.items[2]).toEqual({ title: "На очереди", text: "ППС, 1-й курс бакалавриата, докторанты, магистранты и сотрудники вуза." });
+  it("puts faculty, first-year and postgraduate students and staff next in line in step 3", () => {
+    expect(twoCoursesDeck.ru.why.queue).toEqual({
+      title: "На очереди",
+      groups: ["ППС", "1-й курс бакалавриата", "Докторанты", "Магистранты", "Сотрудники вуза"],
+    });
   });
 
   it.each(locales)("%s: the cover names the audience and gives the method in three points", (locale) => {
@@ -122,20 +133,23 @@ describe("Landing page copy", () => {
 
   it.each(locales)("%s: slide 2 keeps the rollout numbers in translation", (locale) => {
     const why = twoCoursesDeck[locale].why;
-    expect(why.items).toHaveLength(3);
-    expect(digits(why.items[0]?.text ?? "")).toContain("36");
-    expect(digits(why.items[1]?.title ?? "")).toContain("2");
-    expect(digits(why.items[0]?.text ?? "")).toContain("4");
-    expect(digits(why.items[0]?.text ?? "")).toContain("11");
-    expect(digits(why.items[0]?.impact ?? "")).toEqual(expect.arrayContaining(["95", "100"]));
-    expect(digits(why.items[2]?.text ?? "")).toContain("1");
+    expect(why.result.stats.map(stat => stat.value)).toEqual(["11", "36", undefined]);
+    expect(digits(why.result.stats[1]?.text ?? "")).toEqual(["4"]);
+    expect(digits(why.result.before.value)).toEqual(["95"]);
+    expect(digits(why.result.after.value)).toEqual(["100"]);
+    expect(digits(why.rollout.title)).toEqual(["2"]);
+    expect(why.rollout.steps).toHaveLength(3);
+    expect(why.queue.groups).toHaveLength(5);
+    expect(digits(why.queue.groups[1] ?? "")).toEqual(["1"]);
+    expect(why.years.map(step => digits(step.year))).toEqual([["1"], ["2"], ["3"], ["4"]]);
     expect(digits(why.lead)).toContain("1");
     if (locale !== "ru") {
-      expect(why.done).not.toBe(twoCoursesDeck.ru.why.done);
-      expect(why.next).not.toBe(twoCoursesDeck.ru.why.next);
-      expect(why.items.map(item => item.text)).not.toEqual(twoCoursesDeck.ru.why.items.map(item => item.text));
-      expect(why.items.map(item => item.impact)).not.toEqual(twoCoursesDeck.ru.why.items.map(item => item.impact));
-      expect(why.lead).not.toBe(twoCoursesDeck.ru.why.lead);
+      const words = (d: typeof why) => [
+        d.done, d.next, d.lead, d.result.before.text, d.result.after.text,
+        ...d.result.stats.map(stat => stat.text), ...d.rollout.steps, ...d.queue.groups,
+      ];
+      const russian = new Set(words(twoCoursesDeck.ru.why));
+      expect(words(why).filter(text => russian.has(text))).toEqual([]);
     }
   });
 

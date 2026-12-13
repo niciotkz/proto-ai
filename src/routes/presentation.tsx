@@ -23,6 +23,11 @@ import {
   CalendarDays,
   GraduationCap,
   Download,
+  Backpack,
+  BriefcaseBusiness,
+  Microscope,
+  MonitorCheck,
+  Presentation as Board,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
@@ -45,7 +50,7 @@ import pytorchLogo from "@/assets/logo-pytorch.svg";
 import scikitLearnLogo from "@/assets/logo-scikitlearn.svg";
 import sentryLogo from "@/assets/logo-sentry.svg";
 import vercelLogo from "@/assets/logo-vercel.svg";
-import { twoCoursesDeck, type TwoCoursesDeck } from "@/content/two-courses-deck";
+import { twoCoursesDeck, type RolloutShare, type TwoCoursesDeck } from "@/content/two-courses-deck";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -81,8 +86,27 @@ function Frame({ children, k }: { children: ReactNode; k: string }) {
   return <div className="presentation-frame"><div className="presentation-slide-brand" aria-hidden="true">PROTO<span>AI</span></div><p className={kicker}>{k}</p>{children}</div>;
 }
 
+// A word joiner after the hyphen keeps "1-го" and "4-курс" on one line.
+const whole = (text: string) => text.replace(/(\d-)(?=\p{L})/gu, "$1\u2060");
+
+// Twenty figures stand for all the students, so one figure is 5%.
+const FIGURES = 20;
+const figures = (percent: string) => Math.round((parseInt(percent, 10) * FIGURES) / 100);
+
+function Share({ share, lit, now = false }: { share: RolloutShare; lit: number; now?: boolean }) {
+  return <div className={cn("presentation-share", now && "is-now")}>
+    <p className="presentation-share-head"><strong>{share.value}</strong> {share.label}</p>
+    <div className="presentation-people" aria-hidden="true">
+      {Array.from({ length: FIGURES }, (_, i) => <svg key={i} viewBox="0 0 10 13" className={i < lit ? "is-lit" : undefined}>
+        <circle cx="5" cy="2.9" r="2.6" />
+        <path d="M0.5 13c0-4.4 1.5-6.6 4.5-6.6s4.5 2.2 4.5 6.6z" />
+      </svg>)}
+    </div>
+    <p>{share.text}</p>
+  </div>;
+}
+
 function slides(d: TwoCoursesDeck): ReactNode[] {
-  const icons = [GraduationCap, CalendarDays, Users];
   return [
     <Frame key="cover" k={d.cover.kicker}>
       <img className="presentation-cover-image" src={studentArtLid.url} alt="" />
@@ -107,27 +131,58 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
     </Frame>,
 
     <Frame key="why" k={d.why.kicker}>
-      <h2 className={title}>{d.why.title}</h2>
-      <p className={cn(lead, "mt-[1.4cqw] max-w-[86cqw]")}>{d.why.lead}</p>
-      <div className="presentation-bottom presentation-rollout">
-        {[
-          { label: d.why.done, items: d.why.items.slice(0, 1), offset: 0 },
-          { label: d.why.next, items: d.why.items.slice(1), offset: 1 },
-        ].map(group => <section key={group.label} className="presentation-rollout-group">
-          <p className="presentation-reason-note">{group.label}</p>
-          <div className="presentation-reason-grid">
-            {group.items.map((item, i) => {
-              const n = i + group.offset;
-              const Icon = icons[n] ?? Sparkles;
-              return <div key={item.title} className="presentation-panel presentation-reason">
-                <div className="flex items-center justify-between"><span className="presentation-number">0{n + 1}</span><Icon className="size-[2.4cqw] text-deck-accent" /></div>
-                <h3 className="presentation-card-title mt-[2cqw]">{item.title}</h3>
-                <p className="presentation-body mt-[1cqw]">{item.text}</p>
-                {item.impact && <p className="presentation-body presentation-reason-impact">{item.impact}</p>}
-              </div>;
-            })}
+      <h2 className="presentation-title presentation-title-rollout">{d.why.title}</h2>
+      <div className="presentation-rollout">
+        <section>
+          <p className="presentation-rollout-label">{d.why.done}</p>
+          <div className="presentation-rollout-card is-done">
+            <h3 className="presentation-rollout-title"><span><Check /></span>{d.why.result.title}</h3>
+            <ul className="presentation-stats">
+              {d.why.result.stats.map(stat => <li key={stat.name}>
+                <p><strong>{stat.value ?? <Check aria-hidden="true" />}</strong> {stat.name}</p>
+                <p>{whole(stat.text)}</p>
+              </li>)}
+            </ul>
+            <div className="presentation-shift">
+              <Share share={d.why.result.before} lit={FIGURES - figures(d.why.result.before.value)} />
+              <span className="presentation-shift-arrow" aria-hidden="true"><ArrowRight /></span>
+              <Share share={d.why.result.after} lit={figures(d.why.result.after.value)} now />
+            </div>
           </div>
-        </section>)}
+        </section>
+        <section>
+          <p className="presentation-rollout-label">{d.why.next}</p>
+          <div className="presentation-rollout-pair">
+            <div className="presentation-rollout-card">
+              <h3 className="presentation-rollout-title"><span>2</span>{d.why.rollout.title}</h3>
+              <ol className="presentation-rollout-list presentation-rollout-steps">
+                {d.why.rollout.steps.map((step, i) => {
+                  const Icon = [CalendarDays, MonitorCheck, FlaskConical][i] ?? Check;
+                  return <li key={step}><span><Icon aria-hidden="true" /></span>{step}</li>;
+                })}
+              </ol>
+            </div>
+            <div className="presentation-rollout-card">
+              <h3 className="presentation-rollout-title"><span>3</span>{d.why.queue.title}</h3>
+              <ul className="presentation-rollout-list">
+                {d.why.queue.groups.map((group, i) => {
+                  const Icon = [Board, Backpack, Microscope, GraduationCap, BriefcaseBusiness][i] ?? Users;
+                  return <li key={group}><span><Icon aria-hidden="true" /></span>{whole(group)}</li>;
+                })}
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div className="presentation-years">
+        <p>{whole(d.why.lead)}</p>
+        <ol>
+          {d.why.years.map((step, i, all) => <li key={step.year}>
+            <p><strong>{step.year}</strong>{step.stage}</p>
+            {i === 0 && <Bot aria-hidden="true" />}
+            {i === all.length - 1 && <Rocket aria-hidden="true" />}
+          </li>)}
+        </ol>
       </div>
     </Frame>,
 
