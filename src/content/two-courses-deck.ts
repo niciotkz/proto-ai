@@ -15,7 +15,7 @@ export type TwoCoursesDeck = {
     queue: { title: string; groups: string[] };
     years: { year: string; stage: string }[];
   };
-  stage1: { kicker: string; title: string; lead: string; facts: string[]; points: string[] };
+  stage1: { title: string; facts: string[]; points: string[] };
   topics1: { kicker: string; title: string; groups: { title: string; items: string[] }[] };
   topics2: { kicker: string; title: string; groups: { title: string; items: string[] }[] };
   skills: { kicker: string; title: string; items: string[]; groups: { title: string; items: string[] }[] };
@@ -63,9 +63,7 @@ const ru: TwoCoursesDeck = {
     years: [{ year: "1 курс", stage: "прототип" }, { year: "2 курс", stage: "развитие" }, { year: "3 курс", stage: "развитие" }, { year: "4 курс", stage: "продакшен" }],
   },
   stage1: {
-    kicker: "Этап I",
     title: "AI агентная разработка: от профессиональной проблемы до инновационного прототипа",
-    lead: "Для студентов любой специальности: от проблемы в профессии до работающего прототипа.",
     facts: ["5 модулей", "36 часов", "любая специальность"],
     points: [
       "Найти живую проблему в своей профессии",
@@ -238,9 +236,7 @@ const kk: TwoCoursesDeck = {
     years: [{ year: "1-курс", stage: "прототип" }, { year: "2-курс", stage: "дамыту" }, { year: "3-курс", stage: "дамыту" }, { year: "4-курс", stage: "продакшен" }],
   },
   stage1: {
-    kicker: "I кезең",
     title: "AI агенттік әзірлеу: кәсіби мәселеден инновациялық прототипке дейін",
-    lead: "Кез келген мамандық студенттеріне: кәсіптегі мәселеден жұмыс істейтін прототипке дейін.",
     facts: ["5 модуль", "36 сағат", "кез келген мамандық"],
     points: [
       "Кәсібіңіздегі өзекті мәселені табу",
@@ -413,9 +409,7 @@ const en: TwoCoursesDeck = {
     years: [{ year: "Year 1", stage: "prototype" }, { year: "Year 2", stage: "development" }, { year: "Year 3", stage: "development" }, { year: "Year 4", stage: "production" }],
   },
   stage1: {
-    kicker: "Stage I",
     title: "AI agentic development: from a professional problem to an innovative prototype",
-    lead: "For students of any major: from a problem in their profession to a working prototype.",
     facts: ["5 modules", "36 hours", "any major"],
     points: [
       "Find a real problem in your profession",
@@ -588,9 +582,7 @@ const uz: TwoCoursesDeck = {
     years: [{ year: "1-kurs", stage: "prototip" }, { year: "2-kurs", stage: "rivojlantirish" }, { year: "3-kurs", stage: "rivojlantirish" }, { year: "4-kurs", stage: "ishlab chiqarish" }],
   },
   stage1: {
-    kicker: "I bosqich",
     title: "AI agentli ishlab chiqish: kasbiy muammodan innovatsion prototipgacha",
-    lead: "Har qanday mutaxassislik talabalari uchun: kasbdagi muammodan ishlaydigan prototipgacha.",
     facts: ["5 modul", "36 soat", "har qanday mutaxassislik"],
     points: [
       "Kasbingizdagi dolzarb muammoni topish",
@@ -763,12 +755,10 @@ const ky: TwoCoursesDeck = {
     years: [{ year: "1-курс", stage: "прототип" }, { year: "2-курс", stage: "өнүктүрүү" }, { year: "3-курс", stage: "өнүктүрүү" }, { year: "4-курс", stage: "продакшен" }],
   },
   stage1: {
-    kicker: "I баскыч",
     title: "AI агенттик иштеп чыгуу: кесиптик көйгөйдөн инновациялык прототипке чейин",
-    lead: "Каалаган адистиктин студенттери үчүн: кесиптеги көйгөйдөн иштеген прототипке чейин.",
     facts: ["5 модуль", "36 саат", "каалаган адистик"],
     points: [
-      "Кесибиңиздеги актуалдуу көйгөйдү табуу",
+      "Кесиптеги актуалдуу көйгөйдү табуу",
       "ЖИ-агентке тапшырма берип, анын кодун текшерүү",
       "Чыныгы адамдар менен апробация өткөрүү",
       "Жаңылыгы далилденген прототипти коргоо",
@@ -938,9 +928,7 @@ const fr: TwoCoursesDeck = {
     years: [{ year: "1re année", stage: "prototype" }, { year: "2e année", stage: "développement" }, { year: "3e année", stage: "développement" }, { year: "4e année", stage: "production" }],
   },
   stage1: {
-    kicker: "Étape I",
     title: "Développement agentique avec l’IA : d’un problème professionnel à un prototype innovant",
-    lead: "Pour les étudiants de toutes les filières : d’un problème de leur métier à un prototype qui fonctionne.",
     facts: ["5 modules", "36 heures", "toute filière"],
     points: [
       "Trouver un vrai problème dans son métier",
@@ -1071,14 +1059,12 @@ const it: TwoCoursesDeck = {
     years: [{ year: "1° anno", stage: "prototipo" }, { year: "2° anno", stage: "sviluppo" }, { year: "3° anno", stage: "sviluppo" }, { year: "4° anno", stage: "produzione" }],
   },
   stage1: {
-    kicker: "Fase I",
     title: "Sviluppo agentico con l’IA: da un problema professionale a un prototipo innovativo",
-    lead: "Per studenti di qualsiasi indirizzo: da un problema della propria professione a un prototipo funzionante.",
     facts: ["5 moduli", "36 ore", "qualsiasi indirizzo"],
     points: [
       "Trovare un problema reale nella propria professione",
       "Dare istruzioni a un agente IA e verificarne il codice",
-      "Condurre una sperimentazione con persone reali",
+      "Sperimentare con persone reali",
       "Discutere un prototipo dalla novità dimostrata",
     ],
   },

@@ -153,6 +153,15 @@ describe("Landing page copy", () => {
     }
   });
 
+  // Slide 3 draws a scene for each of the six topics and breaks the title at its colon.
+  it.each(locales)("%s: slide 3 has its six stops, four steps and a title in two parts", (locale) => {
+    const { stage1, skills } = twoCoursesDeck[locale];
+    expect(stage1.title.split(/\s?:\s/)).toHaveLength(2);
+    expect(stage1.facts.map(digits)).toEqual([["5"], ["36"], []]);
+    expect(skills.groups.map(group => group.items.length)).toEqual([3, 3, 3, 3, 3, 3]);
+    expect(stage1.points).toHaveLength(4);
+  });
+
   it("names science, startup and Astana Hub as where the product lands", () => {
     const note = twoCoursesDeck.ru.path.steps[3]?.note ?? "";
     expect(note).toBe("Наука · стартап · Астана Хаб");

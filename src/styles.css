@@ -518,7 +518,7 @@
 }
 /* Slide 2, the rollout as an infographic: what is done has a solid card, what comes next
    a dashed one, and the four years climb to production on the footer line. */
-.presentation-frame:has(.presentation-rollout) > .presentation-kicker {
+.presentation-frame:has(.presentation-rollout, .presentation-route) > .presentation-kicker {
   margin-bottom: 1.1cqw;
 }
 .presentation-title-rollout {
@@ -718,7 +718,8 @@
   font-weight: 600;
   line-height: 1.25;
 }
-.presentation-rollout-list span {
+.presentation-rollout-list span,
+.presentation-outcomes span {
   --size: 3cqw;
   flex: none;
   width: var(--size);
@@ -730,7 +731,8 @@
   background: var(--deck-card);
   color: var(--deck-accent);
 }
-.presentation-rollout-list svg {
+.presentation-rollout-list svg,
+.presentation-outcomes svg {
   width: 55%;
   height: 55%;
 }
@@ -798,6 +800,223 @@
   height: 7.6cqw;
   background: var(--deck-accent);
   color: var(--deck-accent-ink);
+}
+/* Slide 3, stage I as a road: six stops from the first interview to the defence, each with its
+   drawing (src/components/lms/presentation-art.tsx), then what the student does on the way. */
+.presentation-stage-route {
+  display: block;
+  margin-top: 0.5cqw;
+  color: var(--deck-accent);
+  font-size: 2.1cqw;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.presentation-route-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block: 1.4cqw 0.8cqw;
+}
+.presentation-route-head .presentation-rollout-label {
+  margin-bottom: 0;
+}
+.presentation-stage-facts {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: 1.5cqw;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.presentation-stage-facts li + li::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 2.6cqw;
+  margin-inline: 1.5cqw;
+  background: var(--deck-line);
+  vertical-align: -0.4cqw;
+}
+.presentation-stage-facts strong {
+  color: var(--deck-accent);
+  font-size: 3cqw;
+}
+.presentation-stage-facts svg {
+  display: inline-block;
+  width: 2.4cqw;
+  height: 2.4cqw;
+  margin-right: 0.2cqw;
+  color: var(--deck-accent);
+  vertical-align: -0.6cqw;
+}
+.presentation-route {
+  --scene: 8.6cqw;
+  --road: 0.3cqw;
+  --stop: 2.5cqw;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto) 1fr;
+  column-gap: 1cqw;
+}
+.presentation-route > li {
+  --tint: 7%;
+  --tile: color-mix(in oklab, var(--deck-accent) var(--tint), var(--deck-card));
+  position: relative;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-content: start;
+}
+.presentation-route > li:nth-child(2) {
+  --tint: 11%;
+}
+.presentation-route > li:nth-child(3) {
+  --tint: 15%;
+}
+.presentation-route > li:nth-child(4) {
+  --tint: 20%;
+}
+.presentation-route > li:nth-child(5) {
+  --tint: 26%;
+}
+.presentation-route > li:nth-child(6) {
+  --tint: 100%;
+}
+/* The road runs on through the gaps between the scenes. */
+.presentation-route > li::before {
+  content: "";
+  position: absolute;
+  top: var(--scene);
+  left: 0;
+  right: -1cqw;
+  height: var(--road);
+  background: var(--deck-accent);
+}
+.presentation-route > li:last-child::before {
+  right: 0;
+}
+.presentation-art {
+  display: block;
+  width: 100%;
+  height: var(--scene);
+  padding: 0.6cqw 0.5cqw 0;
+  border-radius: 0.8cqw 0.8cqw 0 0;
+  background: var(--tile);
+}
+.presentation-route-number {
+  position: relative;
+  width: var(--stop);
+  height: var(--stop);
+  margin-top: calc((var(--road) - var(--stop)) / 2);
+  display: grid;
+  place-items: center;
+  border: 0.25cqw solid var(--deck-card);
+  border-radius: 50%;
+  background: var(--deck-accent);
+  color: var(--deck-accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.2cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+.presentation-route h3 {
+  margin-top: 0.3cqw;
+  font-family: var(--font-display);
+  font-size: 1.4cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.presentation-route > li > ul {
+  margin-top: 0.5cqw;
+  color: var(--deck-muted);
+  font-size: 1.15cqw;
+  line-height: 1.3;
+}
+.presentation-route ul li {
+  padding-block: 0.4cqw;
+  border-top: 1px solid var(--deck-line);
+  text-wrap: pretty;
+}
+/* Parts of the drawings. On the last, solid tile the blue parts turn white. */
+.presentation-art {
+  --on: var(--deck-accent);
+}
+li:last-child > .presentation-art {
+  --on: var(--deck-card);
+}
+.art-on {
+  fill: var(--on);
+}
+.art-mid {
+  fill: color-mix(in oklab, var(--deck-accent) 55%, var(--deck-card));
+}
+.art-faint {
+  fill: color-mix(in oklab, var(--deck-accent) 12%, var(--deck-card));
+}
+.art-paper {
+  fill: var(--deck-card);
+  stroke: var(--deck-accent);
+  stroke-width: 2;
+}
+.art-cut {
+  stroke: var(--tile);
+  stroke-width: 5;
+  paint-order: stroke;
+}
+.art-fill-white {
+  fill: var(--deck-card);
+}
+.art-line {
+  fill: none;
+  stroke: var(--deck-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art-on-line {
+  stroke: var(--on);
+}
+.art-pale {
+  stroke: color-mix(in oklab, var(--deck-accent) 42%, var(--deck-card));
+}
+.art-white {
+  stroke: var(--deck-card);
+}
+.art-bold {
+  stroke-width: 3.2;
+}
+.art-dashed {
+  stroke-dasharray: 3 4.5;
+}
+.presentation-outcomes {
+  display: flex;
+  gap: 1.3cqw;
+  margin-block: 0.8cqw 0.7cqw;
+  padding: 0.8cqw 1.2cqw;
+  border-radius: 8px;
+  background: var(--presentation-soft);
+}
+.presentation-outcomes li {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  font-size: 1.2cqw;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.presentation-outcomes li:not(:last-child)::after {
+  content: "";
+  flex: none;
+  width: 0.8cqw;
+  height: 0.8cqw;
+  margin-left: auto;
+  border: solid var(--deck-accent);
+  border-width: 0.2cqw 0.2cqw 0 0;
+  rotate: 45deg;
 }
 .presentation-cover {
   display: flex;
@@ -1002,28 +1221,6 @@
   font-family: var(--font-mono);
   font-size: 1cqw;
 }
-.presentation-topic-art {
-  position: relative;
-  overflow: hidden;
-  border-radius: 8px;
-  min-height: 0;
-  background: var(--deck-card);
-}
-.presentation-topic-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.presentation-art-stage {
-  position: absolute;
-  left: 1cqw;
-  bottom: 1cqw;
-  font-family: var(--font-display);
-  font-size: 3cqw;
-  line-height: 1;
-  font-weight: 800;
-  color: var(--deck-accent);
-}
 .presentation-toolbar-brand {
   font-size: 13px;
   font-weight: 600;
@@ -1046,41 +1243,10 @@
   padding-top: 1cqw;
   min-height: 0;
 }
-.presentation-merged-stage {
-  padding-right: 8cqw;
-}
-.presentation-merged-title {
-  font-size: 3cqw;
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: 0;
-}
-.presentation-merged-copy {
-  font-size: 1.35cqw;
-  line-height: 1.42;
-  color: var(--deck-muted);
-}
-.presentation-merged-topics {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-  gap: 3cqw;
-  flex: 1;
-  min-height: 0;
-  margin-top: 1.3cqw;
-  padding-top: 1.1cqw;
-  border-top: 1px solid var(--deck-line);
-}
 .presentation-merged-kicker {
   font-size: 1cqw;
   font-weight: 600;
   color: var(--deck-accent);
-}
-.presentation-merged-subtitle {
-  margin-top: 0.6cqw;
-  font-size: 2cqw;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0;
 }
 .presentation-merged-groups {
   display: grid;
@@ -1099,47 +1265,12 @@
 .presentation-merged-topic-items li:not(:last-child)::after { content: " ·"; }
 .presentation-merged-actions { display: grid; gap: 0.25cqw; margin-top: 0.4cqw; font-size: 1.15cqw; line-height: 1.35; color: var(--deck-ink); }
 .presentation-merged-actions li { display: flex; gap: 0.7cqw; align-items: baseline; }
-.presentation-merged-action-number { color: var(--deck-accent); font-family: var(--font-mono); font-size: 0.95cqw; flex-shrink: 0; }
-.presentation-merged-topics .presentation-topic-art img { position: absolute; inset: 0; }
-.presentation-frame:has(.presentation-combined-topics) { padding-top: 1.5cqw; padding-bottom: 5cqw; }
-.presentation-frame:has(.presentation-combined-topics) > .presentation-kicker { margin-bottom: 0.2cqw; }
-.presentation-combined-topics {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  gap: 1.8cqw;
-}
-.presentation-combined-curriculum { display: flex; flex-direction: column; min-height: 0; }
-.presentation-combined-curriculum .presentation-merged-subtitle { font-size: 1.8cqw; margin-top: 0; }
-.presentation-combined-curriculum .presentation-combined-grid { margin-top: 0.8cqw; gap: 0.8cqw; }
-.presentation-combined-grid .presentation-curriculum-card { padding: 0.6cqw 1cqw; }
-.presentation-combined-grid .presentation-curriculum-card-top svg { width: 1.6cqw; height: 1.6cqw; }
-.presentation-combined-grid .presentation-curriculum-card-title { font-size: 1.35cqw; min-height: 2.6cqw; margin-top: 0.5cqw; }
-.presentation-combined-grid .presentation-curriculum-items { font-size: 1.02cqw; gap: 0.3cqw; margin-top: 0.4cqw; }
-.presentation-combined-outcomes {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.4cqw;
-  border-top: 1px solid var(--deck-line);
-  padding-top: 0.8cqw;
-  margin-top: 1cqw;
-  font-size: 1.05cqw;
-  line-height: 1.35;
-}
-.presentation-combined-outcomes li { display: flex; align-items: baseline; gap: 0.5cqw; }
 .presentation-step-number {
   font-size: 1.4cqw;
   font-family: var(--font-mono);
   font-weight: 600;
   color: var(--deck-accent);
   padding-top: 0.25cqw;
-}
-.presentation-pill {
-  font-size: 1.15cqw;
-  font-weight: 600;
-  color: var(--deck-accent);
-  border: 1px solid var(--deck-line);
-  border-radius: 0.5cqw;
-  padding: 0.65cqw 0.95cqw;
-  white-space: nowrap;
 }
 .presentation-stage-topics {
   display: grid;
@@ -1202,69 +1333,6 @@
   color: var(--deck-accent);
   border-left: 1px solid var(--deck-line);
   padding-left: 2cqw;
-}
-.presentation-curriculum-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 1.3cqw;
-  flex: 1;
-  min-height: 0;
-  margin-top: 2.4cqw;
-}
-.presentation-curriculum-card {
-  border: 1px solid var(--deck-line);
-  border-radius: 6px;
-  background: var(--deck-card);
-  padding: 1.15cqw 1.6cqw;
-  min-width: 0;
-}
-.presentation-curriculum-card:first-child {
-  background: var(--presentation-soft);
-  border-color: var(--deck-accent);
-}
-.presentation-curriculum-card:last-child {
-  background: var(--presentation-mint);
-}
-.presentation-curriculum-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--deck-accent);
-}
-.presentation-curriculum-card-top svg { width: 2.2cqw; height: 2.2cqw; stroke-width: 1.7; }
-.presentation-curriculum-number { font-family: var(--font-mono); font-size: 1.05cqw; color: var(--deck-muted); }
-.presentation-curriculum-card-title {
-  font-family: var(--font-display);
-  font-size: 1.85cqw;
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: 0;
-  margin-top: 0.8cqw;
-  min-height: 3.7cqw;
-  text-wrap: balance;
-}
-.presentation-curriculum-items {
-  display: grid;
-  gap: 0.45cqw;
-  margin-top: 0.55cqw;
-  font-size: 1.46cqw;
-  line-height: 1.35;
-  color: var(--deck-muted);
-}
-.presentation-curriculum-items li {
-  position: relative;
-  padding-left: 1cqw;
-}
-.presentation-curriculum-items li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.57em;
-  width: 0.3cqw;
-  height: 0.3cqw;
-  border-radius: 50%;
-  background: var(--deck-accent);
 }
 .presentation-skill {
   display: flex;

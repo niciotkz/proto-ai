@@ -3,11 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Bot,
-  MessageSquare,
-  Server,
   ChevronLeft,
   ChevronRight,
-  Compass,
   Expand,
   Layers,
   Rocket,
@@ -28,11 +25,13 @@ import {
   Microscope,
   MonitorCheck,
   Presentation as Board,
+  Search,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Certificate } from "@/components/lms/certificate";
+import { StageArt } from "@/components/lms/presentation-art";
 import { certificateKk } from "@/content/kk/certificate";
 import studentArtLid from "@/assets/presentation-students-robot-lid.asset.json";
 import engineeringArt from "@/assets/presentation-engineering-robot.asset.json";
@@ -86,8 +85,14 @@ function Frame({ children, k }: { children: ReactNode; k: string }) {
   return <div className="presentation-frame"><div className="presentation-slide-brand" aria-hidden="true">PROTO<span>AI</span></div><p className={kicker}>{k}</p>{children}</div>;
 }
 
-// A word joiner after the hyphen keeps "1-го" and "4-курс" on one line.
-const whole = (text: string) => text.replace(/(\d-)(?=\p{L})/gu, "$1\u2060");
+// A word joiner after the hyphen keeps "1-го", "4-курс" and "ИИ-агент" on one line.
+const whole = (text: string) => text.replace(/(\d-|\p{Lu}{2}-)(?=\p{L})/gu, "$1\u2060");
+
+// The narrow columns of slide 3: a one-letter word never ends a line, and the name after a
+// middle dot stays whole.
+const tidy = (text: string) => whole(text)
+  .replace(/(^|\s)(\p{L})\s/gu, "$1$2\u00a0")
+  .replace(/· .+/u, name => `· ${name.slice(2).replaceAll(" ", "\u00a0")}`);
 
 // Twenty figures stand for all the students, so one figure is 5%.
 const FIGURES = 20;
@@ -107,6 +112,8 @@ function Share({ share, lit, now = false }: { share: RolloutShare; lit: number; 
 }
 
 function slides(d: TwoCoursesDeck): ReactNode[] {
+  // "Name of the stage: from a problem to a prototype" takes two lines on its slide.
+  const [stageName, stageRoute] = d.stage1.title.split(/\s?:\s/);
   return [
     <Frame key="cover" k={d.cover.kicker}>
       <img className="presentation-cover-image" src={studentArtLid.url} alt="" />
@@ -186,43 +193,30 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
       </div>
     </Frame>,
 
-    <Frame key="s1" k={d.stage1.kicker}>
-      <div className="presentation-merged-stage">
-        <div className="flex flex-col">
-          <h2 className="presentation-merged-title">{d.stage1.title}</h2>
-          <p className="presentation-merged-copy mt-[1cqw]">{d.stage1.lead}</p>
-          <div className="flex flex-wrap gap-[0.7cqw] pt-[1.2cqw]">
-            {d.stage1.facts.map(f => <span key={f} className="presentation-pill">{f}</span>)}
-          </div>
-        </div>
+    <Frame key="s1" k={d.skills.kicker}>
+      <h2 className="presentation-title presentation-title-rollout">{stageName}<span className="sr-only">: </span><span className="presentation-stage-route">{stageRoute}</span></h2>
+      <div className="presentation-route-head">
+        <p className="presentation-rollout-label">{d.skills.title}</p>
+        <ul className="presentation-stage-facts">
+          {d.stage1.facts.map(fact => {
+            const [, value, name] = fact.match(/^(\d+)\s(.+)$/) ?? ["", "", fact];
+            return <li key={fact}>{value ? <strong>{value}</strong> : <GraduationCap aria-hidden="true" />} {name}</li>;
+          })}
+        </ul>
       </div>
-      <div className="presentation-merged-topics presentation-combined-topics">
-        <div className="presentation-combined-curriculum">
-          <h3 className="presentation-merged-subtitle">{d.skills.title}</h3>
-          <div className="presentation-curriculum-grid presentation-combined-grid">
-            {d.skills.groups.map((group, i) => {
-              const Icon = [MessageSquare, Compass, Bot, ShieldCheck, Server, Rocket][i] ?? Layers;
-              return <section key={group.title} className="presentation-curriculum-card">
-                <div className="presentation-curriculum-card-top">
-                  <Icon aria-hidden="true" />
-                  <span className="presentation-curriculum-number">0{i + 1}</span>
-                </div>
-                <h4 className="presentation-curriculum-card-title">{group.title}</h4>
-                <ul className="presentation-curriculum-items">{group.items.map(item => <li key={item}>{item}</li>)}</ul>
-              </section>;
-            })}
-          </div>
-        </div>
-        <div className="presentation-topic-art">
-          <img src={engineeringArt.url} alt="" />
-          <span className="presentation-art-stage">I</span>
-        </div>
-      </div>
-      <ol className="presentation-combined-outcomes">
-        {d.stage1.points.map((point, i) => <li key={point}>
-          <span className="presentation-merged-action-number">0{i + 1}</span>
-          <span>{point}</span>
+      <ol className="presentation-route">
+        {d.skills.groups.map((group, i) => <li key={group.title}>
+          <StageArt index={i} />
+          <span className="presentation-route-number">{i + 1}</span>
+          <h3>{tidy(group.title)}</h3>
+          <ul>{group.items.map(item => <li key={item}>{tidy(item)}</li>)}</ul>
         </li>)}
+      </ol>
+      <ol className="presentation-outcomes">
+        {d.stage1.points.map((point, i) => {
+          const Icon = [Search, Bot, Users, Trophy][i] ?? Check;
+          return <li key={point}><span><Icon aria-hidden="true" /></span>{tidy(point)}</li>;
+        })}
       </ol>
     </Frame>,
 
