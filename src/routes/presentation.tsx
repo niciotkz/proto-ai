@@ -98,6 +98,12 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
           </div>
         </div>
       </div>
+      <ol className="presentation-cover-points">
+        {d.cover.points.map(point => <li key={point.title}>
+          <h2>{point.title}</h2>
+          <p>{point.text}</p>
+        </li>)}
+      </ol>
     </Frame>,
 
     <Frame key="why" k={d.why.kicker}>

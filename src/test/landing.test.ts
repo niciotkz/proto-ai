@@ -98,6 +98,18 @@ describe("Landing page copy", () => {
     expect(twoCoursesDeck.ru.why.items[2]).toEqual({ title: "На очереди", text: "ППС, 1-й курс бакалавриата, докторанты, магистранты и сотрудники вуза." });
   });
 
+  it.each(locales)("%s: the cover names the audience and gives the method in three points", (locale) => {
+    const ru = twoCoursesDeck.ru.cover;
+    const { lead, points } = twoCoursesDeck[locale].cover;
+    expect(points).toHaveLength(3);
+    if (locale === "ru") return;
+    expect(lead).not.toBe(ru.lead);
+    points.forEach((point, i) => {
+      expect(point.title).not.toBe(ru.points[i]?.title);
+      expect(point.text).not.toBe(ru.points[i]?.text);
+    });
+  });
+
   it("separates the completed work from the next steps on slide 2", () => {
     expect(twoCoursesDeck.ru.why.done).toBe("Что уже сделано");
     expect(twoCoursesDeck.ru.why.next).toBe("Что дальше");

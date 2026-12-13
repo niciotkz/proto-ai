@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/locale";
 export type TwoCoursesDeck = {
   button: string;
   ui: { back: string; prev: string; next: string; fullscreen: string; of: string };
-  cover: { kicker: string; title: string; subtitle: string; lead: string; stage1: string; stage2: string };
+  cover: { kicker: string; title: string; subtitle: string; lead: string; stage1: string; stage2: string; points: { title: string; text: string }[] };
   why: { kicker: string; title: string; lead: string; done: string; next: string; items: { title: string; text: string; impact?: string }[] };
   stage1: { kicker: string; title: string; lead: string; facts: string[]; points: string[] };
   topics1: { kicker: string; title: string; groups: { title: string; items: string[] }[] };
@@ -25,9 +25,14 @@ const ru: TwoCoursesDeck = {
     kicker: "Proto AI · два этапа",
     title: "От идеи до продакшена в два этапа",
     subtitle: "Новая модель интеграции ИИ в образовательный процесс",
-    lead: "Сначала студент учится создавать продукты с ИИ-агентами. Затем лучшие проходят отбор и три года доводят свой продукт до продакшена.",
+    lead: "Педагогическая ИИ-инженерия для студентов гуманитарных специальностей.",
     stage1: "Этап I · от профессиональной проблемы до инновационного прототипа",
     stage2: "Этап II · от прототипа до продакшена",
+    points: [
+      { title: "Обратный метод", text: "Не от теории к практике, а от живой проблемы — к прототипу. Он и становится основой продукта, науки, стартапа." },
+      { title: "ИИ — лишь средство", text: "Главный навык — не сделать «что-то с ИИ», а увидеть дефицит, собрать решение и проверить его на практике." },
+      { title: "Продуктовое мышление", text: "Сначала реальная боль конкретного ученика и учителя, потом рабочий сервис — и только за ним код, архитектура и питч." },
+    ],
   },
   why: {
     kicker: "План внедрения",
@@ -187,9 +192,14 @@ const kk: TwoCoursesDeck = {
     kicker: "Proto AI · екі кезең",
     title: "Идеядан продакшенге дейін екі кезеңде",
     subtitle: "ЖИ-ді білім беру үдерісіне интеграциялаудың жаңа моделі",
-    lead: "Алдымен студент ЖИ-агенттермен өнім жасауды үйренеді. Содан кейін үздіктер іріктеуден өтіп, үш жыл бойы өз өнімін продакшенге дейін жеткізеді.",
+    lead: "Гуманитарлық мамандық студенттеріне арналған педагогикалық ЖИ-инженерия.",
     stage1: "I кезең · кәсіби мәселеден инновациялық прототипке дейін",
     stage2: "II кезең · прототиптен продакшенге дейін",
+    points: [
+      { title: "Кері әдіс", text: "Теориядан практикаға емес, өзекті мәселеден прототипке қарай жүреміз. Дәл осы прототип өнімнің, ғылымның, стартаптың негізіне айналады." },
+      { title: "ЖИ — тек құрал", text: "Басты дағды — «ЖИ-мен бірдеңе» жасау емес, олқылықты көріп, шешім құрастырып, оны практикада тексеру." },
+      { title: "Өнім маманындай ойлау", text: "Алдымен нақты оқушы мен мұғалімнің шынайы ауыртпалығы, содан кейін жұмыс істейтін сервис, ал код, архитектура және питч — содан соң ғана." },
+    ],
   },
   why: {
     kicker: "Енгізу жоспары",
@@ -349,9 +359,14 @@ const en: TwoCoursesDeck = {
     kicker: "Proto AI · two stages",
     title: "From idea to production in two stages",
     subtitle: "A new model for integrating AI into education",
-    lead: "First, students learn to build products with AI agents. Then the best are selected and spend three years taking their product to production.",
+    lead: "Pedagogical AI engineering for humanities students.",
     stage1: "Stage I · from a professional problem to an innovative prototype",
     stage2: "Stage II · from prototype to production",
+    points: [
+      { title: "The reverse method", text: "Not from theory to practice, but from a real problem to a prototype. That prototype becomes the basis for a product, research or a startup." },
+      { title: "AI is only a means", text: "The key skill is not making “something with AI” but spotting a gap, building a solution and testing it in practice." },
+      { title: "Product thinking", text: "First the real pain point of a specific student and teacher, then a working service, and only then the code, architecture and pitch." },
+    ],
   },
   why: {
     kicker: "Rollout plan",
@@ -511,9 +526,14 @@ const uz: TwoCoursesDeck = {
     kicker: "Proto AI · ikki bosqich",
     title: "Gʻoyadan ishlab chiqarishgacha ikki bosqichda",
     subtitle: "SI ni taʼlim jarayoniga integratsiya qilishning yangi modeli",
-    lead: "Avval talaba SI-agentlar bilan mahsulot yaratishni oʻrganadi. Soʻng eng yaxshilari saralashdan oʻtib, uch yil davomida oʻz mahsulotini ishlab chiqarishgacha yetkazadi.",
+    lead: "Gumanitar mutaxassislik talabalari uchun pedagogik SI muhandisligi.",
     stage1: "I bosqich · kasbiy muammodan innovatsion prototipgacha",
     stage2: "II bosqich · prototipdan ishlab chiqarishgacha",
+    points: [
+      { title: "Teskari usul", text: "Nazariyadan amaliyotga emas, dolzarb muammodan prototipga boramiz. Aynan shu prototip mahsulot, ilm-fan va startapga asos boʻladi." },
+      { title: "SI — faqat vosita", text: "Asosiy koʻnikma — «SI bilan nimadir» qilish emas, balki boʻshliqni koʻrish, yechim yigʻish va uni amalda tekshirish." },
+      { title: "Mahsulot tafakkuri", text: "Avval aniq oʻquvchi va oʻqituvchining haqiqiy ogʻrigʻi, keyin ishlaydigan servis — kod, arxitektura va pitch esa shundan soʻnggina." },
+    ],
   },
   why: {
     kicker: "Joriy etish rejasi",
@@ -673,9 +693,14 @@ const ky: TwoCoursesDeck = {
     kicker: "Proto AI · эки баскыч",
     title: "Идеядан продакшенге чейин эки баскычта",
     subtitle: "ЖИни билим берүү процессине интеграциялоонун жаңы модели",
-    lead: "Адегенде студент ЖИ-агенттер менен продукт түзүүнү үйрөнөт. Андан кийин мыктылар тандоодон өтүп, үч жыл бою өз продуктусун продакшенге чейин жеткирет.",
+    lead: "Гуманитардык адистиктердин студенттери үчүн педагогикалык ЖИ-инженерия.",
     stage1: "I баскыч · кесиптик көйгөйдөн инновациялык прототипке чейин",
     stage2: "II баскыч · прототиптен продакшенге чейин",
+    points: [
+      { title: "Тескери ыкма", text: "Теориядан практикага эмес, актуалдуу көйгөйдөн прототипке карай барабыз. Дал ушул прототип продуктунун, илимдин, стартаптын негизи болуп калат." },
+      { title: "ЖИ — курал гана", text: "Негизги көндүм — «ЖИ менен бир нерсе» жасоо эмес, боштукту көрүп, чечим түзүп, аны практикада текшерүү." },
+      { title: "Продукт адисиндей ойлонуу", text: "Адегенде конкреттүү окуучу менен мугалимдин чыныгы кыйынчылыгы, андан кийин иштеген сервис, ал эми код, архитектура жана питч — андан соң гана." },
+    ],
   },
   why: {
     kicker: "Ишке ашыруу планы",
@@ -835,9 +860,14 @@ const fr: TwoCoursesDeck = {
     kicker: "Proto AI · deux étapes",
     title: "De l’idée à la production en deux étapes",
     subtitle: "Un nouveau modèle d’intégration de l’IA dans l’enseignement",
-    lead: "D’abord, les étudiants apprennent à créer des produits avec des agents IA. Puis les meilleurs sont sélectionnés et consacrent trois ans à mener leur produit jusqu’à la production.",
+    lead: "L’ingénierie de l’IA au service de la pédagogie, pour les étudiants en sciences humaines.",
     stage1: "Étape I · d’un problème professionnel à un prototype innovant",
     stage2: "Étape II · du prototype à la production",
+    points: [
+      { title: "La méthode inversée", text: "Non pas de la théorie à la pratique, mais d’un vrai problème à un prototype. C’est ce prototype qui devient la base d’un produit, d’une recherche ou d’une start-up." },
+      { title: "L’IA n’est qu’un moyen", text: "La compétence clé n’est pas de faire « quelque chose avec l’IA », mais de repérer une lacune, de construire une solution et de la tester en pratique." },
+      { title: "Penser produit", text: "D’abord la difficulté réelle d’un élève et d’un enseignant précis, puis un service qui fonctionne, et seulement ensuite le code, l’architecture et le pitch." },
+    ],
   },
   why: {
     kicker: "Plan de déploiement",
@@ -955,9 +985,14 @@ const it: TwoCoursesDeck = {
     kicker: "Proto AI · due fasi",
     title: "Dall’idea alla produzione in due fasi",
     subtitle: "Un nuovo modello per integrare l’IA nella formazione",
-    lead: "Prima gli studenti imparano a creare prodotti con agenti IA. Poi i migliori vengono selezionati e in tre anni portano il proprio prodotto fino alla produzione.",
+    lead: "Ingegneria dell’IA al servizio della pedagogia, per studenti di discipline umanistiche.",
     stage1: "Fase I · da un problema professionale a un prototipo innovativo",
     stage2: "Fase II · dal prototipo alla produzione",
+    points: [
+      { title: "Il metodo inverso", text: "Non dalla teoria alla pratica, ma da un problema reale a un prototipo. È proprio il prototipo a diventare la base di un prodotto, di una ricerca o di una startup." },
+      { title: "L’IA è solo un mezzo", text: "La competenza chiave non è fare «qualcosa con l’IA», ma individuare una lacuna, costruire una soluzione e verificarla nella pratica." },
+      { title: "Mentalità di prodotto", text: "Prima la difficoltà reale di uno studente e di un insegnante concreti, poi un servizio funzionante, e solo dopo codice, architettura e pitch." },
+    ],
   },
   why: {
     kicker: "Piano di introduzione",

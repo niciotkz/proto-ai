@@ -600,11 +600,13 @@
 }
 .presentation-cover-copy {
   position: relative;
-  width: 44cqw;
+  width: 51cqw;
+}
+.presentation-cover-copy .presentation-title-cover {
+  font-size: 4cqw;
 }
 .presentation-cover-subtitle {
-  margin-top: 1.2cqw;
-  max-width: 38cqw;
+  margin-top: 1cqw;
   font-family: var(--font-display);
   font-size: 1.55cqw;
   font-weight: 600;
@@ -613,10 +615,12 @@
   text-wrap: balance;
 }
 .presentation-cover-copy .presentation-lead {
-  margin-top: 1.1cqw;
-  max-width: 38cqw;
+  margin-top: 0.8cqw;
+  max-width: 46cqw;
+  color: var(--deck-ink);
   font-size: 1.6cqw;
-  line-height: 1.45;
+  font-weight: 500;
+  line-height: 1.4;
 }
 .presentation-cover-image,
 .presentation-end-image {
@@ -626,6 +630,13 @@
   height: auto;
   right: 0;
   bottom: 3cqw;
+}
+/* The cover picture stands above the three points at the foot of the slide. Its paper is
+   253 of 255, so a touch of brightness turns it into the card's white and hides the edges. */
+.presentation-cover-image {
+  width: 65%;
+  bottom: 16.5cqw;
+  filter: brightness(1.02);
 }
 .presentation-frame:has(.presentation-cover-image)::after,
 .presentation-frame:has(.presentation-end-image)::after {
@@ -645,9 +656,9 @@
 }
 /* The stage captions take the title's measure, so most fit on one line; a longer one
    wraps into two even lines with its icon on the first. The spacing is kept tight
-   because the Kyrgyz cover, with its four-line title, has almost no room left. */
+   because the three points below leave the cover almost no room in some languages. */
 .presentation-cover-stages {
-  margin-top: 1cqw;
+  margin-top: 0.9cqw;
   display: grid;
   gap: 0.4cqw;
 }
@@ -666,6 +677,30 @@
   width: 1.5cqw;
   height: 1.5cqw;
   height: 1lh;
+}
+/* What the course stands for, in three columns along the foot of the cover. */
+.presentation-cover-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.2cqw;
+  padding-bottom: 1.1cqw;
+}
+.presentation-cover-points li {
+  border-top: 0.2cqw solid var(--deck-accent);
+  padding-top: 0.8cqw;
+}
+.presentation-cover-points h2 {
+  font-family: var(--font-display);
+  font-size: 1.6cqw;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.presentation-cover-points p {
+  margin-top: 0.4cqw;
+  color: var(--deck-muted);
+  font-size: 1.3cqw;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 .presentation-slide-brand {
   position: absolute;
