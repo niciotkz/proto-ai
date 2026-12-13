@@ -33,12 +33,15 @@ import {
   FileText,
   Smartphone,
   Ticket,
+  MessageCircleQuestion,
+  User,
+  type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Certificate } from "@/components/lms/certificate";
-import { LayerArt, PathArt, StageArt } from "@/components/lms/presentation-art";
+import { LayerArt, LevelsArt, PathArt, RegionArt, StageArt } from "@/components/lms/presentation-art";
 import { certificateKk } from "@/content/kk/certificate";
 import studentArtLid from "@/assets/presentation-students-robot-lid.asset.json";
 import openAiLogo from "@/assets/logo-openai.svg.asset.json";
@@ -55,7 +58,7 @@ import pytorchLogo from "@/assets/logo-pytorch.svg";
 import scikitLearnLogo from "@/assets/logo-scikitlearn.svg";
 import sentryLogo from "@/assets/logo-sentry.svg";
 import vercelLogo from "@/assets/logo-vercel.svg";
-import { twoCoursesDeck, type RolloutShare, type TwoCoursesDeck } from "@/content/two-courses-deck";
+import { twoCoursesDeck, worldFigures, worldSources, type RolloutShare, type TwoCoursesDeck } from "@/content/two-courses-deck";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -160,6 +163,43 @@ const TOOLS: { name: string; logos: string[] }[][] = [
   ],
 ];
 const OUTCOMES = [[Smartphone, Award], [Ticket], [FileText, ChartLine, Board], [FlaskConical, Rocket, Building2]];
+
+// Slide 6, by region: how its chips read. Employers pass over the first two; one person and AI add up
+// to production; the product is still the next step.
+const CHIPS: { icon?: LucideIcon; sign?: ReactNode; look?: "is-out" | "is-main" | "is-next" }[][] = [
+  [{ look: "is-out" }, { look: "is-out" }, { icon: MessageCircleQuestion, look: "is-main" }],
+  [{ icon: User }, { icon: Bot, sign: "+" }, { icon: Rocket, sign: "=", look: "is-main" }],
+  [{ icon: Award }, { icon: Smartphone, sign: <ArrowRight aria-hidden="true" />, look: "is-next" }],
+];
+
+function Region({ region, index }: { region: TwoCoursesDeck["world"]["regions"][number]; index: number }) {
+  const { whole: full = 1, values = [] } = worldFigures[index] ?? {};
+  return <li>
+    <RegionArt index={index} />
+    <div>
+      <h3>{region.name}</h3>
+      <p>{region.text}</p>
+      <ul className="presentation-region-chips">
+        {region.chips.map((chip, i) => {
+          const { icon: Icon, sign, look } = CHIPS[index]?.[i] ?? {};
+          return <li key={chip}>
+            {sign && <b>{sign}</b>}
+            <span className={look}>{Icon && <Icon aria-hidden="true" />}{look === "is-out" ? <s>{chip}</s> : chip}</span>
+          </li>;
+        })}
+      </ul>
+    </div>
+    <div>
+      <h4>{region.chart}</h4>
+      <ul className="presentation-region-bars">
+        {region.bars.map((bar, i) => <li key={bar.label} className={index < 2 && i === 0 ? "is-past" : undefined}>
+          <p><strong>{bar.value}</strong> {bar.label}</p>
+          <span aria-hidden="true" style={{ width: `${Math.round(((values[i] ?? 0) / full) * 100)}%` }} />
+        </li>)}
+      </ul>
+    </div>
+  </li>;
+}
 
 function slides(d: TwoCoursesDeck): ReactNode[] {
   return [
@@ -332,6 +372,33 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
             </li>;
           })}
         </ol>
+      </div>
+    </Frame>,
+
+    <Frame key="world" k={d.world.kicker}>
+      <h2 className="presentation-title presentation-title-rollout">{d.world.title}</h2>
+      <div className="presentation-world">
+        <section>
+          <ul className="presentation-regions">
+            {d.world.regions.map((region, i) => <Region key={region.name} region={region} index={i} />)}
+          </ul>
+          <p className="presentation-sources">{d.world.sources}: {worldSources.map(({ name, url }) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}</p>
+        </section>
+        <section>
+          <h3 className="presentation-rollout-label">{d.world.levels.title}</h3>
+          <LevelsArt />
+          <ol className="presentation-levels">
+            {d.world.levels.items.map((level, i) => {
+              // Stage I ends with a prototype, stage II takes it the rest of the way.
+              const stage = d.path.steps[[-1, 0, 2, 2][i] ?? -1]?.label;
+              return <li key={level.name}>
+                <span aria-hidden="true">{i + 1}</span>
+                <div><h4>{level.name}</h4><p>{level.text}</p></div>
+                {stage && <p>{stage}</p>}
+              </li>;
+            })}
+          </ol>
+        </section>
       </div>
     </Frame>,
 

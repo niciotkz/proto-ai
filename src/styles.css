@@ -518,7 +518,7 @@
 }
 /* Slide 2, the rollout as an infographic: what is done has a solid card, what comes next
    a dashed one, and the four years climb to production on the footer line. */
-.presentation-frame:has(.presentation-rollout, .presentation-route, .presentation-layers, .presentation-climb) > .presentation-kicker {
+.presentation-frame:has(.presentation-rollout, .presentation-route, .presentation-layers, .presentation-climb, .presentation-world) > .presentation-kicker {
   margin-bottom: 1.1cqw;
 }
 .presentation-title-rollout {
@@ -1738,6 +1738,229 @@ p.presentation-layers-stop {
 }
 .presentation-climb > ol > li:last-child :is(h3, strong) {
   color: inherit;
+}
+/* Slide 6: three regions, each with a scene, what counts there and two numbers as bars; beside them
+   the four levels of an answer. */
+.presentation-world {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 56.5cqw minmax(0, 1fr);
+  gap: 2.4cqw;
+  margin-block: 1.2cqw 0.8cqw;
+}
+.presentation-world > section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.presentation-regions {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1cqw;
+}
+.presentation-regions > li {
+  display: grid;
+  grid-template-columns: 8.4cqw minmax(0, 1fr) 16cqw;
+  align-items: center;
+  column-gap: 1.1cqw;
+  padding: 0.6cqw 1.5cqw 0.6cqw 0.8cqw;
+  border-radius: 1.5cqw;
+  background: var(--presentation-soft);
+}
+/* Multiplied, the white paper of the scene takes the colour of its card. */
+.presentation-region-art {
+  width: 100%;
+  filter: brightness(1.02);
+  mix-blend-mode: multiply;
+}
+.presentation-regions h3 {
+  font-family: var(--font-display);
+  font-size: 2cqw;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.presentation-regions h3 + p {
+  margin-top: 0.25cqw;
+  font-size: 1.3cqw;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.presentation-region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5cqw;
+  margin-top: 0.7cqw;
+  font-size: 1.15cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.presentation-region-chips li {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  white-space: nowrap;
+}
+.presentation-region-chips b {
+  color: var(--deck-accent);
+  font-family: var(--font-display);
+  font-size: 1.5cqw;
+  line-height: 1;
+}
+.presentation-region-chips svg {
+  width: 1.4cqw;
+  height: 1.4cqw;
+}
+.presentation-region-chips span {
+  display: flex;
+  align-items: center;
+  gap: 0.4cqw;
+  padding: 0.55cqw 0.75cqw;
+  border-radius: 0.8cqw;
+  background: var(--deck-card);
+  /* Not a border: that is a whole pixel on a phone, and the three chips would leave their line. */
+  box-shadow: inset 0 0 0 0.1cqw var(--deck-line);
+}
+.presentation-region-chips span svg {
+  color: var(--deck-accent);
+}
+.presentation-region-chips .is-out {
+  color: var(--deck-muted);
+}
+.presentation-region-chips s {
+  text-decoration-thickness: 0.15cqw;
+}
+.presentation-region-chips .is-main {
+  background: var(--deck-accent);
+  color: var(--deck-accent-ink);
+  box-shadow: none;
+}
+.presentation-region-chips .is-main svg {
+  color: inherit;
+}
+.presentation-region-chips .is-next {
+  border: 0.12cqw dashed var(--deck-accent);
+  background: none;
+  box-shadow: none;
+}
+.presentation-regions h4 {
+  color: var(--deck-muted);
+  font-size: 1.05cqw;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.presentation-region-bars {
+  display: grid;
+  gap: 0.6cqw;
+  margin-top: 0.5cqw;
+}
+.presentation-region-bars p {
+  font-size: 1.1cqw;
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.presentation-region-bars strong {
+  font-family: var(--font-display);
+  font-size: 1.9cqw;
+  font-weight: 800;
+}
+.presentation-region-bars span {
+  display: block;
+  height: 0.75cqw;
+  margin-top: 0.2cqw;
+  border-radius: 0 0.3cqw 0.3cqw 0;
+  background: var(--deck-accent);
+}
+.presentation-region-bars .is-past span {
+  background: color-mix(in oklab, var(--deck-accent) 38%, var(--deck-card));
+}
+.presentation-sources {
+  margin-top: 0.8cqw;
+  color: var(--deck-muted);
+  font-size: 0.95cqw;
+  line-height: 1.2;
+}
+.presentation-sources a {
+  text-decoration: underline;
+  text-decoration-color: var(--deck-line);
+  text-underline-offset: 0.25cqw;
+}
+.presentation-sources a:hover {
+  color: var(--deck-accent);
+}
+.presentation-sources a + a::before {
+  content: "·";
+  display: inline-block;
+  margin-inline: 0.5cqw;
+}
+/* The picture has wide margins of light grey: the text closes in on them, the filter makes them white
+   and the mask fades what is left of the shadow at its edges. */
+.presentation-levels-art {
+  position: relative;
+  width: 20cqw;
+  margin: -0.5cqw auto -1.2cqw;
+}
+.presentation-levels-art img {
+  width: 100%;
+  filter: brightness(1.035);
+  mask-image:
+    linear-gradient(to right, transparent 1%, black 12%, black 88%, transparent 99%),
+    linear-gradient(to top, transparent 1%, black 9%);
+  mask-composite: intersect;
+}
+.presentation-levels-art span {
+  position: absolute;
+  color: var(--deck-accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.9cqw;
+  font-weight: 800;
+  line-height: 1;
+  translate: -50% -50%;
+}
+.presentation-levels {
+  position: relative;
+  margin-top: auto;
+}
+.presentation-levels li {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  padding-block: 0.5cqw;
+  border-top: 1px solid var(--deck-line);
+}
+.presentation-levels li > span {
+  flex: none;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--deck-accent);
+  color: var(--deck-accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.15cqw;
+  font-weight: 700;
+}
+.presentation-levels h4 {
+  font-family: var(--font-display);
+  font-size: 1.4cqw;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.presentation-levels div p {
+  color: var(--deck-muted);
+  font-size: 1.15cqw;
+  line-height: 1.25;
+}
+.presentation-levels li > p {
+  margin-left: auto;
+  color: var(--deck-accent);
+  font-size: 1.15cqw;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .presentation-end {
   display: flex;

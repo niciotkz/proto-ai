@@ -1,4 +1,4 @@
-// Pictures for slides 3, 4 and 5 of /presentation. They carry no words, so all languages share
+// Pictures for slides 3 to 6 of /presentation. They carry no words, so all languages share
 // them. Their heights and the place on the slide come from src/styles.css.
 import layers0 from "@/assets/layers-3d-0.webp.asset.json";
 import layers1 from "@/assets/layers-3d-1.webp.asset.json";
@@ -14,6 +14,10 @@ import agentArt from "@/assets/stage-unified-3.webp.asset.json";
 import prototypeArt from "@/assets/stage-unified-4.webp.asset.json";
 import deploymentArt from "@/assets/stage-unified-5.webp.asset.json";
 import pitchArt from "@/assets/stage-unified-6.webp.asset.json";
+import interviewArt from "@/assets/stage-topic-1.webp.asset.json";
+import learningArt from "@/assets/stage-topic-2.webp.asset.json";
+import soloArt from "@/assets/stage-topic-3.webp.asset.json";
+import levelsArt from "@/assets/why-3d.webp.asset.json";
 
 // Slide 3: the six topics of stage I, in the order of `skills.groups`.
 const stageArt = [researchArt, ideaArt, agentArt, prototypeArt, deploymentArt, pitchArt];
@@ -62,5 +66,36 @@ export function PathArt() {
         />
       ))}
     </>
+  );
+}
+
+// Slide 6, by region: an interview, an agent at work, a growing idea.
+const regionArt = [interviewArt, soloArt, learningArt];
+
+export function RegionArt({ index }: { index: number }) {
+  const art = regionArt[index];
+  if (!art) return null;
+  return <img className="presentation-region-art" src={art.url} width={512} height={512} alt="" />;
+}
+
+// Slide 6: four steps with a rocket on the last one. Each step carries the number of its level, set
+// in percent of the picture.
+const LEVELS = [
+  { left: "23.5%", top: "85.5%" },
+  { left: "40.5%", top: "79%" },
+  { left: "56.5%", top: "73%" },
+  { left: "72.5%", top: "66%" },
+];
+
+export function LevelsArt() {
+  return (
+    <div className="presentation-levels-art" aria-hidden="true">
+      <img src={levelsArt.url} width={512} height={512} alt="" />
+      {LEVELS.map((place, i) => (
+        <span key={place.left} style={place}>
+          {i + 1}
+        </span>
+      ))}
+    </div>
   );
 }

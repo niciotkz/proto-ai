@@ -26,9 +26,31 @@ export type TwoCoursesDeck = {
   // Slide 5 sums the path up with the numbers of the slides before it. A head may open with a number;
   // "out" is what the student leaves a step with, and on the last step where the product goes next.
   path: { kicker: string; title: string; facts: string[]; out: string; next: string; steps: { label: string; head: string; text?: string; out: string[] }[] };
+  // Slide 6 compares what counts in three regions, then the levels an answer shows. The bars are
+  // drawn to worldFigures, so a number changes there and in every language.
+  world: {
+    kicker: string; title: string;
+    regions: { name: string; text: string; chips: string[]; chart: string; bars: { value: string; label: string }[] }[];
+    levels: { title: string; items: { name: string; text: string }[] };
+    sources: string;
+  };
   certificate: { kicker: string; label: string; title: string; course: string; awarded: string; topicsTitle: string; note: string };
   end: { kicker: string; title: string; lead: string; primary: string; secondary: string };
 };
+
+// Slide 6, by region: the whole that a full bar stands for and the two numbers. The last pair is in
+// thousands. Each number is in one of worldSources, in the same order (the last region has two).
+export const worldFigures = [
+  { whole: 100, values: [73, 42] },
+  { whole: 618, values: [95, 618] },
+  { whole: 1500, values: [1500, 697] },
+];
+export const worldSources = [
+  { name: "NACE", url: "https://naceweb.org/job-market/trends-and-predictions/employer-use-of-skills-based-hiring-practices-grows" },
+  { name: "China Economic Information Service", url: "https://www.cnfin.com/xy-lb/detail/20260630/4433503_1.html" },
+  { name: "president.uz", url: "https://president.uz/en/lists/view/9488" },
+  { name: "gov.kz", url: "https://www.gov.kz/memleket/entities/sci/press/news/details/1246581?lang=ru" },
+];
 
 const ru: TwoCoursesDeck = {
   button: "Презентация",
@@ -192,6 +214,22 @@ const ru: TwoCoursesDeck = {
       { label: "Этап II", head: "3 года инженерии", text: "База, модели, надёжность", out: ["Статья", "Аналитика", "Питч"] },
       { label: "Продакшен", head: "Готовый продукт", text: "Вырос из вашего прототипа", out: ["Наука", "Стартап", "Астана Хаб"] },
     ],
+  },
+  world: {
+    kicker: "США · Китай · Центральная Азия",
+    title: "Что вы сделали с ИИ?",
+    regions: [
+      { name: "США", text: "Работодатели всё чаще спрашивают", chips: ["GPA", "цвет диплома", "что сделано с ИИ"], chart: "Отбирают по GPA", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
+      { name: "Китай", text: "Государство даёт гранты", chips: ["1 человек", "ИИ", "продакшен"], chart: "Хабы для соло-компаний с ИИ", bars: [{ value: "95", label: "начало 2026" }, { value: "618", label: "июнь 2026" }] },
+      { name: "Центральная Азия", text: "Государства учат массово", chips: ["сертификат", "свой продукт"], chart: "Сертификаты по ИИ", bars: [{ value: "1,5 млн", label: "Узбекистан" }, { value: "697 тыс.", label: "Казахстан" }] },
+    ],
+    levels: { title: "Ответ показывает уровень", items: [
+      { name: "Слайды, картинки, сайты", text: "просто генерация" },
+      { name: "Прототип", text: "решает реальную проблему" },
+      { name: "Продакшен", text: "есть пользователи" },
+      { name: "Монетизация", text: "за продукт платят" },
+    ] },
+    sources: "Источники",
   },
   certificate: {
     kicker: "Этап I · сертификат",
@@ -374,6 +412,22 @@ const kk: TwoCoursesDeck = {
       { label: "Продакшен", head: "Дайын өнім", text: "Прототипіңізден өсіп шықты", out: ["Ғылым", "Стартап", "Astana Hub"] },
     ],
   },
+  world: {
+    kicker: "АҚШ · Қытай · Орталық Азия",
+    title: "ЖИ-мен не жасадыңыз?",
+    regions: [
+      { name: "АҚШ", text: "Жұмыс берушілер жиірек сұрайды", chips: ["GPA", "диплом түсі", "ЖИ-мен не жасалды"], chart: "GPA бойынша іріктейді", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
+      { name: "Қытай", text: "Мемлекет грант береді", chips: ["1 адам", "ЖИ", "продакшен"], chart: "ЖИ соло-компанияларына арналған хабтар", bars: [{ value: "95", label: "2026 жылдың басы" }, { value: "618", label: "2026 жылғы маусым" }] },
+      { name: "Орталық Азия", text: "Мемлекеттер жаппай оқытады", chips: ["сертификат", "өз өнімі"], chart: "ЖИ бойынша сертификаттар", bars: [{ value: "1,5 млн", label: "Өзбекстан" }, { value: "697 мың", label: "Қазақстан" }] },
+    ],
+    levels: { title: "Жауап деңгейді көрсетеді", items: [
+      { name: "Слайд, сурет, сайт", text: "жай ғана генерация" },
+      { name: "Прототип", text: "нақты мәселені шешеді" },
+      { name: "Продакшен", text: "пайдаланушылары бар" },
+      { name: "Монетизация", text: "өнімге ақша төленеді" },
+    ] },
+    sources: "Дереккөздер",
+  },
   certificate: {
     kicker: "I кезең · сертификат",
     label: "Сертификат",
@@ -554,6 +608,22 @@ const en: TwoCoursesDeck = {
       { label: "Stage II", head: "3 years of engineering", text: "Foundations, models, reliability", out: ["Paper", "Analytics", "Pitch"] },
       { label: "Production", head: "A finished product", text: "Grown from your prototype", out: ["Science", "Startup", "Astana Hub"] },
     ],
+  },
+  world: {
+    kicker: "USA · China · Central Asia",
+    title: "What have you built with AI?",
+    regions: [
+      { name: "USA", text: "Employers increasingly ask about", chips: ["GPA", "honours", "what you built with AI"], chart: "Screen by GPA", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
+      { name: "China", text: "The government gives grants", chips: ["1 person", "AI", "production"], chart: "Hubs for one-person AI companies", bars: [{ value: "95", label: "early 2026" }, { value: "618", label: "June 2026" }] },
+      { name: "Central Asia", text: "Governments train at scale", chips: ["certificate", "own product"], chart: "AI certificates", bars: [{ value: "1.5M", label: "Uzbekistan" }, { value: "697K", label: "Kazakhstan" }] },
+    ],
+    levels: { title: "The answer shows your level", items: [
+      { name: "Slides, pictures, websites", text: "just generated" },
+      { name: "Prototype", text: "solves a real problem" },
+      { name: "Production", text: "has users" },
+      { name: "Monetisation", text: "people pay for the product" },
+    ] },
+    sources: "Sources",
   },
   certificate: {
     kicker: "Stage I · certificate",
@@ -736,6 +806,22 @@ const uz: TwoCoursesDeck = {
       { label: "Ishlab chiqarish", head: "Tayyor mahsulot", text: "Prototipingizdan oʻsib chiqqan", out: ["Fan", "Startap", "Astana Hub"] },
     ],
   },
+  world: {
+    kicker: "AQSH · Xitoy · Markaziy Osiyo",
+    title: "SI bilan nima yaratdingiz?",
+    regions: [
+      { name: "AQSH", text: "Ish beruvchilar koʻproq soʻraydi", chips: ["GPA", "diplom rangi", "SI bilan nima yaratilgan"], chart: "GPA boʻyicha saralaydi", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
+      { name: "Xitoy", text: "Davlat grant beradi", chips: ["1 kishi", "SI", "ishlab chiqarish"], chart: "SI solo-kompaniyalari uchun xablar", bars: [{ value: "95", label: "2026-yil boshi" }, { value: "618", label: "2026-yil iyun" }] },
+      { name: "Markaziy Osiyo", text: "Davlatlar ommaviy oʻqitadi", chips: ["sertifikat", "oʻz mahsuloti"], chart: "SI boʻyicha sertifikatlar", bars: [{ value: "1,5 mln", label: "Oʻzbekiston" }, { value: "697 ming", label: "Qozogʻiston" }] },
+    ],
+    levels: { title: "Javob darajani koʻrsatadi", items: [
+      { name: "Slaydlar, rasmlar, saytlar", text: "shunchaki generatsiya" },
+      { name: "Prototip", text: "haqiqiy muammoni hal qiladi" },
+      { name: "Ishlab chiqarish", text: "foydalanuvchilari bor" },
+      { name: "Monetizatsiya", text: "mahsulot uchun pul toʻlanadi" },
+    ] },
+    sources: "Manbalar",
+  },
   certificate: {
     kicker: "I bosqich · sertifikat",
     label: "Sertifikat",
@@ -917,6 +1003,22 @@ const ky: TwoCoursesDeck = {
       { label: "Продакшен", head: "Даяр продукт", text: "Прототибиңизден өсүп чыкты", out: ["Илим", "Стартап", "Astana Hub"] },
     ],
   },
+  world: {
+    kicker: "АКШ · Кытай · Борбордук Азия",
+    title: "ЖИ менен эмне жасадыңыз?",
+    regions: [
+      { name: "АКШ", text: "Иш берүүчүлөр көбүрөөк сурашат", chips: ["GPA", "дипломдун түсү", "ЖИ менен эмне жасалды"], chart: "GPA боюнча тандашат", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
+      { name: "Кытай", text: "Мамлекет грант берет", chips: ["1 адам", "ЖИ", "продакшен"], chart: "ЖИ соло-компаниялары үчүн хабдар", bars: [{ value: "95", label: "2026-жылдын башы" }, { value: "618", label: "2026-жылдын июну" }] },
+      { name: "Борбордук Азия", text: "Мамлекеттер жапырт окутат", chips: ["сертификат", "өз продуктусу"], chart: "ЖИ боюнча сертификаттар", bars: [{ value: "1,5 млн", label: "Өзбекстан" }, { value: "697 миң", label: "Казакстан" }] },
+    ],
+    levels: { title: "Жооп деңгээлди көрсөтөт", items: [
+      { name: "Слайд, сүрөт, сайт", text: "жөн гана генерация" },
+      { name: "Прототип", text: "чыныгы көйгөйдү чечет" },
+      { name: "Продакшен", text: "колдонуучулары бар" },
+      { name: "Монетизация", text: "продуктуга акча төлөнөт" },
+    ] },
+    sources: "Булактар",
+  },
   certificate: {
     kicker: "I баскыч · сертификат",
     label: "Сертификат",
@@ -1056,6 +1158,22 @@ const fr: TwoCoursesDeck = {
       { label: "Production", head: "Un produit fini", text: "Né de votre prototype", out: ["Science", "Start-up", "Astana Hub"] },
     ],
   },
+  world: {
+    kicker: "États-Unis · Chine · Asie centrale",
+    title: "Qu’avez-vous créé avec l’IA ?",
+    regions: [
+      { name: "États-Unis", text: "Les employeurs demandent de plus en plus", chips: ["moyenne", "mention", "vos projets avec l’IA"], chart: "Filtrent sur la moyenne", bars: [{ value: "73 %", label: "2019" }, { value: "42 %", label: "2026" }] },
+      { name: "Chine", text: "L’État accorde des subventions", chips: ["1 personne", "IA", "production"], chart: "Hubs pour entreprises solo avec IA", bars: [{ value: "95", label: "début 2026" }, { value: "618", label: "juin 2026" }] },
+      { name: "Asie centrale", text: "Les États forment en masse", chips: ["certificat", "son propre produit"], chart: "Certificats en IA", bars: [{ value: "1,5 M", label: "Ouzbékistan" }, { value: "697 000", label: "Kazakhstan" }] },
+    ],
+    levels: { title: "La réponse révèle le niveau", items: [
+      { name: "Diapos, images, sites", text: "simple génération" },
+      { name: "Prototype", text: "résout un vrai problème" },
+      { name: "Production", text: "a des utilisateurs" },
+      { name: "Monétisation", text: "les clients paient" },
+    ] },
+    sources: "Sources",
+  },
   certificate: {
     kicker: "Étape I · certificat",
     label: "Certificat",
@@ -1194,6 +1312,22 @@ const it: TwoCoursesDeck = {
       { label: "Fase II", head: "3 anni di ingegneria", text: "Fondamenti, modelli, affidabilità", out: ["Articolo", "Analisi", "Pitch"] },
       { label: "Produzione", head: "Un prodotto finito", text: "Nato dal tuo prototipo", out: ["Scienza", "Startup", "Astana Hub"] },
     ],
+  },
+  world: {
+    kicker: "USA · Cina · Asia centrale",
+    title: "Che cosa hai creato con l’IA?",
+    regions: [
+      { name: "USA", text: "Le aziende chiedono sempre più spesso", chips: ["media", "voto di laurea", "che cosa hai creato con l’IA"], chart: "Filtrano per media", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
+      { name: "Cina", text: "Lo Stato concede sovvenzioni", chips: ["1 persona", "IA", "produzione"], chart: "Hub per aziende individuali con l’IA", bars: [{ value: "95", label: "inizio 2026" }, { value: "618", label: "giugno 2026" }] },
+      { name: "Asia centrale", text: "Gli Stati formano in massa", chips: ["certificato", "un proprio prodotto"], chart: "Certificati in IA", bars: [{ value: "1,5 milioni", label: "Uzbekistan" }, { value: "697 mila", label: "Kazakistan" }] },
+    ],
+    levels: { title: "La risposta rivela il livello", items: [
+      { name: "Slide, immagini, siti", text: "semplice generazione" },
+      { name: "Prototipo", text: "risolve un problema reale" },
+      { name: "Produzione", text: "ha degli utenti" },
+      { name: "Monetizzazione", text: "i clienti pagano" },
+    ] },
+    sources: "Fonti",
   },
   certificate: {
     kicker: "Fase I · certificato",

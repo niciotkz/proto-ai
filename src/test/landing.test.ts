@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { works } from "@/components/lms/landing-notebook";
 import { certificateKk } from "@/content/kk/certificate";
-import { twoCoursesDeck } from "@/content/two-courses-deck";
+import { twoCoursesDeck, worldFigures } from "@/content/two-courses-deck";
 import { locales } from "@/lib/locale";
 import { ui } from "@/lib/ui-strings";
 import { lmsStrings } from "@/lms/strings";
@@ -119,6 +119,28 @@ describe("Landing page copy", () => {
       expect(point.title).not.toBe(ru.points[i]?.title);
       expect(point.text).not.toBe(ru.points[i]?.text);
     });
+  });
+
+  it.each(locales)("%s: the numbers on slide 6 are the ones its bars are drawn to", (locale) => {
+    const { regions } = twoCoursesDeck[locale].world;
+    expect(regions).toHaveLength(worldFigures.length);
+    regions.forEach((region, i) => {
+      const values = region.bars.map(bar => parseFloat(bar.value.replace(",", ".")));
+      // The last pair is in thousands, with the first number written in millions.
+      if (i === 2) values[0] = (values[0] ?? 0) * 1000;
+      expect(values).toEqual(worldFigures[i]?.values);
+    });
+  });
+
+  it.each(locales)("%s: slide 6 keeps its chips and the four levels of an answer", (locale) => {
+    const { regions, levels } = twoCoursesDeck[locale].world;
+    expect(regions.map(region => region.chips.length)).toEqual([3, 3, 2]);
+    expect(levels.items).toHaveLength(4);
+    levels.items.forEach((level) => {
+      expect(level.name).not.toBe("");
+      expect(level.text).not.toBe("");
+    });
+    if (locale !== "ru") expect(twoCoursesDeck[locale].world.title).not.toBe(twoCoursesDeck.ru.world.title);
   });
 
   it("separates the completed work from the next steps on slide 2", () => {
