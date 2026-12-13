@@ -126,8 +126,6 @@ describe("Landing page copy", () => {
     expect(regions).toHaveLength(worldFigures.length);
     regions.forEach((region, i) => {
       const values = region.bars.map(bar => parseFloat(bar.value.replace(",", ".")));
-      // The last pair is in thousands, with the first number written in millions.
-      if (i === 2) values[0] = (values[0] ?? 0) * 1000;
       expect(values).toEqual(worldFigures[i]?.values);
     });
   });

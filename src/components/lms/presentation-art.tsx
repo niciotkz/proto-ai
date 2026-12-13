@@ -1,4 +1,4 @@
-// Pictures for slides 3 to 6 of /presentation. They carry no words, so all languages share
+// Pictures for slides 2 to 6 of /presentation. They carry no words, so all languages share
 // them. Their heights and the place on the slide come from src/styles.css.
 import layers0 from "@/assets/layers-3d-0.webp.asset.json";
 import layers1 from "@/assets/layers-3d-1.webp.asset.json";
@@ -18,6 +18,34 @@ import interviewArt from "@/assets/stage-topic-1.webp.asset.json";
 import learningArt from "@/assets/stage-topic-2.webp.asset.json";
 import soloArt from "@/assets/stage-topic-3.webp.asset.json";
 import levelsArt from "@/assets/why-3d.webp.asset.json";
+import calendarArt from "@/assets/rollout-calendar.webp";
+import classArt from "@/assets/rollout-class.webp";
+import doctoralArt from "@/assets/rollout-doctoral.webp";
+import facultyArt from "@/assets/rollout-faculty.webp";
+import firstYearArt from "@/assets/rollout-first-year.webp";
+import masterArt from "@/assets/rollout-master.webp";
+import personBeforeArt from "@/assets/rollout-person-before.webp";
+import personNowArt from "@/assets/rollout-person-now.webp";
+import platonusArt from "@/assets/rollout-platonus.webp";
+import robotArt from "@/assets/rollout-robot.webp";
+import rocketArt from "@/assets/rollout-rocket.webp";
+import staffArt from "@/assets/rollout-staff.webp";
+import trialArt from "@/assets/rollout-trial.webp";
+
+// Slide 2: the class of semester 1, then a scene for each of `rollout.steps`, a figure for each of
+// `queue.groups` and the two ends of `years`, all in the order of the text.
+const rolloutArt: Record<"class" | "steps" | "queue" | "years", (string | undefined)[]> = {
+  class: [classArt],
+  steps: [calendarArt, platonusArt, trialArt],
+  queue: [facultyArt, firstYearArt, doctoralArt, masterArt, staffArt],
+  years: [robotArt, undefined, undefined, rocketArt],
+};
+
+export function RolloutArt({ part, index = 0 }: { part: keyof typeof rolloutArt; index?: number }) {
+  const art = rolloutArt[part][index];
+  if (!art) return null;
+  return <img className={`presentation-rollout-art is-${part}`} src={art} alt="" />;
+}
 
 // Slide 3: the six topics of stage I, in the order of `skills.groups`.
 const stageArt = [researchArt, ideaArt, agentArt, prototypeArt, deploymentArt, pitchArt];
@@ -98,4 +126,9 @@ export function LevelsArt() {
       ))}
     </div>
   );
+}
+
+/** One of the twenty figures of a share on slide 2: blue when it is counted, grey when it is not. */
+export function PersonArt({ lit }: { lit: boolean }) {
+  return <img src={lit ? personNowArt : personBeforeArt} width={168} height={240} alt="" />;
 }

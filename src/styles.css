@@ -516,8 +516,10 @@
   line-height: 1.4;
   margin-top: 0.9cqw;
 }
-/* Slide 2, the rollout as an infographic: what is done has a solid card, what comes next
-   a dashed one, and the four years climb to production on the footer line. */
+/* Slide 2, the rollout as an infographic: what is done has a solid card with the class on top and
+   the students before and after it, what comes next has a scene for each step and a figure for each
+   group in the queue, and the four years climb to production on the footer line. The scenes are
+   transparent (src/components/lms/presentation-art.tsx), so they stand on any colour. */
 .presentation-frame:has(.presentation-rollout, .presentation-route, .presentation-layers, .presentation-climb, .presentation-world) > .presentation-kicker {
   margin-bottom: 1.1cqw;
 }
@@ -529,7 +531,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: 47.6cqw minmax(0, 1fr);
-  gap: 1.4cqw;
+  gap: 1.2cqw;
   margin-top: 1.2cqw;
 }
 .presentation-rollout > section {
@@ -559,21 +561,21 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2cqw;
+  grid-template-columns: 22.4cqw minmax(0, 1fr);
+  gap: 1cqw;
 }
 .presentation-rollout-card {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 1.2cqw 1.4cqw;
-  border: 0.12cqw dashed color-mix(in oklab, var(--deck-accent) 45%, var(--deck-card));
-  border-radius: 8px;
+  padding: 1.2cqw 1.2cqw 0.8cqw;
+  border-radius: 1.5cqw;
   background: var(--presentation-soft);
 }
 .presentation-rollout-card.is-done {
-  padding-inline: 1.7cqw;
+  padding: 1.2cqw 1.7cqw;
   border: 1px solid var(--deck-line);
   border-top: 0.3cqw solid var(--deck-accent);
   background: var(--deck-card);
@@ -687,15 +689,11 @@
 .presentation-people {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 0.35cqw 0.3cqw;
-  margin-block: 0.8cqw 0.7cqw;
+  gap: 0.1cqw 0.3cqw;
+  margin-block: 0.75cqw 0.55cqw;
 }
-.presentation-people svg {
+.presentation-people img {
   width: 100%;
-  fill: color-mix(in oklab, var(--deck-muted) 38%, var(--deck-card));
-}
-.presentation-people .is-lit {
-  fill: var(--deck-accent);
 }
 .presentation-share > p:last-child {
   font-size: 1.25cqw;
@@ -703,23 +701,39 @@
   line-height: 1.35;
   text-wrap: pretty;
 }
-/* Rows of one height, so the dashed thread between two steps is as long as a row is tall. */
 .presentation-rollout-list {
   flex: 1;
   display: grid;
   grid-auto-rows: minmax(0, 1fr);
-  margin-top: 0.6cqw;
+  margin-top: 0.4cqw;
 }
 .presentation-rollout-list li {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.9cqw;
+  gap: 0.8cqw;
   font-size: 1.3cqw;
   font-weight: 600;
   line-height: 1.25;
 }
-.presentation-rollout-list span,
+.presentation-rollout-art {
+  flex: none;
+  object-fit: contain;
+}
+.presentation-rollout-art.is-class {
+  position: absolute;
+  top: -2.9cqw;
+  right: 1.2cqw;
+  height: 7.6cqw;
+}
+.presentation-rollout-art.is-steps {
+  width: 7.9cqw;
+  height: 7cqw;
+}
+.presentation-rollout-art.is-queue {
+  width: 5.2cqw;
+  height: 4.9cqw;
+}
 .presentation-outcomes span,
 .presentation-layers-row span,
 .presentation-layers-topic h4 span:has(svg),
@@ -735,25 +749,12 @@
   background: var(--deck-card);
   color: var(--deck-accent);
 }
-.presentation-rollout-list svg,
 .presentation-outcomes svg,
 .presentation-layers-row svg,
 .presentation-layers-topic svg,
 .presentation-climb-out svg {
   width: 55%;
   height: 55%;
-}
-.presentation-rollout-steps span {
-  --size: 3.8cqw;
-  border-radius: 1cqw;
-}
-.presentation-rollout-steps li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: calc(50% + 2.2cqw);
-  left: 1.9cqw;
-  height: calc(100% - 4.4cqw);
-  border-left: 0.15cqw dashed var(--deck-accent);
 }
 .presentation-years {
   display: grid;
@@ -775,8 +776,7 @@
   gap: 0.4cqw;
 }
 .presentation-years li {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
   padding: 0.7cqw 1cqw;
   border-radius: 0.6cqw 0.6cqw 0 0;
   font-size: 1.2cqw;
@@ -787,9 +787,11 @@
   font-family: var(--font-display);
   font-size: 1.35cqw;
 }
-.presentation-years svg {
-  width: 2cqw;
-  height: 2cqw;
+.presentation-rollout-art.is-years {
+  position: absolute;
+  right: 0.4cqw;
+  bottom: 0;
+  height: 6cqw;
 }
 .presentation-years li:nth-child(1) {
   height: 4.6cqw;
@@ -1866,6 +1868,11 @@ p.presentation-layers-stop {
   font-family: var(--font-display);
   font-size: 1.9cqw;
   font-weight: 800;
+}
+.presentation-region-bars li:only-child strong {
+  display: block;
+  font-size: 3.4cqw;
+  line-height: 1.05;
 }
 .presentation-region-bars span {
   display: block;

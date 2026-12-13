@@ -16,13 +16,8 @@ import {
   Trophy,
   Check,
   Users,
-  CalendarDays,
   GraduationCap,
   Download,
-  Backpack,
-  BriefcaseBusiness,
-  Microscope,
-  MonitorCheck,
   Presentation as Board,
   Search,
   Flag,
@@ -41,7 +36,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Certificate } from "@/components/lms/certificate";
-import { LayerArt, LevelsArt, PathArt, RegionArt, StageArt } from "@/components/lms/presentation-art";
+import { LayerArt, LevelsArt, PathArt, PersonArt, RegionArt, RolloutArt, StageArt } from "@/components/lms/presentation-art";
 import { certificateKk } from "@/content/kk/certificate";
 import studentArtLid from "@/assets/presentation-students-robot-lid.asset.json";
 import openAiLogo from "@/assets/logo-openai.svg.asset.json";
@@ -110,10 +105,7 @@ function Share({ share, lit, now = false }: { share: RolloutShare; lit: number; 
   return <div className={cn("presentation-share", now && "is-now")}>
     <p className="presentation-share-head"><strong>{share.value}</strong> {share.label}</p>
     <div className="presentation-people" aria-hidden="true">
-      {Array.from({ length: FIGURES }, (_, i) => <svg key={i} viewBox="0 0 10 13" className={i < lit ? "is-lit" : undefined}>
-        <circle cx="5" cy="2.9" r="2.6" />
-        <path d="M0.5 13c0-4.4 1.5-6.6 4.5-6.6s4.5 2.2 4.5 6.6z" />
-      </svg>)}
+      {Array.from({ length: FIGURES }, (_, i) => <PersonArt key={i} lit={i < lit} />)}
     </div>
     <p>{share.text}</p>
   </div>;
@@ -194,7 +186,7 @@ function Region({ region, index }: { region: TwoCoursesDeck["world"]["regions"][
       <ul className="presentation-region-bars">
         {region.bars.map((bar, i) => <li key={bar.label} className={index < 2 && i === 0 ? "is-past" : undefined}>
           <p><strong>{bar.value}</strong> {bar.label}</p>
-          <span aria-hidden="true" style={{ width: `${Math.round(((values[i] ?? 0) / full) * 100)}%` }} />
+          {values.length > 1 && <span aria-hidden="true" style={{ width: `${Math.round(((values[i] ?? 0) / full) * 100)}%` }} />}
         </li>)}
       </ul>
     </div>
@@ -234,6 +226,7 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
         <section>
           <p className="presentation-rollout-label">{d.why.done}</p>
           <div className="presentation-rollout-card is-done">
+            <RolloutArt part="class" />
             <h3 className="presentation-rollout-title"><span><Check /></span>{d.why.result.title}</h3>
             <ul className="presentation-stats">
               {d.why.result.stats.map(stat => <li key={stat.name}>
@@ -254,19 +247,13 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
             <div className="presentation-rollout-card">
               <h3 className="presentation-rollout-title"><span>2</span>{d.why.rollout.title}</h3>
               <ol className="presentation-rollout-list presentation-rollout-steps">
-                {d.why.rollout.steps.map((step, i) => {
-                  const Icon = [CalendarDays, MonitorCheck, FlaskConical][i] ?? Check;
-                  return <li key={step}><span><Icon aria-hidden="true" /></span>{step}</li>;
-                })}
+                {d.why.rollout.steps.map((step, i) => <li key={step}><RolloutArt part="steps" index={i} />{step}</li>)}
               </ol>
             </div>
             <div className="presentation-rollout-card">
               <h3 className="presentation-rollout-title"><span>3</span>{d.why.queue.title}</h3>
               <ul className="presentation-rollout-list">
-                {d.why.queue.groups.map((group, i) => {
-                  const Icon = [Board, Backpack, Microscope, GraduationCap, BriefcaseBusiness][i] ?? Users;
-                  return <li key={group}><span><Icon aria-hidden="true" /></span>{whole(group)}</li>;
-                })}
+                {d.why.queue.groups.map((group, i) => <li key={group}><RolloutArt part="queue" index={i} />{whole(group)}</li>)}
               </ul>
             </div>
           </div>
@@ -275,10 +262,9 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
       <div className="presentation-years">
         <p>{whole(d.why.lead)}</p>
         <ol>
-          {d.why.years.map((step, i, all) => <li key={step.year}>
+          {d.why.years.map((step, i) => <li key={step.year}>
             <p><strong>{step.year}</strong>{step.stage}</p>
-            {i === 0 && <Bot aria-hidden="true" />}
-            {i === all.length - 1 && <Rocket aria-hidden="true" />}
+            <RolloutArt part="years" index={i} />
           </li>)}
         </ol>
       </div>
