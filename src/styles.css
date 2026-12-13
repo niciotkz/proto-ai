@@ -518,7 +518,7 @@
 }
 /* Slide 2, the rollout as an infographic: what is done has a solid card, what comes next
    a dashed one, and the four years climb to production on the footer line. */
-.presentation-frame:has(.presentation-rollout, .presentation-route) > .presentation-kicker {
+.presentation-frame:has(.presentation-rollout, .presentation-route, .presentation-layers) > .presentation-kicker {
   margin-bottom: 1.1cqw;
 }
 .presentation-title-rollout {
@@ -539,7 +539,7 @@
 }
 .presentation-rollout-label {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.9cqw;
   margin-bottom: 0.8cqw;
   color: var(--deck-accent);
@@ -550,6 +550,7 @@
 }
 .presentation-rollout-label::before {
   content: "";
+  align-self: center;
   width: 2.5cqw;
   height: 0.17cqw;
   background: var(--deck-accent);
@@ -719,7 +720,9 @@
   line-height: 1.25;
 }
 .presentation-rollout-list span,
-.presentation-outcomes span {
+.presentation-outcomes span,
+.presentation-layers-row span,
+.presentation-layers-topic h4 span:has(svg) {
   --size: 3cqw;
   flex: none;
   width: var(--size);
@@ -732,7 +735,9 @@
   color: var(--deck-accent);
 }
 .presentation-rollout-list svg,
-.presentation-outcomes svg {
+.presentation-outcomes svg,
+.presentation-layers-row svg,
+.presentation-layers-topic svg {
   width: 55%;
   height: 55%;
 }
@@ -885,7 +890,8 @@
   --tint: 100%;
 }
 /* The road runs on through the gaps between the scenes. */
-.presentation-route > li::before {
+.presentation-route > li::before,
+.presentation-layers > *::before {
   content: "";
   position: absolute;
   top: var(--scene);
@@ -894,7 +900,8 @@
   height: var(--road);
   background: var(--deck-accent);
 }
-.presentation-route > li:last-child::before {
+.presentation-route > li:last-child::before,
+.presentation-layers > :last-child::before {
   right: 0;
 }
 .presentation-art {
@@ -943,15 +950,27 @@
 /* Parts of the drawings. On the last, solid tile the blue parts turn white. */
 .presentation-art {
   --on: var(--deck-accent);
+  --side: color-mix(in oklab, var(--deck-accent) 74%, var(--deck-ink));
 }
-li:last-child > .presentation-art {
+li:last-child > .presentation-art,
+section:last-child > .presentation-art {
   --on: var(--deck-card);
+  --side: color-mix(in oklab, var(--deck-accent) 26%, var(--deck-card));
 }
 .art-on {
   fill: var(--on);
 }
 .art-mid {
   fill: color-mix(in oklab, var(--deck-accent) 55%, var(--deck-card));
+}
+.art-side {
+  fill: var(--side);
+}
+.art-mid-side {
+  fill: color-mix(in oklab, var(--deck-accent) 74%, var(--deck-card));
+}
+.art-blue {
+  fill: var(--deck-accent);
 }
 .art-faint {
   fill: color-mix(in oklab, var(--deck-accent) 12%, var(--deck-card));
@@ -985,6 +1004,9 @@ li:last-child > .presentation-art {
 .art-white {
   stroke: var(--deck-card);
 }
+.art-thin {
+  stroke-width: 1.3;
+}
 .art-bold {
   stroke-width: 3.2;
 }
@@ -1017,6 +1039,164 @@ li:last-child > .presentation-art {
   border: solid var(--deck-accent);
   border-width: 0.2cqw 0.2cqw 0 0;
   rotate: 45deg;
+}
+/* Slide 4, stage II as layers: the prototype stands on one more layer each year. The columns are
+   the years, the rows what each of them holds; every column takes its rows from the grid. */
+.presentation-layers-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+.presentation-layers-head + .presentation-route-head > p:last-child {
+  color: var(--deck-muted);
+  font-size: 1.35cqw;
+  line-height: 1.3;
+}
+.presentation-layers-head + .presentation-route-head {
+  margin-block: 1.3cqw 0.8cqw;
+}
+.presentation-layers {
+  --scene: 7.9cqw;
+  --road: 0.3cqw;
+  --stop: 2.5cqw;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 14cqw repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto) 1fr;
+  column-gap: 1cqw;
+}
+.presentation-layers > * {
+  --tint: 0%;
+  --tile: color-mix(in oklab, var(--deck-accent) var(--tint), var(--deck-card));
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+.presentation-layers > :nth-child(1) {
+  grid-column: 1;
+}
+.presentation-layers > :nth-child(2) {
+  --tint: 9%;
+  grid-column: 2;
+}
+.presentation-layers > :nth-child(3) {
+  --tint: 18%;
+  grid-column: 3;
+}
+.presentation-layers > :nth-child(4) {
+  --tint: 100%;
+  grid-column: 4;
+}
+/* The band behind the line of each year. */
+.presentation-layers::before {
+  content: "";
+  grid-area: 4 / 1 / 5 / -1;
+  margin-inline: -1.4cqw;
+  border-radius: 8px;
+  background: var(--presentation-soft);
+}
+.presentation-layers > * > * {
+  grid-column: 1;
+}
+.presentation-layers > :first-child > .presentation-art {
+  border: 1px solid var(--deck-line);
+  border-bottom: 0;
+}
+.presentation-layers-stop {
+  position: relative;
+  justify-self: start;
+  height: var(--stop);
+  margin-top: calc((var(--road) - var(--stop)) / 2);
+  padding-inline: 1.1cqw;
+  display: flex;
+  align-items: center;
+  border: 0.25cqw solid var(--deck-card);
+  border-radius: 99px;
+  background: var(--deck-accent);
+  color: var(--deck-accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.25cqw;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+p.presentation-layers-stop {
+  border: 0.15cqw solid var(--deck-accent);
+  background: var(--deck-card);
+  color: var(--deck-accent);
+}
+.presentation-layers-end {
+  position: absolute;
+  top: calc(var(--scene) + var(--road) + 0.6cqw);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  color: var(--deck-accent);
+  font-family: var(--font-display);
+  font-size: 1.25cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+.presentation-layers-end svg {
+  width: 1.5cqw;
+  height: 1.5cqw;
+}
+.presentation-layers-row,
+.presentation-layers-topic {
+  padding-block: 0.6cqw;
+}
+.presentation-layers-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8cqw;
+  color: var(--deck-accent);
+  font-family: var(--font-display);
+  font-size: 1.2cqw;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.presentation-layers-row span,
+.presentation-layers-topic h4 span:has(svg) {
+  --size: 2.4cqw;
+}
+.presentation-layers-topic h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  margin-bottom: 0.3cqw;
+  font-family: var(--font-display);
+  font-size: 1.5cqw;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.presentation-layers-topic ul {
+  color: var(--deck-muted);
+  font-size: 1.2cqw;
+  line-height: 1.3;
+}
+.presentation-layers-topic:last-child ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1cqw 1.3cqw;
+}
+.presentation-layers-topic li {
+  position: relative;
+  padding-left: 0.9cqw;
+}
+.presentation-layers-topic li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.35cqw;
+  height: 0.35cqw;
+  border-radius: 50%;
+  background: var(--deck-accent);
 }
 .presentation-cover {
   display: flex;
@@ -1388,84 +1568,6 @@ li:last-child > .presentation-art {
   line-height: 1;
   letter-spacing: 0;
   color: var(--deck-accent);
-}
-.presentation-frame:has(.presentation-engineering-years) > .presentation-kicker { margin-bottom: 1.1cqw; }
-.presentation-engineering-title {
-  max-width: 84cqw;
-  font-family: var(--font-display);
-  font-size: 2.9cqw;
-  font-weight: 800;
-  line-height: 1.12;
-  text-wrap: balance;
-}
-.presentation-engineering-lead {
-  margin-top: 0.55cqw;
-  max-width: 86cqw;
-  font-size: 1.5cqw;
-  line-height: 1.4;
-  color: var(--deck-muted);
-}
-.presentation-engineering-years {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.5cqw;
-  margin-top: 0.8cqw;
-  flex: 1;
-  min-height: 0;
-}
-.presentation-engineering-year {
-  min-width: 0;
-  border-top: 0.25cqw solid var(--deck-accent);
-}
-.presentation-engineering-year-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.5cqw;
-  color: var(--deck-accent);
-}
-.presentation-engineering-year-head h3 {
-  font-family: var(--font-display);
-  font-size: 2.35cqw;
-  line-height: 1.15;
-  font-weight: 800;
-}
-.presentation-engineering-year-head > svg { width: 2.1cqw; height: 2.1cqw; }
-.presentation-engineering-year:last-child .presentation-engineering-year-head > svg { display: none; }
-.presentation-engineering-topic { margin-top: 0.5cqw; }
-.presentation-engineering-topic + .presentation-engineering-topic {
-  border-top: 1px solid var(--deck-line);
-  padding-top: 0.45cqw;
-  margin-top: 0.5cqw;
-}
-.presentation-engineering-topic h4 {
-  display: flex;
-  align-items: center;
-  gap: 0.7cqw;
-  font-family: var(--font-display);
-  font-size: 1.65cqw;
-  line-height: 1.2;
-  font-weight: 700;
-}
-.presentation-engineering-topic h4 svg { width: 1.9cqw; height: 1.9cqw; color: var(--deck-accent); flex-shrink: 0; }
-.presentation-engineering-topic ul {
-  display: grid;
-  gap: 0.18cqw;
-  margin-top: 0.35cqw;
-  font-size: 1.32cqw;
-  line-height: 1.35;
-  color: var(--deck-muted);
-}
-.presentation-engineering-topic li { padding-left: 1cqw; position: relative; }
-.presentation-engineering-topic li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 0.3cqw;
-  height: 0.3cqw;
-  border-radius: 50%;
-  background: var(--deck-accent);
 }
 .presentation-path-journey {
   display: flex;

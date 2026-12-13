@@ -26,12 +26,14 @@ import {
   MonitorCheck,
   Presentation as Board,
   Search,
+  Flag,
+  Route as RouteIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Certificate } from "@/components/lms/certificate";
-import { StageArt } from "@/components/lms/presentation-art";
+import { LayerArt, StageArt } from "@/components/lms/presentation-art";
 import { certificateKk } from "@/content/kk/certificate";
 import studentArtLid from "@/assets/presentation-students-robot-lid.asset.json";
 import engineeringArt from "@/assets/presentation-engineering-robot.asset.json";
@@ -88,7 +90,7 @@ function Frame({ children, k }: { children: ReactNode; k: string }) {
 // A word joiner after the hyphen keeps "1-го", "4-курс" and "ИИ-агент" on one line.
 const whole = (text: string) => text.replace(/(\d-|\p{Lu}{2}-)(?=\p{L})/gu, "$1\u2060");
 
-// The narrow columns of slide 3: a one-letter word never ends a line, and the name after a
+// The narrow columns of slides 3 and 4: a one-letter word never ends a line, and the name after a
 // middle dot stays whole.
 const tidy = (text: string) => whole(text)
   .replace(/(^|\s)(\p{L})\s/gu, "$1$2\u00a0")
@@ -111,9 +113,22 @@ function Share({ share, lit, now = false }: { share: RolloutShare; lit: number; 
   </div>;
 }
 
+// "Name of the stage: from a problem to a prototype" takes two lines.
+function StageTitle({ title: text }: { title: string }) {
+  const [name, road] = text.split(/\s?:\s/);
+  return <h2 className="presentation-title presentation-title-rollout">{name}<span className="sr-only">: </span><span className="presentation-stage-route">{road}</span></h2>;
+}
+
+function Facts({ facts }: { facts: string[] }) {
+  return <ul className="presentation-stage-facts">
+    {facts.map(fact => {
+      const [, value, name] = fact.match(/^(\d+)\s(.+)$/) ?? ["", "", fact];
+      return <li key={fact}>{value ? <strong>{value}</strong> : <GraduationCap aria-hidden="true" />} {name}</li>;
+    })}
+  </ul>;
+}
+
 function slides(d: TwoCoursesDeck): ReactNode[] {
-  // "Name of the stage: from a problem to a prototype" takes two lines on its slide.
-  const [stageName, stageRoute] = d.stage1.title.split(/\s?:\s/);
   return [
     <Frame key="cover" k={d.cover.kicker}>
       <img className="presentation-cover-image" src={studentArtLid.url} alt="" />
@@ -194,15 +209,10 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
     </Frame>,
 
     <Frame key="s1" k={d.skills.kicker}>
-      <h2 className="presentation-title presentation-title-rollout">{stageName}<span className="sr-only">: </span><span className="presentation-stage-route">{stageRoute}</span></h2>
+      <StageTitle title={d.stage1.title} />
       <div className="presentation-route-head">
         <p className="presentation-rollout-label">{d.skills.title}</p>
-        <ul className="presentation-stage-facts">
-          {d.stage1.facts.map(fact => {
-            const [, value, name] = fact.match(/^(\d+)\s(.+)$/) ?? ["", "", fact];
-            return <li key={fact}>{value ? <strong>{value}</strong> : <GraduationCap aria-hidden="true" />} {name}</li>;
-          })}
-        </ul>
+        <Facts facts={d.stage1.facts} />
       </div>
       <ol className="presentation-route">
         {d.skills.groups.map((group, i) => <li key={group.title}>
@@ -221,21 +231,39 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
     </Frame>,
 
     <Frame key="s2" k={d.stage2.kicker}>
-      <h2 className="presentation-engineering-title">{d.stage2.title}</h2>
-      <p className="presentation-engineering-lead">{d.stage2.lead}</p>
-      <div className="presentation-engineering-years">
-        {d.stage2.years.map((year, i) => <section key={year.year} className="presentation-engineering-year">
-          <div className="presentation-engineering-year-head">
-            <h3>{year.year}</h3><ArrowRight aria-hidden="true" />
-          </div>
-          {[d.topics2.groups[i], d.topics2.groups[[4, 3, 5][i] ?? 5], year.disciplines].map((group, j) => {
+      <div className="presentation-layers-head">
+        <StageTitle title={d.stage2.title} />
+        <Facts facts={d.stage2.facts} />
+      </div>
+      <div className="presentation-route-head">
+        <p className="presentation-rollout-label">{d.stage2.label}</p>
+        <p>{d.stage2.lead}</p>
+      </div>
+      <div className="presentation-layers">
+        <div>
+          <LayerArt step={0} />
+          <p className="presentation-layers-stop">{d.stage2.from}</p>
+          {[...d.stage2.rows, d.stage2.years[0]?.disciplines.title].map((row, i) => {
+            const Icon = [Layers, RouteIcon, GraduationCap][i] ?? Layers;
+            return <p key={row} className="presentation-layers-row" aria-hidden="true"><span><Icon /></span>{row}</p>;
+          })}
+        </div>
+        {d.stage2.years.map((year, i) => <section key={year.year}>
+          <LayerArt step={i + 1} />
+          <h3 className="presentation-layers-stop">{year.year}</h3>
+          {i === d.stage2.years.length - 1 && <p className="presentation-layers-end"><Flag aria-hidden="true" />{d.stage2.to}</p>}
+          {[d.topics2.groups[i], d.topics2.groups[[4, 3, 5][i] ?? 5]].map((group, j) => {
             if (!group) return null;
-            const Icon = [Code2, BrainCircuit, ShieldCheck, FlaskConical, Megaphone, Rocket, GraduationCap, GraduationCap, GraduationCap][i + j * 3] ?? Layers;
-            return <div key={group.title} className="presentation-engineering-topic">
-              <h4><Icon aria-hidden="true" />{group.title}</h4>
-              <ul>{group.items.map(item => <li key={item}>{item}</li>)}</ul>
+            const Icon = [Code2, BrainCircuit, ShieldCheck, FlaskConical, Megaphone, Rocket][i + j * 3] ?? Layers;
+            return <div key={group.title} className="presentation-layers-topic">
+              <h4><span><Icon aria-hidden="true" /></span><span className="sr-only">{d.stage2.rows[j]}: </span>{group.title}</h4>
+              <ul>{group.items.map(item => <li key={item}>{tidy(item)}</li>)}</ul>
             </div>;
           })}
+          <div className="presentation-layers-topic">
+            <h4 className="sr-only">{year.disciplines.title}</h4>
+            <ul>{year.disciplines.items.map(item => <li key={item}>{tidy(item)}</li>)}</ul>
+          </div>
         </section>)}
       </div>
     </Frame>,

@@ -20,7 +20,9 @@ export type TwoCoursesDeck = {
   topics2: { kicker: string; title: string; groups: { title: string; items: string[] }[] };
   skills: { kicker: string; title: string; items: string[]; groups: { title: string; items: string[] }[] };
   selection: { kicker: string; title: string; lead: string; steps: string[] };
-  stage2: { kicker: string; title: string; lead: string; years: { year: string; text: string; focus: string; disciplines: { title: string; items: string[] } }[] };
+  // On slide 4 the rows are the engineering modules and the year's own line; the third row takes
+  // its name from the years' disciplines.
+  stage2: { kicker: string; title: string; lead: string; label: string; facts: string[]; from: string; to: string; rows: [string, string]; years: { year: string; text: string; focus: string; disciplines: { title: string; items: string[] } }[] };
   path: { kicker: string; title: string; steps: { label: string; text: string; note?: string }[] };
   certificate: { kicker: string; label: string; title: string; course: string; awarded: string; topicsTitle: string; note: string };
   end: { kicker: string; title: string; lead: string; primary: string; secondary: string };
@@ -132,7 +134,7 @@ const ru: TwoCoursesDeck = {
       },
       { title: "Маркетинг", items: ["Аудитория и позиционирование", "Каналы продвижения", "Аналитика и рост продукта"] },
       { title: "Наука", items: ["Гипотезы и эксперименты", "Научная статья и публикация", "Гранты и исследовательский проект"] },
-      { title: "Стартап", items: ["Бизнес-модель и рынок", "Акселераторы и инвестиции", "Питч и запуск стартапа"] }
+      { title: "Стартап", items: ["Бизнес-модель и рынок", "Командообразование и роли", "Акселераторы и инвестиции", "Питч и запуск стартапа"] }
     ]
   },
   skills: {
@@ -164,7 +166,12 @@ const ru: TwoCoursesDeck = {
   stage2: {
     kicker: "Этап II",
     title: "Proto AI Engineering: от прототипа до продакшена",
-    lead: "Каждый год — три ряда: модули инженерии, одна из линий (маркетинг, наука или стартап) и вузовские дисциплины. 30 недель в двух семестрах: всё наслаивается на ваш прототип — не только теория, а живое применение знаний в своём продукте.",
+    lead: "Не только теория, а живое применение знаний в своём продукте",
+    label: "Всё наслаивается на ваш прототип",
+    facts: ["30 недель в двух семестрах"],
+    from: "Прототип",
+    to: "Продакшен",
+    rows: ["Модули инженерии", "Линия года"],
     years: [
       { year: "1 год", text: "Python, инженерная практика, математика для ИИ и данные", focus: "Маркетинг: аудитория и позиционирование", disciplines: { title: "Вузовские дисциплины", items: ["Алгебра", "Физика", "Теория вероятностей", "Маркетинг"] } },
       { year: "2 год", text: "Машинное обучение, нейросети и LLM, приложения на LLM", focus: "Наука: эксперименты, статьи и гранты", disciplines: { title: "Вузовские дисциплины", items: ["Английский язык", "Философия", "Психология", "Педагогика"] } },
@@ -305,7 +312,7 @@ const kk: TwoCoursesDeck = {
       },
       { title: "Маркетинг", items: ["Аудитория және позициялау", "Ілгерілету арналары", "Аналитика және өнімнің өсуі"] },
       { title: "Ғылым", items: ["Гипотезалар мен эксперименттер", "Ғылыми мақала және жарияланым", "Гранттар және зерттеу жобасы"] },
-      { title: "Стартап", items: ["Бизнес-модель және нарық", "Акселераторлар, инвестициялар", "Питч және стартапты іске қосу"] }
+      { title: "Стартап", items: ["Бизнес-модель және нарық", "Команда құру және рөлдер", "Акселераторлар, инвестициялар", "Питч және стартапты іске қосу"] }
     ]
   },
   skills: {
@@ -337,7 +344,12 @@ const kk: TwoCoursesDeck = {
   stage2: {
     kicker: "II кезең",
     title: "Proto AI Engineering: прототиптен продакшенге дейін",
-    lead: "Әр жыл — үш қатар: инженерия модульдері, бір бағыт (маркетинг, ғылым немесе стартап) және университет пәндері. Екі семестрде 30 апта: бәрі сіздің прототипіңізге кірігеді — тек теория емес, білімді өз өніміңізде нақты қолдану.",
+    lead: "Тек теория емес, білімді өз өніміңізде нақты қолдану",
+    label: "Бәрі сіздің прототипіңізге кірігеді",
+    facts: ["30 апта, екі семестр"],
+    from: "Прототип",
+    to: "Продакшен",
+    rows: ["Инженерия модульдері", "Жыл бағыты"],
     years: [
       { year: "1 жыл", text: "Python, инженерлік тәжірибе, ЖИ үшін математика және деректер", focus: "Маркетинг: аудитория және позициялау", disciplines: { title: "Университет пәндері", items: ["Алгебра", "Физика", "Ықтималдық теориясы", "Маркетинг"] } },
       { year: "2 жыл", text: "Машиналық оқыту, нейрожелілер мен LLM, LLM қосымшалары", focus: "Ғылым: эксперименттер, мақалалар, гранттар", disciplines: { title: "Университет пәндері", items: ["Ағылшын тілі", "Философия", "Психология", "Педагогика"] } },
@@ -478,7 +490,7 @@ const en: TwoCoursesDeck = {
       },
       { title: "Marketing", items: ["Audience and positioning", "Promotion channels", "Analytics and product growth"] },
       { title: "Science", items: ["Hypotheses and experiments", "Research paper and publication", "Grants and research projects"] },
-      { title: "Startup", items: ["Business model and market", "Accelerators and investment", "Pitch and startup launch"] }
+      { title: "Startup", items: ["Business model and market", "Team building and roles", "Accelerators and investment", "Pitch and startup launch"] }
     ]
   },
   skills: {
@@ -510,7 +522,12 @@ const en: TwoCoursesDeck = {
   stage2: {
     kicker: "Stage II",
     title: "Proto AI Engineering: from prototype to production",
-    lead: "Each year has three rows: engineering modules, one track (marketing, science or startup) and university subjects. 30 weeks in two semesters: everything builds onto your prototype — not just theory, but hands-on use of knowledge in your own product.",
+    lead: "Not just theory, but hands-on use of knowledge in your own product",
+    label: "Everything builds onto your prototype",
+    facts: ["30 weeks in two semesters"],
+    from: "Prototype",
+    to: "Production",
+    rows: ["Engineering modules", "Track of the year"],
     years: [
       { year: "Year 1", text: "Python, engineering practice, maths for AI and data", focus: "Marketing: audience and positioning", disciplines: { title: "University subjects", items: ["Algebra", "Physics", "Probability theory", "Marketing"] } },
       { year: "Year 2", text: "Machine learning, neural networks and LLMs, LLM applications", focus: "Science: experiments, papers and grants", disciplines: { title: "University subjects", items: ["English", "Philosophy", "Psychology", "Pedagogy"] } },
@@ -651,7 +668,7 @@ const uz: TwoCoursesDeck = {
       },
       { title: "Marketing", items: ["Auditoriya va pozitsiyalash", "Targʻibot kanallari", "Tahlil va mahsulot oʻsishi"] },
       { title: "Ilm-fan", items: ["Gipotezalar va tajribalar", "Ilmiy maqola va nashr", "Grantlar va tadqiqot loyihasi"] },
-      { title: "Startap", items: ["Biznes-model va bozor", "Akseleratorlar va investitsiyalar", "Pitch va startapni ishga tushirish"] }
+      { title: "Startap", items: ["Biznes-model va bozor", "Jamoa tuzish va rollar", "Akseleratorlar va investitsiyalar", "Pitch va startapni ishga tushirish"] }
     ]
   },
   skills: {
@@ -683,7 +700,12 @@ const uz: TwoCoursesDeck = {
   stage2: {
     kicker: "II bosqich",
     title: "Proto AI Engineering: prototipdan ishlab chiqarishgacha",
-    lead: "Har yil — uch qator: muhandislik modullari, bitta yoʻnalish (marketing, ilm-fan yoki startap) va universitet fanlari. Ikki semestrda 30 hafta: barchasi sizning prototipingizga qoʻshiladi — faqat nazariya emas, bilimni oʻz mahsulotingizda amalda qoʻllash.",
+    lead: "Faqat nazariya emas, bilimni oʻz mahsulotingizda amalda qoʻllash",
+    label: "Barchasi sizning prototipingizga qoʻshiladi",
+    facts: ["30 hafta, ikki semestr"],
+    from: "Prototip",
+    to: "Ishlab chiqarish",
+    rows: ["Muhandislik modullari", "Yil yoʻnalishi"],
     years: [
       { year: "1-yil", text: "Python, muhandislik amaliyoti, SI uchun matematika va maʼlumotlar", focus: "Marketing: auditoriya va pozitsiyalash", disciplines: { title: "Universitet fanlari", items: ["Algebra", "Fizika", "Ehtimollik nazariyasi", "Marketing"] } },
       { year: "2-yil", text: "Mashinali oʻqitish, neyron tarmoqlar va LLM, LLM ilovalari", focus: "Ilm-fan: tajribalar, maqolalar va grantlar", disciplines: { title: "Universitet fanlari", items: ["Ingliz tili", "Falsafa", "Psixologiya", "Pedagogika"] } },
@@ -824,7 +846,7 @@ const ky: TwoCoursesDeck = {
       },
       { title: "Маркетинг", items: ["Аудитория жана позициялоо", "Илгерилетүү каналдары", "Аналитика жана продукттун өсүшү"] },
       { title: "Илим", items: ["Гипотезалар жана эксперименттер", "Илимий макала жана жарыялоо", "Гранттар жана изилдөө долбоору"] },
-      { title: "Стартап", items: ["Бизнес-модель жана рынок", "Акселераторлор, инвестициялар", "Питч жана стартапты баштоо"] }
+      { title: "Стартап", items: ["Бизнес-модель жана рынок", "Команда түзүү жана ролдор", "Акселераторлор, инвестициялар", "Питч жана стартапты баштоо"] }
     ]
   },
   skills: {
@@ -856,7 +878,12 @@ const ky: TwoCoursesDeck = {
   stage2: {
     kicker: "II баскыч",
     title: "Proto AI Engineering: прототиптен продакшенге чейин",
-    lead: "Ар жыл — үч катар: инженерия модулдары, бир багыт (маркетинг, илим же стартап) жана университет дисциплиналары. Эки семестрде 30 жума: баары сиздин прототибиңизге кошулат — теория гана эмес, билимди өз продуктусунда иш жүзүндө колдонуу.",
+    lead: "Теория гана эмес, билимди өз продуктуңузда иш жүзүндө колдонуу",
+    label: "Баары сиздин прототибиңизге кошулат",
+    facts: ["30 жума, эки семестр"],
+    from: "Прототип",
+    to: "Продакшен",
+    rows: ["Инженерия модулдары", "Жыл багыты"],
     years: [
       { year: "1-жыл", text: "Python, инженердик практика, ЖИ үчүн математика жана маалыматтар", focus: "Маркетинг: аудитория жана позициялоо", disciplines: { title: "Университет дисциплиналары", items: ["Алгебра", "Физика", "Ыктымалдуулук теориясы", "Маркетинг"] } },
       { year: "2-жыл", text: "Машиналык окутуу, нейрон тармактар жана LLM, LLM колдонмолору", focus: "Илим: эксперименттер, макалалар, гранттар", disciplines: { title: "Университет дисциплиналары", items: ["Англис тили", "Философия", "Психология", "Педагогика"] } },
@@ -955,7 +982,7 @@ const fr: TwoCoursesDeck = {
       { title: "Fiabilité", items: ["Évaluation de la qualité des modèles", "API, tests et sécurité", "Supervision et production"] },
       { title: "Marketing", items: ["Public cible et positionnement", "Canaux de promotion", "Analytique et croissance du produit"] },
       { title: "Science", items: ["Hypothèses et expériences", "Article de recherche et publication", "Subventions et projets de recherche"] },
-      { title: "Start-up", items: ["Modèle économique et marché", "Accélérateurs et investissement", "Pitch et lancement de la start-up"] },
+      { title: "Start-up", items: ["Modèle économique et marché", "Constitution de l’équipe et rôles", "Accélérateurs et investissement", "Pitch et lancement de la start-up"] },
     ],
   },
   skills: {
@@ -987,7 +1014,12 @@ const fr: TwoCoursesDeck = {
   stage2: {
     kicker: "Étape II",
     title: "Proto AI Engineering : du prototype à la production",
-    lead: "Chaque année comporte trois volets : les modules d’ingénierie, un parcours (marketing, science ou start-up) et les matières universitaires. 30 semaines sur deux semestres : tout s’ajoute à votre prototype — pas seulement de la théorie, mais l’application concrète des savoirs dans votre propre produit.",
+    lead: "Pas seulement de la théorie, mais des savoirs appliqués à votre propre produit",
+    label: "Tout s’ajoute à votre prototype",
+    facts: ["30 semaines sur deux semestres"],
+    from: "Prototype",
+    to: "Production",
+    rows: ["Modules d’ingénierie", "Parcours de l’année"],
     years: [
       { year: "1re année", text: "Python, pratique de l’ingénierie, maths pour l’IA et données", focus: "Marketing : public cible et positionnement", disciplines: { title: "Matières universitaires", items: ["Algèbre", "Physique", "Théorie des probabilités", "Marketing"] } },
       { year: "2e année", text: "Apprentissage automatique, réseaux de neurones et LLM, applications de LLM", focus: "Science : expériences, articles et subventions", disciplines: { title: "Matières universitaires", items: ["Anglais", "Philosophie", "Psychologie", "Pédagogie"] } },
@@ -1086,7 +1118,7 @@ const it: TwoCoursesDeck = {
       { title: "Affidabilità", items: ["Valutazione della qualità dei modelli", "API, test e sicurezza", "Monitoraggio e produzione"] },
       { title: "Marketing", items: ["Pubblico e posizionamento", "Canali di promozione", "Analisi dei dati e crescita del prodotto"] },
       { title: "Scienza", items: ["Ipotesi ed esperimenti", "Articolo scientifico e pubblicazione", "Finanziamenti e progetti di ricerca"] },
-      { title: "Startup", items: ["Modello di business e mercato", "Acceleratori e investimenti", "Pitch e lancio della startup"] },
+      { title: "Startup", items: ["Modello di business e mercato", "Costruzione del team e ruoli", "Acceleratori e investimenti", "Pitch e lancio della startup"] },
     ],
   },
   skills: {
@@ -1118,7 +1150,12 @@ const it: TwoCoursesDeck = {
   stage2: {
     kicker: "Fase II",
     title: "Proto AI Engineering: dal prototipo alla produzione",
-    lead: "Ogni anno ha tre filoni: moduli di ingegneria, un percorso (marketing, scienza o startup) e materie universitarie. 30 settimane in due semestri: tutto si costruisce sul tuo prototipo — non solo teoria, ma uso pratico delle conoscenze nel tuo prodotto.",
+    lead: "Non solo teoria, ma uso pratico delle conoscenze nel tuo prodotto",
+    label: "Tutto si costruisce sul tuo prototipo",
+    facts: ["30 settimane in due semestri"],
+    from: "Prototipo",
+    to: "Produzione",
+    rows: ["Moduli di ingegneria", "Percorso dell’anno"],
     years: [
       { year: "1° anno", text: "Python, pratica ingegneristica, matematica per l’IA e dati", focus: "Marketing: pubblico e posizionamento", disciplines: { title: "Materie universitarie", items: ["Algebra", "Fisica", "Teoria della probabilità", "Marketing"] } },
       { year: "2° anno", text: "Machine learning, reti neurali e LLM, applicazioni con LLM", focus: "Scienza: esperimenti, articoli e finanziamenti", disciplines: { title: "Materie universitarie", items: ["Inglese", "Filosofia", "Psicologia", "Pedagogia"] } },

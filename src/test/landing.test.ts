@@ -162,6 +162,21 @@ describe("Landing page copy", () => {
     expect(stage1.points).toHaveLength(4);
   });
 
+  it.each(locales)("%s: slide 4 has its figure, three named rows and a title in two parts", (locale) => {
+    const { stage2 } = twoCoursesDeck[locale];
+    expect(stage2.title.split(/\s?:\s/)).toHaveLength(2);
+    expect(stage2.facts.map(digits)).toEqual([["30"]]);
+    expect(new Set([...stage2.rows, stage2.years[0]?.disciplines.title]).size).toBe(3);
+  });
+
+  it.each(locales)("%s: stage II builds the team in the startup line", (locale) => {
+    const groups = twoCoursesDeck[locale].topics2.groups;
+    expect(groups.map(group => group.items.length)).toEqual([3, 3, 3, 3, 3, 4]);
+    const team = groups[5]?.items[1];
+    if (locale === "ru") expect(team).toBe("Командообразование и роли");
+    else expect(team).not.toBe(twoCoursesDeck.ru.topics2.groups[5]?.items[1]);
+  });
+
   it("names science, startup and Astana Hub as where the product lands", () => {
     const note = twoCoursesDeck.ru.path.steps[3]?.note ?? "";
     expect(note).toBe("Наука · стартап · Астана Хаб");

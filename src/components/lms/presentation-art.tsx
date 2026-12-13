@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
-// Drawings for the six topics of stage I on slide 3 of /presentation. They carry no words, so
-// all languages share them. Colours come from the .art-* classes in src/styles.css.
+// Drawings for slides 3 and 4 of /presentation. They carry no words, so all languages share
+// them. Colours come from the .art-* classes in src/styles.css.
+
+// Slide 3: the six topics of stage I.
 const scenes: ReactNode[] = [
   // An interview: one asks, the other tells.
   <>
@@ -50,8 +52,8 @@ const scenes: ReactNode[] = [
     <path className="art-line" d="M51 33l7-6 5 4 9-7" />
     <path className="art-line art-pale" d="M48 46h28M48 53h16" />
     <rect className="art-on" x="47" y="61" width="30" height="10" rx="5" />
-    <path className="art-on art-cut" d="M98 24l19 6.5V45c0 11.6-8 19.6-19 23-11-3.4-19-11.4-19-23V30.500z" />
-    <path className="art-line art-white art-bold" d="M89.500 46l6.200 6.200L107 40" />
+    <path className="art-on art-cut" d="M98 24l19 6.5V45c0 11.6-8 19.6-19 23-11-3.4-19-11.4-19-23V30.5z" />
+    <path className="art-line art-white art-bold" d="M89.5 46l6.2 6.2L107 40" />
   </>,
   // Servers, and the release going up to the cloud.
   <>
@@ -63,21 +65,93 @@ const scenes: ReactNode[] = [
     <circle className="art-on" cx="23" cy="60" r="2.8" />
     <path className="art-line art-pale" d="M33 20h20M33 40h26M33 60h16" />
     <path className="art-line art-dashed" d="M76 40h9" />
-    <path className="art-on" d="M95 57a13 13 0 0 1-.6-26A18 18 0 0 1 128 34.500 11.300 11.300 0 0 1 125.500 57z" />
-    <path className="art-line art-white art-bold" d="M110 51V36.500M102.800 43.500l7.200-7.200 7.200 7.200" />
+    <path className="art-on" d="M95 57a13 13 0 0 1-.6-26A18 18 0 0 1 128 34.5 11.3 11.3 0 0 1 125.5 57z" />
+    <path className="art-line art-white art-bold" d="M110 51V36.5M102.8 43.5l7.2-7.2 7.2 7.2" />
   </>,
   // The pitch, and the cup for it.
   <>
     <path className="art-line art-on-line art-bold" d="M16 11h76M54 53v7M42 71l12-11 12 11" />
     <path className="art-fill-white" d="M22 12h64v36a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4z" />
-    <path className="art-line art-bold" d="M31 43l12-9 10 5 21-18M64.500 20.500H74.500V30.500" />
+    <path className="art-line art-bold" d="M31 43l12-9 10 5 21-18M64.5 20.5H74.5V30.5" />
     <path className="art-on" d="M101 28h24v13a12 12 0 0 1-24 0z" />
-    <path className="art-line art-on-line" d="M101 31.500h-6c0 8 2.500 12 8 12M125 31.500h6c0 8-2.500 12-8 12M113 53v9" />
+    <path className="art-line art-on-line" d="M101 31.5h-6c0 8 2.5 12 8 12M125 31.5h6c0 8-2.5 12-8 12M113 53v9" />
     <path className="art-line art-on-line art-bold" d="M104 67h18" />
-    <path className="art-line" d="M108 39l3.500 3.500 6.500-7" />
+    <path className="art-line" d="M108 39l3.5 3.5 6.5-7" />
   </>,
 ];
 
 export function StageArt({ index }: { index: number }) {
   return <svg className="presentation-art" viewBox="0 0 140 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true">{scenes[index]}</svg>;
+}
+
+// Slide 4: the prototype from stage I, and the layers that each year of stage II adds under it.
+const GROUND = 59;
+const PITCH = 8.5;
+
+// One layer, seen from above at an angle; y is the middle of its top face.
+function Layer({ y, fresh }: { y: number; fresh: boolean }) {
+  return <>
+    <path className={fresh ? "art-side" : "art-mid-side"} d={`M43 ${y}l34 9.5 34-9.5v5.5l-34 9.5-34-9.5z`} />
+    <path className={fresh ? "art-on" : "art-mid"} d={`M43 ${y}l34-9.5 34 9.5-34 9.5z`} />
+  </>;
+}
+
+// Its foot stands at (77, y).
+function Prototype({ y }: { y: number }) {
+  return <g transform={`translate(66 ${y - 34})`}>
+    <rect className="art-paper" width="22" height="35" rx="4" />
+    <path className="art-line art-pale" d="M9 4.5h4" />
+    <path className="art-line" d="M5 15.5l4-4 3 2.5 5-5" />
+    <path className="art-line art-pale" d="M5.5 21h11" />
+    <rect className="art-blue" x="4.5" y="25.5" width="13" height="5" rx="2.5" />
+  </g>;
+}
+
+const years: ReactNode[] = [
+  // The foundations: code and data.
+  <>
+    <rect className="art-paper" x="104" y="13" width="66" height="52" rx="5" />
+    <path className="art-line" d="M104 25h66" />
+    <path className="art-line art-pale" d="M111.5 19v.1M118 19v.1M124.5 19v.1" />
+    <path className="art-line art-bold" d="M124 36l-9.5 9 9.5 9M150 36l9.5 9-9.5 9M141 33.5l-8 23" />
+    <path className="art-on" d="M184 23v36c0 4 8 7 18 7s18-3 18-7V23z" />
+    <ellipse className="art-mid" cx="202" cy="23" rx="18" ry="7" />
+    <path className="art-line art-white" d="M184 36c0 4 8 7 18 7s18-3 18-7M184 48.5c0 4 8 7 18 7s18-3 18-7" />
+  </>,
+  // The models: a neural network that answers.
+  <>
+    <path className="art-line art-pale art-thin" d="M110 20l28-8M110 20l28 9M110 20l28 26M110 38l28-26M110 38l28-9M110 38l28 8M110 38l28 25M110 56l28-27M110 56l28-10M110 56l28 7M138 12l28 16M138 12l28 36M138 29l28-1M138 29l28 19M138 46l28-18M138 46l28 2M138 63l28-35M138 63l28-15" />
+    {[20, 38, 56].map(y => <circle key={y} className="art-mid" cx="110" cy={y} r="5" />)}
+    {[12, 29, 46, 63].map(y => <circle key={y} className="art-on" cx="138" cy={y} r="5" />)}
+    {[28, 48].map(y => <circle key={y} className="art-on" cx="166" cy={y} r="6" />)}
+    <path className="art-on" d="M190 9h30a7 7 0 0 1 7 7v17a7 7 0 0 1-7 7h-21l-9 8v-8a7 7 0 0 1-7-7V16a7 7 0 0 1 7-7z" />
+    <path className="art-fill-white" d="M205 14.5c1.5 6.5 3.5 8.5 10 10-6.5 1.5-8.5 3.5-10 10-1.5-6.5-3.5-8.5-10-10 6.5-1.5 8.5-3.5 10-10z" />
+    <rect className="art-paper" x="201" y="50" width="27" height="15" rx="5" />
+    <path className="art-line art-pale" d="M208 57.5h13" />
+  </>,
+  // Production: the product is watched, protected and launched.
+  <>
+    <rect className="art-fill-white" x="103" y="11" width="66" height="44" rx="5" />
+    <path className="art-line" d="M111 35h10l6-12 9 21 7-13 4 4h14" />
+    <path className="art-line art-on-line art-bold" d="M136 57v8M122 66.5h28" />
+    <path className="art-mid art-cut" d="M167 37l12 4v9.5c0 7.5-5 12.5-12 15-7-2.5-12-7.5-12-15V41z" />
+    <path className="art-line art-white" d="M161.5 51l4 4 7-8" />
+    <path className="art-mid" d="M198 38l-9 10v11l10-6zM220 38l9 10v11l-10-6z" />
+    <path className="art-on" d="M209 5c8 7.5 12 17 12 28.5V53h-24V33.5C197 22 201 12.5 209 5z" />
+    <circle className="art-blue" cx="209" cy="29" r="5.5" />
+    <path className="art-line art-on-line art-bold" d="M209 59v10M201.5 59v5M216.5 59v5" />
+  </>,
+];
+
+// Step 0 is the prototype on its empty site, steps 1 to 3 are the years.
+export function LayerArt({ step }: { step: number }) {
+  if (step === 0) return <svg className="presentation-art" viewBox="15 0 124 75" aria-hidden="true">
+    <path className="art-line art-dashed" d="M43 48l34-9.5 34 9.5-34 9.5z" />
+    <Prototype y={49} />
+  </svg>;
+  return <svg className="presentation-art" viewBox="0 0 244 75" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    {Array.from({ length: step }, (_, i) => <Layer key={i} y={GROUND - i * PITCH} fresh={i === step - 1} />)}
+    <Prototype y={GROUND - (step - 1) * PITCH} />
+    <g transform="translate(14)">{years[step - 1]}</g>
+  </svg>;
 }
