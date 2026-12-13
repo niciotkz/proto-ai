@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// Drawings for slides 3 and 4 of /presentation. They carry no words, so all languages share
+// Drawings for slides 3, 4 and 5 of /presentation. They carry no words, so all languages share
 // them. Colours come from the .art-* classes in src/styles.css.
 
 // Slide 3: the six topics of stage I.
@@ -153,5 +153,73 @@ export function LayerArt({ step }: { step: number }) {
     {Array.from({ length: step }, (_, i) => <Layer key={i} y={GROUND - i * PITCH} fresh={i === step - 1} />)}
     <Prototype y={GROUND - (step - 1) * PITCH} />
     <g transform="translate(14)">{years[step - 1]}</g>
+  </svg>;
+}
+
+// Slide 5: the road climbs four steps, and the same prototype goes up with it. One unit is
+// 0.1cqw; these are the left edge and the top of each card in .presentation-climb.
+const STEPS = [{ x: 0, y: 240 }, { x: 220, y: 202 }, { x: 430, y: 164 }, { x: 700, y: 126 }];
+const road = `M0 241.5${STEPS.slice(1).map(({ x, y }) => `H${x + 1.5}V${y + 9.5}a8 8 0 0 1 8-8`).join("")}H904`;
+
+// The prototype with its foot at (x, y).
+function Standing({ x, y = 0, size = 1 }: { x: number; y?: number; size?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${size}) translate(-77 -1)`}><Prototype y={0} /></g>;
+}
+
+// What a year of stage II adds: code, models, reliability.
+const skills = [
+  <path className="art-line art-white" d="M-3.5-4.5L-8 0l4.5 4.5M3.5-4.5L8 0 3.5 4.5" />,
+  <path className="art-fill-white" d="M0-9c1.4 5.8 3.2 7.6 9 9-5.8 1.4-7.6 3.2-9 9-1.4-5.8-3.2-7.6-9-9 5.8-1.4 7.6-3.2 9-9z" />,
+  <path className="art-line art-white" d="M-5 .5l3.5 3.5L5-4" />,
+];
+
+// Each scene stands on its own step: x runs from the left edge of the card, y is 0 on the road.
+const climb: ReactNode[] = [
+  // Stage I: the ring around the photo, and the prototype made there.
+  <>
+    <circle className="art-line art-road" cx="90" cy="-72" r="70" />
+    <Standing x={178} size={1.35} />
+  </>,
+  // The selection: the best project on a podium.
+  <>
+    <g opacity=".5"><Standing x={70} y={-30} /><Standing x={154} y={-20} /></g>
+    <path className="art-mid" d="M50-30h40V0H50zM134-20h40V0h-40z" />
+    <path className="art-on" d="M90-44a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4V0H90z" />
+    <path className="art-fill-white" transform="translate(112 -22)" d="M0-10L2.5-3.4 9.5-3.1 4 1.3 5.9 8.1 0 4.2-5.9 8.1-4 1.3-9.5-3.1-2.5-3.4z" />
+    <Standing x={112} y={-48} size={1.35} />
+  </>,
+  // Stage II: one more layer and one more skill each year.
+  <>
+    {skills.map((skill, year) => <g key={year} transform={`translate(${48 + year * 82}) scale(1.15) translate(-77 -15)`}>
+      {Array.from({ length: year + 1 }, (_, i) => <Layer key={i} y={-i * PITCH} fresh={i === year} />)}
+      <Prototype y={-year * PITCH} />
+      <g transform={`translate(99 ${-year * PITCH - 33})`}>
+        <circle className="art-on art-cut" r="12" />
+        {skill}
+      </g>
+    </g>)}
+  </>,
+  // Production: the product is protected, has its users and takes off.
+  <>
+    <Standing x={30} size={1.7} />
+    <path className="art-on art-cut" d="M54-35l12 4v9.5c0 7.5-5 12.5-12 15-7-2.5-12-7.5-12-15V-31z" />
+    <path className="art-line art-white" d="M48.5-21l4 4 7-8" />
+    {[72, 93, 114].map((x, i) => <path key={x} className={i === 1 ? "art-on" : "art-mid"} transform={`translate(${x} -26) scale(2)`} d="M5 .3a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM.5 13c0-4.4 1.5-6.6 4.5-6.6s4.5 2.2 4.5 6.6z" />)}
+    <path className="art-faint" d="M138 0a12 12 0 0 1 14-12 16 16 0 0 1 28-5 14 14 0 0 1 19 8A8 8 0 0 1 203 0z" />
+    <g transform="translate(171 -7) scale(1.5) translate(-209 -69)">
+      <path className="art-mid" d="M198 38l-9 10v11l10-6zM220 38l9 10v11l-10-6z" />
+      <path className="art-on" d="M209 5c8 7.5 12 17 12 28.5V53h-24V33.5C197 22 201 12.5 209 5z" />
+      <circle className="art-fill-white" cx="209" cy="29" r="5.5" />
+      <path className="art-line" d="M209 59v9M201.5 59v5M216.5 59v5" />
+    </g>
+  </>,
+];
+
+export function PathArt() {
+  return <svg className="presentation-climb-art" viewBox="0 0 904 440" aria-hidden="true">
+    <path className="art-line art-pale art-dashed" d="M186 186C200 130 250 96 304 108M352 100C382 62 430 64 461 100M674 72C682 48 700 42 718 58" />
+    <path className="art-line art-pale" d="M298.6 102l5.4 6-7.4 3M453.2 98l7.8 2-.8-8M710 57l8 1-1.9-7.8" />
+    {STEPS.map(({ x, y }, i) => <g key={x} transform={`translate(${x} ${y})`}>{climb[i]}</g>)}
+    <path className="art-line art-road" d={road} />
   </svg>;
 }

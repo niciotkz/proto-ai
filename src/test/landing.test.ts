@@ -177,15 +177,25 @@ describe("Landing page copy", () => {
     else expect(team).not.toBe(twoCoursesDeck.ru.topics2.groups[5]?.items[1]);
   });
 
+  it.each(locales)("%s: slide 5 sums up with the numbers of the slides before it", (locale) => {
+    const { path, why, stage1, stage2, topics2 } = twoCoursesDeck[locale];
+    expect(path.facts.map(digits)).toEqual([["2"], [String(why.years.length)]]);
+    expect(path.steps.map(step => step.out.length)).toEqual([2, 1, 3, 3]);
+    expect(path.steps[0]?.head).toBe(stage1.facts[1]);
+    expect(digits(path.steps[2]?.head ?? "")).toEqual([String(stage2.years.length)]);
+    const modules = topics2.groups.slice(0, 3).map(group => group.title).join(", ");
+    expect(path.steps[2]?.text?.toLowerCase()).toBe(modules.toLowerCase());
+    expect(path.steps[3]?.label).toBe(stage2.to);
+  });
+
   it("names science, startup and Astana Hub as where the product lands", () => {
-    const note = twoCoursesDeck.ru.path.steps[3]?.note ?? "";
-    expect(note).toBe("Наука · стартап · Астана Хаб");
+    expect(twoCoursesDeck.ru.path.steps[3]?.out).toEqual(["Наука", "Стартап", "Астана Хаб"]);
   });
 
   it.each(locales)("%s: the production step carries its own landing note", (locale) => {
-    const note = twoCoursesDeck[locale].path.steps[3]?.note ?? "";
+    const note = twoCoursesDeck[locale].path.steps[3]?.out.join(" · ") ?? "";
     expect(note.split("·")).toHaveLength(3);
     expect(note).toMatch(/Astana Hub|Астана Хаб/);
-    if (locale !== "ru") expect(note).not.toBe(twoCoursesDeck.ru.path.steps[3]?.note);
+    if (locale !== "ru") expect(note).not.toBe(twoCoursesDeck.ru.path.steps[3]?.out.join(" · "));
   });
 });

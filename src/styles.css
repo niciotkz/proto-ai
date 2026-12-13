@@ -518,7 +518,7 @@
 }
 /* Slide 2, the rollout as an infographic: what is done has a solid card, what comes next
    a dashed one, and the four years climb to production on the footer line. */
-.presentation-frame:has(.presentation-rollout, .presentation-route, .presentation-layers) > .presentation-kicker {
+.presentation-frame:has(.presentation-rollout, .presentation-route, .presentation-layers, .presentation-climb) > .presentation-kicker {
   margin-bottom: 1.1cqw;
 }
 .presentation-title-rollout {
@@ -722,7 +722,8 @@
 .presentation-rollout-list span,
 .presentation-outcomes span,
 .presentation-layers-row span,
-.presentation-layers-topic h4 span:has(svg) {
+.presentation-layers-topic h4 span:has(svg),
+.presentation-climb-out span {
   --size: 3cqw;
   flex: none;
   width: var(--size);
@@ -737,7 +738,8 @@
 .presentation-rollout-list svg,
 .presentation-outcomes svg,
 .presentation-layers-row svg,
-.presentation-layers-topic svg {
+.presentation-layers-topic svg,
+.presentation-climb-out svg {
   width: 55%;
   height: 55%;
 }
@@ -948,7 +950,8 @@
   text-wrap: pretty;
 }
 /* Parts of the drawings. On the last, solid tile the blue parts turn white. */
-.presentation-art {
+.presentation-art,
+.presentation-climb-art {
   --on: var(--deck-accent);
   --side: color-mix(in oklab, var(--deck-accent) 74%, var(--deck-ink));
 }
@@ -1009,6 +1012,9 @@ section:last-child > .presentation-art {
 }
 .art-bold {
   stroke-width: 3.2;
+}
+.art-road {
+  stroke-width: 3;
 }
 .art-dashed {
   stroke-dasharray: 3 4.5;
@@ -1569,223 +1575,199 @@ p.presentation-layers-stop {
   letter-spacing: 0;
   color: var(--deck-accent);
 }
-.presentation-path-journey {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
-}
-.presentation-path-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 21cqw;
-  align-items: center;
-  gap: 2cqw;
-  min-height: 14.5cqw;
-}
-.presentation-path-heading {
+/* Slide 5, the whole path as a climb: four cards, each higher than the last by --rise. PathArt draws
+   the road along their tops and what stands on it, so its numbers follow these columns and heights. */
+.presentation-climb {
+  --base: 20cqw;
+  --rise: 3.8cqw;
   position: relative;
-  z-index: 1;
+  margin-block: auto 0.9cqw;
 }
-.presentation-path-title {
-  max-width: 59cqw;
-  font-size: 3.75cqw;
+.presentation-title + .presentation-stage-facts {
+  margin-top: 0.9cqw;
 }
-.presentation-path-signature {
-  display: flex;
-  align-items: center;
-  gap: 0.8cqw;
-  margin-top: 1.25cqw;
-  color: var(--deck-muted);
-  font-family: var(--font-mono);
-  font-size: 0.9cqw;
-  font-weight: 600;
-}
-.presentation-path-signature span:first-child,
-.presentation-path-signature svg {
-  color: var(--deck-accent);
-}
-.presentation-path-signature svg {
-  width: 1.2cqw;
-  height: 1.2cqw;
-}
-.presentation-path-visual {
-  position: relative;
-  align-self: stretch;
-  min-height: 13.5cqw;
-}
-.presentation-path-robot {
+/* The photo shows through the ring of the drawing. */
+.presentation-climb > img {
   position: absolute;
-  right: 0;
-  bottom: -6cqw;
-  width: 17.5cqw;
-  height: 21.3cqw;
-  padding: 1.15cqw;
-  object-fit: contain;
-  object-position: center;
-  border: 1px solid var(--deck-line);
-  border-radius: 1.1cqw;
-  background: var(--deck-card);
-  box-shadow: 0 1.2cqw 2.6cqw color-mix(in oklab, var(--deck-ink) 10%, transparent);
+  left: 0.83cqw;
+  bottom: 15.06cqw;
+  width: 16.1cqw;
+  max-width: none;
+  clip-path: circle(7cqw at 8.17cqw 9.33cqw);
 }
-.presentation-path-track {
-  display: grid;
-  grid-template-columns: 1fr 0.9fr 1.35fr 1.1fr;
-  gap: 1.2cqw;
-  margin-top: auto;
-  padding-top: 1.4cqw;
-}
-.presentation-path-card {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  min-height: 22cqw;
-  flex-direction: column;
-  padding: 1.5cqw;
-  border: 1px solid var(--deck-line);
-  border-radius: 0.85cqw;
-  background: var(--deck-card);
-}
-.presentation-path-card:not(:last-child)::after {
-  content: "→";
+.presentation-climb-art {
+  --tile: var(--deck-card);
   position: absolute;
-  z-index: 3;
-  top: 1.25cqw;
-  right: -1.85cqw;
+  left: 0;
+  bottom: 0;
+  width: 90.4cqw;
+  height: 44cqw;
+  pointer-events: none;
+}
+.presentation-climb > ol {
   display: grid;
-  width: 2.5cqw;
-  height: 2.5cqw;
-  place-items: center;
-  border: 1px solid var(--deck-line);
-  border-radius: 50%;
-  background: var(--deck-card);
-  color: var(--deck-accent);
-  font-size: 1.35cqw;
-  line-height: 1;
+  grid-template-columns: 21cqw 20cqw 26cqw 20.4cqw;
+  align-items: end;
+  column-gap: 1cqw;
 }
-.presentation-path-card-head {
+.presentation-climb > ol > li {
+  --tint: 7%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1cqw;
-  border-bottom: 1px solid var(--deck-line);
-  color: var(--deck-accent);
-}
-.presentation-path-card-head > span {
-  font-family: var(--font-mono);
-  font-size: 0.95cqw;
-  font-weight: 700;
-}
-.presentation-path-card-head svg {
-  width: 1.65cqw;
-  height: 1.65cqw;
-}
-.presentation-path-card-copy {
-  padding-top: 1.25cqw;
-}
-.presentation-path-card-copy h3 {
-  font-family: var(--font-display);
-  font-size: 1.8cqw;
-  font-weight: 750;
-  line-height: 1.15;
-}
-.presentation-path-card-copy p {
-  min-height: 3.2cqw;
-  margin-top: 0.55cqw;
-  color: var(--deck-muted);
-  font-size: 1.15cqw;
-  line-height: 1.35;
-}
-.presentation-path-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55cqw;
-  margin-top: auto;
-  padding-top: 1.2cqw;
-}
-.presentation-path-tools-four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.presentation-path-tool {
-  display: flex;
-  min-width: 0;
-  min-height: 5.6cqw;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  height: var(--base);
+  padding: 1.2cqw 1.3cqw 1.1cqw;
+  border-radius: 0 0 0.8cqw 0.8cqw;
+  background: color-mix(in oklab, var(--deck-accent) var(--tint), var(--deck-card));
+}
+.presentation-climb > ol > li:nth-child(2) {
+  --tint: 12%;
+  height: calc(var(--base) + var(--rise));
+}
+.presentation-climb > ol > li:nth-child(3) {
+  --tint: 19%;
+  height: calc(var(--base) + 2 * var(--rise));
+}
+.presentation-climb > ol > li:nth-child(4) {
+  --tint: 100%;
+  height: calc(var(--base) + 3 * var(--rise));
+  color: var(--deck-accent-ink);
+}
+.presentation-climb > ol > li:not(:first-child) {
+  border-top-left-radius: 0.95cqw;
+}
+.presentation-climb h3 {
+  display: flex;
+  align-items: baseline;
   gap: 0.5cqw;
-  padding: 0.6cqw 0.3cqw;
-  border: 1px solid var(--deck-line);
-  border-radius: 0.55cqw;
-  background: var(--presentation-soft);
-  color: var(--deck-ink);
-  font-size: 0.9cqw;
-  font-weight: 650;
-  line-height: 1.1;
-  text-align: center;
-  white-space: nowrap;
-}
-.presentation-path-tool img {
-  width: 3.1cqw;
-  height: 3.1cqw;
-  object-fit: contain;
-}
-.presentation-path-note {
-  margin-top: 0.85cqw;
-  padding-top: 0.85cqw;
-  border-top: 1px solid var(--deck-line);
-  color: var(--deck-muted);
-  font-size: 1.45cqw;
-  font-weight: 650;
-  line-height: 1.25;
-  text-align: center;
-}
-.presentation-path-selection {
-  background: var(--presentation-mint);
-}.presentation-path-selection-seal {
-  display: flex;
-  align-items: center;
-  gap: 0.75cqw;
-  margin-top: auto;
-  padding-top: 1.2cqw;
-}
-.presentation-path-selection-seal > span {
-  display: grid;
-  width: 3.4cqw;
-  height: 3.4cqw;
-  flex-shrink: 0;
-  place-items: center;
-  border: 1px solid color-mix(in oklab, var(--presentation-mint-ink) 25%, transparent);
-  border-radius: 50%;
-  color: var(--presentation-mint-ink);
-}
-.presentation-path-selection-seal > span svg {
-  width: 1.6cqw;
-  height: 1.6cqw;
-}
-.presentation-path-selection-seal p {
-  display: flex;
-  align-items: center;
-  gap: 0.35cqw;
-  color: var(--presentation-mint-ink);
-  font-size: 0.83cqw;
+  color: var(--deck-accent);
+  font-family: var(--font-display);
+  font-size: 1.4cqw;
   font-weight: 700;
   line-height: 1.2;
 }
-.presentation-path-selection-seal p svg {
-  width: 0.9cqw;
-  height: 0.9cqw;
-  flex-shrink: 0;
+.presentation-climb h3 span {
+  margin-left: auto;
+  font-size: 1.1cqw;
 }
-.presentation-path-final {
-  border-color: color-mix(in oklab, var(--deck-accent) 45%, var(--deck-line));
-  background: color-mix(in oklab, var(--deck-accent) 8%, var(--deck-card));
+.presentation-climb h3 svg {
+  align-self: center;
+  width: 1.5cqw;
+  height: 1.5cqw;
 }
-.presentation-path-final .presentation-path-card-head {
-  border-bottom-color: color-mix(in oklab, var(--deck-accent) 25%, var(--deck-line));
+.presentation-climb-head {
+  font-family: var(--font-display);
+  font-size: 1.6cqw;
+  font-weight: 700;
+  line-height: 3.4cqw;
 }
-.presentation-path-final .presentation-path-tool {
-  border-color: color-mix(in oklab, var(--deck-accent) 22%, var(--deck-line));
+.presentation-climb-head strong {
+  color: var(--deck-accent);
+  font-size: 3cqw;
+}
+.presentation-climb-text {
+  font-size: 1.2cqw;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.presentation-climb-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9cqw 0;
+  margin-top: 0.8cqw;
+  padding: 0.8cqw 0.3cqw;
+  border-radius: 0.8cqw;
   background: var(--deck-card);
+  color: var(--deck-ink);
+}
+.presentation-climb-tools li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4cqw;
+  font-size: 0.9cqw;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.presentation-climb-tools img {
+  width: 2.5cqw;
+  height: 2.5cqw;
+  object-fit: contain;
+}
+.presentation-climb > ol > li:first-child .presentation-climb-tools {
+  grid-template-columns: none;
+}
+.presentation-climb > ol > li:first-child .presentation-climb-tools li {
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.9cqw;
+  font-family: var(--font-display);
+  font-size: 1.5cqw;
+  font-weight: 700;
+}
+.presentation-climb > ol > li:last-child .presentation-climb-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.presentation-climb-checks {
+  counter-reset: check;
+  flex: 1;
+  display: grid;
+  align-content: space-evenly;
+  font-size: 1.15cqw;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.presentation-climb-checks li {
+  counter-increment: check;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+}
+.presentation-climb-checks li::before {
+  content: counter(check);
+  flex: none;
+  width: 2.1cqw;
+  height: 2.1cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--deck-accent);
+  color: var(--deck-accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.1cqw;
+  font-weight: 700;
+}
+.presentation-climb-out {
+  margin-top: auto;
+}
+.presentation-climb-out h4 {
+  font-size: 1.05cqw;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+.presentation-climb-out ul {
+  display: flex;
+  gap: 0.6cqw 0.8cqw;
+  margin-top: 0.4cqw;
+}
+.presentation-climb-out li {
+  display: flex;
+  align-items: center;
+  gap: 0.4cqw;
+  font-size: 1.15cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.presentation-climb-out li span {
+  --size: 2.2cqw;
+}
+.presentation-climb > ol > li:last-child .presentation-climb-out ul {
+  flex-direction: column;
+}
+.presentation-climb > ol > li:last-child :is(h3, strong) {
+  color: inherit;
 }
 .presentation-end {
   display: flex;

@@ -8,7 +8,6 @@ import {
   Expand,
   Layers,
   Rocket,
-  Sparkles,
   Code2,
   BrainCircuit,
   ShieldCheck,
@@ -28,12 +27,18 @@ import {
   Search,
   Flag,
   Route as RouteIcon,
+  Award,
+  Building2,
+  ChartLine,
+  FileText,
+  Smartphone,
+  Ticket,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Certificate } from "@/components/lms/certificate";
-import { LayerArt, StageArt } from "@/components/lms/presentation-art";
+import { LayerArt, PathArt, StageArt } from "@/components/lms/presentation-art";
 import { certificateKk } from "@/content/kk/certificate";
 import studentArtLid from "@/assets/presentation-students-robot-lid.asset.json";
 import engineeringArt from "@/assets/presentation-engineering-robot.asset.json";
@@ -80,7 +85,6 @@ export const Route = createFileRoute("/presentation")({
 
 // All slide dimensions use the existing 16:9 container coordinate system.
 const kicker = "presentation-kicker";
-const title = "presentation-title";
 const lead = "presentation-lead";
 
 function Frame({ children, k }: { children: ReactNode; k: string }) {
@@ -119,14 +123,44 @@ function StageTitle({ title: text }: { title: string }) {
   return <h2 className="presentation-title presentation-title-rollout">{name}<span className="sr-only">: </span><span className="presentation-stage-route">{road}</span></h2>;
 }
 
+// "36 hours": the number is set apart, so that it can be large.
+function counted(text: string) {
+  const [, value, name] = text.match(/^(\d+)\s(.+)$/) ?? ["", "", text];
+  return { value, name };
+}
+
 function Facts({ facts }: { facts: string[] }) {
   return <ul className="presentation-stage-facts">
     {facts.map(fact => {
-      const [, value, name] = fact.match(/^(\d+)\s(.+)$/) ?? ["", "", fact];
+      const { value, name } = counted(fact);
       return <li key={fact}>{value ? <strong>{value}</strong> : <GraduationCap aria-hidden="true" />} {name}</li>;
     })}
   </ul>;
 }
+
+// Slide 5, by step of the path. The selection has its checks in place of tools.
+const COURSES = ["Proto AI", "", "Proto AI Engineering", ""];
+const TOOLS: { name: string; logos: string[] }[][] = [
+  [{ name: "AI Agent", logos: [openAiLogo.url, anthropicLogo.url] }],
+  [],
+  [
+    { name: "Python", logos: [pythonLogo.url] },
+    { name: "FastAPI", logos: [fastApiLogo.url] },
+    { name: "PostgreSQL", logos: [postgresLogo.url] },
+    { name: "Docker", logos: [dockerLogo.url] },
+    { name: "scikit-learn", logos: [scikitLearnLogo] },
+    { name: "PyTorch", logos: [pytorchLogo] },
+    { name: "Hugging Face", logos: [huggingFaceLogo] },
+    { name: "Ollama", logos: [ollamaLogo] },
+  ],
+  [
+    { name: "Cloudflare", logos: [cloudflareLogo.url] },
+    { name: "GitHub", logos: [githubLogo.url] },
+    { name: "Vercel", logos: [vercelLogo] },
+    { name: "Sentry", logos: [sentryLogo] },
+  ],
+];
+const OUTCOMES = [[Smartphone, Award], [Ticket], [FileText, ChartLine, Board], [FlaskConical, Rocket, Building2]];
 
 function slides(d: TwoCoursesDeck): ReactNode[] {
   return [
@@ -269,57 +303,34 @@ function slides(d: TwoCoursesDeck): ReactNode[] {
     </Frame>,
 
     <Frame key="path" k={d.path.kicker}>
-      <div className="presentation-path-journey">
-        <div className="presentation-path-hero">
-          <div className="presentation-path-heading">
-            <h2 className={cn(title, "presentation-path-title")}>{d.path.title}</h2>
-            <div className="presentation-path-signature" aria-hidden="true">
-              <span>PROTO AI</span><ArrowRight /><span>PROTO AI ENGINEERING</span>
-            </div>
-          </div>
-          <div className="presentation-path-visual" aria-hidden="true">
-            <img className="presentation-path-robot" src={engineeringArt.url} alt="" />
-          </div>
-        </div>
-        <div className="presentation-path-track">
-          {d.path.steps.map((s, i) => {
-            const StepIcon = [Sparkles, Trophy, Code2, Rocket][i] ?? Layers;
-            const tools = [
-              [
-                { src: openAiLogo.url, name: "Codex" },
-                { src: anthropicLogo.url, name: "Claude Code" },
-              ],
-              [],
-              [
-                { src: pythonLogo.url, name: "Python" },
-                { src: fastApiLogo.url, name: "FastAPI" },
-                { src: postgresLogo.url, name: "PostgreSQL" },
-                { src: dockerLogo.url, name: "Docker" },
-                { src: pytorchLogo, name: "PyTorch" },
-                { src: scikitLearnLogo, name: "scikit-learn" },
-                { src: huggingFaceLogo, name: "Hugging Face" },
-                { src: ollamaLogo, name: "Ollama" },
-              ],
-              [
-                { src: cloudflareLogo.url, name: "Cloudflare" },
-                { src: githubLogo.url, name: "GitHub" },
-                { src: vercelLogo, name: "Vercel" },
-                { src: sentryLogo, name: "Sentry" },
-              ],
-            ][i] ?? [];
-            return <article key={s.label} className={cn("presentation-path-card", i === 1 && "presentation-path-selection", i === 3 && "presentation-path-final")}>
-              <div className="presentation-path-card-head"><span>0{i + 1}</span><StepIcon /></div>
-              <div className="presentation-path-card-copy">
-                <h3>{s.label}</h3>
-                <p>{s.text}</p>
+      <h2 className="presentation-title presentation-title-rollout">{d.path.title}</h2>
+      <Facts facts={d.path.facts} />
+      <div className="presentation-climb">
+        <img src={engineeringArt.url} alt="" />
+        <PathArt />
+        <ol>
+          {d.path.steps.map((step, i, all) => {
+            const last = i === all.length - 1;
+            const { value, name } = counted(step.head);
+            return <li key={step.label}>
+              <h3>{last && <Flag aria-hidden="true" />}{step.label}{COURSES[i] && <span>{COURSES[i]}</span>}</h3>
+              <p className="presentation-climb-head">{value && <strong>{value}</strong>} {name}</p>
+              {step.text && <p className="presentation-climb-text">{tidy(step.text)}</p>}
+              {i === 1
+                ? <ol className="presentation-climb-checks">{d.selection.steps.map(check => <li key={check}>{check}</li>)}</ol>
+                : <ul className="presentation-climb-tools">
+                  {TOOLS[i]?.map(tool => <li key={tool.name}>{tool.logos.map(logo => <img key={logo} src={logo} alt="" />)}<span>{tool.name}</span></li>)}
+                </ul>}
+              <div className="presentation-climb-out">
+                <h4>{last ? d.path.next : d.path.out}</h4>
+                <ul>{step.out.map((item, j) => {
+                  const Icon = OUTCOMES[i]?.[j] ?? Check;
+                  return <li key={item}><span><Icon aria-hidden="true" /></span>{item}</li>;
+                })}</ul>
               </div>
-              {i === 1 ? <div className="presentation-path-selection-seal"><span><Trophy /></span><p><Check />{d.selection.steps[2]}</p></div> : <div className={cn("presentation-path-tools", i === 2 && "presentation-path-tools-four")}>
-                {tools.map(tool => <span className="presentation-path-tool" key={tool.name}><img src={tool.src} alt="" /><span>{tool.name}</span></span>)}
-              </div>}
-              {s.note && <p className="presentation-path-note">{s.note}</p>}
-            </article>;
+            </li>;
           })}
-        </div>
+        </ol>
       </div>
     </Frame>,
 

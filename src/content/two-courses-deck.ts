@@ -23,7 +23,9 @@ export type TwoCoursesDeck = {
   // On slide 4 the rows are the engineering modules and the year's own line; the third row takes
   // its name from the years' disciplines.
   stage2: { kicker: string; title: string; lead: string; label: string; facts: string[]; from: string; to: string; rows: [string, string]; years: { year: string; text: string; focus: string; disciplines: { title: string; items: string[] } }[] };
-  path: { kicker: string; title: string; steps: { label: string; text: string; note?: string }[] };
+  // Slide 5 sums the path up with the numbers of the slides before it. A head may open with a number;
+  // "out" is what the student leaves a step with, and on the last step where the product goes next.
+  path: { kicker: string; title: string; facts: string[]; out: string; next: string; steps: { label: string; head: string; text?: string; out: string[] }[] };
   certificate: { kicker: string; label: string; title: string; course: string; awarded: string; topicsTitle: string; note: string };
   end: { kicker: string; title: string; lead: string; primary: string; secondary: string };
 };
@@ -179,13 +181,16 @@ const ru: TwoCoursesDeck = {
     ],
   },
   path: {
-    kicker: "Весь путь",
+    kicker: "Итог · весь путь",
     title: "Один продукт от начала до конца",
+    facts: ["2 этапа", "4 года учёбы"],
+    out: "На выходе",
+    next: "Куда дальше",
     steps: [
-      { label: "Этап I", text: "Прототип с ИИ-агентом" },
-      { label: "Отбор", text: "Лучшие проекты" },
-      { label: "Этап II", text: "3 года инженерии" },
-      { label: "Продакшен", text: "Готовый продукт", note: "Наука · стартап · Астана Хаб" },
+      { label: "Этап I", head: "36 часов", text: "Прототип с ИИ-агентом", out: ["Прототип", "Сертификат"] },
+      { label: "Отбор", head: "Лучшие проекты", out: ["Место на этапе II"] },
+      { label: "Этап II", head: "3 года инженерии", text: "База, модели, надёжность", out: ["Статья", "Аналитика", "Питч"] },
+      { label: "Продакшен", head: "Готовый продукт", text: "Вырос из вашего прототипа", out: ["Наука", "Стартап", "Астана Хаб"] },
     ],
   },
   certificate: {
@@ -357,13 +362,16 @@ const kk: TwoCoursesDeck = {
     ],
   },
   path: {
-    kicker: "Бүкіл жол",
+    kicker: "Қорытынды · бүкіл жол",
     title: "Бір өнім басынан аяғына дейін",
+    facts: ["2 кезең", "4 жыл оқу"],
+    out: "Нәтижесі",
+    next: "Әрі қарай",
     steps: [
-      { label: "I кезең", text: "ЖИ-агентпен прототип" },
-      { label: "Іріктеу", text: "Үздік жобалар" },
-      { label: "II кезең", text: "3 жыл инженерия" },
-      { label: "Продакшен", text: "Дайын өнім", note: "Ғылым · стартап · Astana Hub" },
+      { label: "I кезең", head: "36 сағат", text: "ЖИ-агентпен прототип", out: ["Прототип", "Сертификат"] },
+      { label: "Іріктеу", head: "Үздік жобалар", out: ["II кезеңнен орын"] },
+      { label: "II кезең", head: "3 жыл инженерия", text: "Негіз, модельдер, сенімділік", out: ["Мақала", "Аналитика", "Питч"] },
+      { label: "Продакшен", head: "Дайын өнім", text: "Прототипіңізден өсіп шықты", out: ["Ғылым", "Стартап", "Astana Hub"] },
     ],
   },
   certificate: {
@@ -535,13 +543,16 @@ const en: TwoCoursesDeck = {
     ],
   },
   path: {
-    kicker: "The whole path",
+    kicker: "Summary · the whole path",
     title: "One product from start to finish",
+    facts: ["2 stages", "4 years of study"],
+    out: "Outcome",
+    next: "Where next",
     steps: [
-      { label: "Stage I", text: "Prototype with an AI agent" },
-      { label: "Selection", text: "The best projects" },
-      { label: "Stage II", text: "3 years of engineering" },
-      { label: "Production", text: "A finished product", note: "Science · startup · Astana Hub" },
+      { label: "Stage I", head: "36 hours", text: "Prototype with an AI agent", out: ["Prototype", "Certificate"] },
+      { label: "Selection", head: "The best projects", out: ["A place in stage II"] },
+      { label: "Stage II", head: "3 years of engineering", text: "Foundations, models, reliability", out: ["Paper", "Analytics", "Pitch"] },
+      { label: "Production", head: "A finished product", text: "Grown from your prototype", out: ["Science", "Startup", "Astana Hub"] },
     ],
   },
   certificate: {
@@ -713,13 +724,16 @@ const uz: TwoCoursesDeck = {
     ],
   },
   path: {
-    kicker: "Butun yoʻl",
+    kicker: "Xulosa · butun yoʻl",
     title: "Bitta mahsulot boshidan oxirigacha",
+    facts: ["2 bosqich", "4 yil oʻqish"],
+    out: "Natija",
+    next: "Keyingi yoʻl",
     steps: [
-      { label: "I bosqich", text: "SI-agent bilan prototip" },
-      { label: "Saralash", text: "Eng yaxshi loyihalar" },
-      { label: "II bosqich", text: "3 yil muhandislik" },
-      { label: "Ishlab chiqarish", text: "Tayyor mahsulot", note: "Fan · startap · Astana Hub" },
+      { label: "I bosqich", head: "36 soat", text: "SI-agent bilan prototip", out: ["Prototip", "Sertifikat"] },
+      { label: "Saralash", head: "Eng yaxshi loyihalar", out: ["II bosqichdan oʻrin"] },
+      { label: "II bosqich", head: "3 yil muhandislik", text: "Asos, modellar, ishonchlilik", out: ["Maqola", "Tahlil", "Pitch"] },
+      { label: "Ishlab chiqarish", head: "Tayyor mahsulot", text: "Prototipingizdan oʻsib chiqqan", out: ["Fan", "Startap", "Astana Hub"] },
     ],
   },
   certificate: {
@@ -891,13 +905,16 @@ const ky: TwoCoursesDeck = {
     ],
   },
   path: {
-    kicker: "Бүт жол",
+    kicker: "Жыйынтык · бүт жол",
     title: "Бир продукт башынан аягына чейин",
+    facts: ["2 баскыч", "4 жыл окуу"],
+    out: "Натыйжа",
+    next: "Андан ары",
     steps: [
-      { label: "I баскыч", text: "ЖИ-агент менен прототип" },
-      { label: "Тандоо", text: "Мыкты долбоорлор" },
-      { label: "II баскыч", text: "3 жыл инженерия" },
-      { label: "Продакшен", text: "Даяр продукт", note: "Илим · стартап · Astana Hub" },
+      { label: "I баскыч", head: "36 саат", text: "ЖИ-агент менен прототип", out: ["Прототип", "Сертификат"] },
+      { label: "Тандоо", head: "Мыкты долбоорлор", out: ["II баскычтан орун"] },
+      { label: "II баскыч", head: "3 жыл инженерия", text: "Негиз, моделдер, ишенимдүүлүк", out: ["Макала", "Аналитика", "Питч"] },
+      { label: "Продакшен", head: "Даяр продукт", text: "Прототибиңизден өсүп чыкты", out: ["Илим", "Стартап", "Astana Hub"] },
     ],
   },
   certificate: {
@@ -1027,13 +1044,16 @@ const fr: TwoCoursesDeck = {
     ],
   },
   path: {
-    kicker: "Tout le parcours",
+    kicker: "En résumé · tout le parcours",
     title: "Un seul produit du début à la fin",
+    facts: ["2 étapes", "4 ans d’études"],
+    out: "Résultat",
+    next: "Et ensuite",
     steps: [
-      { label: "Étape I", text: "Prototype avec un agent IA" },
-      { label: "Sélection", text: "Les meilleurs projets" },
-      { label: "Étape II", text: "3 ans d’ingénierie" },
-      { label: "Production", text: "Un produit fini", note: "Science · start-up · Astana Hub" },
+      { label: "Étape I", head: "36 heures", text: "Prototype avec un agent IA", out: ["Prototype", "Certificat"] },
+      { label: "Sélection", head: "Les meilleurs projets", out: ["Place à l’étape II"] },
+      { label: "Étape II", head: "3 ans d’ingénierie", text: "Fondamentaux, modèles, fiabilité", out: ["Article", "Analytique", "Pitch"] },
+      { label: "Production", head: "Un produit fini", text: "Né de votre prototype", out: ["Science", "Start-up", "Astana Hub"] },
     ],
   },
   certificate: {
@@ -1163,13 +1183,16 @@ const it: TwoCoursesDeck = {
     ],
   },
   path: {
-    kicker: "L’intero percorso",
+    kicker: "In sintesi · l’intero percorso",
     title: "Un solo prodotto dall’inizio alla fine",
+    facts: ["2 fasi", "4 anni di studi"],
+    out: "Risultato",
+    next: "E poi",
     steps: [
-      { label: "Fase I", text: "Prototipo con un agente IA" },
-      { label: "Selezione", text: "I progetti migliori" },
-      { label: "Fase II", text: "3 anni di ingegneria" },
-      { label: "Produzione", text: "Un prodotto finito", note: "Scienza · startup · Astana Hub" },
+      { label: "Fase I", head: "36 ore", text: "Prototipo con un agente IA", out: ["Prototipo", "Certificato"] },
+      { label: "Selezione", head: "I progetti migliori", out: ["Posto nella fase II"] },
+      { label: "Fase II", head: "3 anni di ingegneria", text: "Fondamenti, modelli, affidabilità", out: ["Articolo", "Analisi", "Pitch"] },
+      { label: "Produzione", head: "Un prodotto finito", text: "Nato dal tuo prototipo", out: ["Scienza", "Startup", "Astana Hub"] },
     ],
   },
   certificate: {
