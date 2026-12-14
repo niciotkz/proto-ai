@@ -2451,6 +2451,78 @@ html:has(.land-root) {
   }
 }
 
+/* Glossy plastic for the infographics of a lesson drawn with 3D scenes
+   (src/components/lms/lesson-art.tsx): the blue, pale and grey of the scenes themselves. The
+   paper of a deck stays white in the dark theme, so its slides keep the light versions. */
+@utility gloss {
+  color: oklch(1 0 0);
+  background-image: linear-gradient(
+    180deg,
+    oklch(0.68 0.15 253),
+    oklch(0.565 0.2 259) 45%,
+    oklch(0.5 0.2 261)
+  );
+  box-shadow:
+    inset 0 1px 1px oklch(1 0 0 / 55%),
+    inset 0 -3px 6px oklch(0.32 0.16 264 / 35%),
+    0 8px 14px -9px oklch(0.5 0.2 259 / 60%);
+}
+
+@utility gloss-soft {
+  background-image: linear-gradient(
+    180deg,
+    oklch(0.95 0.03 250),
+    oklch(0.885 0.06 252) 50%,
+    oklch(0.84 0.08 254)
+  );
+  box-shadow:
+    inset 0 1px 1px oklch(1 0 0 / 90%),
+    inset 0 -3px 6px oklch(0.6 0.12 256 / 22%),
+    0 8px 14px -10px oklch(0.5 0.12 256 / 45%);
+
+  &:is(.dark *):not(.deck-slide *) {
+    background-image: linear-gradient(
+      180deg,
+      oklch(0.5 0.09 254),
+      oklch(0.43 0.09 256) 50%,
+      oklch(0.38 0.09 258)
+    );
+    box-shadow:
+      inset 0 1px 1px oklch(1 0 0 / 22%),
+      inset 0 -3px 6px oklch(0 0 0 / 22%);
+  }
+}
+
+@utility gloss-grey {
+  background-image: linear-gradient(
+    180deg,
+    oklch(0.95 0.008 255),
+    oklch(0.88 0.015 256) 50%,
+    oklch(0.83 0.02 257)
+  );
+  box-shadow:
+    inset 0 1px 1px oklch(1 0 0 / 90%),
+    inset 0 -3px 6px oklch(0.5 0.03 256 / 20%),
+    0 8px 14px -10px oklch(0.4 0.03 256 / 40%);
+
+  &:is(.dark *):not(.deck-slide *) {
+    background-image: linear-gradient(
+      180deg,
+      oklch(0.44 0.035 257),
+      oklch(0.375 0.035 258) 50%,
+      oklch(0.33 0.035 259)
+    );
+    box-shadow:
+      inset 0 1px 1px oklch(1 0 0 / 16%),
+      inset 0 -3px 6px oklch(0 0 0 / 22%);
+  }
+}
+
+@utility gloss-track {
+  background-color: var(--secondary);
+  box-shadow: inset 0 1px 3px oklch(0.4 0.08 258 / 16%);
+}
+
 @media print {
   @page { size: A4 landscape; margin: 0; }
   .certificate-toolbar { display: none !important; }

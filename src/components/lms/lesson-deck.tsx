@@ -6,9 +6,11 @@
 // conditions, a claim with its evidence, the odds of what comes next and ideas inside one another.
 // Sizes follow the deck's unit (--u), so a slide fits the page and a projector alike.
 import { ArrowRight, Check, Flag, Home, Lightbulb, Quote, School, Target, X } from "lucide-react";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, type CSSProperties, type ReactNode } from "react";
 
 import { at, chip, panel } from "@/components/lms/deck-parts";
+import { ArtSlide, isArtSlide } from "@/components/lms/lesson-deck-art";
+import { picture, type SlideArt } from "@/components/lms/lesson-pictures";
 import { Eyebrow, ModuleDeck, PanelTitle, Robot } from "@/components/lms/module-deck";
 import type { DeckLessonSlide, DeckMark, DeckSlide } from "@/content/types";
 import { useI18n } from "@/lib/i18n";
@@ -57,12 +59,41 @@ const vennCircles = [
 
 const isLessonSlide = (slide: DeckSlide): slide is DeckLessonSlide => lessonKinds.has(slide.kind);
 
-export function LessonDeck({ slides, label }: { slides: readonly DeckSlide[]; label: string }) {
+export function LessonDeck({
+  slides,
+  label,
+  art,
+}: {
+  slides: readonly DeckSlide[];
+  label: string;
+  // For a lesson drawn with 3D scenes: the scenes of every slide (lesson-deck-art.tsx).
+  art?: readonly SlideArt[] | undefined;
+}) {
+  const artOf = useCallback((slide: DeckSlide) => art?.[slides.indexOf(slide)], [art, slides]);
+  const picturesOf = useCallback(
+    (slide: DeckSlide) => {
+      const own = artOf(slide);
+      return (
+        own &&
+        [own.scene, ...(own.items ?? [])].flatMap((name) => (name && picture(name).src) || [])
+      );
+    },
+    [artOf],
+  );
   return (
     <ModuleDeck
       slides={slides}
       label={label}
-      renderSlide={(slide) => (isLessonSlide(slide) ? <LessonSlide slide={slide} /> : null)}
+      picturesOf={picturesOf}
+      renderSlide={(slide) => {
+        if (!isLessonSlide(slide)) return null;
+        const own = artOf(slide);
+        return own && isArtSlide(slide) ? (
+          <ArtSlide slide={slide} art={own} />
+        ) : (
+          <LessonSlide slide={slide} />
+        );
+      }}
     />
   );
 }

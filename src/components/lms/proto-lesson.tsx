@@ -53,7 +53,17 @@ import {
   LessonCommunity,
   LessonStatusBar,
 } from "@/components/lms/lesson-extras";
+import {
+  ArtBlock,
+  ArtCheck,
+  ArtGoal,
+  ArtHeading,
+  ArtHero,
+  ArtMistakes,
+  Scene,
+} from "@/components/lms/lesson-art";
 import { LessonDeck } from "@/components/lms/lesson-deck";
+import { lessonArt, type FigureArt, type PictureName } from "@/components/lms/lesson-pictures";
 import { CaseExample, QuickCheck, WorkFields } from "@/components/lms/lesson-workshop";
 import { LlmSimulator } from "@/components/llm-simulator";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -86,11 +96,30 @@ const iconClass = "size-5 shrink-0 text-primary";
 // Earlier lessons whose quiz questions come back: two and five lessons back.
 const reviewDistances = [2, 5];
 
-function Blocks({ blocks, title }: { blocks: readonly TheoryBlock[]; title?: string }) {
+function Blocks({
+  blocks,
+  title,
+  art,
+}: {
+  blocks: readonly TheoryBlock[];
+  title?: string | undefined;
+  // For a lesson drawn with 3D scenes: the scenes of a block, and the one for a block without
+  // an infographic.
+  art?: { of: (block: TheoryBlock) => FigureArt | undefined; plain: PictureName } | undefined;
+}) {
   const { contentLocale } = useI18n();
   return blocks.map((block, i) => (
     <Fragment key={`${block.h}-${i}`}>
-      <TheoryBlockView block={block} heading={block.h !== title} />
+      {art ? (
+        <ArtBlock
+          block={block}
+          heading={block.h !== title}
+          art={art.of(block)}
+          scene={block.figure ? undefined : art.plain}
+        />
+      ) : (
+        <TheoryBlockView block={block} heading={block.h !== title} />
+      )}
       {/* The chat's language is part of its state, so a language switch starts it over. */}
       {block.widget === "llm-simulator" && <LlmSimulator key={contentLocale} />}
     </Fragment>
@@ -121,6 +150,32 @@ function Bullets({
         ))}
       </ul>
     </div>
+  );
+}
+
+// The heading of a part of a tab: a line with an icon, or a band with the part's own 3D scene.
+function PartHeading({
+  id,
+  icon: Icon,
+  title,
+  lead,
+  scene,
+}: {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  lead?: string | undefined;
+  scene?: PictureName | undefined;
+}) {
+  if (scene) return <ArtHeading id={id} title={title} lead={lead} scene={scene} />;
+  return (
+    <>
+      <h2 id={id} className={sectionTitleClass}>
+        <Icon className={iconClass} />
+        {title}
+      </h2>
+      {lead && <p className="text-sm text-muted-foreground">{lead}</p>}
+    </>
   );
 }
 
@@ -156,6 +211,13 @@ export function ProtoLesson({
   const done = Boolean(state.completed[lesson.id]);
   const progress = protoLessonProgress(lesson, state);
   const reveal = cn("transition-opacity duration-150", hydrated ? "opacity-100" : "opacity-0");
+  // A lesson drawn in the style of the presentation; its scenes follow the figures of the theory.
+  const art = lessonArt[lesson.id];
+  const figures = lesson.theory.flatMap((block) => (block.figure ? [block.figure] : []));
+  const scenes = art && {
+    of: (block: TheoryBlock) => block.figure && art.figures[figures.indexOf(block.figure)],
+    plain: art.tools,
+  };
   const mark = (stepId: string, value: boolean) => void setStep(lesson.id, stepId, value);
 
   // A lesson written as a route of steps keeps them as the parts of its theory and its project;
@@ -201,6 +263,45 @@ export function ProtoLesson({
     quiz: done || quizPassed(state.quiz[lesson.id]),
   };
   const nextTab = tabs[tabs.indexOf(tab) + 1];
+  const theoryMinutes = lesson.hours * 45 - lesson.practice.minutes;
+  const blockGap = art ? "space-y-12" : "space-y-6";
+  const partGap = art ? "space-y-4" : "space-y-3";
+
+  // The parts of the header that both its looks share.
+  const badges = (
+    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+      {mod && (
+        <Link
+          to="/module/$moduleId"
+          params={{ moduleId: mod.id }}
+          className="rounded-full bg-primary/10 px-2.5 py-1 text-primary transition-colors duration-150 hover:bg-primary/15"
+        >
+          {mod.code} · {mod.title}
+        </Link>
+      )}
+      <span className={badgeClass}>{t.lesson.number(lesson.num)}</span>
+    </div>
+  );
+  const closed = (
+    <span className="inline-flex items-center gap-1 font-semibold text-success">
+      <CheckCircle2 className="size-4" />
+      {e.lesson.completed}
+    </span>
+  );
+  const bar = (
+    <>
+      <div className={cn("mt-5 flex max-w-md items-center gap-3", reveal)}>
+        <ProgressBar
+          value={progress.total ? progress.count / progress.total : 0}
+          className="flex-1"
+        />
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {t.module.flow.parts(progress.count, progress.total)}
+        </span>
+      </div>
+      <LessonStatusBar lessonId={lesson.id} />
+    </>
+  );
 
   return (
     // The presentation takes the whole width: the course outline steps aside for it.
@@ -270,46 +371,45 @@ export function ProtoLesson({
           {extra}
         </div>
 
-        <header>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            {mod && (
-              <Link
-                to="/module/$moduleId"
-                params={{ moduleId: mod.id }}
-                className="rounded-full bg-primary/10 px-2.5 py-1 text-primary transition-colors duration-150 hover:bg-primary/15"
-              >
-                {mod.code} · {mod.title}
-              </Link>
-            )}
-            <span className={badgeClass}>{t.lesson.number(lesson.num)}</span>
-          </div>
-          <h1 className={courseTitleClass}>{lesson.title}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{t.lesson.hours(lesson.hours)}</span>
-            <span>
-              {e.lesson.theory} · {t.lesson.minutes(lesson.hours * 45 - lesson.practice.minutes)}
-            </span>
-            <span>
-              {t.lesson.sections.practice} · {t.lesson.minutes(lesson.practice.minutes)}
-            </span>
-            {hydrated && done && (
-              <span className="inline-flex items-center gap-1 font-semibold text-success">
-                <CheckCircle2 className="size-4" />
-                {e.lesson.completed}
+        {art && tab !== "presentation" ? (
+          <ArtHero
+            scene={art.hero}
+            badges={badges}
+            title={lesson.title}
+            stats={[
+              { value: String(lesson.hours), text: t.lesson.hours(lesson.hours) },
+              {
+                value: String(theoryMinutes),
+                text: t.lesson.minutes(theoryMinutes),
+                label: e.lesson.theory,
+              },
+              {
+                value: String(lesson.practice.minutes),
+                text: t.lesson.minutes(lesson.practice.minutes),
+                label: t.lesson.sections.practice,
+              },
+            ]}
+          >
+            {hydrated && done && <p className="mt-3 text-sm">{closed}</p>}
+            {bar}
+          </ArtHero>
+        ) : (
+          <header>
+            {badges}
+            <h1 className={courseTitleClass}>{lesson.title}</h1>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{t.lesson.hours(lesson.hours)}</span>
+              <span>
+                {e.lesson.theory} · {t.lesson.minutes(theoryMinutes)}
               </span>
-            )}
-          </div>
-          <div className={cn("mt-5 flex max-w-md items-center gap-3", reveal)}>
-            <ProgressBar
-              value={progress.total ? progress.count / progress.total : 0}
-              className="flex-1"
-            />
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {t.module.flow.parts(progress.count, progress.total)}
-            </span>
-          </div>
-          <LessonStatusBar lessonId={lesson.id} />
-        </header>
+              <span>
+                {t.lesson.sections.practice} · {t.lesson.minutes(lesson.practice.minutes)}
+              </span>
+              {hydrated && done && closed}
+            </div>
+            {bar}
+          </header>
+        )}
 
         <div role="tablist" aria-label={lesson.title} className={tabListClass}>
           {tabs.map((item) => {
@@ -344,55 +444,85 @@ export function ProtoLesson({
           })}
         </div>
 
-        <div role="tabpanel" className={cn("space-y-10", tab !== "presentation" && "max-w-3xl")}>
+        <div
+          role="tabpanel"
+          className={cn(
+            art ? "space-y-14" : "space-y-10",
+            // Room for the scene that stands on the edge of the first heading.
+            art && tab !== "theory" && tab !== "presentation" && "pt-4",
+            tab !== "presentation" && !art && "max-w-3xl",
+          )}
+        >
           {tab === "theory" && (
             <>
-              <section className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] px-5 py-4">
-                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-                    <Target className="size-4" />
-                    {e.lesson.goal}
-                  </p>
-                  <p className="mt-1.5 text-pretty text-foreground">{lesson.goal}</p>
-                </div>
-                <div className="rounded-2xl border border-border bg-card px-5 py-4">
-                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    <Flag className="size-4" />
-                    {t.lesson.outcome}
-                  </p>
-                  <p className="mt-1.5 text-pretty text-foreground">{lesson.outcome}</p>
-                </div>
-              </section>
+              {art ? (
+                <section className="grid gap-4 lg:grid-cols-[2fr_3fr]">
+                  <ArtGoal accent scene={art.goal} title={e.lesson.goal} text={lesson.goal} />
+                  <ArtGoal scene={art.outcome} title={t.lesson.outcome} text={lesson.outcome} />
+                </section>
+              ) : (
+                <section className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] px-5 py-4">
+                    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+                      <Target className="size-4" />
+                      {e.lesson.goal}
+                    </p>
+                    <p className="mt-1.5 text-pretty text-foreground">{lesson.goal}</p>
+                  </div>
+                  <div className="rounded-2xl border border-border bg-card px-5 py-4">
+                    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      <Flag className="size-4" />
+                      {t.lesson.outcome}
+                    </p>
+                    <p className="mt-1.5 text-pretty text-foreground">{lesson.outcome}</p>
+                  </div>
+                </section>
+              )}
               {intro.length > 0 && (
-                <div className="space-y-6">
-                  <Blocks blocks={intro} />
+                <div className={blockGap}>
+                  <Blocks blocks={intro} art={scenes} />
                 </div>
               )}
               {steps.map((step) => {
                 const check = checks[step.num - 1];
                 return (
-                  <section key={step.id} className="space-y-5">
-                    <h2 className="text-balance font-display text-xl font-bold text-foreground">
-                      <span className="mr-2 text-primary/50">{step.num}.</span>
-                      {step.title}
-                    </h2>
-                    <div className="space-y-6">
-                      <Blocks blocks={step.blocks} title={step.title} />
-                    </div>
-                    {check && (
-                      <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
-                          {f.checkTitle}
-                        </p>
-                        <QuickCheck item={check} />
-                      </div>
+                  <section key={step.id} className={art ? "space-y-7" : "space-y-5"}>
+                    {art ? (
+                      <ArtHeading
+                        num={step.num}
+                        title={step.title}
+                        scene={art.steps[step.num - 1]}
+                      />
+                    ) : (
+                      <h2 className="text-balance font-display text-xl font-bold text-foreground">
+                        <span className="mr-2 text-primary/50">{step.num}.</span>
+                        {step.title}
+                      </h2>
                     )}
+                    <div className={blockGap}>
+                      <Blocks blocks={step.blocks} title={step.title} art={scenes} />
+                    </div>
+                    {check &&
+                      (art ? (
+                        <div className="pt-6">
+                          <ArtCheck title={f.checkTitle}>
+                            <QuickCheck item={check} />
+                          </ArtCheck>
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
+                            {f.checkTitle}
+                          </p>
+                          <QuickCheck item={check} />
+                        </div>
+                      ))}
                   </section>
                 );
               })}
               {after.length > 0 && (
-                <div className="space-y-6">
-                  <Blocks blocks={after} />
+                <div className={blockGap}>
+                  <Blocks blocks={after} art={scenes} />
                 </div>
               )}
             </>
@@ -401,12 +531,14 @@ export function ProtoLesson({
           {tab === "practice" &&
             (tasks ? (
               <>
-                <section aria-labelledby="lesson-order" className="space-y-3">
-                  <h2 id="lesson-order" className={sectionTitleClass}>
-                    <ListOrdered className={iconClass} />
-                    {t.lesson.orderTitle}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">{e.lesson.parsonsLead}</p>
+                <section aria-labelledby="lesson-order" className={partGap}>
+                  <PartHeading
+                    id="lesson-order"
+                    icon={ListOrdered}
+                    title={t.lesson.orderTitle}
+                    lead={e.lesson.parsonsLead}
+                    scene={art?.sections.order}
+                  />
                   <ParsonsBlock
                     lines={tasks.order.lines}
                     task={tasks.order.task}
@@ -415,11 +547,13 @@ export function ProtoLesson({
                   />
                 </section>
                 <section aria-labelledby="lesson-tasks" className="space-y-4">
-                  <h2 id="lesson-tasks" className={sectionTitleClass}>
-                    <PencilLine className={iconClass} />
-                    {e.lesson.practice}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">{t.lesson.tasksLead}</p>
+                  <PartHeading
+                    id="lesson-tasks"
+                    icon={PencilLine}
+                    title={e.lesson.practice}
+                    lead={t.lesson.tasksLead}
+                    scene={art?.sections.tasks}
+                  />
                   {tasks.tasks.map((task, i) => (
                     <WritingTask
                       // A language switch brings the starter and the rules of the other language.
@@ -447,11 +581,13 @@ export function ProtoLesson({
           {tab === "project" && (
             <>
               <section aria-labelledby="lesson-project" className="space-y-4">
-                <h2 id="lesson-project" className={sectionTitleClass}>
-                  <FolderKanban className={iconClass} />
-                  {f.workTitle}
-                </h2>
-                <p className="text-sm text-muted-foreground">{f.workHint}</p>
+                <PartHeading
+                  id="lesson-project"
+                  icon={FolderKanban}
+                  title={f.workTitle}
+                  lead={f.workHint}
+                  scene={art?.sections.project}
+                />
                 {steps.length === 0 && lesson.practice.steps.length > 0 && (
                   <Bullets
                     items={lesson.practice.steps}
@@ -469,10 +605,25 @@ export function ProtoLesson({
                       key={step.id}
                       className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5"
                     >
-                      <h3 className="text-balance font-display text-base font-bold text-foreground">
-                        <span className="mr-2 text-primary/60">{f.step(step.num)}</span>
-                        {step.title}
-                      </h3>
+                      {art ? (
+                        <div className="flex items-center justify-between gap-4">
+                          <h3 className="font-display text-xl leading-tight font-extrabold tracking-[-0.01em] text-balance text-foreground sm:text-2xl">
+                            <span className="mb-1 block text-sm font-bold tracking-normal text-primary">
+                              {f.step(step.num)}
+                            </span>
+                            {step.title}
+                          </h3>
+                          <Scene
+                            name={art.steps[step.num - 1]}
+                            className="-mt-8 h-20 w-auto shrink-0 sm:h-28"
+                          />
+                        </div>
+                      ) : (
+                        <h3 className="text-balance font-display text-base font-bold text-foreground">
+                          <span className="mr-2 text-primary/60">{f.step(step.num)}</span>
+                          {step.title}
+                        </h3>
+                      )}
                       {workshop && (
                         <div>
                           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
@@ -518,12 +669,14 @@ export function ProtoLesson({
                 <AssignmentCallout lessonId={lesson.id} />
               </section>
               {checklist.length > 0 && (
-                <section aria-labelledby="lesson-checklist" className="space-y-3">
-                  <h2 id="lesson-checklist" className={sectionTitleClass}>
-                    <ClipboardCheck className={iconClass} />
-                    {t.lesson.checklistTitle}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">{t.lesson.checklistText}</p>
+                <section aria-labelledby="lesson-checklist" className={partGap}>
+                  <PartHeading
+                    id="lesson-checklist"
+                    icon={ClipboardCheck}
+                    title={t.lesson.checklistTitle}
+                    lead={t.lesson.checklistText}
+                    scene={art?.sections.checklist}
+                  />
                   <ul className="space-y-1">
                     {checklist.map((item, i) => {
                       const checked = hydrated && (done || marks.includes(checkId(i)));
@@ -557,11 +710,13 @@ export function ProtoLesson({
           {tab === "materials" && (
             <>
               {lesson.terms.length > 0 && (
-                <section aria-labelledby="lesson-terms" className="space-y-3">
-                  <h2 id="lesson-terms" className={sectionTitleClass}>
-                    <BookOpenCheck className={iconClass} />
-                    {t.lesson.termsTitle}
-                  </h2>
+                <section aria-labelledby="lesson-terms" className={partGap}>
+                  <PartHeading
+                    id="lesson-terms"
+                    icon={BookOpenCheck}
+                    title={t.lesson.termsTitle}
+                    scene={art?.sections.terms}
+                  />
                   <dl className="grid gap-3 sm:grid-cols-2">
                     {lesson.terms.map(([term, definition]) => (
                       <div key={term} className="rounded-xl border border-border bg-card p-4">
@@ -573,11 +728,13 @@ export function ProtoLesson({
                 </section>
               )}
               {templates.length > 0 && (
-                <section aria-labelledby="lesson-templates" className="space-y-3">
-                  <h2 id="lesson-templates" className={sectionTitleClass}>
-                    <FileText className={iconClass} />
-                    {t.lesson.sections.templates}
-                  </h2>
+                <section aria-labelledby="lesson-templates" className={partGap}>
+                  <PartHeading
+                    id="lesson-templates"
+                    icon={FileText}
+                    title={t.lesson.sections.templates}
+                    scene={art?.sections.templates}
+                  />
                   {templates.map((template) => (
                     <div
                       key={template.name}
@@ -602,7 +759,11 @@ export function ProtoLesson({
                   params={{ moduleId: mod.id }}
                   className="press flex items-center gap-4 rounded-2xl bg-card p-5 shadow-[var(--shadow-card)] hover:bg-secondary/40"
                 >
-                  <Presentation className="size-6 shrink-0 text-primary" />
+                  {art ? (
+                    <Scene name={art.sections.deck} className="-my-2 h-20 w-auto shrink-0" />
+                  ) : (
+                    <Presentation className="size-6 shrink-0 text-primary" />
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-lg font-bold tracking-[-0.01em] text-foreground">
                       {t.module.deck.title}
@@ -620,30 +781,38 @@ export function ProtoLesson({
           {tab === "quiz" && (
             <>
               {lesson.mistakes && lesson.mistakes.length > 0 && (
-                <section aria-labelledby="lesson-mistakes" className="space-y-3">
-                  <h2 id="lesson-mistakes" className={sectionTitleClass}>
-                    <TriangleAlert className={iconClass} />
-                    {e.lesson.mistakes}
-                  </h2>
-                  <ul className="space-y-2">
-                    {lesson.mistakes.map((line) => (
-                      <li
-                        key={line}
-                        className="flex items-start gap-2.5 text-pretty text-foreground"
-                      >
-                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-destructive/70" />
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
+                <section aria-labelledby="lesson-mistakes" className={partGap}>
+                  <PartHeading
+                    id="lesson-mistakes"
+                    icon={TriangleAlert}
+                    title={e.lesson.mistakes}
+                    scene={art?.sections.mistakes}
+                  />
+                  {art ? (
+                    <ArtMistakes items={lesson.mistakes} />
+                  ) : (
+                    <ul className="space-y-2">
+                      {lesson.mistakes.map((line) => (
+                        <li
+                          key={line}
+                          className="flex items-start gap-2.5 text-pretty text-foreground"
+                        >
+                          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-destructive/70" />
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
               )}
-              <section aria-labelledby="lesson-quiz" className="space-y-3">
-                <h2 id="lesson-quiz" className={sectionTitleClass}>
-                  <ListChecks className={iconClass} />
-                  {e.lesson.quiz}
-                </h2>
-                <p className="text-sm text-muted-foreground">{e.lesson.quizLead}</p>
+              <section aria-labelledby="lesson-quiz" className={partGap}>
+                <PartHeading
+                  id="lesson-quiz"
+                  icon={ListChecks}
+                  title={e.lesson.quiz}
+                  lead={e.lesson.quizLead}
+                  scene={art?.sections.quiz}
+                />
                 <LessonQuiz
                   key={`${lesson.id}-${contentLocale}`}
                   questions={questions}
@@ -661,6 +830,7 @@ export function ProtoLesson({
               key={`${lesson.id}-${contentLocale}`}
               slides={slides}
               label={`${t.lesson.presentation}: ${lesson.title}`}
+              art={art?.deck}
             />
           )}
 
@@ -677,7 +847,12 @@ export function ProtoLesson({
           )}
         </div>
 
-        <footer className="flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+        <footer
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6",
+            !art && "max-w-3xl",
+          )}
+        >
           <button
             type="button"
             onClick={() => toggleCompleted(lesson.id)}

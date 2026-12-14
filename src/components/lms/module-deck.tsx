@@ -448,11 +448,14 @@ export function ModuleDeck({
   slides,
   label,
   renderSlide,
+  picturesOf,
 }: {
   slides: readonly DeckSlide[];
   // What screen readers call the deck; a module's presentation by default.
   label?: string;
   renderSlide?: (slide: DeckSlide, onNext: () => void) => ReactNode;
+  // The pictures of a slide that has others than its robot.
+  picturesOf?: (slide: DeckSlide) => readonly string[] | undefined;
 }) {
   const { t } = useI18n();
   const deck = t.module.deck;
@@ -481,13 +484,12 @@ export function ModuleDeck({
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
 
-  // The next slide's picture is fetched ahead, so it is there when the slide opens.
+  // The next slide's pictures are fetched ahead, so they are there when the slide opens.
   useEffect(() => {
     const next = slides[index + 1];
     if (!next) return;
-    const image = new Image();
-    image.src = robots[next.robot];
-  }, [index, slides]);
+    for (const src of picturesOf?.(next) ?? [robots[next.robot]]) new Image().src = src;
+  }, [index, slides, picturesOf]);
 
   // A new slide starts from its top: on a phone the reader was at the end of the previous one.
   useEffect(() => {
