@@ -5,6 +5,8 @@
 
 // Width and height of every file, so the page keeps its place while the pictures load.
 const sizes = {
+  agent: [679, 600],
+  agents: [389, 300],
   aichat: [254, 300],
   barrier: [475, 300],
   blocks: [297, 300],
@@ -31,6 +33,7 @@ const sizes = {
   expert: [273, 300],
   finder: [334, 300],
   flask: [200, 300],
+  flow: [375, 300],
   folder: [314, 300],
   fork: [313, 300],
   funnel: [381, 480],
@@ -52,8 +55,10 @@ const sizes = {
   layers: [340, 300],
   llm: [731, 600],
   locked: [236, 300],
+  loop: [331, 300],
   loss: [393, 300],
   market: [363, 300],
+  mask: [324, 300],
   matrix: [297, 300],
   maze: [367, 300],
   mic: [171, 300],
@@ -99,6 +104,7 @@ const sizes = {
   warning: [323, 300],
   watchful: [522, 300],
   wide: [491, 300],
+  wipe: [288, 300],
 } as const;
 
 export type PictureName = keyof typeof sizes;
@@ -135,8 +141,10 @@ export type FigureArt = {
   // Bars: every percent is drawn as a hundred balls, one for each thing counted.
   hundred?: true;
   // Formula: a case told in parts, marks on a scale, one phrase, parts that grow from each other,
-  // or ideas inside one another.
-  look?: "case" | "marks" | "phrase" | "growth" | "nest";
+  // ideas inside one another, the parts of one whole around it (its scene first, then one per
+  // part), a conversation of two sides (one scene per side) or a loop with its exit (the scene of
+  // the loop and that of the exit).
+  look?: "case" | "marks" | "phrase" | "growth" | "nest" | "hub" | "talk" | "loop";
   // Formula: the number of a part that is drawn large, with the one it turns into («43 → 26»).
   numbers?: readonly (string | null)[];
   // Matrix: the criteria its conclusion is about, and the scene of that conclusion.
@@ -206,7 +214,10 @@ const custdev = ["notes", "podium", "invite", "interview", "signpost"] as const;
 const analogues = ["card", "phrase", "finder", "matrix", "gap"] as const;
 const novelty = ["unique", "rights", "tape", "flask", "passport"] as const;
 const llm = ["tokens", "laptop", "guess", "shield", "kinds"] as const;
+const agent = ["fork", "blocks", "tool", "loop", "flow"] as const;
 const levels = ["chip", "data", "layers", "wand", "papers"] as const;
+// The six parts of an agent: model, instructions, tools, knowledge, loop and guards.
+const parts = ["chip", "papers", "tool", "books", "loop", "barrier"] as const;
 
 export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
   // Профессиональная проблема и CustDev.
@@ -388,5 +399,26 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { items: ["flask", "notes"] },
       { scene: "build" },
     ],
+  },
+  // От модели к агенту. The lesson has no presentation of its own yet.
+  "m2-l2": {
+    hero: "agent",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["loss", "wipe"] },
+      { look: "hub", items: ["build", ...parts] },
+      { items: agent },
+      { items: ["aichat", "flow", "build", "agents"], focus: [2], end: "scan" },
+      { items: parts },
+      { items: ["funnel"] },
+      { look: "talk", items: ["laptop", "chip"] },
+      { look: "loop", items: ["loop", "stop"] },
+      { items: ["bulb", "tutor", "validate", "agent"] },
+      { items: ["mask", "order", "broken"] },
+    ],
+    steps: agent,
+    sections,
+    deck: [],
   },
 };

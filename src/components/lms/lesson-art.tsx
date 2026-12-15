@@ -16,7 +16,15 @@ import {
 } from "@/components/lms/lesson-pictures";
 import type { Figure, TheoryBlock } from "@/content/types";
 import { useI18n } from "@/lib/i18n";
-import { bind, isTime, matrixOf, measureOf, readLegend, ribbons } from "@/lib/lesson-text";
+import {
+  bind,
+  isTime,
+  matrixOf,
+  measureOf,
+  ownNumber,
+  readLegend,
+  ribbons,
+} from "@/lib/lesson-text";
 import { cn } from "@/lib/utils";
 
 type FigureOf<K extends Figure["kind"]> = Extract<Figure, { kind: K }>;
@@ -151,6 +159,12 @@ function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
         <Growth figure={figure} art={art} />
       ) : art.look === "nest" ? (
         <Nest figure={figure} art={art} />
+      ) : art.look === "hub" ? (
+        <Hub figure={figure} art={art} />
+      ) : art.look === "talk" ? (
+        <Talk figure={figure} art={art} />
+      ) : art.look === "loop" ? (
+        <Loop figure={figure} art={art} />
       ) : (
         <CaseParts figure={figure} art={art} />
       );
@@ -384,8 +398,10 @@ function Stages({ figure, art }: Drawn<"stages">) {
                 </span>
               )}
               <p className="font-display text-base leading-snug font-bold">
-                <span className={cn("mr-1.5", !current && "text-primary")}>{i + 1}</span>
-                {bind(item.title)}
+                <span className={cn("mr-1.5", !current && "text-primary")}>
+                  {ownNumber(item.title).number ?? i + 1}
+                </span>
+                {bind(ownNumber(item.title).title)}
               </p>
               <p
                 className={cn(
@@ -576,10 +592,157 @@ function Nest({ figure, art }: Drawn<"formula">) {
   return box(0);
 }
 
+// The parts of one whole around it: the whole in the middle, half of the parts on either side,
+// each joined to it by a line.
+function Hub({ figure, art }: Drawn<"formula">) {
+  const half = Math.ceil(figure.parts.length / 2);
+  const side = (from: number, to: number, left: boolean) => (
+    <dl
+      className={cn(
+        "grid gap-2.5 @md:grid-cols-2 @2xl:grid-cols-1",
+        left ? "@2xl:order-1" : "@2xl:order-3",
+      )}
+    >
+      {figure.parts.slice(from, to).map((part, k) => (
+        <div
+          key={part.label}
+          className={cn(
+            "relative flex items-center gap-3 rounded-2xl bg-secondary/60 p-2.5 pr-3",
+            "@2xl:after:absolute @2xl:after:top-1/2 @2xl:after:h-px @2xl:after:w-5 @2xl:after:bg-primary/30",
+            left ? "@2xl:after:left-full" : "@2xl:after:right-full",
+          )}
+        >
+          <Scene name={art.items?.[from + k + 1]} className="h-12 w-14 shrink-0" />
+          <div className="min-w-0 text-sm leading-snug">
+            <dt className="font-display text-[0.9375rem] font-bold text-foreground">
+              {part.label}
+            </dt>
+            <dd className="text-muted-foreground">{bind(part.value)}</dd>
+          </div>
+        </div>
+      ))}
+    </dl>
+  );
+  return (
+    <div className="grid items-center gap-3 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)_minmax(0,1fr)] @2xl:gap-5">
+      <Scene name={art.items?.[0]} className="h-36 w-full @2xl:order-2 @2xl:h-56" />
+      {side(0, half, true)}
+      {side(half, figure.parts.length, false)}
+    </div>
+  );
+}
+
+// A conversation between two sides: each heads a lane, and every turn stands in the lane of the
+// side that takes it, one turn per row, so the turns go from side to side.
+function Talk({ figure, art }: Drawn<"formula">) {
+  const sides = [...new Set(figure.parts.map((part) => part.label))];
+  return (
+    <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 @2xl:gap-x-6">
+      {sides.map((side, s) => (
+        <p
+          key={side}
+          className={cn(
+            "flex flex-col items-center gap-1 rounded-2xl p-2.5 text-center font-display text-sm font-bold @md:flex-row @md:gap-3 @md:text-left @md:text-[0.9375rem]",
+            s === 0 ? "bg-secondary/60 text-foreground" : "gloss",
+          )}
+        >
+          <Scene
+            name={art.items?.[s]}
+            className="h-10 w-12 shrink-0 @md:h-12 @md:w-14 @2xl:h-14 @2xl:w-16"
+          />
+          {side}
+        </p>
+      ))}
+      <ol className="col-span-2 grid grid-cols-subgrid gap-y-2.5">
+        {figure.parts.map((part, i) => {
+          const s = sides.indexOf(part.label);
+          return (
+            <li
+              key={`${i}-${part.label}`}
+              style={{ gridRowStart: i + 1 }}
+              className={cn(
+                "col-span-2 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm leading-snug font-semibold text-foreground @md:col-span-1",
+                s === 0
+                  ? "mr-8 rounded-tl-md bg-secondary/60 @md:col-start-1 @md:mr-0"
+                  : "ml-8 rounded-tr-md bg-primary/10 @md:col-start-2 @md:ml-0",
+              )}
+            >
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                {i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="sr-only">{part.label}: </span>
+                {bind(part.value)}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+// A loop and its way out: the steps go round the scene of the loop clockwise, and the last part,
+// the exit, stands under them on a blue plate.
+function Loop({ figure, art }: Drawn<"formula">) {
+  const steps = figure.parts.slice(0, -1);
+  const exit = figure.parts.at(-1);
+  const rows = Math.ceil(steps.length / 2);
+  // Clockwise from the top left: down the right column, then up the left one.
+  const spot = (i: number) => (i === 0 ? [1, 1] : i <= rows ? [i, 3] : [2 * rows - i + 1, 1]);
+  return (
+    <div>
+      <ol className="grid gap-2.5 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)] @2xl:items-center @2xl:gap-x-5">
+        <li
+          aria-hidden
+          className="@2xl:col-start-2 @2xl:row-span-[var(--rows)] @2xl:row-start-1"
+          style={{ "--rows": rows } as CSSProperties}
+        >
+          <Scene name={art.items?.[0]} className="mx-auto h-32 w-full @2xl:h-48" />
+        </li>
+        {steps.map((part, i) => {
+          const [row, column] = spot(i);
+          return (
+            <li
+              key={part.label}
+              style={{ "--row": row, "--column": column } as CSSProperties}
+              className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3 @2xl:[grid-column:var(--column)] @2xl:[grid-row:var(--row)]"
+            >
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                {i + 1}
+              </span>
+              <p className="min-w-0 text-sm leading-snug">
+                <span className="block font-display text-[0.9375rem] font-bold text-foreground">
+                  {part.label}
+                </span>
+                <span className="block text-muted-foreground">{bind(part.value)}</span>
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+      {exit && (
+        <p className="gloss mt-3 flex items-center gap-3 rounded-2xl p-2.5 pr-4 text-sm leading-snug">
+          <Scene name={art.items?.[1]} className="h-12 w-14 shrink-0" />
+          <span className="min-w-0">
+            <span className="block font-display text-[0.9375rem] font-bold">{exit.label}</span>
+            <span className="block opacity-90">{bind(exit.value)}</span>
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 // Numbers with their sources: a scene, the number large, what it counts and where it comes from.
 function Stats({ figure, art }: Drawn<"stats">) {
   return (
-    <ul className="grid gap-3 @2xl:grid-cols-3 @2xl:gap-4">
+    <ul
+      className={cn(
+        "grid gap-3 @2xl:gap-4",
+        figure.items.length === 2 ? "@2xl:grid-cols-2" : "@2xl:grid-cols-3",
+      )}
+    >
       {figure.items.map((item, i) => (
         <li
           key={item.value}

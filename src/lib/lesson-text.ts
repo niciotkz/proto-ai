@@ -63,6 +63,13 @@ export function ribbons(items: readonly { tag?: string | undefined }[]) {
   return runs;
 }
 
+// A title that carries its own number («0 — подсказчик»): that number and the words after it, so
+// the drawing shows the author's number in place of its own count.
+export function ownNumber(title: string): { number: string | null; title: string } {
+  const match = /^(\d+) [—–] (.+)$/u.exec(title);
+  return match ? { number: match[1]!, title: match[2]! } : { number: null, title };
+}
+
 // «+ хорошо · ± частично. Вывод.» (or «+ хорошо, ± частично») → the marks with their words, and the
 // conclusion after them. A legend written in another way stays one piece of text.
 export function readLegend(legend: string): { marks: (readonly [string, string])[]; end: string } {

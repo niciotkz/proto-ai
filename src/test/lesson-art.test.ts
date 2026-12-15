@@ -21,18 +21,33 @@ import { protoSlides as ru } from "@/content/proto-slides";
 import type { DeckSlide, Figure } from "@/content/types";
 import { protoSlides as uz } from "@/content/uz/proto-slides";
 import { lessonFlow } from "@/lib/lesson-flow";
-import { bind, factOf, gapsOf, matrixOf, measureOf, readLegend, ribbons } from "@/lib/lesson-text";
+import {
+  bind,
+  factOf,
+  gapsOf,
+  matrixOf,
+  measureOf,
+  ownNumber,
+  readLegend,
+  ribbons,
+} from "@/lib/lesson-text";
 
 const art = Object.entries(lessonArt).flatMap(([id, own]) => (own ? [{ id, own }] : []));
 const files = readdirSync("src/assets/lesson-art").map((file) => file.replace(/\.webp$/, ""));
 
 // How many scenes an infographic needs.
-function scenesOf(figure: Figure): number {
+function scenesOf(figure: Figure, look?: FigureArt["look"]): number {
   switch (figure.kind) {
     case "bars":
       return 0;
     case "formula":
-      return figure.parts.length;
+      return look === "hub"
+        ? figure.parts.length + 1
+        : look === "talk"
+          ? new Set(figure.parts.map((part) => part.label)).size
+          : look === "loop"
+            ? 2
+            : figure.parts.length;
     case "contrast":
       return 2;
     case "timeline":
@@ -103,7 +118,16 @@ describe("lessons drawn with 3D scenes", () => {
     expect(own.figures).toHaveLength(figures.length);
     figures.forEach((figure, i) => {
       const scenes: FigureArt = own.figures[i]!;
-      expect(scenes.items ?? [], `${figure.kind}: ${figure.title}`).toHaveLength(scenesOf(figure));
+      expect(scenes.items ?? [], `${figure.kind}: ${figure.title}`).toHaveLength(
+        scenesOf(figure, scenes.look),
+      );
+      // A conversation has two sides; a loop has steps to go round and one exit.
+      if (figure.kind === "formula" && scenes.look === "talk") {
+        expect(new Set(figure.parts.map((part) => part.label)).size).toBe(2);
+      }
+      if (figure.kind === "formula" && scenes.look === "loop") {
+        expect(figure.parts.length).toBeGreaterThanOrEqual(3);
+      }
       if (figure.kind === "bars" && scenes.units) {
         const first = figure.groups[0]!.bars;
         expect(scenes.units).toHaveLength(first.length);
@@ -136,7 +160,7 @@ describe("lessons drawn with 3D scenes", () => {
 
   it.each(art)("$id has scenes for every slide in every language", ({ id, own }) => {
     for (const [locale, decks] of Object.entries({ ru, kk, en, uz, ky, fr, it: itSlides })) {
-      const slides = decks[id]!;
+      const slides = decks[id] ?? [];
       expect(own.deck, locale).toHaveLength(slides.length);
       slides.forEach((slide, i) => {
         const scenes: SlideArt = own.deck[i]!;
@@ -256,6 +280,11 @@ describe("readings of the lesson's text", () => {
       end: "Вывод.",
     });
     expect(readLegend("Оценки студента").marks).toEqual([]);
+  });
+
+  it("takes the number a stage carries in its own title", () => {
+    expect(ownNumber("0 — подсказчик")).toEqual({ number: "0", title: "подсказчик" });
+    expect(ownNumber("Проблема")).toEqual({ number: null, title: "Проблема" });
   });
 
   it("merges a matrix with its table only when both hold the same marks", () => {
