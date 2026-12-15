@@ -63,16 +63,17 @@ export function ribbons(items: readonly { tag?: string | undefined }[]) {
   return runs;
 }
 
-// «+ хорошо · ± частично. Вывод.» → the marks with their words, and the conclusion after them. A
-// legend written in another way stays one piece of text.
+// «+ хорошо · ± частично. Вывод.» (or «+ хорошо, ± частично») → the marks with their words, and the
+// conclusion after them. A legend written in another way stays one piece of text.
 export function readLegend(legend: string): { marks: (readonly [string, string])[]; end: string } {
   const cut = legend.search(/(?<=\p{L})\.\s/u);
   const first = cut < 0 ? legend : legend.slice(0, cut);
-  const marks = first.split(" · ").flatMap((part) => {
+  const parts = first.split(/ · |, (?=[+±−?]\s)/);
+  const marks = parts.flatMap((part) => {
     const [, mark, text] = /^([+±−?])\s+(.+)$/.exec(part) ?? [];
     return mark && text ? [[mark, text] as const] : [];
   });
-  return marks.length === first.split(" · ").length
+  return marks.length === parts.length
     ? { marks, end: cut < 0 ? "" : legend.slice(cut + 1).trim() }
     : { marks: [], end: legend };
 }

@@ -37,6 +37,8 @@ const drawn: ReadonlySet<string> = new Set<DeckLessonSlide["kind"]>([
   "outcomes",
   "tasks",
   "summary",
+  "bars",
+  "nest",
 ]);
 
 export const isArtSlide = (slide: DeckLessonSlide) => drawn.has(slide.kind);
@@ -194,7 +196,15 @@ export function ArtSlide({ slide, art }: { slide: DeckLessonSlide; art: SlideArt
           <div className="deck-gap grid items-center @3xl:grid-cols-2">
             <div className="deck-rise" style={at(1)}>
               <div className="flex items-end gap-[max(0.9rem,calc(var(--u)*2))]">
-                <p className="font-display text-[clamp(4rem,calc(var(--u)*13),16rem)] leading-[0.85] font-extrabold tracking-[-0.05em] text-deck-accent">
+                {/* «42%» stands huge; a longer number («5 000 $») stays on one line. */}
+                <p
+                  className={cn(
+                    "font-display leading-[0.85] font-extrabold tracking-[-0.05em] whitespace-nowrap text-deck-accent",
+                    slide.value.length > 4
+                      ? "text-[clamp(3rem,calc(var(--u)*7.5),10rem)]"
+                      : "text-[clamp(4rem,calc(var(--u)*13),16rem)]",
+                  )}
+                >
                   {slide.value}
                 </p>
                 {art.hundred ? (
@@ -328,7 +338,7 @@ export function ArtSlide({ slide, art }: { slide: DeckLessonSlide; art: SlideArt
       const topic = slide.rows.some((row) => row.topic);
       const many = slide.rows.length > 4;
       // On a narrow deck four rows may take two lines each: the scenes and the rows give way.
-      const four = !topic && slide.rows.length === 4;
+      const four = slide.rows.length === 4;
       // A slogan and what should stand in its place: the longer side takes the wider column.
       const length = (side: "bad" | "good") =>
         slide.rows.reduce((sum, row) => sum + row[side].length, 0);
@@ -340,7 +350,10 @@ export function ArtSlide({ slide, art }: { slide: DeckLessonSlide; art: SlideArt
           : topic
             ? "py-[max(0.45em,calc(var(--u)*0.9))]"
             : "py-[0.65em]",
-        four && "@3xl:py-[clamp(0.4em,calc(var(--u)*1.7-0.5rem),0.65em)]",
+        four &&
+          (topic
+            ? "@3xl:py-[clamp(0.4em,calc(var(--u)*1.7-0.5rem),calc(var(--u)*0.9))]"
+            : "@3xl:py-[clamp(0.4em,calc(var(--u)*1.7-0.5rem),0.65em)]"),
       );
       const line = topic
         ? "@3xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)_calc(var(--u)*2.4)_minmax(0,8fr)]"
@@ -357,7 +370,10 @@ export function ArtSlide({ slide, art }: { slide: DeckLessonSlide; art: SlideArt
               topic || many
                 ? "h-[clamp(3.5rem,calc(var(--u)*14-3rem),12rem)]"
                 : "h-[clamp(4rem,calc(var(--u)*11),14rem)]",
-              four && "@3xl:h-[min(calc(var(--u)*11),calc(var(--u)*18-5rem),14rem)]",
+              four &&
+                (topic
+                  ? "@3xl:h-[min(calc(var(--u)*14-3rem),calc(var(--u)*20-7.5rem),12rem)]"
+                  : "@3xl:h-[min(calc(var(--u)*11),calc(var(--u)*18-5rem),14rem)]"),
             )}
           />
           <span
@@ -644,7 +660,9 @@ export function ArtSlide({ slide, art }: { slide: DeckLessonSlide; art: SlideArt
                     eager
                     className={cn(
                       "h-20 w-20 shrink-0 @3xl:mb-[calc(var(--u)*0.7)] @3xl:w-full",
-                      many ? "@3xl:h-[calc(var(--u)*14-3rem)]" : "@3xl:h-[calc(var(--u)*11.5)]",
+                      many
+                        ? "@3xl:h-[calc(var(--u)*14-3rem)]"
+                        : "@3xl:h-[min(calc(var(--u)*11.5),calc(var(--u)*16-3rem))]",
                     )}
                   />
                   <div className="min-w-0 flex-1 @3xl:contents">
@@ -1074,6 +1092,119 @@ export function ArtSlide({ slide, art }: { slide: DeckLessonSlide; art: SlideArt
               </li>
             ))}
           </ol>
+        </Sheet>
+      );
+    }
+
+    case "bars":
+      return (
+        <Sheet slide={slide} footer={rule(slide.rule)}>
+          <div className="grid items-center gap-x-[calc(var(--u)*3)] gap-y-5 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div
+              className="deck-rise flex items-center gap-4 @3xl:flex-col @3xl:items-start @3xl:gap-[calc(var(--u)*1.2)]"
+              style={at(1)}
+            >
+              <Scene
+                name={art.scene}
+                eager
+                className="h-20 w-auto shrink-0 @3xl:h-[calc(var(--u)*12)]"
+              />
+              <div className="min-w-0">
+                <p className="deck-lead rounded-2xl rounded-bl-md bg-deck-accent/10 px-[0.9em] py-[0.5em] font-display font-bold">
+                  {bind(slide.prompt)}
+                </p>
+                {slide.lead && (
+                  <p className="deck-body mt-[0.8em] text-pretty text-deck-muted">
+                    {bind(slide.lead)}
+                  </p>
+                )}
+              </div>
+            </div>
+            <ul className="deck-body space-y-[clamp(0.6rem,calc(var(--u)*1.5),2.2rem)]">
+              {slide.bars.map((bar, i) => (
+                <li key={bar.label} className="deck-rise" style={at(i + 2)}>
+                  <div className="flex items-end justify-between gap-[1em]">
+                    <span
+                      className={cn(
+                        "leading-snug",
+                        bar.accent ? "font-display font-bold" : "text-deck-muted",
+                      )}
+                    >
+                      {bind(bar.label)}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-display text-[2em] leading-none font-extrabold tabular-nums",
+                        bar.accent && "text-deck-accent",
+                      )}
+                    >
+                      {bar.value}%
+                    </span>
+                  </div>
+                  <div className="gloss-track mt-[0.45em] h-[max(0.6rem,calc(var(--u)*1.1))] rounded-full">
+                    <div
+                      className={cn("h-full rounded-full", bar.accent ? "gloss" : "gloss-soft")}
+                      style={{ width: `${Math.max(Math.round(bar.value), 2)}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Sheet>
+      );
+
+    case "nest": {
+      const end = slide.items.length - 1;
+      // Every box holds the next one: on a wide deck they open to the right, on a phone downwards.
+      const box = (i: number): ReactNode => {
+        const item = slide.items[i];
+        return (
+          item && (
+            <div
+              className={cn(
+                "flex h-full min-w-0 flex-col gap-[clamp(0.4rem,calc(var(--u)*0.6),1rem)] rounded-[clamp(0.9rem,calc(var(--u)*1.5),2rem)] p-[clamp(0.4rem,calc(var(--u)*0.7),1.1rem)] @3xl:flex-row",
+                i === end ? "gloss" : "bg-deck-accent/[0.06] ring-1 ring-deck-accent/15 ring-inset",
+              )}
+            >
+              <div
+                className="deck-rise flex min-w-0 items-center gap-[0.8em] @3xl:flex-1 @3xl:basis-0 @3xl:flex-col @3xl:items-start @3xl:gap-[calc(var(--u)*0.5)] @3xl:p-[calc(var(--u)*0.4)]"
+                style={at(i + 1)}
+              >
+                <Scene
+                  name={scene(i)}
+                  eager
+                  className="h-12 w-14 shrink-0 @3xl:h-[calc(var(--u)*8.5)] @3xl:w-auto"
+                />
+                <p className="min-w-0">
+                  <span className="deck-body block font-display leading-tight font-bold">
+                    {bind(item.label)}
+                  </span>
+                  <span
+                    className={cn(
+                      "deck-small mt-[0.3em] block leading-snug",
+                      i < end && "text-deck-muted",
+                    )}
+                  >
+                    {bind(item.value)}
+                  </span>
+                </p>
+              </div>
+              {i < end && (
+                <div
+                  className="min-w-0 @3xl:flex-[var(--rest)_1_0%]"
+                  style={{ "--rest": end - i } as CSSProperties}
+                >
+                  {box(i + 1)}
+                </div>
+              )}
+            </div>
+          )
+        );
+      };
+      return (
+        <Sheet slide={slide} footer={rule(slide.rule)}>
+          {box(0)}
         </Sheet>
       );
     }

@@ -149,6 +149,8 @@ function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
         <Phrase figure={figure} art={art} />
       ) : art.look === "growth" ? (
         <Growth figure={figure} art={art} />
+      ) : art.look === "nest" ? (
+        <Nest figure={figure} art={art} />
       ) : (
         <CaseParts figure={figure} art={art} />
       );
@@ -178,6 +180,8 @@ function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
       return <Chain figure={figure} art={art} />;
     case "outcomes":
       return <Outcomes figure={figure} art={art} />;
+    case "stats":
+      return <Stats figure={figure} art={art} />;
     default:
       return null;
   }
@@ -198,6 +202,7 @@ const drawn: ReadonlySet<Figure["kind"]> = new Set([
   "timeline",
   "chain",
   "outcomes",
+  "stats",
 ]);
 
 export function ArtFigure({ figure, art }: { figure: Figure; art: FigureArt }) {
@@ -209,10 +214,11 @@ export function ArtFigure({ figure, art }: { figure: Figure; art: FigureArt }) {
   );
 }
 
-// Percents. The first group may be drawn as twenty organisations per row, one for every 5%.
+// Percents. The first group may be drawn as twenty organisations per row, one for every 5%. A
+// single group takes the whole width.
 function Bars({ figure, art }: Drawn<"bars">) {
   return (
-    <div className="grid gap-8 @2xl:grid-cols-2 @2xl:gap-0">
+    <div className={cn("grid gap-8 @2xl:gap-0", figure.groups.length > 1 && "@2xl:grid-cols-2")}>
       {figure.groups.map((group, g) => (
         <div
           key={group.label}
@@ -538,6 +544,62 @@ const tones = [
   "bg-primary/[0.15]",
   "bg-primary/20",
 ];
+
+// Ideas inside one another, from the widest to the narrowest: every box holds the next one, and
+// the narrowest is blue.
+function Nest({ figure, art }: Drawn<"formula">) {
+  const end = figure.parts.length - 1;
+  const box = (i: number): ReactNode => {
+    const part = figure.parts[i];
+    return (
+      part && (
+        <div
+          className={cn(
+            "rounded-2xl p-2 @2xl:p-2.5",
+            i === end ? "gloss" : "bg-primary/[0.05] ring-1 ring-primary/15 ring-inset",
+          )}
+        >
+          <div className="flex items-center gap-3 pr-2">
+            <Scene name={art.items?.[i]} className="h-12 w-14 shrink-0 @2xl:h-14 @2xl:w-16" />
+            <p className="min-w-0 text-sm leading-snug">
+              <span className="block font-display text-[0.9375rem] font-bold">{part.label}</span>
+              <span className={cn("block", i === end ? "opacity-90" : "text-muted-foreground")}>
+                {bind(part.value)}
+              </span>
+            </p>
+          </div>
+          {i < end && <div className="mt-2">{box(i + 1)}</div>}
+        </div>
+      )
+    );
+  };
+  return box(0);
+}
+
+// Numbers with their sources: a scene, the number large, what it counts and where it comes from.
+function Stats({ figure, art }: Drawn<"stats">) {
+  return (
+    <ul className="grid gap-3 @2xl:grid-cols-3 @2xl:gap-4">
+      {figure.items.map((item, i) => (
+        <li
+          key={item.value}
+          className="flex items-center gap-4 rounded-2xl bg-secondary/60 p-4 @2xl:flex-col @2xl:items-stretch @2xl:gap-3 @2xl:p-5"
+        >
+          <Scene name={art.items?.[i]} className="h-16 w-20 shrink-0 @2xl:h-24 @2xl:w-full" />
+          <div className="min-w-0">
+            <p className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-0.02em] whitespace-nowrap text-primary tabular-nums @2xl:text-[2.125rem]">
+              {item.value}
+            </p>
+            <p className="mt-2 text-sm leading-snug font-semibold text-pretty text-foreground">
+              {bind(item.label)}
+            </p>
+            <p className="mt-1.5 text-xs text-muted-foreground">{item.source}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 // A sum written out, value by value, with the sign between two neighbours on the edge of the next.
 // The answer stands on a blue plate.

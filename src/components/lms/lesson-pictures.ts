@@ -14,15 +14,18 @@ const sizes = {
   build: [325, 300],
   bulb: [254, 300],
   bullseye: [529, 560],
+  camera: [372, 300],
   card: [249, 300],
   change: [315, 300],
   chats: [281, 300],
+  chip: [284, 300],
   clip: [215, 300],
   closed: [134, 128],
   code: [320, 300],
   company: [223, 300],
   crystal: [221, 300],
   data: [227, 300],
+  dice: [522, 300],
   drop: [314, 300],
   equal: [324, 300],
   expert: [273, 300],
@@ -33,6 +36,7 @@ const sizes = {
   funnel: [381, 480],
   gap: [508, 560],
   gauge: [404, 300],
+  gavel: [358, 300],
   gears: [334, 300],
   go: [249, 300],
   guess: [301, 300],
@@ -45,11 +49,14 @@ const sizes = {
   juicer: [173, 300],
   kinds: [279, 300],
   laptop: [347, 300],
+  layers: [340, 300],
+  llm: [731, 600],
   locked: [236, 300],
   loss: [393, 300],
   market: [363, 300],
   matrix: [297, 300],
   maze: [367, 300],
+  mic: [171, 300],
   money: [496, 300],
   narrow: [466, 300],
   nextstep: [308, 300],
@@ -81,12 +88,14 @@ const sizes = {
   tape: [422, 300],
   target: [320, 300],
   teacher: [310, 300],
+  tokens: [458, 300],
   tool: [263, 300],
   tutor: [326, 300],
   unique: [352, 300],
   unlocked: [317, 300],
   validate: [256, 300],
   venn: [482, 480],
+  wand: [289, 300],
   warning: [323, 300],
   watchful: [522, 300],
   wide: [491, 300],
@@ -125,8 +134,9 @@ export type FigureArt = {
   units?: readonly ("closed" | "open")[];
   // Bars: every percent is drawn as a hundred balls, one for each thing counted.
   hundred?: true;
-  // Formula: a case told in parts, marks on a scale, one phrase, or parts that grow from each other.
-  look?: "case" | "marks" | "phrase" | "growth";
+  // Formula: a case told in parts, marks on a scale, one phrase, parts that grow from each other,
+  // or ideas inside one another.
+  look?: "case" | "marks" | "phrase" | "growth" | "nest";
   // Formula: the number of a part that is drawn large, with the one it turns into («43 → 26»).
   numbers?: readonly (string | null)[];
   // Matrix: the criteria its conclusion is about, and the scene of that conclusion.
@@ -195,6 +205,8 @@ const sections: LessonArt["sections"] = {
 const custdev = ["notes", "podium", "invite", "interview", "signpost"] as const;
 const analogues = ["card", "phrase", "finder", "matrix", "gap"] as const;
 const novelty = ["unique", "rights", "tape", "flask", "passport"] as const;
+const llm = ["tokens", "laptop", "guess", "shield", "kinds"] as const;
+const levels = ["chip", "data", "layers", "wand", "papers"] as const;
 
 export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
   // Профессиональная проблема и CustDev.
@@ -336,6 +348,45 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { items: ["card", "gap", "unique", "rights", "flask", "tape"] },
       { items: ["flask", "passport"] },
       { scene: "passport" },
+    ],
+  },
+  // Искусственный интеллект и LLM.
+  "m2-l1": {
+    hero: "llm",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["gavel", "aichat", "guess"] },
+      { look: "nest", items: levels },
+      { items: llm },
+      { top: "aichat" },
+      { items: ["crystal", "past", "tokens", "dice"] },
+      { items: ["company"] },
+      { items: ["books", "polite", "repeat", "kinds"], focus: [2], end: "search" },
+      { items: ["books", "scan", "guess"] },
+      { items: ["broken", "matrix", "code", "teacher"], focus: [2], end: "shield" },
+      { items: ["papers", "camera", "mic"] },
+      { items: ["venn"] },
+    ],
+    steps: llm,
+    sections,
+    deck: [
+      { scene: "llm" },
+      { scene: "gavel", items: ["aichat", "guess"] },
+      { items: ["maze", "shield"] },
+      { items: levels },
+      { items: llm },
+      { scene: "aichat" },
+      { items: ["crystal", "past", "tokens", "dice"] },
+      { items: ["chip", "laptop", "company", "code"] },
+      { items: ["guess", "shield"] },
+      { items: ["books", "scan", "guess"] },
+      { items: ["warning"] },
+      { scene: "shield", items: ["broken", "matrix", "code", "teacher"] },
+      { items: ["papers", "camera", "mic"] },
+      { scene: "venn" },
+      { items: ["flask", "notes"] },
+      { scene: "build" },
     ],
   },
 };

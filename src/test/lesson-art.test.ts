@@ -55,6 +55,7 @@ function itemsOf(slide: DeckSlide): number {
     case "cards":
     case "scores":
     case "outcomes":
+    case "nest":
       return slide.items.length;
     case "stat":
       // A fact in percent is drawn as twenty shops or as a hundred balls.
@@ -72,7 +73,8 @@ function itemsOf(slide: DeckSlide): number {
     case "formula":
       return slide.parts.length;
     case "quote":
-      return slide.template.match(/\[/g)?.length ?? 0;
+      // A part for every gap; a phrase without gaps is one part.
+      return gapsOf(slide.template).length;
     case "tasks":
       return slide.groups.length;
     default:
@@ -90,6 +92,7 @@ const single = new Set([
   "matrix",
   "venn",
   "summary",
+  "bars",
 ]);
 
 describe("lessons drawn with 3D scenes", () => {
@@ -243,6 +246,14 @@ describe("readings of the lesson's text", () => {
         ["−", "плохо"],
       ],
       end: "Быстрых способов нет.",
+    });
+    expect(readLegend("+ ловит, ± отчасти, − не ловит. Вывод.")).toEqual({
+      marks: [
+        ["+", "ловит"],
+        ["±", "отчасти"],
+        ["−", "не ловит"],
+      ],
+      end: "Вывод.",
     });
     expect(readLegend("Оценки студента").marks).toEqual([]);
   });
