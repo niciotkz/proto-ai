@@ -1039,19 +1039,38 @@ function Between({ first, at }: { first: boolean; at: string }) {
 
 // A case told in parts: who, in what situation, what is lost, how much and how often.
 function CaseParts({ figure, art }: Drawn<"formula">) {
+  // Six parts or more do not fit one row: they take three columns, one row under the other.
+  const rows = figure.parts.length > 5;
   return (
-    <dl className="grid gap-3 @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-rows-[auto_auto_1fr] @2xl:gap-y-0">
+    <dl
+      className={cn(
+        "grid gap-3",
+        rows
+          ? "@2xl:grid-cols-3"
+          : "@2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-rows-[auto_auto_1fr] @2xl:gap-y-0",
+      )}
+    >
       {figure.parts.map((part, i) => (
         <div
           key={part.label}
-          className="relative flex items-center gap-4 rounded-2xl bg-secondary/60 p-3 @2xl:row-span-3 @2xl:grid @2xl:grid-rows-subgrid @2xl:items-start @2xl:gap-0 @2xl:p-4"
+          className={cn(
+            "relative flex items-center gap-4 rounded-2xl bg-secondary/60 p-3",
+            !rows &&
+              "@2xl:row-span-3 @2xl:grid @2xl:grid-rows-subgrid @2xl:items-start @2xl:gap-0 @2xl:p-4",
+          )}
         >
-          <Between first={i === 0} at="top-16" />
+          <Between
+            first={i === 0 || (rows && i % 3 === 0)}
+            at={rows ? "top-1/2 -translate-y-1/2" : "top-16"}
+          />
           <Scene
             name={art.items?.[i]}
-            className="h-16 w-20 shrink-0 @2xl:mx-auto @2xl:mb-3 @2xl:h-24 @2xl:w-full"
+            className={cn(
+              "h-16 w-20 shrink-0",
+              !rows && "@2xl:mx-auto @2xl:mb-3 @2xl:h-24 @2xl:w-full",
+            )}
           />
-          <div className="min-w-0 @2xl:contents">
+          <div className={cn("min-w-0", !rows && "@2xl:contents")}>
             <dt className="text-xs font-semibold tracking-wide text-primary uppercase">
               {bind(part.label)}
             </dt>
@@ -1286,23 +1305,47 @@ function CardRow({ figure, art }: Drawn<"cards">) {
 // Candidates as columns: the height is the score, the dashed line is the pass mark.
 function Scores({ figure, art }: Drawn<"scores">) {
   const rem = (score: number) => `calc(var(--point) * ${score})`;
+  const count = figure.items.length;
+  // Four columns do not fit a phone: there they stand two by two, each pair over its own pass mark.
+  const pairs = count > 3;
   return (
     <div className="[--point:0.95rem] @2xl:[--point:1.15rem]">
-      <p className="mb-4 text-xs font-semibold text-pretty text-muted-foreground @2xl:hidden">
+      {/* The pass mark is named above the columns, where no scene can cover it. */}
+      <p className="mb-4 flex items-center gap-2 text-xs font-semibold text-pretty text-muted-foreground">
+        <span aria-hidden className="w-6 shrink-0 border-t-2 border-dashed border-foreground/40" />
         {figure.markLabel}
       </p>
-      <ol className="relative grid grid-cols-3 grid-rows-[auto_auto] gap-x-3 @2xl:gap-x-6">
+      <ol
+        className={cn(
+          "relative grid gap-x-3 @2xl:gap-x-6",
+          pairs
+            ? "grid-cols-2 grid-rows-[auto_auto_auto_auto] @md:grid-cols-[repeat(var(--columns),minmax(0,1fr))] @md:grid-rows-[auto_auto]"
+            : "grid-cols-[repeat(var(--columns),minmax(0,1fr))] grid-rows-[auto_auto]",
+        )}
+        style={{ "--columns": count } as CSSProperties}
+      >
         {figure.items.map((item, i) => (
           <li
             key={item.name}
-            className="grid grid-cols-1 grid-rows-subgrid"
-            style={{ gridColumn: i + 1, gridRow: "1 / span 2" }}
+            className={cn(
+              "grid grid-cols-1 grid-rows-subgrid [grid-column:var(--column)] [grid-row:var(--row)]",
+              pairs && "@md:[grid-column:var(--place)] @md:[grid-row:1/span_2]",
+              pairs && i > 1 && "mt-6 @md:mt-0",
+            )}
+            style={
+              {
+                "--column": pairs ? (i % 2) + 1 : i + 1,
+                "--row": `${pairs ? 2 * Math.floor(i / 2) + 1 : 1} / span 2`,
+                "--place": i + 1,
+              } as CSSProperties
+            }
           >
             <div className="relative z-10 flex flex-col justify-end">
               <Scene name={art.items?.[i]} className="mx-auto -mb-1 h-20 w-full @2xl:h-28" />
               <div
                 className={cn(
-                  "mx-auto flex w-full max-w-48 items-start justify-center rounded-t-2xl pt-2 @2xl:pt-3",
+                  // A low column still holds its number, and stays under the pass mark.
+                  "mx-auto flex min-h-[2.5rem] w-full max-w-48 items-start justify-center rounded-t-2xl pt-2 @2xl:min-h-[3.1rem] @2xl:pt-3",
                   item.pass ? "gloss" : i === 1 ? "gloss-soft" : "gloss-grey",
                 )}
                 style={{ height: rem(item.score) }}
@@ -1339,16 +1382,16 @@ function Scores({ figure, art }: Drawn<"scores">) {
           </li>
         ))}
         {/* The pass mark lies behind the columns, over the whole width of their row. */}
-        <li
-          aria-hidden
-          className="pointer-events-none relative self-end"
-          style={{ gridColumn: "1 / -1", gridRow: 1, height: rem(figure.mark) }}
-        >
-          <span className="absolute inset-x-0 top-0 border-t-2 border-dashed border-foreground/40" />
-          <span className="absolute right-0 bottom-full mb-2 hidden w-[30%] text-right text-xs font-semibold text-pretty text-muted-foreground @2xl:block">
-            {figure.markLabel}
-          </span>
-        </li>
+        {(pairs ? [1, 3] : [1]).map((row) => (
+          <li
+            key={row}
+            aria-hidden
+            className={cn("pointer-events-none relative self-end", row > 1 && "@md:hidden")}
+            style={{ gridColumn: "1 / -1", gridRow: row, height: rem(figure.mark) }}
+          >
+            <span className="absolute inset-x-0 top-0 border-t-2 border-dashed border-foreground/40" />
+          </li>
+        ))}
       </ol>
     </div>
   );

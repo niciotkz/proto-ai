@@ -42,14 +42,17 @@ const sizes = {
   gavel: [358, 300],
   gears: [334, 300],
   go: [249, 300],
+  guard: [978, 600],
   guess: [301, 300],
   hero: [622, 600],
   hourglass: [194, 300],
   iceberg: [407, 480],
   inbox: [297, 300],
+  inject: [488, 300],
   interview: [289, 300],
   invite: [331, 300],
   juicer: [173, 300],
+  keys: [215, 300],
   kinds: [279, 300],
   laptop: [347, 300],
   layers: [340, 300],
@@ -215,6 +218,7 @@ const analogues = ["card", "phrase", "finder", "matrix", "gap"] as const;
 const novelty = ["unique", "rights", "tape", "flask", "passport"] as const;
 const llm = ["tokens", "laptop", "guess", "shield", "kinds"] as const;
 const agent = ["fork", "blocks", "tool", "loop", "flow"] as const;
+const risks = ["warning", "podium", "shield", "inject", "gavel"] as const;
 const levels = ["chip", "data", "layers", "wand", "papers"] as const;
 // The six parts of an agent: model, instructions, tools, knowledge, loop and guards.
 const parts = ["chip", "papers", "tool", "books", "loop", "barrier"] as const;
@@ -418,6 +422,27 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { items: ["mask", "order", "broken"] },
     ],
     steps: agent,
+    sections,
+    deck: [],
+  },
+  // Риски и ответственность. The lesson has no presentation of its own yet.
+  "m2-l3": {
+    hero: "guard",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["keys", "stop"] },
+      { items: ["data", "phrase", "guess", "scan", "report", "teacher"] },
+      { items: risks },
+      { items: ["inject", "unlocked", "rights", "guess"] },
+      { items: ["broken", "card", "inject", "money"] },
+      { items: ["warning", "locked"] },
+      { items: ["broken", "card", "inject"] },
+      { items: ["shield", "warning", "unlocked"] },
+      { items: ["flask", "mask", "passport"] },
+      { items: ["passport", "gauge", "aichat", "gavel"] },
+    ],
+    steps: risks,
     sections,
     deck: [],
   },
