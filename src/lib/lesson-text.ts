@@ -1,0 +1,94 @@
+// Small readings of the lesson's text, shared by the drawings of its page and of its slides.
+import type { Figure, TheoryBlock } from "@/content/types";
+
+// Keeps a number, and in Cyrillic a one- or two-letter word, on the same line as the word after it,
+// a sign («≤ 13%») with its number, and a dash on the line of the word before it. A range («1–2») and
+// a word with up to three letters before its hyphen («ИИ-чат», «Wi-Fi») stay in one piece.
+export const bind = (text: string) =>
+  text
+    .replace(/(?<=\d)([–-])(?=\d)/g, "$1\u2060")
+    .replace(/(?<=^|[\s«“(])(\d+(?:[–-]\u2060\d+)?|\p{Script=Cyrillic}{1,2}) (?=\S)/gu, "$1\u00a0")
+    .replace(/(?<=^|[\s«“(])(\p{L}{1,3})-(?=\p{L})/gu, "$1-\u2060")
+    .replace(/(?<=[<>≤≥≈]) (?=\d)| (?=— )/g, "\u00a0");
+
+// «Практика — 70 минут»: a fact as what it says, its number and its label. «1-сабақтағы 3 сұхбат»
+// counts the interviews: an ordinal is not the number of the fact.
+export function factOf(fact: string) {
+  const dash = fact.indexOf(" — ");
+  const value = dash < 0 ? fact : fact.slice(dash + 3);
+  return {
+    value,
+    number: value.match(/\d+(?![\d-])/)?.[0],
+    label: dash < 0 ? undefined : fact.slice(0, dash),
+  };
+}
+
+// «43 → ≤ 26 мин» → «43 → ≤ 26», «> 34 минут» → «> 34»: the first number of a text, with its sign
+// and with the number it turns into.
+export const measureOf = (text: string) =>
+  /(?:[<>≤≥]\s)?\d+(?:\s?%)?(?:\s→\s(?:[<>≤≥]\s)?\d+(?:\s?%)?)?/.exec(text)?.[0];
+
+// «Когда [ситуация], я хочу [действие]»: a part of the phrase for every gap. The words between two
+// gaps lead to the second one; in a clause that opens with its gap («[база]дан [мақсат]қа дейін»,
+// Kazakh and Uzbek) they belong to the first. A clause without a gap opens the next part.
+export function gapsOf(template: string): string[] {
+  const parts: string[] = [];
+  let opening = "";
+  for (const clause of template.split(", ")) {
+    if (!clause.includes("[")) {
+      opening += `${clause}, `;
+      continue;
+    }
+    const cut = clause.startsWith("[")
+      ? clause.replace(/(\][^[]*) (?=\[)/g, "$1\n")
+      : clause.replace(/(\][^\s[]*) (?=[^[]*\[)/g, "$1\n");
+    parts.push(...`${opening}${cut}`.split("\n"));
+    opening = "";
+  }
+  return opening ? [template] : parts;
+}
+
+// «15 мин»: the tag of a step says how long it takes, not where it happens.
+export const isTime = (tag: string | undefined) => /^\d/.test(tag ?? "");
+
+// The ribbons over a road. Neighbouring steps taken in the same place share one; minutes belong to
+// a single step, so each of those keeps its own.
+export function ribbons(items: readonly { tag?: string | undefined }[]) {
+  const runs: { tag: string; from: number; count: number }[] = [];
+  items.forEach(({ tag = "" }, from) => {
+    const last = runs.at(-1);
+    if (last && last.tag === tag && !isTime(tag)) last.count += 1;
+    else runs.push({ tag, from, count: 1 });
+  });
+  return runs;
+}
+
+// «+ хорошо · ± частично. Вывод.» → the marks with their words, and the conclusion after them. A
+// legend written in another way stays one piece of text.
+export function readLegend(legend: string): { marks: (readonly [string, string])[]; end: string } {
+  const cut = legend.search(/(?<=\p{L})\.\s/u);
+  const first = cut < 0 ? legend : legend.slice(0, cut);
+  const marks = first.split(" · ").flatMap((part) => {
+    const [, mark, text] = /^([+±−?])\s+(.+)$/.exec(part) ?? [];
+    return mark && text ? [[mark, text] as const] : [];
+  });
+  return marks.length === first.split(" · ").length
+    ? { marks, end: cut < 0 ? "" : legend.slice(cut + 1).trim() }
+    : { marks: [], end: legend };
+}
+
+// A block may hold the same marks twice, as a matrix and as a table. One drawing is enough: the
+// matrix with the table's full names.
+export function matrixOf({
+  figure,
+  table,
+}: TheoryBlock): Extract<Figure, { kind: "matrix" }> | null {
+  if (figure?.kind !== "matrix" || table?.rows.length !== figure.rows.length) return null;
+  const same = figure.rows.every((row, i) => row.cells.join() === table.rows[i]?.slice(1).join());
+  return same
+    ? {
+        ...figure,
+        rows: figure.rows.map((row, i) => ({ ...row, name: table.rows[i]?.[0] ?? row.name })),
+      }
+    : null;
+}

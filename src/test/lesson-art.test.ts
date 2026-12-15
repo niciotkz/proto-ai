@@ -21,6 +21,7 @@ import { protoSlides as ru } from "@/content/proto-slides";
 import type { DeckSlide, Figure } from "@/content/types";
 import { protoSlides as uz } from "@/content/uz/proto-slides";
 import { lessonFlow } from "@/lib/lesson-flow";
+import { bind, factOf, gapsOf, matrixOf, measureOf, readLegend, ribbons } from "@/lib/lesson-text";
 
 const art = Object.entries(lessonArt).flatMap(([id, own]) => (own ? [{ id, own }] : []));
 const files = readdirSync("src/assets/lesson-art").map((file) => file.replace(/\.webp$/, ""));
@@ -36,7 +37,11 @@ function scenesOf(figure: Figure): number {
       return 2;
     case "timeline":
     case "chain":
+    case "funnel":
+    case "venn":
       return 1;
+    case "matrix":
+      return figure.rows.length;
     default:
       return "items" in figure ? figure.items.length : 0;
   }
@@ -47,9 +52,21 @@ function itemsOf(slide: DeckSlide): number {
   switch (slide.kind) {
     case "points":
     case "route":
+    case "cards":
     case "scores":
     case "outcomes":
       return slide.items.length;
+    case "stat":
+      // A fact in percent is drawn as twenty shops or as a hundred balls.
+      return slide.facts.filter((fact) => !fact.value.includes("%")).length;
+    case "form":
+      return slide.fields.length;
+    case "equation":
+      return slide.lines.reduce((count, line) => count + line.factors.length + 1, 0);
+    case "matrix":
+      return slide.rows.length;
+    case "evidence":
+      return 2 + slide.quotes.length;
     case "compare":
       return 2;
     case "formula":
@@ -63,8 +80,17 @@ function itemsOf(slide: DeckSlide): number {
   }
 }
 
-// These slides have no pictures by their items, so they stand on one large scene.
-const single = new Set(["lesson-title", "stat", "timeline", "chain", "summary"]);
+// These slides stand on one large scene; a matrix has it beside its conclusion.
+const single = new Set([
+  "lesson-title",
+  "stat",
+  "timeline",
+  "chain",
+  "funnel",
+  "matrix",
+  "venn",
+  "summary",
+]);
 
 describe("lessons drawn with 3D scenes", () => {
   it.each(art)("$id has a scene for every item of its infographics and steps", ({ id, own }) => {
@@ -81,11 +107,24 @@ describe("lessons drawn with 3D scenes", () => {
         // One organisation stands for 5%.
         for (const bar of first) expect(bar.value % 5, bar.label).toBe(0);
       }
+      // One ball stands for one of a hundred.
+      if (scenes.hundred) {
+        const bars = figure.kind === "bars" ? figure.groups.flatMap((group) => group.bars) : [];
+        expect(bars.length).toBeGreaterThan(0);
+        for (const bar of bars) expect(Number.isInteger(bar.value), bar.label).toBe(true);
+      }
+      if (scenes.main) expect(figure.kind).toBe("cards");
       if (figure.kind === "formula" && scenes.numbers) {
         expect(scenes.numbers).toHaveLength(figure.parts.length);
         scenes.numbers.forEach((number, j) => {
           if (number) expect(figure.parts[j]!.value).toContain(number);
         });
+      }
+      if (figure.kind === "matrix") {
+        // The conclusion under the marks is about these criteria.
+        expect(readLegend(figure.legend).end).not.toBe("");
+        expect(scenes.end).toBeDefined();
+        for (const column of scenes.focus ?? []) expect(figure.head[column + 1]).toBeDefined();
       }
     });
     const steps = lessonFlow(lesson!, "ru")!.filter((stage) => stage.kind === "step");
@@ -100,7 +139,21 @@ describe("lessons drawn with 3D scenes", () => {
         const scenes: SlideArt = own.deck[i]!;
         const place = `${locale} ${i + 1} ${slide.kind}`;
         expect(scenes.items ?? [], place).toHaveLength(itemsOf(slide));
-        if (single.has(slide.kind)) expect(scenes.scene, place).toBeDefined();
+        // The balls of a percent take the place of the scene beside it.
+        if (single.has(slide.kind) && !scenes.hundred) {
+          expect(scenes.scene, place).toBeDefined();
+        }
+        if (scenes.hundred)
+          expect(slide.kind === "stat" && slide.value, place).toMatch(/^\d+\s?%$/);
+        // The number every aim has to reach or to keep is drawn large.
+        if (scenes.main) {
+          const notes = slide.kind === "cards" ? slide.items.map((item) => item.note) : [];
+          expect(notes.map(measureOf), place).toHaveLength(scenes.items!.length);
+          expect(notes.map(measureOf), place).not.toContain(undefined);
+        }
+        if (slide.kind === "quote") {
+          expect(gapsOf(slide.template), place).toHaveLength(scenes.items!.length);
+        }
       });
     }
   });
@@ -125,5 +178,84 @@ describe("lessons drawn with 3D scenes", () => {
       "signpost",
     ];
     for (const name of files) expect(used.has(name) || built.includes(name), name).toBe(true);
+  });
+});
+
+describe("readings of the lesson's text", () => {
+  it("keeps short words, ranges and dashes where a line may not break", () => {
+    expect(bind("40 минут на 10 работ")).toBe("40\u00a0минут на\u00a010\u00a0работ");
+    expect(bind("выделить 1–2 пятна")).toBe("выделить 1–\u20602\u00a0пятна");
+    expect(bind("точные — медленные")).toBe("точные\u00a0— медленные");
+    expect(bind("общий ИИ-чат")).toBe("общий ИИ-\u2060чат");
+    expect(bind("Wi-Fi дома")).toBe("Wi-\u2060Fi дома");
+    expect(bind("as it is")).toBe("as it is");
+    expect(bind("пропусков ≤ 13%")).toBe("пропусков ≤\u00a013%");
+  });
+
+  it("finds the number to draw large, with its sign and with what it turns into", () => {
+    expect(measureOf("43 → ≤ 26 мин")).toBe("43 → ≤ 26");
+    expect(measureOf("> 34 минут или > 13% пропусков")).toBe("> 34");
+    expect(measureOf("пропусков ≤ 13%")).toBe("≤ 13%");
+    expect(measureOf("0 имён и классов в запросах")).toBe("0");
+    expect(measureOf("без числа")).toBeUndefined();
+  });
+
+  it("splits a phrase into a part for every gap, whichever side its words stand on", () => {
+    expect(gapsOf("Когда [ситуация], я хочу [действие], чтобы [результат]")).toEqual([
+      "Когда [ситуация]",
+      "я хочу [действие]",
+      "чтобы [результат]",
+    ]);
+    expect(gapsOf("Мы верим, что [решение] изменит [метрику] с [база] до [цель]")).toEqual([
+      "Мы верим, что [решение]",
+      "изменит [метрику]",
+      "с [база]",
+      "до [цель]",
+    ]);
+    expect(gapsOf("Biz ishonamizki, [yechim] [baza]dan [maqsad]gacha oʻzgartiradi")).toEqual([
+      "Biz ishonamizki, [yechim]",
+      "[baza]dan",
+      "[maqsad]gacha oʻzgartiradi",
+    ]);
+    expect(gapsOf("Хорошая модель, без пробелов")).toEqual(["Хорошая модель, без пробелов"]);
+  });
+
+  it("tells the number of a fact from its label and from an ordinal", () => {
+    expect(factOf("Практика — 70 минут")).toEqual({
+      value: "70 минут",
+      number: "70",
+      label: "Практика",
+    });
+    expect(factOf("Бастау нүктесі — 1-сабақтағы 3 сұхбат").number).toBe("3");
+    expect(factOf("2 академических часа").label).toBeUndefined();
+  });
+
+  it("joins neighbouring places over a road and keeps the minutes of every step", () => {
+    const tags = (names: string[]) => ribbons(names.map((tag) => ({ tag }))).map((r) => r.count);
+    expect(tags(["На занятии", "На занятии", "Дома"])).toEqual([2, 1]);
+    expect(tags(["10 мин", "10 мин", "15 мин"])).toEqual([1, 1, 1]);
+  });
+
+  it("reads the marks of a legend and its conclusion", () => {
+    expect(readLegend("+ хорошо · − плохо. Быстрых способов нет.")).toEqual({
+      marks: [
+        ["+", "хорошо"],
+        ["−", "плохо"],
+      ],
+      end: "Быстрых способов нет.",
+    });
+    expect(readLegend("Оценки студента").marks).toEqual([]);
+  });
+
+  it("merges a matrix with its table only when both hold the same marks", () => {
+    const block = allLessons
+      .find((lesson) => lesson.id === "m1-l2")!
+      .theory.find(({ figure }) => figure?.kind === "matrix")!;
+    const merged = matrixOf(block)!;
+    expect(merged.rows.map((row) => row.name)).toEqual(block.table!.rows.map((row) => row[0]));
+    const other = block.table!.rows.map((row, i) =>
+      i ? row : [row[0]!, ...row.slice(1).fill("?")],
+    );
+    expect(matrixOf({ ...block, table: { ...block.table!, rows: other } })).toBeNull();
   });
 });

@@ -105,7 +105,9 @@ function Blocks({
   title?: string | undefined;
   // For a lesson drawn with 3D scenes: the scenes of a block, and the one for a block without
   // an infographic.
-  art?: { of: (block: TheoryBlock) => FigureArt | undefined; plain: PictureName } | undefined;
+  art?:
+    | { of: (block: TheoryBlock) => FigureArt | undefined; plain: PictureName | undefined }
+    | undefined;
 }) {
   const { contentLocale } = useI18n();
   return blocks.map((block, i) => (

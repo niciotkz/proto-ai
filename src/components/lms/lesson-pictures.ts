@@ -5,21 +5,35 @@
 
 // Width and height of every file, so the page keeps its place while the pictures load.
 const sizes = {
+  aichat: [254, 300],
+  barrier: [475, 300],
   blocks: [297, 300],
+  board: [635, 600],
   books: [414, 300],
   broken: [288, 300],
+  build: [325, 300],
   bulb: [254, 300],
   bullseye: [529, 560],
+  card: [249, 300],
   change: [315, 300],
   chats: [281, 300],
   clip: [215, 300],
   closed: [134, 128],
+  code: [320, 300],
   company: [223, 300],
   crystal: [221, 300],
   data: [227, 300],
+  drop: [314, 300],
+  equal: [324, 300],
   expert: [273, 300],
+  finder: [334, 300],
+  flask: [200, 300],
   folder: [314, 300],
+  fork: [313, 300],
+  funnel: [381, 480],
+  gap: [508, 560],
   gauge: [404, 300],
+  gears: [334, 300],
   go: [249, 300],
   guess: [301, 300],
   hero: [622, 600],
@@ -28,32 +42,54 @@ const sizes = {
   inbox: [297, 300],
   interview: [289, 300],
   invite: [331, 300],
+  juicer: [173, 300],
+  kinds: [279, 300],
   laptop: [347, 300],
+  locked: [236, 300],
+  loss: [393, 300],
   market: [363, 300],
+  matrix: [297, 300],
+  maze: [367, 300],
   money: [496, 300],
+  narrow: [466, 300],
   nextstep: [308, 300],
   notes: [354, 300],
   open: [134, 128],
   order: [338, 300],
   papers: [301, 300],
+  passport: [463, 520],
   past: [310, 300],
+  patent: [245, 300],
+  pause: [288, 300],
+  phrase: [364, 300],
   pin: [205, 300],
   podium: [329, 300],
   polite: [293, 300],
+  proof: [629, 600],
   quizb: [324, 300],
   repeat: [315, 300],
   report: [218, 300],
+  rights: [346, 300],
   rule: [222, 300],
+  scan: [297, 300],
   search: [404, 300],
   shield: [232, 300],
   signpost: [249, 300],
   stop: [202, 300],
   stopwatch: [251, 300],
+  store: [301, 300],
+  tape: [422, 300],
   target: [320, 300],
   teacher: [310, 300],
+  tool: [263, 300],
+  tutor: [326, 300],
+  unique: [352, 300],
+  unlocked: [317, 300],
   validate: [256, 300],
+  venn: [482, 480],
   warning: [323, 300],
   watchful: [522, 300],
+  wide: [491, 300],
 } as const;
 
 export type PictureName = keyof typeof sizes;
@@ -69,28 +105,49 @@ export function picture(name: PictureName) {
   return { src: files[`../../assets/lesson-art/${name}.webp`], width, height };
 }
 
+// Where the numbers of the three conditions stand on the scene `venn`, in percent of its size.
+export const vennSpots = [
+  { left: "50%", top: "17%" },
+  { left: "19%", top: "66%" },
+  { left: "82%", top: "63%" },
+] as const;
+
 // One infographic of the theory.
 export type FigureArt = {
-  // A scene per item of the figure, in its order; for a comparison, the bad side and the good one;
-  // for a time strip and a chain, the one scene beside them.
+  // A scene per item of the figure, in its order (a matrix: per row); for a comparison, the bad
+  // side and the good one; for a time strip, a chain, a funnel and three conditions, the one scene
+  // beside them.
   items?: readonly PictureName[];
   // A scene on the upper edge of the sheet.
   top?: PictureName;
   // Bars: the first group is drawn as twenty organisations per row, and its percent counts the
   // closed ones or those still open.
   units?: readonly ("closed" | "open")[];
-  // Formula: a case told in parts, marks on a scale, or one phrase.
-  look?: "case" | "marks" | "phrase";
-  // Formula: the number of a part that is drawn large.
+  // Bars: every percent is drawn as a hundred balls, one for each thing counted.
+  hundred?: true;
+  // Formula: a case told in parts, marks on a scale, one phrase, or parts that grow from each other.
+  look?: "case" | "marks" | "phrase" | "growth";
+  // Formula: the number of a part that is drawn large, with the one it turns into («43 → 26»).
   numbers?: readonly (string | null)[];
+  // Matrix: the criteria its conclusion is about, and the scene of that conclusion.
+  focus?: readonly number[];
+  end?: PictureName;
+  // Cards: the first one is the aim and stands on a blue plate, the others guard it.
+  main?: true;
 };
 
 // One slide of the lesson's own presentation.
 export type SlideArt = {
-  // The one large scene of the slide, or the one beside its heading.
+  // The one large scene of the slide, or the one beside its heading or its conclusion.
   scene?: PictureName;
-  // A scene per item, in the order of the slide's text; for a comparison, the bad side and the good.
+  // A scene per item, in the order of the slide's text: for a comparison, the bad side and the good;
+  // for a sum, every value; for a claim, the claim, what it rests on and the quotes; for one large
+  // number, the facts beside it that are not percents.
   items?: readonly PictureName[];
+  // One large number: the percents are drawn as a hundred balls each, not as twenty shops.
+  hundred?: true;
+  // Cards: the first one is the aim and stands on a blue plate, the others guard it.
+  main?: true;
 };
 
 export type LessonArt = {
@@ -101,8 +158,8 @@ export type LessonArt = {
   figures: readonly FigureArt[];
   // One per step of the lesson: on the route, at the step's heading and in the student's project.
   steps: readonly PictureName[];
-  // The block after the steps.
-  tools: PictureName;
+  // The block after the steps, in a lesson that has one.
+  tools?: PictureName;
   sections: Readonly<
     Record<
       | "order"
@@ -121,7 +178,23 @@ export type LessonArt = {
   deck: readonly SlideArt[];
 };
 
-const route = ["notes", "podium", "invite", "interview", "signpost"] as const;
+// The parts every lesson has look the same in all of them, so a student finds them at once.
+const sections: LessonArt["sections"] = {
+  order: "order",
+  tasks: "change",
+  project: "folder",
+  checklist: "clip",
+  terms: "books",
+  templates: "report",
+  deck: "teacher",
+  mistakes: "warning",
+  quiz: "quizb",
+};
+
+// The steps of a lesson keep their scenes from its route to its presentation.
+const custdev = ["notes", "podium", "invite", "interview", "signpost"] as const;
+const analogues = ["card", "phrase", "finder", "matrix", "gap"] as const;
+const novelty = ["unique", "rights", "tape", "flask", "passport"] as const;
 
 export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
   // Профессиональная проблема и CustDev.
@@ -132,7 +205,7 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
     figures: [
       { top: "target", units: ["closed", "closed", "open"] },
       { items: ["search", "validate", "market", "company"] },
-      { items: route },
+      { items: custdev },
       {
         look: "case",
         items: ["teacher", "papers", "hourglass", "stopwatch", "repeat"],
@@ -148,25 +221,15 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { look: "phrase", items: ["inbox", "broken", "nextstep"] },
       { items: ["go", "change", "stop"] },
     ],
-    steps: route,
+    steps: custdev,
     tools: "books",
-    sections: {
-      order: "order",
-      tasks: "change",
-      project: "folder",
-      checklist: "clip",
-      terms: "books",
-      templates: "report",
-      deck: "teacher",
-      mistakes: "warning",
-      quiz: "quizb",
-    },
+    sections,
     deck: [
       { scene: "hero" },
       { scene: "target" },
       { items: ["search", "validate", "market", "company"] },
       { items: ["target", "bullseye"] },
-      { items: route },
+      { items: custdev },
       { items: ["teacher", "papers", "hourglass", "stopwatch", "repeat"] },
       { items: ["laptop", "expert", "watchful", "chats"] },
       { scene: "podium", items: ["papers", "report", "crystal"] },
@@ -178,6 +241,101 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { items: ["go", "change", "stop"] },
       { items: ["teacher", "interview"] },
       { scene: "bullseye" },
+    ],
+  },
+  // Формулировка проблемы и анализ аналогов.
+  "m1-l2": {
+    hero: "board",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["maze", "shield"] },
+      { look: "growth", items: ["card", "phrase", "fork", "kinds", "matrix", "gap"] },
+      { items: analogues },
+      { items: ["stopwatch", "papers", "hourglass", "money", "loss"] },
+      {
+        look: "case",
+        items: ["teacher", "papers", "broken", "stopwatch"],
+        numbers: [null, null, null, "40"],
+      },
+      { items: ["narrow", "wide", "bullseye"] },
+      { items: ["tutor", "tool", "laptop", "pause"] },
+      { items: ["store", "code", "patent", "report", "chats"] },
+      { items: ["funnel"] },
+      {
+        items: ["laptop", "expert", "scan", "tutor", "aichat", "equal"],
+        focus: [0, 1, 4],
+        end: "gap",
+      },
+      { items: ["venn"] },
+    ],
+    steps: analogues,
+    sections,
+    deck: [
+      { scene: "board" },
+      { scene: "podium", items: ["juicer", "hourglass"] },
+      { items: ["maze", "shield"] },
+      { items: analogues },
+      { items: ["teacher", "papers", "stopwatch", "iceberg", "chats", "bullseye"] },
+      { items: ["stopwatch", "papers", "hourglass", "hourglass", "money", "loss"] },
+      { items: ["teacher", "papers", "broken", "stopwatch"] },
+      { items: ["warning", "change"] },
+      { items: ["narrow", "wide", "bullseye"] },
+      { items: ["tutor", "tool", "laptop", "pause"] },
+      { items: ["store", "code", "patent", "report", "chats"] },
+      { scene: "funnel" },
+      { scene: "gap", items: ["laptop", "expert", "scan", "tutor", "aichat", "equal"] },
+      { scene: "venn" },
+      { items: ["gap", "matrix", "expert", "teacher"] },
+      { items: ["finder", "interview"] },
+      { scene: "gap" },
+    ],
+  },
+  // Новизна, права и гипотеза.
+  "m1-l3": {
+    hero: "proof",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { top: "flask", hundred: true },
+      { look: "growth", items: ["unique", "rights", "tape", "flask", "barrier", "passport"] },
+      { items: novelty },
+      { items: ["venn"] },
+      { items: ["market", "unique"] },
+      { look: "case", items: ["aichat", "broken", "stopwatch", "matrix"] },
+      { items: ["unlocked", "locked"] },
+      { items: ["stopwatch", "teacher", "tape"] },
+      {
+        look: "case",
+        items: ["tutor", "stopwatch", "drop", "gears", "barrier"],
+        numbers: [null, null, "43 → 26", null, "> 34"],
+      },
+      { items: ["stopwatch", "scan", "shield"], main: true },
+      { items: ["go", "gauge", "stop"] },
+      { items: ["card", "matrix", "unique", "flask", "passport"] },
+      { items: ["interview", "gap", "flask", "build", "bullseye"] },
+    ],
+    steps: novelty,
+    sections,
+    deck: [
+      { scene: "proof" },
+      { items: ["flask"], hundred: true },
+      { items: ["maze", "shield"] },
+      { items: novelty },
+      { scene: "venn" },
+      { items: ["market", "unique"] },
+      { items: ["aichat", "broken", "stopwatch", "matrix"] },
+      { items: ["unlocked", "locked"] },
+      { items: ["stopwatch", "teacher", "tape", "broken", "papers", "gauge"] },
+      { items: ["papers", "interview", "stopwatch", "report"] },
+      { items: ["tutor", "stopwatch", "drop", "gears", "barrier"] },
+      { items: ["tutor", "stopwatch", "tape", "bullseye", "gears"] },
+      { items: ["stopwatch", "scan", "shield"], main: true },
+      { items: ["go", "gauge", "stop"] },
+      { items: ["card", "matrix", "unique", "flask", "passport"] },
+      { items: ["card", "gap", "unique", "rights", "flask", "tape"] },
+      { items: ["flask", "passport"] },
+      { scene: "passport" },
     ],
   },
 };
