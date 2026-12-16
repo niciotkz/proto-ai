@@ -647,6 +647,11 @@
   line-height: 1.3;
   text-wrap: balance;
 }
+/* The first number is about one faculty, and its name stands out. */
+.presentation-stats li:first-child p:last-child {
+  color: var(--deck-ink);
+  font-weight: 700;
+}
 .presentation-shift {
   flex: 1;
   display: grid;
