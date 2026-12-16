@@ -216,11 +216,11 @@ const ru: TwoCoursesDeck = {
   },
   world: {
     kicker: "США · Китай · Казахстан",
-    title: "Что вы сделали с ИИ?",
+    title: "ИИ и образование",
     regions: [
       { name: "США", text: "Работодатели всё чаще спрашивают", chips: ["GPA", "цвет диплома", "что сделано с ИИ"], chart: "Отбирают по GPA", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
       { name: "Китай", text: "Государство даёт гранты", chips: ["1 человек", "ИИ", "продакшен"], chart: "Хабы для соло-компаний с ИИ", bars: [{ value: "95", label: "начало 2026" }, { value: "618", label: "июнь 2026" }] },
-      { name: "Казахстан", text: "Государство учит массово", chips: ["сертификат", "свой продукт"], chart: "Сертификаты по ИИ", bars: [{ value: "697 тыс.", label: "июнь 2026" }] },
+      { name: "Казахстан", text: "Государство учит массово, развивает ИИ и запускает ИИ-программы", chips: ["сертификат", "свой продукт"], chart: "Сертификаты по ИИ", bars: [{ value: "697 тыс.", label: "июнь 2026" }] },
     ],
     levels: { title: "Ответ показывает уровень", items: [
       { name: "Слайды, картинки, сайты", text: "просто генерация" },
@@ -413,11 +413,11 @@ const kk: TwoCoursesDeck = {
   },
   world: {
     kicker: "АҚШ · Қытай · Қазақстан",
-    title: "ЖИ-мен не жасадыңыз?",
+    title: "ЖИ және білім беру",
     regions: [
       { name: "АҚШ", text: "Жұмыс берушілер жиірек сұрайды", chips: ["GPA", "диплом түсі", "ЖИ-мен не жасалды"], chart: "GPA бойынша іріктейді", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
       { name: "Қытай", text: "Мемлекет грант береді", chips: ["1 адам", "ЖИ", "продакшен"], chart: "ЖИ соло-компанияларына арналған хабтар", bars: [{ value: "95", label: "2026 жылдың басы" }, { value: "618", label: "2026 жылғы маусым" }] },
-      { name: "Қазақстан", text: "Мемлекет жаппай оқытады", chips: ["сертификат", "өз өнімі"], chart: "ЖИ бойынша сертификаттар", bars: [{ value: "697 мың", label: "2026 жылғы маусым" }] },
+      { name: "Қазақстан", text: "Мемлекет жаппай оқытады, ЖИ-ді дамытады, ЖИ бағдарламаларын ашады", chips: ["сертификат", "өз өнімі"], chart: "ЖИ бойынша сертификаттар", bars: [{ value: "697 мың", label: "2026 жылғы маусым" }] },
     ],
     levels: { title: "Жауап деңгейді көрсетеді", items: [
       { name: "Слайд, сурет, сайт", text: "жай ғана генерация" },
@@ -610,11 +610,11 @@ const en: TwoCoursesDeck = {
   },
   world: {
     kicker: "USA · China · Kazakhstan",
-    title: "What have you built with AI?",
+    title: "AI and education",
     regions: [
       { name: "USA", text: "Employers increasingly ask about", chips: ["GPA", "honours", "what you built with AI"], chart: "Screen by GPA", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
       { name: "China", text: "The government gives grants", chips: ["1 person", "AI", "production"], chart: "Hubs for one-person AI companies", bars: [{ value: "95", label: "early 2026" }, { value: "618", label: "June 2026" }] },
-      { name: "Kazakhstan", text: "The state trains at scale", chips: ["certificate", "own product"], chart: "AI certificates", bars: [{ value: "697K", label: "June 2026" }] },
+      { name: "Kazakhstan", text: "The state trains at scale, develops AI and launches AI programs", chips: ["certificate", "own product"], chart: "AI certificates", bars: [{ value: "697K", label: "June 2026" }] },
     ],
     levels: { title: "The answer shows your level", items: [
       { name: "Slides, pictures, websites", text: "just generated" },
@@ -807,11 +807,11 @@ const uz: TwoCoursesDeck = {
   },
   world: {
     kicker: "AQSH · Xitoy · Qozogʻiston",
-    title: "SI bilan nima yaratdingiz?",
+    title: "SI va taʼlim",
     regions: [
       { name: "AQSH", text: "Ish beruvchilar koʻproq soʻraydi", chips: ["GPA", "diplom rangi", "SI bilan nima yaratilgan"], chart: "GPA boʻyicha saralaydi", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
       { name: "Xitoy", text: "Davlat grant beradi", chips: ["1 kishi", "SI", "ishlab chiqarish"], chart: "SI solo-kompaniyalari uchun xablar", bars: [{ value: "95", label: "2026-yil boshi" }, { value: "618", label: "2026-yil iyun" }] },
-      { name: "Qozogʻiston", text: "Davlat ommaviy oʻqitadi", chips: ["sertifikat", "oʻz mahsuloti"], chart: "SI boʻyicha sertifikatlar", bars: [{ value: "697 ming", label: "2026-yil iyun" }] },
+      { name: "Qozogʻiston", text: "Davlat ommaviy oʻqitadi, SIni rivojlantiradi va SI dasturlarini ishga tushiradi", chips: ["sertifikat", "oʻz mahsuloti"], chart: "SI boʻyicha sertifikatlar", bars: [{ value: "697 ming", label: "2026-yil iyun" }] },
     ],
     levels: { title: "Javob darajani koʻrsatadi", items: [
       { name: "Slaydlar, rasmlar, saytlar", text: "shunchaki generatsiya" },
@@ -1004,11 +1004,11 @@ const ky: TwoCoursesDeck = {
   },
   world: {
     kicker: "АКШ · Кытай · Казакстан",
-    title: "ЖИ менен эмне жасадыңыз?",
+    title: "ЖИ жана билим берүү",
     regions: [
       { name: "АКШ", text: "Иш берүүчүлөр көбүрөөк сурашат", chips: ["GPA", "дипломдун түсү", "ЖИ менен эмне жасалды"], chart: "GPA боюнча тандашат", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
       { name: "Кытай", text: "Мамлекет грант берет", chips: ["1 адам", "ЖИ", "продакшен"], chart: "ЖИ соло-компаниялары үчүн хабдар", bars: [{ value: "95", label: "2026-жылдын башы" }, { value: "618", label: "2026-жылдын июну" }] },
-      { name: "Казакстан", text: "Мамлекет жапырт окутат", chips: ["сертификат", "өз продуктусу"], chart: "ЖИ боюнча сертификаттар", bars: [{ value: "697 миң", label: "2026-жылдын июну" }] },
+      { name: "Казакстан", text: "Мамлекет жапырт окутат, ЖИни өнүктүрөт жана ЖИ программаларын ишке киргизет", chips: ["сертификат", "өз продуктусу"], chart: "ЖИ боюнча сертификаттар", bars: [{ value: "697 миң", label: "2026-жылдын июну" }] },
     ],
     levels: { title: "Жооп деңгээлди көрсөтөт", items: [
       { name: "Слайд, сүрөт, сайт", text: "жөн гана генерация" },
@@ -1159,11 +1159,11 @@ const fr: TwoCoursesDeck = {
   },
   world: {
     kicker: "États-Unis · Chine · Kazakhstan",
-    title: "Qu’avez-vous créé avec l’IA ?",
+    title: "L’IA et l’éducation",
     regions: [
       { name: "États-Unis", text: "Les employeurs demandent de plus en plus", chips: ["moyenne", "mention", "vos projets avec l’IA"], chart: "Filtrent sur la moyenne", bars: [{ value: "73 %", label: "2019" }, { value: "42 %", label: "2026" }] },
       { name: "Chine", text: "L’État accorde des subventions", chips: ["1 personne", "IA", "production"], chart: "Hubs pour entreprises solo avec IA", bars: [{ value: "95", label: "début 2026" }, { value: "618", label: "juin 2026" }] },
-      { name: "Kazakhstan", text: "L’État forme en masse", chips: ["certificat", "son propre produit"], chart: "Certificats en IA", bars: [{ value: "697 000", label: "juin 2026" }] },
+      { name: "Kazakhstan", text: "L’État forme en masse, développe l’IA et lance des programmes d’IA", chips: ["certificat", "son propre produit"], chart: "Certificats en IA", bars: [{ value: "697 000", label: "juin 2026" }] },
     ],
     levels: { title: "La réponse révèle le niveau", items: [
       { name: "Diapos, images, sites", text: "simple génération" },
@@ -1314,11 +1314,11 @@ const it: TwoCoursesDeck = {
   },
   world: {
     kicker: "USA · Cina · Kazakistan",
-    title: "Che cosa hai creato con l’IA?",
+    title: "L’IA e l’istruzione",
     regions: [
       { name: "USA", text: "Le aziende chiedono sempre più spesso", chips: ["media", "voto di laurea", "che cosa hai creato con l’IA"], chart: "Filtrano per media", bars: [{ value: "73%", label: "2019" }, { value: "42%", label: "2026" }] },
       { name: "Cina", text: "Lo Stato concede sovvenzioni", chips: ["1 persona", "IA", "produzione"], chart: "Hub per aziende individuali con l’IA", bars: [{ value: "95", label: "inizio 2026" }, { value: "618", label: "giugno 2026" }] },
-      { name: "Kazakistan", text: "Lo Stato forma in massa", chips: ["certificato", "un proprio prodotto"], chart: "Certificati in IA", bars: [{ value: "697 mila", label: "giugno 2026" }] },
+      { name: "Kazakistan", text: "Lo Stato forma in massa, sviluppa l’IA e lancia programmi di IA", chips: ["certificato", "un proprio prodotto"], chart: "Certificati in IA", bars: [{ value: "697 mila", label: "giugno 2026" }] },
     ],
     levels: { title: "La risposta rivela il livello", items: [
       { name: "Slide, immagini, siti", text: "semplice generazione" },
