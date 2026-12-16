@@ -11,7 +11,7 @@ import {
   type FigureArt,
   type SlideArt,
 } from "@/components/lms/lesson-pictures";
-import { allLessons } from "@/content";
+import { allLessons, getContent } from "@/content";
 import { protoSlides as en } from "@/content/en/proto-slides";
 import { protoSlides as fr } from "@/content/fr/proto-slides";
 import { protoSlides as itSlides } from "@/content/it/proto-slides";
@@ -23,20 +23,27 @@ import { protoSlides as uz } from "@/content/uz/proto-slides";
 import { lessonFlow } from "@/lib/lesson-flow";
 import {
   bind,
+  blockOf,
+  divide,
   factOf,
+  fieldsOf,
   gapsOf,
+  growthOf,
+  isTime,
+  isWeek,
   matrixOf,
   measureOf,
   ownNumber,
   readLegend,
   ribbons,
+  unquoted,
 } from "@/lib/lesson-text";
 
 const art = Object.entries(lessonArt).flatMap(([id, own]) => (own ? [{ id, own }] : []));
 const files = readdirSync("src/assets/lesson-art").map((file) => file.replace(/\.webp$/, ""));
 
 // How many scenes an infographic needs.
-function scenesOf(figure: Figure, { look, against, counted }: FigureArt): number {
+function scenesOf(figure: Figure, { look, against, counted, by }: FigureArt): number {
   switch (figure.kind) {
     case "bars":
       return against ? figure.groups[0]!.bars.length : 0;
@@ -52,8 +59,10 @@ function scenesOf(figure: Figure, { look, against, counted }: FigureArt): number
             : figure.parts.length;
     case "contrast":
       return 2;
-    case "timeline":
     case "chain":
+      // A way through blocks: what goes in, every block and what comes out.
+      return by ? figure.items.length + 2 : 1;
+    case "timeline":
     case "funnel":
     case "venn":
       return 1;
@@ -138,12 +147,28 @@ describe("lessons drawn with 3D scenes", () => {
         expect(counts.every(Number.isInteger)).toBe(true);
         expect(counts.slice(0, -1).reduce((sum, count) => sum + count, 0)).toBe(counts.at(-1));
       }
-      // Who takes a stop is said for every stop, and the stops under one tag are taken by one.
+      // Who takes a stop is said for every stop, and the stops under one tag are taken by one. The
+      // same goes for the blocks of a chain and the words that name who does their work.
       if (scenes.by) {
-        const stops = figure.kind === "route" ? figure.items : [];
-        expect(scenes.by).toHaveLength(stops.length);
-        const takers = new Set(stops.map((stop, j) => `${stop.tag} ${scenes.by![j]}`));
-        expect(takers.size).toBe(new Set(stops.map((stop) => stop.tag)).size);
+        const tags =
+          figure.kind === "route"
+            ? figure.items.map((stop) => stop.tag)
+            : figure.kind === "chain"
+              ? figure.items.map((item) => blockOf(item).who)
+              : [];
+        expect(scenes.by).toHaveLength(tags.length);
+        expect(tags).not.toContain("");
+        const takers = new Set(tags.map((tag, j) => `${tag} ${scenes.by![j]}`));
+        expect(takers.size).toBe(new Set(tags).size);
+      }
+      // Browser, server, model and database, in this order.
+      if (scenes.look === "layers") {
+        expect(figure.kind === "formula" && figure.parts).toHaveLength(4);
+      }
+      // Every state of the screen has its own phone with the words a person sees there.
+      if (scenes.screens) {
+        const notes = figure.kind === "cards" ? figure.items.map((item) => item.note) : [];
+        expect(scenes.screens).toHaveLength(notes.length);
       }
       // A conversation has two sides; a loop has steps to go round and one exit.
       if (figure.kind === "formula" && scenes.look === "talk") {
@@ -164,7 +189,7 @@ describe("lessons drawn with 3D scenes", () => {
         expect(bars.length).toBeGreaterThan(0);
         for (const bar of bars) expect(Number.isInteger(bar.value), bar.label).toBe(true);
       }
-      if (scenes.main) expect(figure.kind).toBe("cards");
+      if (scenes.main || scenes.ban) expect(figure.kind).toBe("cards");
       if (figure.kind === "formula" && scenes.numbers) {
         expect(scenes.numbers).toHaveLength(figure.parts.length);
         scenes.numbers.forEach((number, j) => {
@@ -239,8 +264,16 @@ describe("readings of the lesson's text", () => {
     expect(bind("точные — медленные")).toBe("точные\u00a0— медленные");
     expect(bind("общий ИИ-чат")).toBe("общий ИИ-\u2060чат");
     expect(bind("Wi-Fi дома")).toBe("Wi-\u2060Fi дома");
+    expect(bind("после 3-минутного видео")).toBe("после 3-\u2060минутного видео");
     expect(bind("as it is")).toBe("as it is");
     expect(bind("пропусков ≤ 13%")).toBe("пропусков ≤\u00a013%");
+  });
+
+  it("divides only long words, and only between syllables", () => {
+    const parts = (text: string) => divide(text).split("\u00ad");
+    expect(parts("Документтериңизге таянуу")).toEqual(["Доку", "мент", "те", "ри", "ңизге таянуу"]);
+    expect(parts("Anonimlashtirish")).toEqual(["Ano", "nim", "lash", "ti", "rish"]);
+    expect(parts("Опора на ваши документы")).toEqual(["Опора на ваши документы"]);
   });
 
   it("finds the number to draw large, with its sign and with what it turns into", () => {
@@ -285,6 +318,48 @@ describe("readings of the lesson's text", () => {
     const tags = (names: string[]) => ribbons(names.map((tag) => ({ tag }))).map((r) => r.count);
     expect(tags(["На занятии", "На занятии", "Дома"])).toEqual([2, 1]);
     expect(tags(["10 мин", "10 мин", "15 мин"])).toEqual([1, 1, 1]);
+  });
+
+  it("tells a week of the course from minutes", () => {
+    for (const week of ["Неделя 11", "11-апта", "Week 11", "11-hafta", "Semaine 11"]) {
+      expect([week, isWeek(week), isTime(week)]).toEqual([week, true, false]);
+    }
+    for (const time of ["15 мин", "15 min", "15 daq"]) {
+      expect([time, isWeek(time), isTime(time)]).toEqual([time, false, true]);
+    }
+    expect([isWeek("Дома"), isTime("Дома")]).toEqual([false, false]);
+  });
+
+  it("reads a number that grew, the fields of a record and the words on a screen", () => {
+    for (const text of ["5 000 → 75 000", "5,000 → 75,000", "5.000 → 75.000"]) {
+      expect(growthOf(text)?.map((side) => side.count)).toEqual([5000, 75000]);
+    }
+    expect(growthOf("43 → 26")).toBeNull();
+    expect(growthOf("≈ 6")).toBeNull();
+    expect(fieldsOf("Шаг, цитата, причина")).toEqual(["Шаг", "Цитата", "Причина"]);
+    expect(unquoted("«Разбираем решение…»")).toBe("Разбираем решение…");
+    expect(unquoted("«\u202fAnalyse de la solution…\u202f»")).toBe("Analyse de la solution…");
+    expect(unquoted("Таблица разбора с цитатами")).toBe("Таблица разбора с цитатами");
+  });
+
+  it("splits the blocks of a scheme in every language the same way", () => {
+    expect(blockOf("Обезличивание — код, новизна")).toEqual({
+      title: "Обезличивание",
+      who: "код",
+      mark: "новизна",
+    });
+    const schemes = (["ru", "kk", "en", "uz", "ky", "fr", "it"] as const).map((locale) => {
+      const lesson = getContent(locale).allLessons.find(({ id }) => id === "m2-l6");
+      const chain = lesson!.theory.find(({ figure }) => figure?.kind === "chain")!.figure!;
+      const blocks = chain.kind === "chain" ? chain.items.map(blockOf) : [];
+      // Who does the work, as the number of the first block done by the same one.
+      const same = blocks.map(({ who }) => blocks.findIndex((block) => block.who === who));
+      return { same, novel: blocks.map(({ mark }) => Boolean(mark)) };
+    });
+    for (const scheme of schemes) {
+      expect(scheme.same).toEqual([0, 0, 2, 0, 4]);
+      expect(scheme.novel).toEqual([true, false, true, false, false]);
+    }
   });
 
   it("reads the marks of a legend and its conclusion", () => {

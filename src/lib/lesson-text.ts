@@ -3,13 +3,26 @@ import type { Figure, TheoryBlock } from "@/content/types";
 
 // Keeps a number, and in Cyrillic a one- or two-letter word, on the same line as the word after it,
 // a sign («≤ 13%») with its number, and a dash on the line of the word before it. A range («1–2») and
-// a word with up to three letters before its hyphen («ИИ-чат», «Wi-Fi») stay in one piece.
+// a word with a number or up to three letters before its hyphen («3-минутный», «ИИ-чат») stay in one
+// piece.
 export const bind = (text: string) =>
   text
     .replace(/(?<=\d)([–-])(?=\d)/g, "$1\u2060")
+    .replace(/(?<=\d)-(?=\p{L})/gu, "-\u2060")
     .replace(/(?<=^|[\s«“(])(\d+(?:[–-]\u2060\d+)?|\p{Script=Cyrillic}{1,2}) (?=\S)/gu, "$1\u00a0")
     .replace(/(?<=^|[\s«“(])(\p{L}{1,3})-(?=\p{L})/gu, "$1-\u2060")
     .replace(/(?<=[<>≤≥≈]) (?=\d)| (?=— )/g, "\u00a0");
+
+// A long word in a narrow column may be divided between its syllables, before a consonant with a
+// vowel after it and at least three letters from either end: «Документтери-ңизге». The marks are soft
+// hyphens, so nothing is seen of them where the word fits.
+export const divide = (text: string) =>
+  text.replace(/\p{L}{12,}/gu, (word) =>
+    word.replace(
+      /(?<=\p{L}{3})(?<![scgpt](?=h)|g(?=[ln]))(?=[^аеёиоуыэюяәіөүұьъaeiouàâäéèêëìîïòôöùûüʻ][аеёиоуыэюяәіөүұaeiouàâäéèêëìîïòôöùûü]\p{L})/giu,
+      "\u00ad",
+    ),
+  );
 
 // «Практика — 70 минут»: a fact as what it says, its number and its label. «1-сабақтағы 3 сұхбат»
 // counts the interviews: an ordinal is not the number of the fact.
@@ -48,8 +61,12 @@ export function gapsOf(template: string): string[] {
   return opening ? [template] : parts;
 }
 
+// «Неделя 11», «11-апта»: the tag of a step names a week of the course.
+export const isWeek = (tag: string | undefined) =>
+  /\d/.test(tag ?? "") && /недел|апта|week|hafta|semaine|settimana/i.test(tag ?? "");
+
 // «15 мин»: the tag of a step says how long it takes, not where it happens.
-export const isTime = (tag: string | undefined) => /^\d/.test(tag ?? "");
+export const isTime = (tag: string | undefined) => /^\d/.test(tag ?? "") && !isWeek(tag);
 
 // The ribbons over a road. Neighbouring steps taken in the same place share one; minutes belong to
 // a single step, so each of those keeps its own.
@@ -69,6 +86,34 @@ export function ownNumber(title: string): { number: string | null; title: string
   const match = /^(\d+) [—–] (.+)$/u.exec(title);
   return match ? { number: match[1]!, title: match[2]! } : { number: null, title };
 }
+
+// «5 000 → 75 000» (5,000 → 75,000): what a count was and what it has become, each as it is written
+// and as a number.
+export function growthOf(value: string) {
+  const sides = value.split(" → ").map((text) => ({
+    text,
+    count: /^\d{1,3}(?:[\s.,]\d{3})*$/.test(text) ? Number(text.replace(/\D/g, "")) : 0,
+  }));
+  const [from, to] = sides;
+  return sides.length === 2 && from && to && from.count > 0 && to.count > from.count
+    ? ([from, to] as const)
+    : null;
+}
+
+// «Обезличивание — код, новизна» («Anonymisation : code, nouveauté»): a block of a scheme, who does
+// its work and, for some blocks, what is special about it.
+export function blockOf(item: string) {
+  const [, title = item, who = "", mark] =
+    /^(.+?)(?:\s—|\s?:)\s([^,]+)(?:,\s(.+))?$/u.exec(item) ?? [];
+  return { title, who, mark };
+}
+
+// «Шаг, цитата, причина»: the fields of a record, each on its own line.
+export const fieldsOf = (text: string) =>
+  text.split(", ").map((field) => field.charAt(0).toLocaleUpperCase() + field.slice(1));
+
+// «Разбираем решение…» in quotes: the words a screen shows, without the quotes around them.
+export const unquoted = (text: string) => /^[«“„]\s?(.+?)\s?[»”]$/u.exec(text)?.[1] ?? text;
 
 // «+ хорошо · ± частично. Вывод.» (or «+ хорошо, ± частично») → the marks with their words, and the
 // conclusion after them. A legend written in another way stays one piece of text.

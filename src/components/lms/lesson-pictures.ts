@@ -8,6 +8,7 @@ const sizes = {
   agent: [679, 600],
   agents: [389, 300],
   aichat: [254, 300],
+  arch: [774, 600],
   barrier: [475, 300],
   blocks: [297, 300],
   board: [635, 600],
@@ -18,6 +19,7 @@ const sizes = {
   build: [325, 300],
   bulb: [254, 300],
   bullseye: [529, 560],
+  calc: [285, 300],
   camera: [372, 300],
   card: [249, 300],
   change: [315, 300],
@@ -28,11 +30,14 @@ const sizes = {
   code: [320, 300],
   company: [223, 300],
   crash: [293, 300],
+  critic: [458, 300],
+  crowd: [280, 300],
   crystal: [221, 300],
   data: [227, 300],
   delegate: [832, 600],
   deploy: [288, 300],
   dice: [522, 300],
+  dollars: [432, 300],
   domino: [380, 300],
   drop: [314, 300],
   equal: [324, 300],
@@ -87,11 +92,13 @@ const sizes = {
   pause: [288, 300],
   phrase: [364, 300],
   pin: [205, 300],
+  plan: [406, 300],
   plug: [400, 300],
   podium: [329, 300],
   polite: [293, 300],
   proof: [629, 600],
   quizb: [324, 300],
+  readme: [232, 300],
   repeat: [315, 300],
   repo: [832, 600],
   report: [218, 300],
@@ -100,27 +107,32 @@ const sizes = {
   rule: [222, 300],
   scan: [297, 300],
   search: [404, 300],
+  server: [252, 300],
   shield: [232, 300],
   signpost: [249, 300],
   split: [216, 300],
   stop: [202, 300],
   stopwatch: [251, 300],
   store: [301, 300],
+  stub: [541, 300],
   tape: [422, 300],
   target: [320, 300],
   teacher: [310, 300],
   tokens: [458, 300],
   tool: [263, 300],
+  track: [389, 300],
   tutor: [326, 300],
   unique: [352, 300],
   unlocked: [317, 300],
   validate: [256, 300],
   venn: [482, 480],
+  video: [363, 300],
   wand: [289, 300],
   warning: [323, 300],
   watchful: [522, 300],
   wide: [491, 300],
   wipe: [288, 300],
+  wire: [363, 300],
 } as const;
 
 export type PictureName = keyof typeof sizes;
@@ -161,13 +173,27 @@ export type FigureArt = {
   against?: readonly number[];
   // Equation: every count is drawn as that many cards, and what they make holds them all.
   counted?: true;
-  // Route: who takes each stop, for the icon of its tag.
-  by?: readonly ("person" | "agent" | "code")[];
+  // Route: who takes each stop, for the icon of its tag. Chain: who does the work of each block;
+  // the chain is then a way through the blocks, and its scenes are what goes in, the blocks and
+  // what comes out.
+  by?: readonly ("person" | "agent" | "code" | "model")[];
   // Formula: a case told in parts, marks on a scale, one phrase, parts that grow from each other,
   // ideas inside one another, the parts of one whole around it (its scene first, then one per
   // part), a conversation of two sides (one scene per side), a loop with its exit (the scene of
-  // the loop and that of the exit) or one row of a record (a scene per column).
-  look?: "case" | "marks" | "phrase" | "growth" | "nest" | "hub" | "talk" | "loop" | "row";
+  // the loop and that of the exit), one row of a record (a scene per column), the layers of an app
+  // (browser, server, model, database) or the tables of its database.
+  look?:
+    | "case"
+    | "marks"
+    | "phrase"
+    | "growth"
+    | "nest"
+    | "hub"
+    | "talk"
+    | "loop"
+    | "row"
+    | "layers"
+    | "tables";
   // Formula: the number of a part that is drawn large, with the one it turns into («43 → 26»).
   numbers?: readonly (string | null)[];
   // Matrix: the criteria its conclusion is about, and the scene of that conclusion.
@@ -175,6 +201,10 @@ export type FigureArt = {
   end?: PictureName;
   // Cards: the first one is the aim and stands on a blue plate, the others guard it.
   main?: true;
+  // Cards: the note of each one says what it must not do.
+  ban?: true;
+  // Cards: the states of one screen. Each is drawn as a phone with its note on it.
+  screens?: readonly ("loading" | "empty" | "error" | "done")[];
 };
 
 // One slide of the lesson's own presentation.
@@ -241,6 +271,7 @@ const agent = ["fork", "blocks", "tool", "loop", "flow"] as const;
 const risks = ["warning", "podium", "shield", "inject", "gavel"] as const;
 const workplace = ["folder", "git", "phrase", "past", "passport"] as const;
 const tasks = ["blocks", "podium", "books", "build", "papers"] as const;
+const mvp = ["plan", "nextstep", "calc", "wire", "track"] as const;
 const levels = ["chip", "data", "layers", "wand", "papers"] as const;
 // The six parts of an agent: model, instructions, tools, knowledge, loop and guards.
 const parts = ["chip", "papers", "tool", "books", "loop", "barrier"] as const;
@@ -514,6 +545,35 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { look: "row", items: ["repeat", "phrase", "inbox", "change", "clip", "camera"] },
     ],
     steps: tasks,
+    sections,
+    deck: [],
+  },
+  // Архитектура и MVP. The lesson has no presentation of its own yet.
+  "m2-l6": {
+    hero: "arch",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["crowd", "video"] },
+      { look: "layers", items: ["laptop", "server", "chip", "data"] },
+      { items: mvp },
+      { items: ["venn"] },
+      {
+        items: ["papers", "mask", "order", "broken", "scan", "teacher", "report"],
+        by: ["code", "code", "model", "code", "person"],
+      },
+      { items: ["laptop", "server", "data", "locked"], ban: true },
+      { items: ["aichat", "flow", "books", "build", "critic", "agents"] },
+      { items: ["aichat", "loop", "papers", "repeat", "dollars"] },
+      {
+        items: ["hourglass", "inbox", "warning", "matrix"],
+        screens: ["loading", "empty", "error", "done"],
+      },
+      { items: ["stub", "chip", "deploy", "proof"] },
+      { look: "tables", items: ["teacher", "mask", "scan", "card"] },
+      { look: "hub", items: ["readme", "bullseye", "go", "phrase", "barrier", "chip"] },
+    ],
+    steps: mvp,
     sections,
     deck: [],
   },
