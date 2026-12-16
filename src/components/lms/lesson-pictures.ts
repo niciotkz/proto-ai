@@ -12,6 +12,7 @@ const sizes = {
   blocks: [297, 300],
   board: [635, 600],
   books: [414, 300],
+  branch: [150, 300],
   broken: [288, 300],
   build: [325, 300],
   bulb: [254, 300],
@@ -25,8 +26,10 @@ const sizes = {
   closed: [134, 128],
   code: [320, 300],
   company: [223, 300],
+  crash: [293, 300],
   crystal: [221, 300],
   data: [227, 300],
+  deploy: [288, 300],
   dice: [522, 300],
   drop: [314, 300],
   equal: [324, 300],
@@ -41,6 +44,7 @@ const sizes = {
   gauge: [404, 300],
   gavel: [358, 300],
   gears: [334, 300],
+  git: [326, 300],
   go: [249, 300],
   guard: [978, 600],
   guess: [301, 300],
@@ -48,7 +52,7 @@ const sizes = {
   hourglass: [194, 300],
   iceberg: [407, 480],
   inbox: [297, 300],
-  inject: [488, 300],
+  inject: [338, 300],
   interview: [289, 300],
   invite: [331, 300],
   juicer: [173, 300],
@@ -56,6 +60,7 @@ const sizes = {
   kinds: [279, 300],
   laptop: [347, 300],
   layers: [340, 300],
+  lifebuoy: [306, 300],
   llm: [731, 600],
   locked: [236, 300],
   loop: [331, 300],
@@ -83,7 +88,9 @@ const sizes = {
   proof: [629, 600],
   quizb: [324, 300],
   repeat: [315, 300],
+  repo: [832, 600],
   report: [218, 300],
+  revert: [143, 300],
   rights: [346, 300],
   rule: [222, 300],
   scan: [297, 300],
@@ -219,6 +226,7 @@ const novelty = ["unique", "rights", "tape", "flask", "passport"] as const;
 const llm = ["tokens", "laptop", "guess", "shield", "kinds"] as const;
 const agent = ["fork", "blocks", "tool", "loop", "flow"] as const;
 const risks = ["warning", "podium", "shield", "inject", "gavel"] as const;
+const workplace = ["folder", "git", "phrase", "past", "passport"] as const;
 const levels = ["chip", "data", "layers", "wand", "papers"] as const;
 // The six parts of an agent: model, instructions, tools, knowledge, loop and guards.
 const parts = ["chip", "papers", "tool", "books", "loop", "barrier"] as const;
@@ -443,6 +451,27 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { items: ["passport", "gauge", "aichat", "gavel"] },
     ],
     steps: risks,
+    sections,
+    deck: [],
+  },
+  // Рабочее место: Codex и Git. The lesson has no presentation of its own yet.
+  "m2-l4": {
+    hero: "repo",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["wipe", "lifebuoy", "crash"] },
+      { items: ["phrase", "git", "camera", "inbox", "scan", "deploy"] },
+      { items: workplace },
+      { items: ["aichat", "code", "gears"] },
+      { items: ["branch"] },
+      { items: ["bullseye", "books", "barrier", "laptop", "clip"] },
+      { items: ["go", "change", "stop"] },
+      { items: ["revert"] },
+      { items: ["git", "gears", "keys", "deploy"] },
+      { items: ["llm", "build", "scan", "warning", "data", "report"] },
+    ],
+    steps: workplace,
     sections,
     deck: [],
   },

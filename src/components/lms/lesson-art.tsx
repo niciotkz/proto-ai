@@ -1525,12 +1525,15 @@ function Chain({ figure, art }: Drawn<"chain">) {
                 >
                   {i + 1}
                 </span>
-                <span className="min-w-0 flex-1 text-pretty">{bind(item)}</span>
-                {last && (
-                  <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-[oklch(0.5_0.18_256)]">
-                    {figure.end}
-                  </span>
-                )}
+                {/* Where the last step and the end do not fit one line, the end stands under it. */}
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <span className="min-w-0 grow text-pretty">{bind(item)}</span>
+                  {last && (
+                    <span className="max-w-full rounded-full bg-white px-3 py-1 text-xs font-bold text-[oklch(0.5_0.18_256)]">
+                      {figure.end}
+                    </span>
+                  )}
+                </span>
               </li>
             );
           })}
