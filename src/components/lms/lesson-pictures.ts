@@ -13,6 +13,7 @@ const sizes = {
   board: [635, 600],
   books: [414, 300],
   branch: [150, 300],
+  brief: [232, 300],
   broken: [288, 300],
   build: [325, 300],
   bulb: [254, 300],
@@ -29,8 +30,10 @@ const sizes = {
   crash: [293, 300],
   crystal: [221, 300],
   data: [227, 300],
+  delegate: [832, 600],
   deploy: [288, 300],
   dice: [522, 300],
+  domino: [380, 300],
   drop: [314, 300],
   equal: [324, 300],
   expert: [273, 300],
@@ -77,12 +80,14 @@ const sizes = {
   open: [134, 128],
   order: [338, 300],
   papers: [301, 300],
+  parcels: [356, 300],
   passport: [463, 520],
   past: [310, 300],
   patent: [245, 300],
   pause: [288, 300],
   phrase: [364, 300],
   pin: [205, 300],
+  plug: [400, 300],
   podium: [329, 300],
   polite: [293, 300],
   proof: [629, 600],
@@ -97,6 +102,7 @@ const sizes = {
   search: [404, 300],
   shield: [232, 300],
   signpost: [249, 300],
+  split: [216, 300],
   stop: [202, 300],
   stopwatch: [251, 300],
   store: [301, 300],
@@ -150,11 +156,18 @@ export type FigureArt = {
   units?: readonly ("closed" | "open")[];
   // Bars: every percent is drawn as a hundred balls, one for each thing counted.
   hundred?: true;
+  // Bars: those that run the other way from zero, by their place in the group. Each bar has a
+  // scene then.
+  against?: readonly number[];
+  // Equation: every count is drawn as that many cards, and what they make holds them all.
+  counted?: true;
+  // Route: who takes each stop, for the icon of its tag.
+  by?: readonly ("person" | "agent" | "code")[];
   // Formula: a case told in parts, marks on a scale, one phrase, parts that grow from each other,
   // ideas inside one another, the parts of one whole around it (its scene first, then one per
-  // part), a conversation of two sides (one scene per side) or a loop with its exit (the scene of
-  // the loop and that of the exit).
-  look?: "case" | "marks" | "phrase" | "growth" | "nest" | "hub" | "talk" | "loop";
+  // part), a conversation of two sides (one scene per side), a loop with its exit (the scene of
+  // the loop and that of the exit) or one row of a record (a scene per column).
+  look?: "case" | "marks" | "phrase" | "growth" | "nest" | "hub" | "talk" | "loop" | "row";
   // Formula: the number of a part that is drawn large, with the one it turns into («43 → 26»).
   numbers?: readonly (string | null)[];
   // Matrix: the criteria its conclusion is about, and the scene of that conclusion.
@@ -227,6 +240,7 @@ const llm = ["tokens", "laptop", "guess", "shield", "kinds"] as const;
 const agent = ["fork", "blocks", "tool", "loop", "flow"] as const;
 const risks = ["warning", "podium", "shield", "inject", "gavel"] as const;
 const workplace = ["folder", "git", "phrase", "past", "passport"] as const;
+const tasks = ["blocks", "podium", "books", "build", "papers"] as const;
 const levels = ["chip", "data", "layers", "wand", "papers"] as const;
 // The six parts of an agent: model, instructions, tools, knowledge, loop and guards.
 const parts = ["chip", "papers", "tool", "books", "loop", "barrier"] as const;
@@ -427,7 +441,7 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { look: "talk", items: ["laptop", "chip"] },
       { look: "loop", items: ["loop", "stop"] },
       { items: ["bulb", "tutor", "validate", "agent"] },
-      { items: ["mask", "order", "broken"] },
+      { items: ["mask", "order", "broken"], by: ["code", "agent", "agent"] },
     ],
     steps: agent,
     sections,
@@ -472,6 +486,34 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { items: ["llm", "build", "scan", "warning", "data", "report"] },
     ],
     steps: workplace,
+    sections,
+    deck: [],
+  },
+  // Контекст, задания, делегирование. The lesson has no presentation of its own yet.
+  "m2-l5": {
+    hero: "delegate",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["crystal", "polite", "stopwatch"], against: [2] },
+      { look: "loop", items: ["loop", "git"] },
+      { items: tasks },
+      { items: ["split"] },
+      { counted: true },
+      { items: ["guess", "brief"] },
+      {
+        look: "hub",
+        items: ["phrase", "expert", "bullseye", "books", "barrier", "card", "clip"],
+      },
+      { items: ["plug", "fork", "stop"] },
+      {
+        items: ["order", "flow", "code", "scan", "git"],
+        by: ["person", "agent", "agent", "person", "person"],
+      },
+      { items: ["target", "broken", "wipe", "parcels", "domino"] },
+      { look: "row", items: ["repeat", "phrase", "inbox", "change", "clip", "camera"] },
+    ],
+    steps: tasks,
     sections,
     deck: [],
   },

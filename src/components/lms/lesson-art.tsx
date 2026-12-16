@@ -4,7 +4,20 @@
 // always the lesson's own. A kind of figure that is not drawn here falls back to LessonFigure.
 // Sizes follow the width of the sheet (container queries), because the course outline beside the
 // lesson makes the column narrower on a wider screen.
-import { ArrowRight, Check, Clock, Home, School, Star, X } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  Check,
+  ChevronsLeft,
+  ChevronsRight,
+  Clock,
+  Code2,
+  Home,
+  School,
+  Star,
+  UserRound,
+  X,
+} from "lucide-react";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { LessonFigure } from "@/components/lesson-figure";
@@ -145,7 +158,13 @@ function Sheet({
 function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
   switch (figure.kind) {
     case "bars":
-      return art.hundred ? <Hundreds figure={figure} /> : <Bars figure={figure} art={art} />;
+      return art.hundred ? (
+        <Hundreds figure={figure} />
+      ) : art.against ? (
+        <Against figure={figure} art={art} />
+      ) : (
+        <Bars figure={figure} art={art} />
+      );
     case "stages":
       return <Stages figure={figure} art={art} />;
     case "route":
@@ -165,6 +184,8 @@ function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
         <Talk figure={figure} art={art} />
       ) : art.look === "loop" ? (
         <Loop figure={figure} art={art} />
+      ) : art.look === "row" ? (
+        <Row figure={figure} art={art} />
       ) : (
         <CaseParts figure={figure} art={art} />
       );
@@ -310,6 +331,79 @@ function Bars({ figure, art }: Drawn<"bars">) {
   );
 }
 
+// What was expected against what came out: bars on both sides of one zero line, so a result that
+// went the other way is seen before its number is read.
+function Against({ figure, art }: Drawn<"bars">) {
+  const group = figure.groups[0];
+  if (!group) return null;
+  const most = Math.max(...group.bars.map((bar) => bar.value));
+  return (
+    <div>
+      <p className="font-display text-lg leading-snug font-bold text-foreground">{group.label}</p>
+      <ul className="mt-2">
+        {group.bars.map((bar, i) => {
+          const back = Boolean(art.against?.includes(i));
+          const Way = back ? ChevronsLeft : ChevronsRight;
+          const share = Math.round((bar.value / most) * 1000) / 1000;
+          return (
+            <li key={bar.label} className="grid grid-cols-2 items-center">
+              {/* On a wide screen the words stand across the line, on the side the bar leaves empty. */}
+              <div
+                className={cn(
+                  "col-span-2 flex items-center gap-4 pt-3 @2xl:col-span-1 @2xl:row-start-1 @2xl:py-2",
+                  back
+                    ? "@2xl:col-start-2 @2xl:flex-row-reverse @2xl:pl-5"
+                    : "@2xl:col-start-1 @2xl:pr-5 @2xl:text-right",
+                )}
+              >
+                <Scene name={art.items?.[i]} className="h-14 w-16 shrink-0 @2xl:h-20 @2xl:w-24" />
+                <p
+                  className={cn(
+                    "min-w-0 flex-1 text-sm leading-snug text-balance @2xl:text-base @2xl:leading-snug",
+                    bar.accent ? "font-semibold text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {bind(bar.label)}
+                </p>
+              </div>
+              <span
+                aria-hidden
+                className="col-start-2 row-start-2 -ml-px w-0.5 self-stretch justify-self-start bg-primary/40 @2xl:row-start-1"
+              />
+              <p
+                className={cn(
+                  "row-start-2 flex items-center gap-2.5 py-2 @2xl:row-start-1",
+                  back ? "col-start-1 flex-row-reverse" : "col-start-2",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex h-9 items-center px-1.5 @2xl:h-12",
+                    bar.accent ? "gloss" : "gloss-soft text-primary dark:text-foreground",
+                    back ? "rounded-l-xl" : "justify-end rounded-r-xl",
+                  )}
+                  style={{ width: `calc((100% - 4.25rem) * ${share})` }}
+                >
+                  <Way className="size-5 shrink-0" strokeWidth={2.5} />
+                </span>
+                <span
+                  className={cn(
+                    "font-display text-2xl leading-none font-extrabold tracking-[-0.02em] tabular-nums @2xl:text-[1.75rem]",
+                    bar.accent ? "text-primary" : "text-foreground",
+                  )}
+                >
+                  {bar.value}%
+                </span>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 // A hundred of something, ten in a row: the blue balls are its percent.
 export function Hundred({ value, className }: { value: number; className?: string }) {
   return (
@@ -421,6 +515,7 @@ function Stages({ figure, art }: Drawn<"stages">) {
 
 // A road with a stop for every step. Steps taken in the same place stand under one ribbon.
 function Route({ figure, art }: Drawn<"route">) {
+  const school = figure.items.some((item) => item.home);
   return (
     <>
       <div
@@ -430,6 +525,7 @@ function Route({ figure, art }: Drawn<"route">) {
       >
         {ribbons(figure.items).map((run) => {
           const home = Boolean(figure.items[run.from]?.home);
+          const who = art.by?.[run.from];
           return (
             <span
               key={run.from}
@@ -438,10 +534,12 @@ function Route({ figure, art }: Drawn<"route">) {
                 "flex items-center justify-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold",
                 home
                   ? "border border-dashed border-primary/50 text-primary"
-                  : "bg-primary/10 text-primary",
+                  : who === "agent"
+                    ? "gloss"
+                    : "bg-primary/10 text-primary",
               )}
             >
-              <TagIcon tag={run.tag} home={home} />
+              <TagIcon tag={run.tag} home={home} school={school} who={who} />
               {run.tag}
             </span>
           );
@@ -484,8 +582,18 @@ function Route({ figure, art }: Drawn<"route">) {
                 <p className="mt-1.5 border-t border-border pt-1.5 text-sm leading-snug text-muted-foreground">
                   {bind(item.result)}
                 </p>
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary @2xl:sr-only">
-                  <TagIcon tag={item.tag} home={Boolean(item.home)} />
+                <p
+                  className={cn(
+                    "mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold @2xl:sr-only",
+                    art.by?.[i] === "agent" ? "gloss" : "bg-primary/10 text-primary",
+                  )}
+                >
+                  <TagIcon
+                    tag={item.tag}
+                    home={Boolean(item.home)}
+                    school={school}
+                    who={art.by?.[i]}
+                  />
                   {item.tag}
                 </p>
               </div>
@@ -501,9 +609,23 @@ function Route({ figure, art }: Drawn<"route">) {
   );
 }
 
-function TagIcon({ tag, home }: { tag: string; home: boolean }) {
-  const Icon = isTime(tag) ? Clock : home ? Home : School;
-  return <Icon aria-hidden className="size-3.5 shrink-0" />;
+const whoIcon = { person: UserRound, agent: Bot, code: Code2 } as const;
+
+// Minutes, the one who takes the stop, or the place: the school is a place only on a road that
+// also goes home. Any other tag, a score for one, says it all in words.
+function TagIcon({
+  tag,
+  home,
+  school,
+  who,
+}: {
+  tag: string;
+  home: boolean;
+  school: boolean;
+  who: keyof typeof whoIcon | undefined;
+}) {
+  const Icon = isTime(tag) ? Clock : who ? whoIcon[who] : home ? Home : school ? School : null;
+  return Icon && <Icon aria-hidden className="size-3.5 shrink-0" />;
 }
 
 // Parts that grow out of one another: each stands a step higher than the one before it, and the
@@ -687,16 +809,21 @@ function Talk({ figure, art }: Drawn<"formula">) {
 function Loop({ figure, art }: Drawn<"formula">) {
   const steps = figure.parts.slice(0, -1);
   const exit = figure.parts.at(-1);
-  const rows = Math.ceil(steps.length / 2);
-  // Clockwise from the top left: down the right column, then up the left one.
-  const spot = (i: number) => (i === 0 ? [1, 1] : i <= rows ? [i, 3] : [2 * rows - i + 1, 1]);
+  const right = Math.ceil(steps.length / 2);
+  // Clockwise from the top left: down the right column, then up the left one. A step takes two
+  // rows of the grid, so a left column that is one step shorter stands in the middle of its height.
+  const left = steps.length - right;
+  const spot = (i: number) => {
+    if (i > 0 && i <= right) return [2 * i - 1, 3];
+    return [2 * (i === 0 ? 0 : steps.length - i) + 1 + right - left, 1];
+  };
   return (
     <div>
       <ol className="grid gap-2.5 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)] @2xl:items-center @2xl:gap-x-5">
         <li
           aria-hidden
           className="@2xl:col-start-2 @2xl:row-span-[var(--rows)] @2xl:row-start-1"
-          style={{ "--rows": rows } as CSSProperties}
+          style={{ "--rows": 2 * right } as CSSProperties}
         >
           <Scene name={art.items?.[0]} className="mx-auto h-32 w-full @2xl:h-48" />
         </li>
@@ -706,7 +833,7 @@ function Loop({ figure, art }: Drawn<"formula">) {
             <li
               key={part.label}
               style={{ "--row": row, "--column": column } as CSSProperties}
-              className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3 @2xl:[grid-column:var(--column)] @2xl:[grid-row:var(--row)]"
+              className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3 @2xl:[grid-column:var(--column)] @2xl:[grid-row:var(--row)/span_2]"
             >
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 {i + 1}
@@ -768,6 +895,7 @@ function Stats({ figure, art }: Drawn<"stats">) {
 // The answer stands on a blue plate.
 function Equation({ figure, art }: Drawn<"equation">) {
   const end = figure.items.length - 1;
+  const piles = figure.items.slice(0, end).map((item) => Number(item.value));
   return (
     <ol className="grid gap-4 @2xl:auto-cols-fr @2xl:grid-flow-col">
       {figure.items.map((item, i) => {
@@ -785,10 +913,14 @@ function Equation({ figure, art }: Drawn<"equation">) {
                 {figure.ops[i - 1]}
               </span>
             )}
-            <Scene
-              name={art.items?.[i]}
-              className="mx-3 my-3 h-16 w-[4.5rem] shrink-0 @2xl:mx-0 @2xl:my-0 @2xl:h-24 @2xl:w-full @2xl:px-3"
-            />
+            {art.counted ? (
+              <Pile counts={piles} only={i === end ? null : i} />
+            ) : (
+              <Scene
+                name={art.items?.[i]}
+                className="mx-3 my-3 h-16 w-[4.5rem] shrink-0 @2xl:mx-0 @2xl:my-0 @2xl:h-24 @2xl:w-full @2xl:px-3"
+              />
+            )}
             <p
               className={cn(
                 "flex min-w-0 flex-1 flex-col justify-center self-stretch rounded-2xl px-3 py-3 @2xl:justify-start @2xl:px-1.5 @2xl:pb-4",
@@ -816,6 +948,36 @@ function Equation({ figure, art }: Drawn<"equation">) {
         );
       })}
     </ol>
+  );
+}
+
+const pile = ["gloss", "gloss-soft", "bg-primary/25", "gloss-grey"] as const;
+
+// As many cards as a count says: one pile for a term, and the cards of all the piles together, each
+// in the colour of its own, for what they make.
+function Pile({ counts, only }: { counts: readonly number[]; only: number | null }) {
+  const cards = counts.flatMap((count, i) =>
+    only === null || only === i ? Array.from({ length: count }, () => i) : [],
+  );
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "mx-3 my-3 grid h-16 w-[4.5rem] shrink-0 content-end justify-center gap-[3px] @2xl:mx-0 @2xl:my-0 @2xl:h-[6.75rem] @2xl:w-full @2xl:gap-1 @2xl:pb-3",
+        only === null && "grid-cols-[repeat(3,auto)]",
+      )}
+    >
+      {cards.map((i, k) => (
+        <span
+          key={k}
+          className={cn(
+            "h-2.5 rounded-[3px] @2xl:h-4 @2xl:rounded-[5px]",
+            only === null ? "w-5 @2xl:w-7" : "w-12 @2xl:w-16",
+            pile[Math.min(i, pile.length - 1)],
+          )}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -1086,6 +1248,34 @@ function CaseParts({ figure, art }: Drawn<"formula">) {
               />
             </dd>
           </div>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// One row of a record that is kept line by line: its columns, and what is written in each.
+function Row({ figure, art }: Drawn<"formula">) {
+  return (
+    <dl className="overflow-hidden rounded-2xl border border-primary/20 @2xl:grid @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-rows-[auto_auto_auto]">
+      {figure.parts.map((part, i) => (
+        <div
+          key={part.label}
+          className={cn(
+            "grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 px-3 py-2.5 @2xl:row-span-3 @2xl:grid-cols-1 @2xl:grid-rows-subgrid @2xl:p-0 @2xl:text-center",
+            i > 0 && "border-t border-primary/15 @2xl:border-t-0 @2xl:border-l",
+          )}
+        >
+          <dt className="col-start-2 text-xs leading-snug font-semibold text-balance text-primary @2xl:col-start-1 @2xl:row-start-1 @2xl:flex @2xl:items-center @2xl:justify-center @2xl:self-stretch @2xl:bg-primary/10 @2xl:px-2 @2xl:py-2.5">
+            {bind(part.label)}
+          </dt>
+          <Scene
+            name={art.items?.[i]}
+            className="col-start-1 row-span-2 row-start-1 h-12 w-full @2xl:row-span-1 @2xl:row-start-2 @2xl:mt-4 @2xl:h-20 @2xl:px-3"
+          />
+          <dd className="col-start-2 text-sm leading-snug font-semibold text-balance text-foreground @2xl:col-start-1 @2xl:row-start-3 @2xl:self-start @2xl:px-2 @2xl:pt-3 @2xl:pb-4">
+            {bind(part.value)}
+          </dd>
         </div>
       ))}
     </dl>
@@ -1836,20 +2026,30 @@ export function ArtHeading({
   lead?: string | undefined;
   scene: PictureName | undefined;
 }) {
+  // On a phone the title stands in a narrow column beside its picture, and a long word must not run
+  // into it. Of two short words in a row only the second then stays with the next one, and a title
+  // whose word is still too long for the column is set smaller.
+  const longestOf = (text: string) => Math.max(...text.split(/[ -]/).map((word) => word.length));
+  const bound = bind(title);
+  const text = longestOf(bound) > 13 ? bound.replace(/\u00a0(?=\S+\u00a0)/g, " ") : bound;
+  const longest = longestOf(text);
   return (
-    <div className="relative flex min-h-28 items-center rounded-3xl bg-secondary/70 py-5 pr-32 pl-5 sm:min-h-32 sm:pr-56 sm:pl-7">
-      <div className="flex items-center gap-4 sm:gap-5">
+    <div className="relative flex min-h-28 items-center rounded-3xl bg-secondary/70 py-5 pr-28 pl-4 sm:min-h-32 sm:pr-56 sm:pl-7">
+      <div className="flex items-center gap-3 sm:gap-5">
         {num !== undefined && (
-          <span className="gloss flex size-11 shrink-0 items-center justify-center rounded-full font-display text-xl font-extrabold sm:size-14 sm:text-2xl">
+          <span className="gloss flex size-10 shrink-0 items-center justify-center rounded-full font-display text-lg font-extrabold sm:size-14 sm:text-2xl">
             {num}
           </span>
         )}
         <div className="min-w-0">
           <h2
             id={id}
-            className="font-display text-xl leading-tight font-extrabold tracking-[-0.02em] text-balance text-foreground sm:text-[1.75rem]"
+            className={cn(
+              "font-display leading-tight font-extrabold tracking-[-0.02em] text-balance text-foreground sm:text-[1.75rem] sm:leading-tight",
+              longest > 15 ? "text-base" : longest > 13 ? "text-lg" : "text-xl",
+            )}
           >
-            {bind(title)}
+            {text}
           </h2>
           {lead && (
             <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-pretty text-muted-foreground">
@@ -1860,7 +2060,7 @@ export function ArtHeading({
       </div>
       <Scene
         name={scene}
-        className="absolute right-3 bottom-3 h-24 w-28 object-right sm:right-7 sm:bottom-3 sm:h-36 sm:w-48"
+        className="absolute right-2.5 bottom-3 h-24 w-24 object-right sm:right-7 sm:bottom-3 sm:h-36 sm:w-48"
       />
     </div>
   );

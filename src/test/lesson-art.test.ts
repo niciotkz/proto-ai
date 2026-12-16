@@ -36,10 +36,12 @@ const art = Object.entries(lessonArt).flatMap(([id, own]) => (own ? [{ id, own }
 const files = readdirSync("src/assets/lesson-art").map((file) => file.replace(/\.webp$/, ""));
 
 // How many scenes an infographic needs.
-function scenesOf(figure: Figure, look?: FigureArt["look"]): number {
+function scenesOf(figure: Figure, { look, against, counted }: FigureArt): number {
   switch (figure.kind) {
     case "bars":
-      return 0;
+      return against ? figure.groups[0]!.bars.length : 0;
+    case "equation":
+      return counted ? 0 : figure.items.length;
     case "formula":
       return look === "hub"
         ? figure.parts.length + 1
@@ -119,8 +121,30 @@ describe("lessons drawn with 3D scenes", () => {
     figures.forEach((figure, i) => {
       const scenes: FigureArt = own.figures[i]!;
       expect(scenes.items ?? [], `${figure.kind}: ${figure.title}`).toHaveLength(
-        scenesOf(figure, scenes.look),
+        scenesOf(figure, scenes),
       );
+      // Bars on both sides of one zero line: some run forward, and some turn back.
+      if (scenes.against) {
+        const bars = figure.kind === "bars" ? figure.groups.flatMap((group) => group.bars) : [];
+        expect(figure.kind === "bars" && figure.groups).toHaveLength(1);
+        expect(scenes.against.length).toBeGreaterThan(0);
+        expect(scenes.against.length).toBeLessThan(bars.length);
+        for (const bar of scenes.against) expect(bars[bar]).toBeDefined();
+      }
+      // A card for each thing counted: the piles are whole numbers and make the sum beside them.
+      if (scenes.counted) {
+        const counts = figure.kind === "equation" ? figure.items.map((x) => Number(x.value)) : [];
+        expect(counts.length).toBeGreaterThan(2);
+        expect(counts.every(Number.isInteger)).toBe(true);
+        expect(counts.slice(0, -1).reduce((sum, count) => sum + count, 0)).toBe(counts.at(-1));
+      }
+      // Who takes a stop is said for every stop, and the stops under one tag are taken by one.
+      if (scenes.by) {
+        const stops = figure.kind === "route" ? figure.items : [];
+        expect(scenes.by).toHaveLength(stops.length);
+        const takers = new Set(stops.map((stop, j) => `${stop.tag} ${scenes.by![j]}`));
+        expect(takers.size).toBe(new Set(stops.map((stop) => stop.tag)).size);
+      }
       // A conversation has two sides; a loop has steps to go round and one exit.
       if (figure.kind === "formula" && scenes.look === "talk") {
         expect(new Set(figure.parts.map((part) => part.label)).size).toBe(2);
