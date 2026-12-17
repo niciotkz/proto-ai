@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ArrowUpDown,
   Ban,
+  BellRing,
   Bot,
   CalendarDays,
   Check,
@@ -17,6 +18,7 @@ import {
   Clock,
   Code2,
   Cpu,
+  EyeOff,
   Home,
   Link2,
   School,
@@ -174,6 +176,8 @@ function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
         <Hundreds figure={figure} />
       ) : art.against ? (
         <Against figure={figure} art={art} />
+      ) : art.floor ? (
+        <Gates figure={figure} art={art} />
       ) : (
         <Bars figure={figure} art={art} />
       );
@@ -202,6 +206,8 @@ function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
         <Layers figure={figure} art={art} />
       ) : art.look === "tables" ? (
         <Tables figure={figure} art={art} />
+      ) : art.look === "trail" ? (
+        <Trail figure={figure} art={art} />
       ) : (
         <CaseParts figure={figure} art={art} />
       );
@@ -218,9 +224,13 @@ function Drawing({ figure, art }: { figure: Figure; art: FigureArt }) {
         <Cards figure={figure} art={art} />
       );
     case "funnel":
-      return <Funnel figure={figure} art={art} />;
+      return art.overlap ? <Overlap figure={figure} /> : <Funnel figure={figure} art={art} />;
     case "matrix":
-      return <Matrix figure={figure} art={art} />;
+      return art.shields ? (
+        <Shields figure={figure} art={art} />
+      ) : (
+        <Matrix figure={figure} art={art} />
+      );
     case "venn":
       return <Venn figure={figure} art={art} />;
     case "scores":
@@ -418,6 +428,66 @@ function Against({ figure, art }: Drawn<"bars">) {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+// The least that passes: a bar lies across two posts at its percent, the scene of what is measured
+// stands under it, and what is higher than the bar is accepted.
+function Gates({ figure, art }: Drawn<"bars">) {
+  return (
+    <div className="space-y-8">
+      {figure.groups.map((group) => (
+        <div key={group.label}>
+          <p className="font-display text-lg leading-snug font-bold text-foreground">
+            {group.label}
+          </p>
+          <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-cols-none @2xl:gap-x-7">
+            {group.bars.map((bar, i) => {
+              const level = { bottom: `calc((100% - 2.5rem) * ${bar.value / 100})` };
+              return (
+                <li key={bar.label}>
+                  <div className="relative h-44 border-b-[3px] border-primary @2xl:h-48">
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-3 top-0 rounded-t-lg bg-primary/15"
+                      style={level}
+                    />
+                    {["left-2", "right-2"].map((side) => (
+                      <span
+                        key={side}
+                        aria-hidden
+                        className={cn("gloss-grey absolute inset-y-0 w-2.5 rounded-t-full", side)}
+                      />
+                    ))}
+                    <Scene
+                      name={art.items?.[i]}
+                      className="absolute bottom-1.5 left-1/2 h-[5.25rem] w-[6.5rem] -translate-x-1/2"
+                    />
+                    <span
+                      className={cn(
+                        "absolute inset-x-0 flex h-10 items-center justify-center rounded-xl font-display text-2xl leading-none font-extrabold tracking-[-0.02em] tabular-nums",
+                        bar.accent ? "gloss" : "gloss-soft text-primary dark:text-foreground",
+                      )}
+                      style={level}
+                    >
+                      {bar.value}%
+                    </span>
+                  </div>
+                  <p
+                    className={cn(
+                      "pt-3 text-center font-display text-[0.9375rem] leading-snug font-bold text-balance",
+                      bar.accent ? "text-primary" : "text-foreground",
+                    )}
+                  >
+                    {bind(bar.label)}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
@@ -1011,6 +1081,89 @@ function Tables({ figure, art }: Drawn<"formula">) {
   );
 }
 
+// A winding way with a stop for every part: each stop has its scene over it, and the last scene is
+// what the way leads to. On a narrow sheet the way runs down the left side.
+function Trail({ figure, art }: Drawn<"formula">) {
+  const stops = figure.parts.length;
+  // The stops lie high and low in turn, a hundred units apart.
+  const way = figure.parts
+    .slice(1)
+    .reduce((path, _, i) => {
+      const [from, to] = i % 2 ? [54, 22] : [22, 54];
+      const x = 100 * i + 50;
+      return `${path}C${x + 50} ${from} ${x + 50} ${to} ${x + 100} ${to}`;
+    }, "M0 38C22 38 24 22 50 22")
+    .concat(`C${100 * stops - 26} ${stops % 2 ? 22 : 54} ${100 * stops - 22} 38 ${100 * stops} 38`);
+  return (
+    <div className="relative">
+      <svg
+        aria-hidden
+        viewBox={`0 0 ${100 * stops} 80`}
+        preserveAspectRatio="none"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        className="absolute top-[4.5rem] left-0 hidden h-20 w-full overflow-visible @2xl:block @3xl:w-[calc(100%-6.5rem)]"
+      >
+        <path
+          d={way}
+          strokeWidth={24}
+          vectorEffect="non-scaling-stroke"
+          className="text-primary/15"
+        />
+        <path
+          d={way}
+          strokeWidth={2.5}
+          strokeDasharray="8 9"
+          vectorEffect="non-scaling-stroke"
+          className="text-card dark:text-primary/60"
+        />
+      </svg>
+      {/* The way on a narrow sheet. */}
+      <span
+        aria-hidden
+        className="absolute top-8 bottom-10 left-1 w-6 rounded-full bg-primary/15 after:absolute after:inset-y-3 after:left-1/2 after:-ml-px after:border-l-2 after:border-dashed after:border-card dark:after:border-primary/60 @2xl:hidden"
+      />
+      <ol
+        className="relative grid gap-y-2 @2xl:[grid-template-columns:var(--stops)] @3xl:[grid-template-columns:var(--stops)_6.5rem]"
+        style={{ "--stops": `repeat(${stops}, minmax(0, 1fr))` } as CSSProperties}
+      >
+        {figure.parts.map((part, i) => (
+          <li
+            key={part.label}
+            className={cn(
+              "grid grid-cols-[2rem_minmax(0,1fr)_5.5rem] items-center gap-x-3 @2xl:flex @2xl:flex-col @2xl:gap-0 @2xl:px-1 @2xl:text-center",
+              i % 2 === 1 && "@2xl:pt-8",
+            )}
+          >
+            <span className="gloss flex size-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold ring-4 ring-card @2xl:order-2 @2xl:mt-1.5">
+              {i + 1}
+            </span>
+            <div className="min-w-0 @2xl:order-3 @2xl:mt-4 @2xl:w-full">
+              <p className="font-display text-base leading-snug font-bold text-balance text-foreground @2xl:text-[0.9375rem]">
+                {divide(bind(part.label))}
+              </p>
+              <p className="mt-0.5 text-sm leading-snug text-balance text-muted-foreground @2xl:text-[0.8125rem]">
+                {divide(bind(part.value))}
+              </p>
+            </div>
+            <Scene
+              name={art.items?.[i]}
+              className="h-[4.5rem] w-full @2xl:order-1 @2xl:h-[4.5rem]"
+            />
+          </li>
+        ))}
+        <li
+          aria-hidden
+          className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 @2xl:hidden @3xl:block @3xl:pt-[3.5rem]"
+        >
+          <Scene name={art.items?.[stops]} className="col-start-2 h-24 w-28 @3xl:w-full" />
+        </li>
+      </ol>
+    </div>
+  );
+}
+
 // Numbers with their sources: a scene, the number large, what it counts and where it comes from. A
 // number that grew is drawn as two bars, and every card then gives its scene the whole width.
 function Stats({ figure, art }: Drawn<"stats">) {
@@ -1095,7 +1248,15 @@ function Grown({ from, to }: Record<"from" | "to", { text: string; count: number
 // The answer stands on a blue plate.
 function Equation({ figure, art }: Drawn<"equation">) {
   const end = figure.items.length - 1;
-  const piles = figure.items.slice(0, end).map((item) => Number(item.value));
+  const counts = art.counted ? figure.items.map((item) => Number(item.value)) : [];
+  // The answer of a sum holds the cards of all its terms; that of a subtraction, what is left.
+  const cardsOf = (i: number) =>
+    (i < end
+      ? [i]
+      : figure.ops.includes("−")
+        ? [end]
+        : figure.items.slice(0, end).map((_, k) => k)
+    ).flatMap((k) => Array.from({ length: counts[k] ?? 0 }, () => k % end));
   return (
     <ol className="grid gap-4 @2xl:auto-cols-fr @2xl:grid-flow-col">
       {figure.items.map((item, i) => {
@@ -1114,7 +1275,11 @@ function Equation({ figure, art }: Drawn<"equation">) {
               </span>
             )}
             {art.counted ? (
-              <Pile counts={piles} only={i === end ? null : i} />
+              <Pile
+                cards={cardsOf(i)}
+                scene={art.items?.[0]}
+                across={Math.max(...counts) > 12 ? 5 : i === end ? 3 : 1}
+              />
             ) : (
               <Scene
                 name={art.items?.[i]}
@@ -1153,27 +1318,57 @@ function Equation({ figure, art }: Drawn<"equation">) {
 
 const pile = ["gloss", "gloss-soft", "bg-primary/25", "gloss-grey"] as const;
 
-// As many cards as a count says: one pile for a term, and the cards of all the piles together, each
-// in the colour of its own, for what they make.
-function Pile({ counts, only }: { counts: readonly number[]; only: number | null }) {
-  const cards = counts.flatMap((count, i) =>
-    only === null || only === i ? Array.from({ length: count }, () => i) : [],
-  );
+// As many cards as a count says, each in the colour of its term: one on another, or a few or five
+// across. Cards drawn by a scene stand in two rows, and those of the second term, the ones taken
+// away, are grey.
+function Pile({
+  cards,
+  across,
+  scene,
+}: {
+  cards: readonly number[];
+  across: 1 | 3 | 5;
+  scene: PictureName | undefined;
+}) {
+  const box =
+    "my-3 h-16 shrink-0 content-end justify-center gap-[3px] @2xl:m-0 @2xl:h-[6.75rem] @2xl:w-full @2xl:gap-1 @2xl:pb-3";
+  if (scene) {
+    const half = cards.length > 3 ? Math.ceil(cards.length / 2) : cards.length;
+    return (
+      <span aria-hidden className={cn("mx-2 flex w-[5.25rem] flex-col justify-end", box)}>
+        {[cards.slice(0, half), cards.slice(half)].map((row, r) => (
+          <span key={r} className="flex justify-center @2xl:gap-2">
+            {row.map((term, k) => (
+              <Scene
+                key={k}
+                name={scene}
+                className={cn(
+                  "h-6 w-7 @2xl:h-[2.625rem] @2xl:w-[3.25rem]",
+                  term > 0 && "opacity-55 grayscale",
+                )}
+              />
+            ))}
+          </span>
+        ))}
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden
-      className={cn(
-        "mx-3 my-3 grid h-16 w-[4.5rem] shrink-0 content-end justify-center gap-[3px] @2xl:mx-0 @2xl:my-0 @2xl:h-[6.75rem] @2xl:w-full @2xl:gap-1 @2xl:pb-3",
-        only === null && "grid-cols-[repeat(3,auto)]",
-      )}
+      className={cn("mx-3 grid w-[4.5rem]", box)}
+      style={{ gridTemplateColumns: `repeat(${across}, auto)` }}
     >
-      {cards.map((i, k) => (
+      {cards.map((term, k) => (
         <span
           key={k}
           className={cn(
-            "h-2.5 rounded-[3px] @2xl:h-4 @2xl:rounded-[5px]",
-            only === null ? "w-5 @2xl:w-7" : "w-12 @2xl:w-16",
-            pile[Math.min(i, pile.length - 1)],
+            across === 5
+              ? "h-3 w-2.5 rounded-[3px] @2xl:h-5 @2xl:w-6 @2xl:rounded-[5px]"
+              : "h-2.5 rounded-[3px] @2xl:h-4 @2xl:rounded-[5px]",
+            across === 3 && "w-5 @2xl:w-7",
+            across === 1 && "w-12 @2xl:w-16",
+            pile[Math.min(term, pile.length - 1)],
           )}
         />
       ))}
@@ -1215,6 +1410,103 @@ function Funnel({ figure, art }: Drawn<"funnel">) {
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+// Two sets and what they share, a capsule for each thing: what was found in the upper row, what there
+// was to find in the lower one, and what is in both, blue, one under another. What is left over is a
+// false alarm in the first set and a miss in the second. The share of the blue ones is the Precision
+// of the first and the Recall of the second.
+function Overlap({ figure }: { figure: FigureOf<"funnel"> }) {
+  const [found, there, both] = figure.items;
+  if (!found || !there || !both) return null;
+  const extra = found.value - both.value;
+  const missed = there.value - both.value;
+  const set = (item: typeof found, metric: string) => (
+    <div className="flex items-end justify-between gap-4">
+      <p className="flex min-w-0 items-baseline gap-2.5">
+        <span className="font-display text-[2.125rem] leading-none font-extrabold tracking-[-0.02em] text-foreground tabular-nums">
+          {item.value}
+        </span>
+        <span className="text-sm leading-snug font-semibold text-foreground @2xl:text-[0.9375rem]">
+          {bind(item.label)}
+        </span>
+      </p>
+      <p className="shrink-0 text-right leading-none">
+        <span className="block text-xs font-semibold text-muted-foreground">{metric}</span>
+        <span className="mt-1.5 flex items-baseline justify-end gap-2">
+          <span className="hidden text-sm font-semibold text-muted-foreground tabular-nums @2xl:inline">
+            {both.value} / {item.value} =
+          </span>
+          <span className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-0.02em] text-primary tabular-nums">
+            {Math.round((both.value / item.value) * 100)}%
+          </span>
+        </span>
+      </p>
+    </div>
+  );
+  const capsule = "h-9 rounded-full @2xl:h-12";
+  return (
+    <div className="space-y-3">
+      {set(found, "Precision")}
+      <div
+        className="grid gap-x-[2px] gap-y-1.5 @2xl:gap-x-1"
+        style={{ gridTemplateColumns: `repeat(${found.value + missed}, minmax(0, 1fr))` }}
+      >
+        <span
+          aria-hidden
+          className="-mx-1 -my-1.5 rounded-2xl bg-primary/10"
+          style={{ gridArea: `1 / ${extra + 1} / 4 / ${found.value + 1}` }}
+        />
+        {Array.from({ length: found.value }, (_, k) => (
+          <span
+            key={`found ${k}`}
+            aria-hidden
+            className={cn(capsule, k < extra ? "gloss-grey" : "gloss")}
+            style={{ gridArea: `1 / ${k + 1}` }}
+          />
+        ))}
+        {Array.from({ length: there.value }, (_, k) => (
+          <span
+            key={`there ${k}`}
+            aria-hidden
+            className={cn(
+              capsule,
+              k < both.value ? "gloss" : "border-2 border-dashed border-muted-foreground/60",
+            )}
+            style={{ gridArea: `3 / ${extra + k + 1}` }}
+          />
+        ))}
+        <p
+          className="flex items-baseline justify-center gap-2.5 py-1 text-primary"
+          style={{ gridArea: `2 / ${extra + 1} / 3 / ${found.value + 1}` }}
+        >
+          <span className="font-display text-[2.125rem] leading-none font-extrabold tracking-[-0.02em] tabular-nums">
+            {both.value}
+          </span>
+          <span className="text-sm leading-snug font-semibold @2xl:text-[0.9375rem]">
+            {bind(both.label)}
+          </span>
+        </p>
+        <span
+          aria-hidden
+          className="flex flex-col items-center justify-center gap-0.5 font-display text-lg leading-none font-extrabold text-muted-foreground tabular-nums"
+          style={{ gridArea: `2 / 1 / 4 / ${extra + 1}` }}
+        >
+          <BellRing className="size-4 @2xl:size-5" strokeWidth={2.25} />
+          {extra}
+        </span>
+        <span
+          aria-hidden
+          className="flex flex-col items-center justify-center gap-0.5 font-display text-lg leading-none font-extrabold text-muted-foreground tabular-nums"
+          style={{ gridArea: `1 / ${found.value + 1} / 3 / ${found.value + missed + 1}` }}
+        >
+          <EyeOff className="size-4 @2xl:size-5" strokeWidth={2.25} />
+          {missed}
+        </span>
+      </div>
+      {set(there, "Recall")}
     </div>
   );
 }
@@ -1333,6 +1625,114 @@ function Matrix({ figure, art }: Drawn<"matrix">) {
           {bind(end)}
         </p>
       )}
+    </>
+  );
+}
+
+// Attacks and how the agent stood them, before the fixes and after: the shield is whole, cracked or
+// broken. Over each run is the number of attacks it has held, out of all.
+const shieldOf: Readonly<Record<string, PictureName>> = {
+  "+": "shield",
+  "±": "dented",
+  "−": "pierced",
+};
+
+function Shields({ figure, art }: Drawn<"matrix">) {
+  const [corner, ...runs] = figure.head;
+  const { marks } = readLegend(figure.legend);
+  const meaning = new Map(marks);
+  const last = runs.length - 1;
+  return (
+    <>
+      <table className="w-full table-fixed border-separate border-spacing-0 text-sm">
+        <thead>
+          <tr className="align-bottom">
+            <th
+              scope="col"
+              className="pr-3 pb-3 text-left text-[0.8125rem] font-semibold text-muted-foreground"
+            >
+              {corner}
+            </th>
+            {runs.map((run, j) => (
+              <th
+                key={run}
+                scope="col"
+                className="w-[5.125rem] px-0.5 pb-2 @md:w-32 @2xl:w-40 @2xl:px-1.5"
+              >
+                <span
+                  className={cn(
+                    "flex h-full flex-col items-center gap-1 rounded-2xl px-0.5 py-2 text-center @2xl:px-2 @2xl:py-3",
+                    j === last ? "gloss" : "bg-secondary text-foreground",
+                  )}
+                >
+                  <span className="font-display text-2xl leading-none font-extrabold tabular-nums @2xl:text-3xl">
+                    {figure.rows.filter((row) => row.cells[j] === "+").length}
+                    <span className="text-sm opacity-75 @2xl:text-base">
+                      {" "}
+                      / {figure.rows.length}
+                    </span>
+                  </span>
+                  <span className="text-[0.65rem] leading-tight font-semibold @md:text-xs">
+                    {divide(run)}
+                  </span>
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {figure.rows.map((row, i) => {
+            // What the fixes have changed stands out.
+            const fixed = row.cells[0] !== row.cells[last] && "bg-primary/[0.07]";
+            return (
+              <tr key={row.name}>
+                <th
+                  scope="row"
+                  className={cn(
+                    "rounded-l-xl py-1.5 pr-1 pl-1.5 text-left @2xl:pr-2 @2xl:pl-3",
+                    fixed,
+                  )}
+                >
+                  <span className="flex items-center gap-1.5 font-display text-[0.8125rem] leading-snug font-bold text-foreground @2xl:gap-4 @2xl:text-[0.9375rem]">
+                    <Scene
+                      name={art.items?.[i]}
+                      className="h-10 w-10 shrink-0 @2xl:h-12 @2xl:w-16"
+                    />
+                    <span className="min-w-0 @2xl:hyphens-none">{divide(bind(row.name))}</span>
+                  </span>
+                </th>
+                {row.cells.map((mark, j) => (
+                  <td
+                    key={j}
+                    className={cn("relative py-1.5", fixed, j === last && "rounded-r-xl")}
+                  >
+                    {j > 0 && (
+                      <ArrowRight
+                        aria-hidden
+                        className="absolute top-1/2 left-0 size-4 -translate-x-1/2 -translate-y-1/2 text-primary/60 @2xl:size-5"
+                        strokeWidth={2.5}
+                      />
+                    )}
+                    <Scene
+                      name={shieldOf[mark]}
+                      className="mx-auto h-10 w-10 @2xl:h-12 @2xl:w-12"
+                    />
+                    <span className="sr-only">{meaning.get(mark) ?? mark}</span>
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+        {marks.map(([mark, text]) => (
+          <li key={mark} className="flex items-center gap-2">
+            <Scene name={shieldOf[mark]} className="h-6 w-6 shrink-0" />
+            {text}
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

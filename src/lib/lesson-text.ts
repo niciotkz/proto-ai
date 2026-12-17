@@ -122,7 +122,7 @@ export function readLegend(legend: string): { marks: (readonly [string, string])
   const first = cut < 0 ? legend : legend.slice(0, cut);
   const parts = first.split(/ · |, (?=[+±−?]\s)/);
   const marks = parts.flatMap((part) => {
-    const [, mark, text] = /^([+±−?])\s+(.+)$/.exec(part) ?? [];
+    const [, mark, text] = /^([+±−?])\s+(.+?)\.?$/.exec(part) ?? [];
     return mark && text ? [[mark, text] as const] : [];
   });
   return marks.length === parts.length

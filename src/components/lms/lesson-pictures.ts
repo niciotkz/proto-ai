@@ -8,6 +8,7 @@ const sizes = {
   agent: [679, 600],
   agents: [389, 300],
   aichat: [254, 300],
+  alarm: [410, 300],
   arch: [774, 600],
   barrier: [475, 300],
   blocks: [297, 300],
@@ -25,16 +26,19 @@ const sizes = {
   change: [315, 300],
   chats: [281, 300],
   chip: [284, 300],
+  cityhall: [309, 300],
   clip: [215, 300],
   closed: [134, 128],
   code: [320, 300],
   company: [223, 300],
+  conveyor: [407, 300],
   crash: [293, 300],
   critic: [458, 300],
   crowd: [280, 300],
   crystal: [221, 300],
   data: [227, 300],
   delegate: [832, 600],
+  dented: [232, 300],
   deploy: [288, 300],
   dice: [522, 300],
   dollars: [432, 300],
@@ -54,10 +58,12 @@ const sizes = {
   gears: [334, 300],
   git: [326, 300],
   go: [249, 300],
+  goldset: [347, 300],
   guard: [978, 600],
   guess: [301, 300],
   hero: [622, 600],
   hourglass: [194, 300],
+  hurdle: [304, 300],
   iceberg: [407, 480],
   inbox: [297, 300],
   inject: [338, 300],
@@ -91,12 +97,15 @@ const sizes = {
   patent: [245, 300],
   pause: [288, 300],
   phrase: [364, 300],
+  pierced: [270, 300],
+  pile: [254, 300],
   pin: [205, 300],
   plan: [406, 300],
   plug: [400, 300],
   podium: [329, 300],
   polite: [293, 300],
   proof: [629, 600],
+  proving: [839, 600],
   quizb: [324, 300],
   readme: [232, 300],
   repeat: [315, 300],
@@ -109,12 +118,16 @@ const sizes = {
   search: [404, 300],
   server: [252, 300],
   shield: [232, 300],
+  siege: [441, 300],
   signpost: [249, 300],
+  skew: [337, 300],
   split: [216, 300],
+  stamp: [296, 300],
   stop: [202, 300],
   stopwatch: [251, 300],
   store: [301, 300],
   stub: [541, 300],
+  suv: [372, 300],
   tape: [422, 300],
   target: [320, 300],
   teacher: [310, 300],
@@ -171,8 +184,16 @@ export type FigureArt = {
   // Bars: those that run the other way from zero, by their place in the group. Each bar has a
   // scene then.
   against?: readonly number[];
-  // Equation: every count is drawn as that many cards, and what they make holds them all.
+  // Bars: each is the least that passes, so it is drawn as a bar to clear, with a scene under it.
+  floor?: true;
+  // Equation: every count is drawn as that many cards, and what they make holds them all. With a
+  // scene, the cards are that scene.
   counted?: true;
+  // Funnel: the first two counts are two sets and the third is what they share (found, there to
+  // find, found rightly).
+  overlap?: true;
+  // Matrix: attacks before the fixes and after them. A mark is a shield: whole, cracked or broken.
+  shields?: true;
   // Route: who takes each stop, for the icon of its tag. Chain: who does the work of each block;
   // the chain is then a way through the blocks, and its scenes are what goes in, the blocks and
   // what comes out.
@@ -181,7 +202,8 @@ export type FigureArt = {
   // ideas inside one another, the parts of one whole around it (its scene first, then one per
   // part), a conversation of two sides (one scene per side), a loop with its exit (the scene of
   // the loop and that of the exit), one row of a record (a scene per column), the layers of an app
-  // (browser, server, model, database) or the tables of its database.
+  // (browser, server, model, database), the tables of its database or a winding way through the
+  // parts (a scene for each and one for its goal).
   look?:
     | "case"
     | "marks"
@@ -193,7 +215,8 @@ export type FigureArt = {
     | "loop"
     | "row"
     | "layers"
-    | "tables";
+    | "tables"
+    | "trail";
   // Formula: the number of a part that is drawn large, with the one it turns into («43 → 26»).
   numbers?: readonly (string | null)[];
   // Matrix: the criteria its conclusion is about, and the scene of that conclusion.
@@ -272,6 +295,7 @@ const risks = ["warning", "podium", "shield", "inject", "gavel"] as const;
 const workplace = ["folder", "git", "phrase", "past", "passport"] as const;
 const tasks = ["blocks", "podium", "books", "build", "papers"] as const;
 const mvp = ["plan", "nextstep", "calc", "wire", "track"] as const;
+const checks = ["hurdle", "goldset", "conveyor", "siege", "stamp"] as const;
 const levels = ["chip", "data", "layers", "wand", "papers"] as const;
 // The six parts of an agent: model, instructions, tools, knowledge, loop and guards.
 const parts = ["chip", "papers", "tool", "books", "loop", "barrier"] as const;
@@ -574,6 +598,32 @@ export const lessonArt: Readonly<Partial<Record<string, LessonArt>>> = {
       { look: "hub", items: ["readme", "bullseye", "go", "phrase", "barrier", "chip"] },
     ],
     steps: mvp,
+    sections,
+    deck: [],
+  },
+  // Проверка и тестирование. The lesson has no presentation of its own yet.
+  "m2-l7": {
+    hero: "proving",
+    goal: "bullseye",
+    outcome: "clip",
+    figures: [
+      { items: ["suv", "cityhall", "goldset"] },
+      {
+        look: "trail",
+        items: ["hurdle", "goldset", "conveyor", "gauge", "siege", "loop", "stamp"],
+      },
+      { items: checks },
+      { items: ["broken", "target", "phrase", "matrix"], floor: true },
+      { items: ["gears", "gauge", "teacher", "loop"] },
+      { counted: true },
+      { overlap: true },
+      {
+        items: ["inject", "unlocked", "signpost", "card", "skew", "pile", "guess"],
+        shields: true,
+      },
+      { items: ["alarm"], counted: true },
+    ],
+    steps: checks,
     sections,
     deck: [],
   },

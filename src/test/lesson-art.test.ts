@@ -43,14 +43,18 @@ const art = Object.entries(lessonArt).flatMap(([id, own]) => (own ? [{ id, own }
 const files = readdirSync("src/assets/lesson-art").map((file) => file.replace(/\.webp$/, ""));
 
 // How many scenes an infographic needs.
-function scenesOf(figure: Figure, { look, against, counted, by }: FigureArt): number {
+function scenesOf(
+  figure: Figure,
+  { look, against, floor, counted, overlap, by, items }: FigureArt,
+): number {
   switch (figure.kind) {
     case "bars":
-      return against ? figure.groups[0]!.bars.length : 0;
+      return against || floor ? figure.groups.flatMap((group) => group.bars).length : 0;
     case "equation":
-      return counted ? 0 : figure.items.length;
+      // Counted cards may all be drawn by one scene.
+      return counted ? Math.min(items?.length ?? 0, 1) : figure.items.length;
     case "formula":
-      return look === "hub"
+      return look === "hub" || look === "trail"
         ? figure.parts.length + 1
         : look === "talk"
           ? new Set(figure.parts.map((part) => part.label)).size
@@ -62,8 +66,9 @@ function scenesOf(figure: Figure, { look, against, counted, by }: FigureArt): nu
     case "chain":
       // A way through blocks: what goes in, every block and what comes out.
       return by ? figure.items.length + 2 : 1;
-    case "timeline":
     case "funnel":
+      return overlap ? 0 : 1;
+    case "timeline":
     case "venn":
       return 1;
     case "matrix":
@@ -140,12 +145,26 @@ describe("lessons drawn with 3D scenes", () => {
         expect(scenes.against.length).toBeLessThan(bars.length);
         for (const bar of scenes.against) expect(bars[bar]).toBeDefined();
       }
-      // A card for each thing counted: the piles are whole numbers and make the sum beside them.
+      // A card for each thing counted: the piles are whole numbers and make the sum beside them, or
+      // what is left when the others are taken from the first.
       if (scenes.counted) {
         const counts = figure.kind === "equation" ? figure.items.map((x) => Number(x.value)) : [];
+        const sign = figure.kind === "equation" && figure.ops.includes("−") ? -1 : 1;
         expect(counts.length).toBeGreaterThan(2);
         expect(counts.every(Number.isInteger)).toBe(true);
-        expect(counts.slice(0, -1).reduce((sum, count) => sum + count, 0)).toBe(counts.at(-1));
+        expect(counts.slice(0, -1).reduce((sum, count) => sum + sign * count)).toBe(counts.at(-1));
+      }
+      // Two sets and what they share, which is no larger than either.
+      if (scenes.overlap) {
+        const [found, there, both, ...more] = figure.kind === "funnel" ? figure.items : [];
+        expect(more).toHaveLength(0);
+        expect(both!.value).toBeGreaterThan(0);
+        expect(both!.value).toBeLessThan(Math.min(found!.value, there!.value));
+      }
+      // A bar to clear stands at its percent.
+      if (scenes.floor) {
+        const bars = figure.kind === "bars" ? figure.groups.flatMap((group) => group.bars) : [];
+        for (const bar of bars) expect(bar.value > 0 && bar.value <= 100, bar.label).toBe(true);
       }
       // Who takes a stop is said for every stop, and the stops under one tag are taken by one. The
       // same goes for the blocks of a chain and the words that name who does their work.
@@ -196,7 +215,12 @@ describe("lessons drawn with 3D scenes", () => {
           if (number) expect(figure.parts[j]!.value).toContain(number);
         });
       }
-      if (figure.kind === "matrix") {
+      // Before the fixes and after them, a shield for every mark.
+      if (scenes.shields) {
+        expect(figure.kind === "matrix" && figure.head).toHaveLength(3);
+        const marks = figure.kind === "matrix" ? figure.rows.flatMap((row) => row.cells) : [];
+        for (const mark of marks) expect(["+", "±", "−"]).toContain(mark);
+      } else if (figure.kind === "matrix") {
         // The conclusion under the marks is about these criteria.
         expect(readLegend(figure.legend).end).not.toBe("");
         expect(scenes.end).toBeDefined();
@@ -241,8 +265,12 @@ describe("lessons drawn with 3D scenes", () => {
       expect(width * height, files[i]).toBeGreaterThan(0);
     }
     const used = new Set(JSON.stringify(lessonArt).match(/[a-z]+/g));
-    // Drawn by the components themselves: the marks of rules, examples, places and checks.
+    // Drawn by the components themselves: the marks of rules, examples, places and checks, and the
+    // shields of an agent under attack.
     const built = [
+      "shield",
+      "dented",
+      "pierced",
       "open",
       "closed",
       "pin",
@@ -379,6 +407,20 @@ describe("readings of the lesson's text", () => {
       end: "Вывод.",
     });
     expect(readLegend("Оценки студента").marks).toEqual([]);
+  });
+
+  it("reads the marks of the attacks in every language, without the full stop after them", () => {
+    for (const locale of ["ru", "kk", "en", "uz", "ky", "fr", "it"] as const) {
+      const lesson = getContent(locale).allLessons.find(({ id }) => id === "m2-l7");
+      const attacks = lesson!.theory.find(({ figure }) => figure?.kind === "matrix")!.figure!;
+      const { marks, end } = readLegend(attacks.kind === "matrix" ? attacks.legend : "");
+      expect(
+        marks.map(([mark]) => mark),
+        locale,
+      ).toEqual(["+", "±", "−"]);
+      for (const [, text] of marks) expect(text, locale).toMatch(/\p{L}$/u);
+      expect(end, locale).toBe("");
+    }
   });
 
   it("takes the number a stage carries in its own title", () => {
