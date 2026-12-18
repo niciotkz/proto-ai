@@ -2190,10 +2190,12 @@ html:has(.land-root) {
 .editorial-landing section {
   scroll-margin-top: 2rem;
 }
+/* "Digital & AI zhastar" is about 9.2em wide: it stands as "Digital &" over "AI zhastar" (4.9em)
+   until the line fits whole, from about 1000px. */
 .editorial-brand {
-  font-size: 4.5rem;
+  font-size: clamp(3.25rem, 16.5vw, 4rem);
   line-height: 1;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 .editorial-title {
   font-size: 2rem;
@@ -2232,9 +2234,6 @@ html:has(.land-root) {
   }
 }
 @media (min-width: 1024px) {
-  .editorial-brand {
-    font-size: 9rem;
-  }
   .editorial-title {
     font-size: 2.25rem;
   }
@@ -2242,9 +2241,9 @@ html:has(.land-root) {
     padding-inline: 3rem;
   }
 }
-@media (max-width: 359px) {
+@media (min-width: 1280px) {
   .editorial-brand {
-    font-size: 3.5rem;
+    font-size: 7rem;
   }
 }
 

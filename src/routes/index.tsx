@@ -12,13 +12,16 @@ import { getTheme, saveTheme, type Theme } from "@/lib/theme";
 import { ui } from "@/lib/ui-strings";
 import { cn } from "@/lib/utils";
 
+/** The name of the landing page, exactly as the user wrote it: no full stop. */
+const brand = "Digital & AI zhastar";
+
 export const Route = createFileRoute("/")({
   staticData: { chrome: "bare" },
   head: ({ match }) => {
     const t = ui[match.context.locale].home;
     return {
       meta: [
-        { title: `Proto AI — ${t.title}` },
+        { title: `${brand} — ${t.title}` },
         { name: "description", content: t.metaDescription },
         { property: "og:title", content: t.metaTitle },
         { property: "og:description", content: t.ogDescription },
@@ -40,11 +43,12 @@ const frame = "mx-auto w-full max-w-[76rem] px-5 sm:px-10 lg:px-12";
 
 function Wordmark() {
   return (
-    <Link to="/" aria-label="Proto AI" className="font-display text-2xl font-bold">
-      Proto<span className="text-primary"> AI</span>
-      <span aria-hidden className="text-primary">
-        .
-      </span>
+    <Link
+      to="/"
+      aria-label={brand}
+      className="font-display text-xl font-bold leading-tight text-balance max-[359px]:text-base sm:text-2xl"
+    >
+      Digital & <span className="text-primary">AI</span> zhastar
     </Link>
   );
 }
@@ -172,7 +176,7 @@ function Hero() {
         {l.eyebrow}
       </p>
       <h1 className="editorial-brand mt-6 font-display font-semibold">
-        Proto AI<span className="text-primary">.</span>
+        Digital & <span className="text-primary">AI</span> zhastar
       </h1>
       <div className="mt-5 grid gap-5 md:grid-cols-[1fr_1.2fr] md:gap-10 lg:gap-16">
         <p className="editorial-statement font-display text-2xl font-medium leading-tight sm:text-3xl">
